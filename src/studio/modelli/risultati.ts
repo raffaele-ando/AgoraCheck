@@ -16,7 +16,7 @@
  */
 import type { Modello } from "../tipi";
 import {
-  CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firma, mezzeRighe, riga, testata,
+  CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata,
 } from "../marchio";
 
 export const risultati: Modello = {
@@ -47,7 +47,7 @@ export const risultati: Modello = {
     // destra invece che a sinistra. E' cosi' nel tuo file — l'ho tenuto
     // com'e' invece di uniformarlo, e l'incoerenza sta scritta in
     // SISTEMA.md perche' e' una cosa da decidere, non da nascondere.
-    ...firma({ marchio: false, pallini: "destra" }),
+    ...firmaStoria({ marchio: false, pallini: "destra" }),
   ],
 
   varianti: [

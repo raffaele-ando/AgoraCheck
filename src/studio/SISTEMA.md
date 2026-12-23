@@ -143,12 +143,14 @@ sopra al contenuto: e' un segnale a margine.
 ## 7. La struttura di un post
 
 1. testata in alto
-2. (carosello) la barra dei venti segni, accesa fino alla scheda corrente
+2. (carosello) la barra dei venti segni, accesa fino alla scheda corrente;
+   quelli ancora spenti sono piu' chiari (`ARANCIO_SPENTO`)
 3. le righe: icona a sinistra, riquadro a destra
 4. eventuali sezioni, con la loro etichetta
 5. la firma in fondo: il marchio al centro, i tre pallini blu a sinistra
 
-La firma sta sempre a **94.8%** dell'altezza, misurata sull'inchiostro —
+La firma sta a 29 pixel dal fondo nel post (`firma`) e a 91 nelle storie
+(`firmaStoria`), misurati sull'inchiostro —
 ma non e' sempre la stessa: nella storia dei risultati il marchio non c'e'
 e i pallini stanno a **destra**. Vedi le incoerenze, punto 5.
 
@@ -191,3 +193,6 @@ Non sono errori da correggere di nascosto: sono cose da decidere.
 7. **L'arco sopra la testata** c'e' solo nei risultati. O e' un segno che
    distingue un genere di post, e allora va usato in modo regolare, o e'
    rimasto li' da una versione precedente.
+8. **Il bersaglio dei Risultati non e' l'emoji di Apple.** Calendario,
+   puntina, lente e graffetta lo sono; `bersaglio.png` viene dal PDF ed e'
+   un disegno piatto diverso. Va sostituito col PNG di Apple.

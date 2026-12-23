@@ -6,7 +6,7 @@
  * per ateneo, identiche tranne la testata — che qui e' un campo.
  */
 import type { Modello } from "../tipi";
-import { ARANCIO, CARATTERE_TESTO, CREMA, INCHIOSTRO, RIQUADRO, campoAteneo, firma, testata } from "../marchio";
+import { ARANCIO, CARATTERE_TESTO, CREMA, INCHIOSTRO, RIQUADRO, campoAteneo, firmaStoria, testata } from "../marchio";
 
 export const invito: Modello = {
   id: "invito",
@@ -37,6 +37,6 @@ export const invito: Modello = {
       corpo: 4.32, peso: 700, colore: ARANCIO, famiglia: CARATTERE_TESTO,
       allineamento: "center", adatta: false,
     },
-    ...firma(),
+    ...firmaStoria(),
   ],
 };

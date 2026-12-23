@@ -13,6 +13,8 @@ import type { Elemento } from "./tipi";
 export const CREMA = "#f2ecdf";
 export const RIQUADRO = "#e9dfd0";
 export const ARANCIO = "#db5e00";
+/** Le tacche ancora da percorrere nella barra: piu' chiare, come negli originali. */
+export const ARANCIO_SPENTO = "#e7a46f";
 export const INCHIOSTRO = "#1c1b1a";
 
 /** Il nome dell'ateneo: League Spartan Bold. */
@@ -227,6 +229,12 @@ export function firma(come: ComeFirmare = {}): Elemento[] {
   ];
 }
 
+/**
+ * La firma nelle storie: 91 pixel dal fondo, come negli originali, invece
+ * dei 29 del post. Il formato e' piu' alto e in basso c'e' piu' aria.
+ */
+export const firmaStoria = (come: ComeFirmare = {}): Elemento[] => firma({ y: 8.43, ...come });
+
 /** L'arco del marchio sopra la testata: c'e' nei risultati. */
 export const arcoSopra: Elemento = {
   id: "arco", tipo: "immagine", fonte: "/studio/arco.png",
@@ -346,7 +354,7 @@ export const barraCarosello: Elemento = {
   riquadro: { x: 0, y: 15.29, larghezza: 100, altezza: 4.19 },
   quanti: 20, accesiDa: "indice", inizio: 3.03, passo: 4.72,
   acceso: { larghezza: 4.17, altezza: 100, colore: ARANCIO },
-  spento: { larghezza: 4.17, altezza: 40, colore: ARANCIO },
+  spento: { larghezza: 4.17, altezza: 40, colore: ARANCIO_SPENTO },
 };
 
 /** L'ateneo: lo stesso per tutto il carosello, scritto una volta. */

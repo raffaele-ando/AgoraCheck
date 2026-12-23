@@ -10,7 +10,7 @@
  * originale.
  */
 import type { Modello } from "../tipi";
-import { CREMA, INCHIOSTRO, campoAteneo, firma, riga, testata } from "../marchio";
+import { CREMA, INCHIOSTRO, campoAteneo, firmaStoria, riga, testata } from "../marchio";
 
 export const spottedStoria: Modello = {
   id: "spotted-storia",
@@ -33,7 +33,7 @@ export const spottedStoria: Modello = {
     ...riga(2, 51.56, 16.0, "puntina", "dove", 4.32),
     ...riga(3, 72.89, 53.33, "lente", "messaggio", 4.32),
     ...riga(4, 131.56, 13.33, "graffetta", "link", 4.32, true),
-    ...firma(),
+    ...firmaStoria(),
   ],
 
   varianti: [

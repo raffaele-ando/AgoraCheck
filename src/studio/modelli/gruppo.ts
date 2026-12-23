@@ -6,7 +6,7 @@
  * disegno. Qui c'e' solo l'icona.
  */
 import type { Modello } from "../tipi";
-import { ARANCIO, CARATTERE_TESTO, CREMA, INCHIOSTRO, RIQUADRO, campoAteneo, firma, testata } from "../marchio";
+import { ARANCIO, CARATTERE_TESTO, CREMA, INCHIOSTRO, RIQUADRO, campoAteneo, firmaStoria, testata } from "../marchio";
 
 export const gruppo: Modello = {
   id: "gruppo",
@@ -37,6 +37,6 @@ export const gruppo: Modello = {
       corpo: 3.73, peso: 700, colore: INCHIOSTRO, famiglia: CARATTERE_TESTO,
       allineamento: "center", adatta: false,
     },
-    ...firma(),
+    ...firmaStoria(),
   ],
 };
