@@ -220,7 +220,7 @@ export interface ElementoForma extends BaseElemento {
    */
   bordo?: number;
   coloreBordo?: string;
-  /** Il filo e' tratteggiato: nei risultati lo e'. */
+  /** Il filo e' a tratti lunghi, con gli angoli pieni: nei risultati lo e'. */
   tratteggiato?: boolean;
   /**
    * Sfuma da `colore` a questo, in gradi. Serve alle bande scure sotto le

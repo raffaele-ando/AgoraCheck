@@ -6,10 +6,10 @@
  *
  * 1. QUANDO e DOVE stanno AFFIANCATI, non impilati. A meta' larghezza la
  *    colonna delle icone sparisce e il segno passa sopra al riquadro.
- * 2. Il riquadro dell'esito non e' pieno: e' crema col filo arancione. E'
+ * 2. Il riquadro dell'esito e' un velo col filo arancione a tratti. E'
  *    un secondo tipo di contenitore, e dice «com'e' finita» invece di
  *    «questo e' il contenuto».
- * 3. Dietro all'esito c'e' il suo numero, grande e chiaro.
+ * 3. Dentro, dietro al testo, c'e' il suo numero, alto quanto il riquadro.
  *
  * Il secondo esito compare solo se lo scrivi: nei tuoi file sono due
  * documenti diversi per una differenza che e' un campo vuoto.
@@ -18,11 +18,6 @@ import type { Modello } from "../tipi";
 import {
   CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata,
 } from "../marchio";
-
-const ESITI = [
-  ...esito(1, 102.13, "esito1", CORPO_TESTO),
-  ...esito(2, 133.94, "esito2", CORPO_TESTO),
-];
 
 export const risultati: Modello = {
   id: "risultati",
@@ -44,14 +39,17 @@ export const risultati: Modello = {
     arcoSopra,
     ...testata({ ateneo: 9.19, spotted: 16.94 }),
     ...mezzeRighe(34.29, { icona: "calendario", campo: "quando" }, { icona: "puntina", campo: "dove" }, CORPO_TESTO),
-    ...riga(1, 61.62, 22.7, "lente", "messaggio", CORPO_TESTO),
-    // Prima i due numeri, poi i riquadri: il 2 altrimenti copriva un
-    // pezzo del filo tratteggiato del primo.
-    ...ESITI.filter((e) => e.id.endsWith("-num")),
-    ...ESITI.filter((e) => !e.id.endsWith("-num")),
-    // Dopo gli esiti, cioe' sopra: il numero grande dietro al primo
-    // riquadro arriva fin qui e copriva il piede della scritta.
-    ...etichetta("risultati-et", 93.42, "bersaglio", { fisso: "Risultati" }),
+    ...riga(1, 61.62, 22.7, "lente", "messaggio", CORPO_TESTO).map((e) =>
+      // Qui la lente parte dal bordo alto del riquadro e dal margine sinistro.
+      e.id === "ic1" ? { ...e, riquadro: { x: 9.8, y: 61.5, larghezza: 9.2, altezza: 9.2 } } : e,
+    ),
+    ...esito(1, 102.13, "esito1", CORPO_TESTO),
+    ...esito(2, 133.94, "esito2", CORPO_TESTO),
+    ...etichetta("risultati-et", 93.42, "bersaglio", { fisso: "Risultati" }).map((e) =>
+      // Il bersaglio e' piu' grande delle altre icone e la freccetta passa
+      // sopra al filo del primo riquadro: per questo viene dopo.
+      e.id === "risultati-et-ic" ? { ...e, riquadro: { x: 11, y: 97.5, larghezza: 12.6, altezza: 12.6 } } : e,
+    ),
     // In questa pagina il marchio non c'e': solo i tre pallini, e a
     // destra invece che a sinistra. E' cosi' nel tuo file — l'ho tenuto
     // com'e' invece di uniformarlo, e l'incoerenza sta scritta in
@@ -67,8 +65,8 @@ export const risultati: Modello = {
         ateneo: { colore: CREMA }, quando: { colore: CREMA }, dove: { colore: CREMA },
         messaggio: { colore: CREMA }, esito1: { colore: CREMA }, esito2: { colore: CREMA },
         mez1: { colore: "#2b2927" }, mez2: { colore: "#2b2927" }, riq1: { colore: "#2b2927" },
-        "esito1-riq": { colore: "#1c1b1a" }, "esito2-riq": { colore: "#1c1b1a" },
-        "esito1-num": { colore: "#332f2c" }, "esito2-num": { colore: "#332f2c" },
+        "esito1-riq": { colore: "#24221f" }, "esito2-riq": { colore: "#24221f" },
+        "esito1-num": { colore: "#3b3733" }, "esito2-num": { colore: "#3b3733" },
       },
     },
   ],

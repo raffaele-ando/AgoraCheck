@@ -13,6 +13,9 @@ import type { Elemento } from "./tipi";
 export const CREMA = "#f2ecdf";
 export const RIQUADRO = "#e9dfd0";
 export const ARANCIO = "#db5e00";
+/** Il fondo del riquadro di un esito, e il numero che ci sta dentro. */
+export const ESITO_FONDO = "#ede6d8";
+export const ESITO_NUMERO = "#d2cabb";
 /** Le tacche ancora da percorrere nella barra: piu' chiare, come negli originali. */
 export const ARANCIO_SPENTO = "#e7a46f";
 export const INCHIOSTRO = "#1c1b1a";
@@ -320,24 +323,28 @@ export function mezzeRighe(
 }
 
 /**
- * Il riquadro di un esito: crema come il foglio, con un filo arancione.
+ * Il riquadro di un esito: un velo piu' scuro del foglio, il filo arancione
+ * a tratti lunghi e, DENTRO, il numero alto quanto il riquadro.
  *
  * E' il secondo tipo di contenitore del sistema, e dice un'altra cosa dal
- * riquadro pieno: «questo e' com'e' finita», non «questo e' il
- * contenuto». Dietro c'e' il numero dell'esito, grande e chiaro.
+ * riquadro pieno: «questo e' com'e' finita», non «questo e' il contenuto».
+ * L'ordine conta: riquadro, numero, testo.
  */
 export function esito(n: number, y: number, campo: string, corpo: number): Elemento[] {
   return [
     {
-      id: `${campo}-num`, tipo: "testo", fisso: String(n),
-      riquadro: { x: 22.6, y: y - 11, larghezza: 20, altezza: 48 },
-      corpo: 24, peso: 700, colore: "#d9cdb8",
-      famiglia: CARATTERE_TESTO, adatta: false, seCampo: campo,
-    },
-    {
       id: `${campo}-riq`, tipo: "forma",
       riquadro: { x: RIQUADRI_X, y, larghezza: RIQUADRI_LARGHEZZA, altezza: 27.13 },
-      colore: CREMA, bordo: 0.45, coloreBordo: ARANCIO, tratteggiato: true, raggio: 2.7, seCampo: campo,
+      colore: ESITO_FONDO, bordo: 0.82, coloreBordo: ARANCIO, tratteggiato: true, raggio: 2.7, seCampo: campo,
+    },
+    {
+      // Le cifre di Open Sans sono alte 0,714 del corpo: 35,1 fa 25,1, cioe'
+      // l'interno del riquadro da filo a filo.
+      id: `${campo}-num`, tipo: "testo", fisso: String(n),
+      // L'1 ha piu' aria a sinistra del 2: senza rientrarlo non sono in fila.
+      riquadro: { x: RIQUADRI_X - (n === 1 ? 1.1 : 0.55), y: y - 5.05, larghezza: 24, altezza: 36 },
+      corpo: 35.1, peso: 700, colore: ESITO_NUMERO, interlinea: 1,
+      famiglia: CARATTERE_TESTO, adatta: false, seCampo: campo,
     },
     {
       id: campo, tipo: "testo", campo,

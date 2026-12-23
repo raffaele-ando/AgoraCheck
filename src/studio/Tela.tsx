@@ -211,8 +211,47 @@ function Immagine({ el, valori, larghezza, altezza }: { el: ElementoImmagine; va
   );
 }
 
+/**
+ * Il riquadro a tratti.
+ *
+ * Il `dashed` del CSS decide da solo quanto sono lunghi i tratti (tre volte
+ * lo spessore) e non c'e' modo di cambiarlo: uscivano trattini fitti dove
+ * il disegno vuole tratti lunghi. Qui i quattro angoli sono pieni e ogni
+ * lato porta un numero intero di tratti, quindi e' sempre simmetrico.
+ */
+const TRATTO = 5.05;
+const VUOTO = 0.85;
+function Tratteggiata({ el, colore, larghezza, altezza, opacita }: { el: ElementoForma; colore: string; larghezza: number; altezza: number; opacita?: number }) {
+  const px = (n: number) => (n / 100) * larghezza;
+  const w = px(el.riquadro.larghezza);
+  const h = px(el.riquadro.altezza);
+  const b = px(el.bordo!);
+  const r = Math.max(0, px(el.raggio ?? 0) - b / 2);
+  const m = b / 2;
+  const v = px(VUOTO);
+  const lato = (d: string, lungo: number) => {
+    const n = Math.max(1, Math.round((lungo - v) / px(TRATTO + VUOTO)));
+    const t = (lungo - v) / n - v;
+    return <path d={d} strokeDasharray={`0 ${v} ${t} 0`} />;
+  };
+  return (
+    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ ...posizione(el, larghezza, altezza), opacity: opacita, display: "block" }}>
+      <rect x={m} y={m} width={w - b} height={h - b} rx={r} fill={colore} />
+      <g fill="none" stroke={el.coloreBordo ?? colore} strokeWidth={b}>
+        <path d={`M${m} ${m + r}A${r} ${r} 0 0 1 ${m + r} ${m}M${w - m - r} ${m}A${r} ${r} 0 0 1 ${w - m} ${m + r}M${w - m} ${h - m - r}A${r} ${r} 0 0 1 ${w - m - r} ${h - m}M${m + r} ${h - m}A${r} ${r} 0 0 1 ${m} ${h - m - r}`} />
+        {lato(`M${m + r} ${m}H${w - m - r}`, w - b - 2 * r)}
+        {lato(`M${m + r} ${h - m}H${w - m - r}`, w - b - 2 * r)}
+        {lato(`M${m} ${m + r}V${h - m - r}`, h - b - 2 * r)}
+        {lato(`M${w - m} ${m + r}V${h - m - r}`, h - b - 2 * r)}
+      </g>
+    </svg>
+  );
+}
+
 function Forma({ el, valori, larghezza, altezza }: { el: ElementoForma; valori: Valori; larghezza: number; altezza: number }) {
   const colore = el.campoColore ? valore(valori, el.campoColore) || el.colore : el.colore;
+  if (el.bordo && el.tratteggiato)
+    return <Tratteggiata el={el} colore={colore} larghezza={larghezza} altezza={altezza} opacita={opacita(el, valori, el.opacita)} />;
   return (
     <div
       style={{
@@ -220,7 +259,7 @@ function Forma({ el, valori, larghezza, altezza }: { el: ElementoForma; valori: 
         background: el.sfumaA ? `linear-gradient(${el.angolo ?? 180}deg, ${colore}, ${el.sfumaA})` : colore,
         borderRadius: el.forma === "ellisse" ? "50%" : el.raggio ? `${(el.raggio / 100) * larghezza}px` : undefined,
         border: el.bordo
-          ? `${(el.bordo / 100) * larghezza}px ${el.tratteggiato ? "dashed" : "solid"} ${el.coloreBordo ?? colore}`
+          ? `${(el.bordo / 100) * larghezza}px solid ${el.coloreBordo ?? colore}`
           : undefined,
         boxSizing: "border-box",
         opacity: opacita(el, valori, el.opacita),
