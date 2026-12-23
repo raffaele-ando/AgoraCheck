@@ -1,6 +1,6 @@
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { motion } from "motion/react";
-import { useFinestra } from "./pezzi/Finestra";
+import { daSotto, useFinestra, VELO } from "./pezzi/Finestra";
 
 /**
  * Una sola finestra di conferma per tutta la dashboard nuova.
@@ -70,10 +70,12 @@ export default function ConfirmDialog({
       ? "bg-red-700 hover:bg-red-600 text-su-accento"
       : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento";
 
+  const [moto] = useState(daSotto);
   const restanti = preview ? preview.length - MAX_PREVIEW : 0;
 
   return (
-    <div
+    <motion.div
+      {...VELO}
       className="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-[999]"
       onClick={onCancel}
     >
@@ -82,9 +84,7 @@ export default function ConfirmDialog({
         role="dialog"
         aria-modal="true"
         aria-labelledby={titleId}
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.12 }}
+        {...moto}
         onClick={(e) => e.stopPropagation()}
         onKeyDown={(e) => {
           if (invioConferma && e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {
@@ -156,6 +156,6 @@ export default function ConfirmDialog({
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

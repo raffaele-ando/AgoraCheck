@@ -37,7 +37,7 @@ const pagina = renderToStaticMarkup(
       zoneOptions={["Città Studi", "Bovisa", "Lambrate"]}
       selectedZoneFilter="" onZone={nulla}
       hasActiveFilters={false} onClearFilters={nulla}
-      resultCount={86} pageSize={20} onPageSize={nulla}
+      resultCount={86} isSelectMode={false}
       onStartSelect={nulla} isSuperAdmin carouselCount={35}
       onOpenCarousel={nulla}
       linkWidget={<button className="text-[12.5px] font-semibold text-indigo-700">Copia link in bio →</button>}

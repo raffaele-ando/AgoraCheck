@@ -28,7 +28,8 @@ export interface Domanda {
 }
 
 export interface Strumenti {
-  avvisa: (testo: string, tipo?: TipoAvviso, annulla?: Annullamento) => void;
+  /** Con una `chiave`, l'avviso nuovo prende il posto di quello uguale. */
+  avvisa: (testo: string, tipo?: TipoAvviso, annulla?: Annullamento, chiave?: string) => void;
   chiedi: (d: Domanda) => Promise<boolean>;
   /** Dichiara (o ritira, con null) una modifica in sospeso. */
   sospeso: (id: string, salva: (() => Promise<boolean>) | null) => void;

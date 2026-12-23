@@ -144,6 +144,8 @@ export const IcChiudi = (p: IconProps) => <Svg {...p}><path d="M6 6l12 12M18 6L6
 export const IcSchermo = (p: IconProps) => <Svg {...p}><rect x="3" y="4.5" width="18" height="12" rx="1.5" /><path d="M9 20h6M12 16.5V20" /></Svg>;
 
 /** Apri o chiudi un pannello (ruota di 180 gradi da aperto) */
+export const IcManiglia = (p: IconProps) => <Svg {...p}><path d="M9 6h.01M15 6h.01M9 12h.01M15 12h.01M9 18h.01M15 18h.01" strokeWidth="2.6" /></Svg>;
+
 export const IcApri = (p: IconProps) => <Svg {...p}><path d="M6 9.5l6 6 6-6" /></Svg>;
 
 /** Impronta: i dati con cui si riconosce un dispositivo */

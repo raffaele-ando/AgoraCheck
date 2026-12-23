@@ -10,8 +10,32 @@
  *
  * Con due finestre aperte comanda quella in cima (`pila`).
  */
-import { useEffect, useRef } from "react";
-import { motion } from "motion/react";
+import { useEffect, useRef, useState } from "react";
+import { motion, useIsPresent } from "motion/react";
+
+/** L'entrata dura 200 ms, l'uscita 150: chi chiude ha gia' deciso. */
+export const ENTRA = { duration: 0.2, ease: [0.22, 1, 0.36, 1] } as const;
+export const ESCE = { duration: 0.15, ease: [0.4, 0, 1, 1] } as const;
+/** Il velo dietro: mentre se ne va non intercetta piu' i clic. */
+export const VELO = {
+  initial: { opacity: 0 },
+  animate: { opacity: 1, transition: ENTRA },
+  exit: { opacity: 0, pointerEvents: "none", transition: ESCE },
+} as const;
+/** Sul telefono un foglio sale dal bordo in basso; al centro, appena accennato. */
+export const daSotto = () => {
+  let y: string | number = 12;
+  try {
+    if (window.matchMedia("(max-width: 639px)").matches) y = "100%";
+  } catch {
+    /* si resta col movimento breve */
+  }
+  return {
+    initial: { opacity: y === 12 ? 0 : 1, y },
+    animate: { opacity: 1, y: 0, transition: ENTRA },
+    exit: { opacity: y === 12 ? 0 : 1, y, transition: ESCE },
+  };
+};
 
 const pila: HTMLElement[] = [];
 const FUOCABILI =
@@ -21,9 +45,11 @@ export function useFinestra<T extends HTMLElement>(opzioni: { esc?: () => void }
   const ref = useRef<T>(null);
   const esc = useRef(opzioni.esc);
   esc.current = opzioni.esc;
+  // Mentre esce non trattiene piu' il fuoco ne' la tastiera.
+  const presente = useIsPresent();
   useEffect(() => {
     const el = ref.current;
-    if (!el) return;
+    if (!el || !presente) return;
     const prima = document.activeElement as HTMLElement | null;
     pila.push(el);
     if (!el.contains(document.activeElement)) {
@@ -58,7 +84,7 @@ export function useFinestra<T extends HTMLElement>(opzioni: { esc?: () => void }
       pila.splice(pila.indexOf(el), 1);
       if (prima?.isConnected) prima.focus({ preventScroll: true });
     };
-  }, []);
+  }, [presente]);
   return ref;
 }
 
@@ -74,14 +100,24 @@ export default function Finestra({
   onChiudi: () => void;
   sfondo: string;
   className: string;
-  /** Entra dal bordo destro invece che dal basso. */
+  /** Scorre dal bordo destro, dove poi resta. */
   lato?: boolean;
   children: React.ReactNode;
 }) {
   const ref = useFinestra<HTMLDivElement>({ esc: onChiudi });
   const premutoFuori = useRef(false);
+  const [moto] = useState(() =>
+    lato
+      ? {
+          initial: { x: "100%" },
+          animate: { x: 0, transition: { ...ENTRA, duration: 0.24 } },
+          exit: { x: "100%", transition: ESCE },
+        }
+      : daSotto(),
+  );
   return (
-    <div
+    <motion.div
+      {...VELO}
       className={sfondo}
       onMouseDown={(e) => {
         premutoFuori.current = e.target === e.currentTarget;
@@ -95,13 +131,11 @@ export default function Finestra({
         role="dialog"
         aria-modal="true"
         aria-label={nome}
-        initial={lato ? { x: 32, opacity: 0 } : { opacity: 0, y: 12 }}
-        animate={lato ? { x: 0, opacity: 1 } : { opacity: 1, y: 0 }}
-        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        {...moto}
         className={`outline-none ${className}`}
       >
         {children}
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

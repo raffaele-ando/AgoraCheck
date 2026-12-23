@@ -12,7 +12,7 @@
  * alle righe, senza Firebase e senza login.
  */
 import { useState } from "react";
-import { IcApri, IcCarosello, IcCerca, IcFiltro, IcSelezione } from "../ui/AcIcons";
+import { IcApri, IcCarosello, IcCerca, IcChiudi, IcFiltro, IcSelezione } from "../ui/AcIcons";
 
 export interface MessagesToolbarProps {
   viewFilter: "new" | "archived";
@@ -28,8 +28,7 @@ export interface MessagesToolbarProps {
   hasActiveFilters: boolean;
   onClearFilters: () => void;
   resultCount: number;
-  pageSize: number;
-  onPageSize: (n: number) => void;
+  isSelectMode: boolean;
   onStartSelect: () => void;
   isSuperAdmin: boolean;
   carouselCount: number;
@@ -37,6 +36,12 @@ export interface MessagesToolbarProps {
   linkWidget: React.ReactNode;
   carouselMax?: number;
 }
+
+/** Un comando acceso e uno spento, uguali per tutti. */
+const acceso = (si: boolean) =>
+  si
+    ? "border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
+    : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300";
 
 export default function MessagesToolbar({
   viewFilter,
@@ -52,8 +57,7 @@ export default function MessagesToolbar({
   hasActiveFilters,
   onClearFilters,
   resultCount,
-  pageSize,
-  onPageSize,
+  isSelectMode,
   onStartSelect,
   isSuperAdmin,
   carouselCount,
@@ -121,7 +125,7 @@ export default function MessagesToolbar({
         <button
           onClick={() => setFiltriAperti((v) => !v)}
           aria-expanded={filtriAperti}
-          className={`sm:hidden px-3 min-h-[44px] rounded-lg text-[13px] font-semibold border flex items-center gap-2 transition-colors ${
+          className={`sm:hidden px-3 h-11 rounded-lg text-[13px] font-semibold border flex items-center gap-2 transition-colors ${
             quantiFiltri > 0
               ? "border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
               : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300"
@@ -139,7 +143,8 @@ export default function MessagesToolbar({
         <button
           onClick={onStartSelect}
           aria-label="Scegli piu' messaggi"
-          className="sm:hidden w-11 h-11 rounded-lg border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 flex items-center justify-center shrink-0"
+          aria-pressed={isSelectMode}
+          className={`sm:hidden w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${acceso(isSelectMode)}`}
         >
           <IcSelezione className="w-4 h-4" />
         </button>
@@ -174,65 +179,41 @@ export default function MessagesToolbar({
           ))}
         </select>
 
-        {hasActiveFilters && (
-          <button
-            onClick={onClearFilters}
-            className={`${filtriAperti ? "flex" : "hidden sm:flex"} h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 items-center gap-2`}
-          >
-            <IcFiltro className="w-4 h-4" />
-            Rimuovi filtri
-          </button>
-        )}
-
         <button
           onClick={onStartSelect}
-          className="hidden sm:flex h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 flex items-center gap-2"
+          aria-pressed={isSelectMode}
+          className={`hidden sm:flex h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold border items-center gap-2 ${acceso(isSelectMode)}`}
         >
           <IcSelezione className="w-4 h-4" />
           Seleziona
         </button>
 
-        <select
-          value={pageSize}
-          onChange={(e) => onPageSize(Number(e.target.value))}
-          aria-label="Quanti messaggi per pagina"
-          className="hidden sm:block h-9 px-3 rounded-lg text-[13px] font-semibold border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 outline-none"
-        >
-          {[20, 50, 100, 200].map((n) => (
-            <option key={n} value={n}>
-              {n} per pagina
-            </option>
-          ))}
-        </select>
-
-        {/* Il conteggio dei risultati compare solo quando un filtro e'
-            acceso. Senza filtri diceva lo stesso numero di «da leggere»,
-            due righe sotto: due volte la stessa cosa a centoventi pixel
-            di distanza. */}
-        {(hasActiveFilters || searchQuery) && (
-          <span className="hidden sm:inline tabular-nums text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-            {resultCount} risultati
-          </span>
-        )}
       </div>
 
       {/* Riga di riepilogo: i numeri su cui si agisce, al posto delle due
           schede grandi che li contenevano prima. */}
       <div className="lg:hidden flex flex-wrap items-center gap-x-4 max-[359px]:gap-x-2 sm:gap-x-8 mt-2">
-        {/* Sul telefono, cercando, il conteggio prende il posto di «da
-            leggere»: comparendo sopra la ricerca la spingeva in basso
+        {/* Coi filtri accesi il conteggio prende il posto di «da leggere» e
+            porta con se' il modo di toglierli. Stava nella barra dei comandi:
+            comparendo la ricomponeva tutta, e la ricerca si accorciava
             mentre ci si stava scrivendo dentro. */}
         {(hasActiveFilters || searchQuery) && (
-          <div className="sm:hidden shrink-0 flex items-baseline gap-2">
-            <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
+          <button
+            onClick={onClearFilters}
+            aria-label={`${resultCount} risultati, rimuovi filtri`}
+            className="shrink-0 min-h-11 flex items-center gap-2 text-[12px] text-gray-600 dark:text-gray-400"
+          >
+            <span className="text-[15px] sm:text-[19px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
               {resultCount}
             </span>
-            <span className="text-[12px] text-gray-600 dark:text-gray-400">risultati</span>
-          </div>
+            risultati
+            <span className="hidden sm:inline font-semibold text-indigo-700 dark:text-indigo-400">Rimuovi filtri</span>
+            <IcChiudi className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
+          </button>
         )}
         <div
           className={`shrink-0 items-baseline gap-2 ${
-            hasActiveFilters || searchQuery ? "hidden sm:flex" : "flex"
+            hasActiveFilters || searchQuery ? "hidden" : "flex"
           }`}
         >
           <span className="text-[15px] sm:text-[19px] font-bold tabular-nums text-gray-900 dark:text-gray-100">

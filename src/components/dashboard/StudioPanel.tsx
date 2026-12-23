@@ -30,7 +30,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import "../../studio/caratteri.css";
 import Tela from "../../studio/Tela";
-import Maschera from "../../studio/Maschera";
+import Maschera, { CampoSingolo } from "../../studio/Maschera";
 import { MODELLI } from "../../studio/modelli";
 import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { FORMATI, type Modello, type Valori } from "../../studio/tipi";
@@ -261,6 +261,12 @@ export default function StudioPanel() {
   // Sul telefono l'anteprima sta appiccicata in alto accanto ai tasti,
   // quindi dev'essere piccola: presa tutta la larghezza mangerebbe meta'
   // schermo e non resterebbe spazio per scrivere.
+  const [finestra, setFinestra] = useState(() => ({ w: window.innerWidth, h: window.innerHeight }));
+  useEffect(() => {
+    const f = () => setFinestra({ w: window.innerWidth, h: window.innerHeight });
+    window.addEventListener("resize", f);
+    return () => window.removeEventListener("resize", f);
+  }, []);
   const [stretto, setStretto] = useState(() => {
     try { return window.innerWidth < 768; } catch { return false; }
   });
@@ -274,8 +280,12 @@ export default function StudioPanel() {
   const largaAnteprima = useMemo(() => {
     const alto = fmt.altezza / fmt.larghezza > 1.5;
     if (stretto) return alto ? 112 : 140;
-    return alto ? 260 : 330;
-  }, [fmt, stretto]);
+    // Su schermo largo l'anteprima e' il lavoro, non una figurina: prende
+    // tutta l'altezza che resta sotto l'intestazione, coi suoi tasti.
+    const altezza = Math.min(Math.max(finestra.h - 345, 400), 720);
+    const larga = Math.round((altezza * fmt.larghezza) / fmt.altezza);
+    return Math.min(larga, finestra.w < 1024 ? 330 : 460);
+  }, [fmt, stretto, finestra]);
 
   return (
     <div className="w-full text-left">
@@ -307,8 +317,8 @@ export default function StudioPanel() {
           il riferimento e' tutta la colonna, ed e' alta quanto la
           pagina.
         */}
-        <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_auto] gap-6 md:items-start">
-          <div className="min-w-0 space-y-6 order-2 md:order-1">
+        <div className="flex flex-col md:grid md:grid-cols-[minmax(0,1fr)_auto] gap-4 lg:gap-6 md:items-start">
+          <div className="min-w-0 space-y-4 order-2 md:order-1">
             {/* Il modello: una scheda sua, perche' e' la scelta che
                 determina tutte le altre. Bottoni e non un menu a tendina —
                 sono tre o quattro, e si vedono tutti in una volta. */}
@@ -350,7 +360,7 @@ export default function StudioPanel() {
                 )}
               </div>
               <div className="hidden md:block">
-              <h2 className={`${TITOLETTO} mb-3`}>Modello</h2>
+              <h2 className={`${TITOLETTO} mb-2`}>Modello</h2>
               <div className="flex flex-wrap gap-2">
                 {MODELLI.map((m) => (
                   <button
@@ -368,34 +378,35 @@ export default function StudioPanel() {
                 ))}
               </div>
 
-              {modello.varianti && modello.varianti.length > 1 && (
-                <>
-                  <h2 className={`${TITOLETTO} mt-6 mb-3`}>Variante</h2>
-                  <div className="flex flex-wrap gap-2">
-                    {modello.varianti.map((v) => (
-                      <button
-                        key={v.id}
-                        onClick={() => setVariante(v.id)}
-                        aria-pressed={variante === v.id}
-                        className={`h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
-                          variante === v.id
-                            ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
-                            : "border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
-                      >
-                        {v.nome}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-
               </div>
-              {campiProgetto.length > 0 && (
-                <div className="mt-6 pt-6 border-t border-gray-100 dark:border-gray-700">
-                  <Maschera campi={campiProgetto} valori={progetto} onCambia={cambiaProgetto} />
-                </div>
-              )}
+              {/* Variante e ateneo si scelgono una volta: stanno su una riga,
+                  cosi' il messaggio si scrive senza scorrere. */}
+              <div className="mt-4 grid gap-4 lg:grid-cols-2 lg:items-end">
+                {modello.varianti && modello.varianti.length > 1 && (
+                  <div className="hidden md:block">
+                    <h2 className={`${TITOLETTO} mb-2`}>Variante</h2>
+                    <div className="flex flex-wrap gap-2">
+                      {modello.varianti.map((v) => (
+                        <button
+                          key={v.id}
+                          onClick={() => setVariante(v.id)}
+                          aria-pressed={variante === v.id}
+                          className={`h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
+                            variante === v.id
+                              ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
+                              : "border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                          }`}
+                        >
+                          {v.nome}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                )}
+                {campiProgetto.map((c) => (
+                  <CampoSingolo key={c.id} campo={c} valori={progetto} onCambia={cambiaProgetto} />
+                ))}
+              </div>
             </div>
 
                         {/* Cio' che cambia a ogni scheda. */}
@@ -408,11 +419,22 @@ export default function StudioPanel() {
                 solo aprendole a una a una.
               */}
               {modello.multiplo && (
-                <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
-                  <h2 className={`${TITOLETTO} mb-3`}>
+                <div className="mb-4 pb-4 border-b border-gray-100 dark:border-gray-700">
+                  <div className="flex items-center justify-between gap-3">
+                  <h2 className={TITOLETTO}>
                     {schede.length === 1 ? "1 scheda" : `${schede.length} schede`}
                   </h2>
-                  <ol className="space-y-1">
+                  <button
+                    onClick={aggiungiScheda}
+                    disabled={schede.length >= MASSIMO_SCHEDE}
+                    className="disabled:opacity-60 disabled:cursor-not-allowed shrink-0 min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
+                  >
+                    <IcAggiungi className="w-4 h-4" />
+                    {schede.length >= MASSIMO_SCHEDE ? "Venti schede: il massimo di Instagram" : "Aggiungi una scheda"}
+                  </button>
+                  </div>
+                  {schede.length > 1 && (
+                  <ol className="mt-3 space-y-1">
                     {schede.map((v, i) => {
                       const et = etichettaScheda(modello, { ...progetto, ...v });
                       return (
@@ -444,14 +466,7 @@ export default function StudioPanel() {
                       );
                     })}
                   </ol>
-                  <button
-                    onClick={aggiungiScheda}
-                    disabled={schede.length >= MASSIMO_SCHEDE}
-                    className="disabled:opacity-60 disabled:cursor-not-allowed mt-2 w-full min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
-                  >
-                    <IcAggiungi className="w-4 h-4" />
-                    {schede.length >= MASSIMO_SCHEDE ? "Venti schede: il massimo di Instagram" : "Aggiungi una scheda"}
-                  </button>
+                  )}
                 </div>
               )}
               <Maschera campi={campiScheda} valori={valori} onCambia={cambia} stretti={stretti} />
@@ -508,7 +523,7 @@ export default function StudioPanel() {
                 </span>
                 <button
                   onClick={() => setRiquadri((r) => !r)}
-                  className="flex items-center gap-2 font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  className="relative after:absolute after:-inset-y-3.5 after:inset-x-0 flex items-center gap-2 font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
                 >
                   <IcSelezione className="w-4 h-4" />
                   {riquadri ? "Nascondi i riquadri" : "Mostra i riquadri"}

@@ -217,7 +217,7 @@ export function LogoSettings() {
       )}
 
       {/* Impostazioni scala loghi */}
-      <div className="clear-both mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl space-y-4">
+      <div className="clear-both mb-6 p-4 next:p-0 next:bg-transparent next:dark:bg-transparent next:border-0 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl space-y-4">
         {/* A capo sul telefono: il titolo e' lungo e a 390 pixel passava
             SOTTO il tasto «Salva Grandezze», illeggibile. */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -229,7 +229,7 @@ export function LogoSettings() {
                   Non salvate
                 </span>
               )}
-              <button onClick={saveScales} disabled={savingScales} className="px-4 min-h-[44px] sm:min-h-0 sm:py-1 next:sm:min-h-9 next:text-[13px] bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 disabled:opacity-60 text-su-accento text-[12px] font-semibold rounded-lg transition-colors">
+              <button onClick={saveScales} disabled={savingScales} className={`px-4 min-h-[44px] sm:min-h-0 sm:py-1 next:sm:min-h-9 next:text-[13px] bg-indigo-700 hover:bg-indigo-800 ${scalesDirty ? "next:bg-indigo-600 next:hover:bg-indigo-700" : "next:bg-white next:dark:bg-gray-800 next:hover:bg-gray-50 next:dark:hover:bg-gray-700 next:border next:border-gray-300 next:dark:border-gray-600 next:text-gray-700 next:dark:text-gray-300"} disabled:opacity-60 text-su-accento text-[12px] font-semibold rounded-lg transition-colors`}>
                  {savingScales ? "Salvataggio..." : "Salva Grandezze"}
               </button>
             </div>
@@ -250,9 +250,9 @@ export function LogoSettings() {
            <Logo forceTextFallback={true} fallbackText="ANTEPRIMA" className="w-56 h-20 drop-shadow-sm" />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 next:lg:grid-cols-2 gap-4 next:gap-x-6">
            <div className="next:relative">
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Scritta Automatica Zona</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:pr-11">Scritta Automatica Zona</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.zoneScale} onChange={(e) => {
                   const newScales = {...scales, zoneScale: parseFloat(e.target.value)};
                   setScales(newScales);
@@ -261,7 +261,7 @@ export function LogoSettings() {
               <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.zoneScale * 100)}%</div>
            </div>
            <div className="next:relative">
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Scritta/Logo Agorà (Sotto)</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:pr-11">Scritta/Logo Agorà (Sotto)</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.agoraScale} onChange={(e) => {
                   const newScales = {...scales, agoraScale: parseFloat(e.target.value)};
                   setScales(newScales);
@@ -270,7 +270,7 @@ export function LogoSettings() {
               <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.agoraScale * 100)}%</div>
            </div>
            <div className="next:relative">
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Distanza Verticale</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:pr-11">Distanza Verticale</label>
               <input type="range" min="-20" max="40" step="1" value={scales.spacing} onChange={(e) => {
                   const newScales = {...scales, spacing: parseFloat(e.target.value)};
                   setScales(newScales);
@@ -279,7 +279,7 @@ export function LogoSettings() {
               <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{scales.spacing}px</div>
            </div>
            <div className="next:relative">
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Immagine Logo Personalizzato</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:pr-11">Immagine Logo Personalizzato</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.customLogoScale} onChange={(e) => {
                   const newScales = {...scales, customLogoScale: parseFloat(e.target.value)};
                   setScales(newScales);
@@ -291,7 +291,7 @@ export function LogoSettings() {
       </div>
 
       {/* Upload nuovo logo */}
-      <div className="flex flex-col sm:flex-row gap-3 mb-6 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="flex flex-col sm:flex-row gap-3 mb-6 bg-gray-50 dark:bg-gray-900/50 p-4 rounded-xl border border-gray-200 dark:border-gray-700 next:p-0 next:pt-6 next:rounded-none next:bg-transparent next:dark:bg-transparent next:border-0 next:border-t">
         <div className="flex-1">
           <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Tipo Logo</label>
           <select
@@ -305,7 +305,7 @@ export function LogoSettings() {
           </select>
         </div>
         <div className="sm:w-auto self-end w-full">
-           <label className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 next:min-h-11 next:sm:min-h-9 next:py-0 next:shadow-none next:font-semibold ${saving ? 'bg-gray-400' : 'bg-indigo-600 hover:bg-indigo-700'} text-su-accento shadow-md shadow-indigo-600/20 text-[13px] font-bold rounded-lg transition-all cursor-pointer`}>
+           <label className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 next:min-h-11 next:sm:min-h-9 next:py-0 next:shadow-none next:font-semibold ${saving ? 'bg-gray-400' : 'bg-indigo-600 hover:bg-indigo-700 next:bg-white next:dark:bg-gray-800 next:hover:bg-gray-50 next:dark:hover:bg-gray-700 next:border next:border-gray-300 next:dark:border-gray-600 next:text-gray-700 next:dark:text-gray-300'} text-su-accento shadow-md shadow-indigo-600/20 text-[13px] font-bold rounded-lg transition-all cursor-pointer`}>
               <IcCarica className="w-4 h-4" />
               {saving ? "Caricamento..." : "Carica Logo"}
               <input type="file" accept="image/png, image/jpeg, image/svg+xml, image/webp" className="hidden" onChange={handleUpload} disabled={saving || !selectedSlot} />

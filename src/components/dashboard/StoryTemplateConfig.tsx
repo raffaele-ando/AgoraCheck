@@ -1,7 +1,7 @@
 import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";
+import { IcAggiungi, IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";
 import { motion } from "framer-motion";
 
 export interface BoxConfig {
@@ -236,6 +236,15 @@ export const AutoScalingText = ({ text, config, showBorders, isActive, label }: 
 };
 
 import { LOCATIONS } from "../../data/locations";
+
+/** I cinque modelli, coi nomi del menu e non con la chiave del database. */
+const MODELLI_STORIA = [
+  ["spotted", "Spotted"],
+  ["ricerca", "Ricerca"],
+  ["sondaggio", "Sondaggio"],
+  ["risultati", "Risultati Spotted"],
+  ["risultati_sondaggio", "Risultati Sondaggio"],
+] as const;
 
 export default function StoryTemplateConfig() {
   const { avvisa } = useStrumenti();
@@ -541,7 +550,56 @@ export default function StoryTemplateConfig() {
       {viewMode === "gallery" && (
         <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 p-6 next:max-md:p-4">
            <h2 className="text-[19px] font-bold mb-4 dark:text-white next:text-gray-900 next:dark:text-gray-100">Stato Template Salvati</h2>
-           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
+           {/* Zone per righe, modelli per colonne: si vede con uno sguardo cosa
+               manca e dove. Erano settantacinque riquadri alti 400 pixel. */}
+           <div className="hidden next:block overflow-x-auto -mx-4 sm:mx-0">
+             <table className="w-full min-w-[480px] text-[13px]">
+               <thead>
+                 <tr className="text-[12px] text-gray-600 dark:text-gray-400">
+                   <th scope="col" className="sticky left-0 z-10 bg-white dark:bg-gray-800 text-left font-semibold px-4 sm:pl-0 py-2">
+                     Zona
+                   </th>
+                   {MODELLI_STORIA.map(([m, nome]) => (
+                     <th key={m} scope="col" className="font-semibold px-2 py-2 align-bottom">
+                       {nome}
+                     </th>
+                   ))}
+                 </tr>
+               </thead>
+               <tbody className="divide-y divide-gray-200 dark:divide-gray-700 border-t border-gray-200 dark:border-gray-700">
+                 {[...new Set(galleryData.map((x) => x.target))].map((zona) => (
+                   <tr key={zona}>
+                     <th scope="row" className="sticky left-0 z-10 bg-white dark:bg-gray-800 text-left font-semibold px-4 sm:pl-0 text-gray-900 dark:text-gray-100">
+                       {zona === "DEFAULT" ? "Generico (Default)" : zona}
+                     </th>
+                     {MODELLI_STORIA.map(([m, nome]) => {
+                       const x = galleryData.find((d) => d.target === zona && d.mode === m);
+                       return (
+                         <td key={m} className="p-1 text-center">
+                           <button
+                             onClick={() => {
+                               setSelectedTarget(zona);
+                               setSelectedMode(m as any);
+                               setViewMode("editor");
+                             }}
+                             aria-label={`${x?.hasImage ? "Apri" : "Aggiungi"} ${nome}, ${zona}`}
+                             className="group inline-flex items-center justify-center min-w-11 min-h-11 rounded-lg text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-700 hover:text-gray-900 dark:hover:text-gray-100"
+                           >
+                             {x?.hasImage && x.imgUrl ? (
+                               <img src={x.imgUrl} alt="" className="w-10 h-[71px] object-cover rounded border border-gray-200 dark:border-gray-600" />
+                             ) : (
+                               <IcAggiungi className="w-4 h-4" />
+                             )}
+                           </button>
+                         </td>
+                       );
+                     })}
+                   </tr>
+                 ))}
+               </tbody>
+             </table>
+           </div>
+           <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4 next:hidden">
              {galleryData.map(item => (
                 <div key={`${item.target}-${item.mode}`} className="border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden flex flex-col bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900 hover:border-indigo-300 hover:shadow-md transition-all">
                    <div className="p-2 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900 next:dark:bg-gray-800">
@@ -608,7 +666,7 @@ export default function StoryTemplateConfig() {
         <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 overflow-hidden flex flex-col md:flex-row"
+        className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 overflow-hidden next:overflow-clip flex flex-col md:flex-row"
       >
         {/* Left Side: Preview */}
         {/* L'anteprima e' un telefono alto 560 pixel e largo 315: teneva
@@ -616,8 +674,8 @@ export default function StoryTemplateConfig() {
             tutto vuoto, mentre i comandi — che sono una dozzina — stavano
             nell'altra meta'. Ora l'anteprima prende lo stretto necessario
             e lo spazio va dove si lavora. */}
-        <div className="w-full md:w-[400px] shrink-0 bg-gray-100 dark:bg-black/50 next:dark:bg-gray-900 p-6 flex flex-col items-center justify-center next:md:justify-start relative border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800 overflow-hidden">
-          <div className="w-full max-w-[320px] mx-auto flex items-center justify-center mb-4">
+        <div className="w-full md:w-[400px] shrink-0 bg-gray-100 dark:bg-black/50 next:dark:bg-gray-900 p-6 flex flex-col items-center justify-center next:md:justify-start relative border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800 overflow-hidden next:md:overflow-visible next:max-md:sticky next:max-md:top-14 next:max-md:z-20 next:max-md:p-3 next:max-md:rounded-t-2xl next:md:w-[368px]">
+          <div className="w-full max-w-[320px] mx-auto flex items-center justify-center mb-4 next:mb-0 next:max-md:max-w-[124px] next:md:sticky next:md:top-20">
              <div className="relative w-full aspect-[9/16] bg-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 overflow-hidden dark:bg-gray-900" ref={containerRef}>
                 <div
                   style={{
@@ -666,8 +724,8 @@ export default function StoryTemplateConfig() {
                 {!backgroundImage && isDBReady && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 next:justify-start next:pt-4 next:text-[#5c5348]">
                     <IcImmagine className="w-12 h-12 mb-2 opacity-50 next:hidden" />
-                    <Disegno scena="sfondo" className="hidden next:block w-[90px] h-[66px] mb-1 next:max-[359px]:w-[56px] next:max-[359px]:h-[41px]" />
-                    <span className="text-[12px] font-medium px-4 text-center leading-snug">Nessuno sfondo caricato</span>
+                    <Disegno scena="sfondo" className="hidden next:md:block w-[90px] h-[66px] mb-1 next:max-[359px]:w-[56px] next:max-[359px]:h-[41px]" />
+                    <span className="text-[12px] font-medium px-4 text-center leading-snug next:max-md:hidden">Nessuno sfondo caricato</span>
                   </div>
                 )}
              </div>
@@ -694,7 +752,7 @@ export default function StoryTemplateConfig() {
           <div className="p-6 next:max-md:p-4 space-y-6 flex-1 overflow-y-auto">
           
             {/* Mode and Target Selectors */}
-            <div className="grid grid-cols-2 next:max-md:grid-cols-1 gap-4">
+            <div className="grid grid-cols-2 next:max-lg:grid-cols-1 gap-4">
               <div>
                 <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Modalità (Stile Testi)</label>
                 <select
@@ -787,12 +845,12 @@ export default function StoryTemplateConfig() {
               <div className="p-4 next:max-md:p-3 bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900/60 rounded-xl space-y-4 border border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[13px] font-bold text-gray-800 dark:text-gray-200 capitalize">Box: {getLabelForModeAndTab(activeTab)}</span>
-                  <label className="flex items-center gap-2 cursor-pointer">
+                  <label className="flex items-center gap-2 cursor-pointer next:relative next:after:absolute next:after:-inset-y-3.5 next:after:inset-x-0">
                     <input 
                       type="checkbox"
                       checked={activeBox.enabled}
                       onChange={(e) => handleConfigChange({ enabled: e.target.checked })}
-                      className="rounded border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
+                      className="next:relative next:z-10 rounded border-gray-300 dark:border-gray-700 text-indigo-600 shadow-sm focus:border-indigo-300 focus:ring focus:ring-indigo-200 focus:ring-opacity-50"
                     />
                     <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400">Attivo</span>
                   </label>

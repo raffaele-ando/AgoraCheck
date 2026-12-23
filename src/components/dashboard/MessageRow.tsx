@@ -76,6 +76,9 @@ export interface MessageRowProps {
 const nd = (v: unknown, unita = "") =>
   v === undefined || v === null || v === "" ? "N/A" : `${v}${unita}`;
 
+/** Le prime dieci cifre di un'impronta; se non c'e', lo dice. */
+const impronta = (v: unknown) => (v ? `${String(v).slice(0, 10)}…` : "N/A");
+
 export default function MessageRow(props: MessageRowProps) {
   const {
     msg,
@@ -346,7 +349,7 @@ export default function MessageRow(props: MessageRowProps) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden inline-flex items-center gap-1 h-8 md:h-7 px-2 rounded-lg text-[12px] font-semibold bg-purple-50 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 max-w-full break-words"
+            className="relative after:absolute after:inset-x-0 after:-inset-y-2 md:after:hidden inline-flex items-center gap-1 h-8 md:h-7 px-2 rounded-lg text-[12px] font-semibold bg-purple-50 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 max-w-full break-words"
           >
             <IcInstagram className="w-4 h-4 shrink-0" />@{tag}
           </a>
@@ -380,7 +383,7 @@ export default function MessageRow(props: MessageRowProps) {
                   setLocationInputCity(msg.city || "");
                   setLocationInputArea(msg.area || "");
                 }}
-                className="relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
+                className="relative after:absolute after:inset-x-0 after:-inset-y-2 md:after:hidden text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
               >
                 {(msg.city || msg.area) ? "Cambia zona" : "+ Aggiungi zona"}
               </button>
@@ -452,7 +455,7 @@ export default function MessageRow(props: MessageRowProps) {
                   setEditingMessageId(msg.id);
                   setResolutionInput(msg.resolution || "");
                 }}
-                className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden text-left text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
+                className={`relative after:absolute after:inset-x-0 after:-inset-y-2 md:after:hidden text-left text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
               >
 
                 {msg.resolution
@@ -558,13 +561,13 @@ export default function MessageRow(props: MessageRowProps) {
         </div>
       {/* Telemetry Details */}
       {isSuperAdmin && (
-        <details className={`group border-t border-gray-100 dark:border-gray-700 pt-4 cursor-pointer outline-none ${soloDaAperta}`}>
+        <details className={`group border-t border-gray-100 dark:border-gray-700 mt-2 pt-1 cursor-pointer outline-none ${soloDaAperta}`}>
 
-          <summary className="flex items-center justify-between text-[12px] font-semibold text-gray-600 dark:text-gray-400 outline-none hover:text-gray-700 dark:hover:text-gray-300 transition-colors list-none [&::-webkit-details-marker]:hidden">
+          <summary className="flex items-center justify-between min-h-11 md:min-h-9 text-[12px] font-semibold text-gray-600 dark:text-gray-400 outline-none hover:text-gray-700 dark:hover:text-gray-300 transition-colors list-none [&::-webkit-details-marker]:hidden">
 
             <div className="flex items-center gap-2">
 
-              <IcImpronta className="w-4 h-4 text-indigo-400" />
+              <IcImpronta className="w-4 h-4 text-gray-600 dark:text-gray-400" />
               Dettagli tecnici
             </div>
             <div className="flex items-center gap-2">
@@ -584,7 +587,7 @@ export default function MessageRow(props: MessageRowProps) {
               id: {msg.id}
             </button>
 
-            <div className="grid grid-cols-2 gap-3">
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
 
               <div className="flex items-start gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-100 dark:border-gray-700 ">
 
@@ -639,7 +642,7 @@ export default function MessageRow(props: MessageRowProps) {
           </div>
           <div className="text-nota text-gray-600 dark:text-gray-400 font-mono break-all leading-relaxed bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
-            {msg.deviceInfo?.userAgent}
+            {nd(msg.deviceInfo?.userAgent)}
           </div>
           {msg.advancedInfo &&
             (() => {
@@ -658,7 +661,7 @@ export default function MessageRow(props: MessageRowProps) {
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
            <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
-                        <IcRete className="w-4 h-4 text-indigo-500" />
+                        <IcRete className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         Rete & Posizione
                       </strong>
                       <div>
@@ -677,8 +680,7 @@ export default function MessageRow(props: MessageRowProps) {
                         <span className="text-gray-600 dark:text-gray-400 ">
                           GEO:
                         </span>{" "}
-                        {adv.network?.city},{" "}
-                        {nd(adv.network?.region)}
+                        {[adv.network?.city, adv.network?.region].filter(Boolean).join(", ") || "N/A"}
                       </div>
                       <div className="break-words whitespace-pre-wrap">
                         <span className="text-gray-600 dark:text-gray-400 ">
@@ -707,7 +709,7 @@ export default function MessageRow(props: MessageRowProps) {
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
            <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
-                        <IcTecnico className="w-4 h-4 text-purple-500" />
+                        <IcTecnico className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         Hardware
                       </strong>
                       <div
@@ -722,7 +724,7 @@ export default function MessageRow(props: MessageRowProps) {
                           GPU:
                         </span>{" "}
                         {adv.hardware?.detailedWebGL
-                          ?.renderer || adv.hardware?.gpu}
+                          ?.renderer || adv.hardware?.gpu || "N/A"}
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
@@ -782,7 +784,7 @@ export default function MessageRow(props: MessageRowProps) {
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
            <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
-                        <IcAttivita className="w-4 h-4 text-amber-500" />
+                        <IcAttivita className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         Comportamento
                       </strong>
                       <div>
@@ -876,14 +878,14 @@ export default function MessageRow(props: MessageRowProps) {
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
 
            <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
-                        <IcDispositivo className="w-4 h-4 text-emerald-500" />
+                        <IcDispositivo className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                         Software / Hash
                       </strong>
                       <div className="break-words whitespace-pre-wrap">
                         <span className="text-gray-600 dark:text-gray-400 ">
                           PR:
                         </span>{" "}
-                        {adv.software?.platform}
+                        {nd(adv.software?.platform)}
                         {adv.software?.historyLength
                           ? `(Hist: ${adv.software.historyLength})`
                           : ""}
@@ -943,11 +945,7 @@ export default function MessageRow(props: MessageRowProps) {
                           CANVAS_ID:
                         </span>
                         <span className="font-bold text-gray-800 dark:text-gray-200 ">
-                          {adv.software?.canvasSample?.slice(
-                            0,
-                            10,
-                          )}
-                          ...
+                          {impronta(adv.software?.canvasSample)}
                         </span>
                       </div>
                       <div>
@@ -955,11 +953,7 @@ export default function MessageRow(props: MessageRowProps) {
                           AUDIO_ID:
                         </span>
                         <span className="font-bold text-gray-800 dark:text-gray-200 ">
-                          {adv.software?.audioSample?.slice(
-                            0,
-                            10,
-                          ) || "N/A"}
-                          ...
+                          {impronta(adv.software?.audioSample)}
                         </span>
                       </div>
                       <div>
@@ -986,11 +980,7 @@ export default function MessageRow(props: MessageRowProps) {
                           RECTS_ID:
                         </span>
                         <span className="font-bold text-gray-800 dark:text-gray-200 ">
-                          {adv.software?.layoutRectsSample?.slice(
-                            0,
-                            10,
-                          ) || "N/A"}
-                          ...
+                          {impronta(adv.software?.layoutRectsSample)}
                         </span>
                       </div>
                       <div
@@ -1002,8 +992,9 @@ export default function MessageRow(props: MessageRowProps) {
                         <span className="text-gray-600 dark:text-gray-400 ">
                           FONTS:
                         </span>{" "}
-                        {adv.software?.fontsDetected?.length}
-                        Identificati
+                        {adv.software?.fontsDetected?.length
+                          ? `${adv.software.fontsDetected.length} Identificati`
+                          : "N/A"}
                       </div>
                       <div
                         className="break-words whitespace-pre-wrap"
@@ -1013,10 +1004,8 @@ export default function MessageRow(props: MessageRowProps) {
                           PLUGS:
                         </span>{" "}
                         {adv.software?.plugins
-                          ?.split(",")
-                          .slice(0, 3)
-                          .join(", ")}
-                        ...
+                          ? `${adv.software.plugins.split(",").slice(0, 3).join(", ")}…`
+                          : "N/A"}
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
@@ -1059,8 +1048,9 @@ export default function MessageRow(props: MessageRowProps) {
           mouse non c'e', un dito prenderebbe Elimina senza vederlo. Archivia e' l'ultimo perche' e' il gesto che si
           ripete, e il bordo e' il bersaglio piu' facile; Elimina, che e'
           irreversibile, sta all'altro capo e dietro un divisore. Da chiusa la
-          riga ha un comando neutro: l'arancio e' per quella che si sta
-          guardando, non per venti pulsanti insieme. */}
+          riga ha solo la parola: venti cornici uguali in colonna si vedevano
+          prima dei messaggi. La cornice arriva col mouse, l'arancio con la
+          riga aperta. */}
       {!isSelectMode && (
         <div className="hidden lg:flex shrink-0 items-start gap-2 ml-auto">
           <button
@@ -1117,7 +1107,7 @@ export default function MessageRow(props: MessageRowProps) {
             className={`w-[112px] h-9 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-2 border ${
               aperta
                 ? "bg-indigo-600 hover:bg-indigo-700 border-transparent text-su-accento"
-                : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 hover:border-gray-300"
+                : "border-transparent text-gray-700 dark:text-gray-300 group-hover:bg-white dark:group-hover:bg-gray-800 group-hover:border-gray-300 dark:group-hover:border-gray-600 focus-visible:bg-white"
             }`}
           >
             <IcArchivia className="w-4 h-4" />

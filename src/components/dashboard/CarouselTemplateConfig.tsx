@@ -12,12 +12,15 @@ import {
   collection, 
   getDocs, 
   updateDoc,
-  writeBatch 
+  writeBatch,
+  deleteField
 } from "firebase/firestore";
 import { db } from "../../firebase";
 import { uploadMedia } from "../../utils/media";
 import { downloadDataUrl } from "../../utils/download";
 import { LOCATIONS } from "../../data/locations";
+import { ricomponi } from "../../utils/ordineCarosello";
+import SlideCarosello from "./pezzi/SlideCarosello";
 
 export interface BoxConfig {
   top: number;
@@ -360,6 +363,63 @@ export default function CarouselTemplateConfig({
     }
   };
 
+  /*
+   * Riordina i messaggi. Gli sfondi restano dove sono: hanno stampato il
+   * numero della loro posizione.
+   *
+   * Un batch solo, e solo su chi cambia. `Annulla` riporta a prima della
+   * serie: spostando un messaggio di cinque posti con la freccia si fanno
+   * cinque passi, ma il ripensamento e' uno.
+   */
+  const serie = useRef<{ prima: any[]; scade: number } | null>(null);
+  const riordina = async (visibili: string[], mosso: string, posizione: number) => {
+    const tutti = validatedMessages || [];
+    const ordine = ricomponi(tutti.map((m) => m.id), visibili);
+    const perId = new Map(tutti.map((m) => [m.id, m]));
+    const batch = writeBatch(db);
+    ordine.forEach((id, i) => {
+      const m = perId.get(id);
+      if (m.carouselOrder !== i || !!m.isFirstSlideOfCarousel !== (i === 0))
+        batch.update(doc(db, "messages", id), { carouselOrder: i, isFirstSlideOfCarousel: i === 0 });
+    });
+    if (!serie.current || Date.now() > serie.current.scade)
+      serie.current = { prima: tutti.map((m) => ({ ...m })), scade: 0 };
+    serie.current.scade = Date.now() + 8000;
+    const { prima } = serie.current;
+    // L'anteprima segue il messaggio nella sua posizione nuova.
+    setSelectedSlideIndex(Math.min(posizione, 19));
+    try {
+      await batch.commit();
+      avvisa(
+        posizione === 0 ? "È la nuova cover" : `Spostato in posizione ${posizione + 1}`,
+        "ok",
+        {
+          label: "Annulla",
+          run: () => {
+            serie.current = null;
+            const indietro = writeBatch(db);
+            for (const m of prima)
+              indietro.update(doc(db, "messages", m.id), {
+                carouselOrder: m.carouselOrder ?? deleteField(),
+                isFirstSlideOfCarousel: !!m.isFirstSlideOfCarousel,
+              });
+            indietro.commit().catch((e) => {
+              console.warn("Undo reorder failed", e);
+              avvisa("Non sono riuscito ad annullare", "error");
+            });
+          },
+        },
+        "ordine-carosello",
+      );
+      return true;
+    } catch (e) {
+      console.warn("Reorder failed", e);
+      serie.current = null;
+      avvisa("Non sono riuscito a salvare l'ordine", "error");
+      return false;
+    }
+  };
+
   // Upload background slide image
   const handleImageUpload = (index: number) => (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -546,7 +606,10 @@ export default function CarouselTemplateConfig({
   // Dummy preview text that corresponds to the active tab or defaults
   const previewTextForField = (field: keyof CarouselConfig) => {
     if (localValidatedMessages.length > 0) {
-      const firstMsg = localValidatedMessages[0];
+      // Il messaggio della slide scelta, non sempre il primo: l'anteprima
+      // della terza slide mostrava il testo della prima.
+      const firstMsg =
+        (variant === "next" && localValidatedMessages[selectedSlideIndex]) || localValidatedMessages[0];
       if (field === "cerco") return firstMsg.lookingFor || "Cerco esempio...";
       if (field === "quando") return firstMsg.when || "Oggi pomeriggio alle 16";
       if (field === "dove") return firstMsg.where || "In biblioteca centrale";
@@ -778,7 +841,7 @@ export default function CarouselTemplateConfig({
         <div className="flex flex-col xl:flex-row items-start gap-8 next:gap-6">
           
           {/* LEFT: STICKY LIVE EDITOR & CONTROLS */}
-          <div className="w-full xl:w-[480px] shrink-0 xl:sticky xl:top-[6rem] flex flex-col gap-6">
+          <div className="w-full xl:w-[480px] shrink-0 xl:sticky xl:top-[6rem] flex flex-col gap-6 next:max-xl:order-2">
             
             {/* Editor Canvas */}
             <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden flex flex-col shadow-sm">
@@ -802,7 +865,7 @@ export default function CarouselTemplateConfig({
               </div>
 
               {/* Scaleable Phone frame preview */}
-              <div className="p-8 flex items-center justify-center bg-gray-100/50 next:bg-gray-100 next:dark:bg-gray-900 dark:bg-[#09090b] min-h-[500px] next:max-md:min-h-0 next:max-md:p-6">
+              <div className="p-8 flex items-center justify-center bg-gray-100/50 next:bg-gray-100 next:dark:bg-gray-900 dark:bg-[#09090b] min-h-[500px] next:min-h-0 next:p-6">
                 <div className="w-full max-w-[280px] mx-auto flex items-center justify-center relative">
                    {/* Device Frame decoration */}
                    <div className="next:hidden absolute -inset-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200/80 dark:border-gray-800 z-0"></div>
@@ -1084,6 +1147,67 @@ export default function CarouselTemplateConfig({
               </div>
             </div>
 
+            {variant === "next" && (
+              <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-4 sm:p-6">
+                <div className="flex items-start justify-between gap-3 mb-4">
+                  <div>
+                    <h2 className="text-[19px] font-bold text-gray-900 dark:text-gray-100">Messaggi Assegnati</h2>
+                    <p className="text-[13px] text-gray-600 dark:text-gray-400 mt-1">
+                      Sposta i messaggi nell'ordine che vuoi: gli sfondi restano al loro posto.
+                    </p>
+                  </div>
+                  <span className="shrink-0 px-3 leading-7 rounded-lg bg-gray-100 dark:bg-gray-700 text-[12px] font-semibold tabular-nums whitespace-nowrap text-gray-700 dark:text-gray-300">
+                    {carouselBgs.filter(Boolean).length}/{Math.min(20, Math.max(1, localValidatedMessages.length))} Inseriti
+                  </span>
+                </div>
+                {localValidatedMessages.length === 0 && (
+                  <div className="mb-6 py-8 flex flex-col items-center text-center">
+                    <Disegno scena="messaggi" />
+                    <p className="mt-4 text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                      Nessun post convalidato{targetZone ? ` per ${targetZone}` : ""}
+                    </p>
+                    <p className="mt-1 max-w-sm text-[13px] text-gray-600 dark:text-gray-400">
+                      Per popolare il carosello, vai nella scheda "Messaggi" e clicca su "Aggiungi al carosello".
+                    </p>
+                  </div>
+                )}
+                <SlideCarosello
+                  messaggi={localValidatedMessages}
+                  sfondi={carouselBgs}
+                  posizioni={
+                    mostraTutteLeCaselle
+                      ? 20
+                      : Math.max(
+                          carouselBgs.reduce((n, b, i) => (b ? i + 1 : n), 0),
+                          Math.min(20, localValidatedMessages.length) || 1,
+                        )
+                  }
+                  selezionata={selectedSlideIndex}
+                  onSeleziona={setSelectedSlideIndex}
+                  onCarica={handleImageUpload}
+                  onTogliSfondo={handleRemoveImage}
+                  onRiordina={riordina}
+                  onRimuovi={onUnvalidateMessage}
+                />
+                {localValidatedMessages.length > 20 && (
+                  <p className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-[13px] text-gray-600 dark:text-gray-400">
+                    I primi 20 messaggi verranno esportati. Attualmente ne hai convalidati{" "}
+                    <b className="text-gray-900 dark:text-gray-100">{localValidatedMessages.length}</b>.
+                  </p>
+                )}
+                {!mostraTutteLeCaselle && localValidatedMessages.length < 20 && (
+                  <button
+                    onClick={() => setMostraTutteLeCaselle(true)}
+                    className="mt-2 min-h-11 md:min-h-9 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
+                  >
+                    Mostra tutte le 20 caselle
+                  </button>
+                )}
+              </div>
+            )}
+
+            {variant === "classic" && (
+            <>
             {/* BACKGROUNDS GRID */}
             <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm next:p-4 next:sm:p-6">
               <div className="flex items-center justify-between mb-8 next:mb-6 next:gap-3">
@@ -1286,6 +1410,8 @@ export default function CarouselTemplateConfig({
                 </div>
               )}
             </div>
+            </>
+            )}
 
           </div>
 

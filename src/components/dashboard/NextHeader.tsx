@@ -10,10 +10,13 @@
  * Qui e' una riga sola: tre sezioni di lavoro e un menu per il resto.
  */
 import { useEffect, useRef, useState } from "react";
+import { AnimatePresence, motion } from "motion/react";
+import { ENTRA, ESCE } from "./pezzi/Finestra";
 import {
   IcAltro,
   IcConfigurazione,
   IcMessaggi,
+  IcModello,
   IcProfilo,
   IcStatistiche,
 } from "../ui/AcIcons";
@@ -46,18 +49,27 @@ export interface NextHeaderProps {
   logo?: React.ReactNode;
 }
 
+/**
+ * Prima fila: i posti dove si lavora. Lo Studio era in fondo al menu
+ * Configurazione, fra cose che si toccano due volte l'anno, e chi lo cercava
+ * non lo trovava: fare un post e' un lavoro, non un'impostazione.
+ */
 const SEZIONI = [
   { tab: "messages" as const, label: "Messaggi", Icon: IcMessaggi },
   { tab: "profiles" as const, label: "Profili", Icon: IcProfilo },
   { tab: "analytics" as const, label: "Statistiche", Icon: IcStatistiche },
+  { tab: "studio" as const, label: "Studio", Icon: IcModello },
 ];
 
-export const SCHEDE_CONFIG: { tab: NextTab; label: string }[] = [
-  { tab: "story_template", label: "Template storia" },
-  { tab: "carousel", label: "Carosello Instagram" },
-  { tab: "settings", label: "Impostazioni" },
+/** I tre strumenti dello Studio, nell'ordine in cui si usano di piu'. */
+export const SCHEDE_STUDIO: { tab: NextTab; label: string }[] = [
   { tab: "studio", label: "Studio — post e storie" },
+  { tab: "carousel", label: "Carosello Instagram" },
+  { tab: "story_template", label: "Template storia" },
 ];
+
+/** Vero se la scheda sta dentro la voce «Studio». */
+export const nelloStudio = (t: NextTab) => SCHEDE_STUDIO.some((s) => s.tab === t);
 
 export default function NextHeader({
   activeTab,
@@ -72,7 +84,7 @@ export default function NextHeader({
   onLogout,
   logo,
 }: NextHeaderProps) {
-  const [menu, setMenu] = useState<null | "config" | "account">(null);
+  const [menu, setMenu] = useState<null | "account">(null);
   const testata = useRef<HTMLElement>(null);
   // Da tastiera un menu si apre, si percorre con le frecce e si lascia con
   // Esc, tornando al pulsante che l'ha aperto.
@@ -104,12 +116,6 @@ export default function NextHeader({
     window.addEventListener("keydown", tasto, true);
     return () => window.removeEventListener("keydown", tasto, true);
   }, [menu]);
-  const inConfig =
-    activeTab === "story_template" ||
-    activeTab === "carousel" ||
-    activeTab === "settings" ||
-    activeTab === "studio";
-
   return (
     <header ref={testata} className="sticky top-0 z-40 -mx-4 md:-mx-8 px-4 md:px-8 mb-6 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-700">
       <div className="h-14 flex items-center gap-3 sm:gap-6">
@@ -128,13 +134,15 @@ export default function NextHeader({
         */}
         <nav className="hidden md:flex items-center gap-1">
           {SEZIONI.filter((s) => isSuperAdmin || s.tab === "messages").map(
-            ({ tab, label, Icon }) => (
+            ({ tab, label, Icon }) => {
+              const qui = activeTab === tab || (tab === "studio" && nelloStudio(activeTab));
+              return (
               <button
                 key={tab}
                 onClick={() => onTab(tab)}
-                aria-current={activeTab === tab ? "page" : undefined}
+                aria-current={qui ? "page" : undefined}
                 className={`h-9 px-3 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
-                  activeTab === tab
+                  qui
                     ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
                 }`}
@@ -144,7 +152,7 @@ export default function NextHeader({
                 {tab === "messages" && unreadCount > 0 && (
                   <span
                     className={`tabular-nums text-nota font-semibold min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full ${
-                      activeTab === tab
+                      qui
                         ? "bg-indigo-600 text-su-accento"
                         : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
                     }`}
@@ -153,7 +161,8 @@ export default function NextHeader({
                   </span>
                 )}
               </button>
-            ),
+              );
+            },
           )}
         </nav>
 
@@ -170,54 +179,22 @@ export default function NextHeader({
         )}
 
         <div className="ml-auto flex items-center gap-2">
-          {/* Sul telefono questo menu non c'e': la configurazione si
-              raggiunge dalla barra in fondo e dalla riga di schede sopra
-              il pannello. Averli tutti e due voleva dire due navigazioni
-              per la stessa cosa, aperte insieme, con la tendina che
-              copriva il titolo della pagina. */}
+          {/* Configurazione porta dritta alle Impostazioni: lo Studio e' in
+              prima fila, e una tendina con una voce sola e' un clic in piu'.
+              Sul telefono sta nella barra in fondo. */}
           {isSuperAdmin && (
-            <div className="relative hidden md:block">
-              <button
-                onClick={() => setMenu(menu === "config" ? null : "config")}
-                aria-expanded={menu === "config"}
-                aria-haspopup="menu"
-                className={`h-9 px-3 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
-                  inConfig
-                    ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
-                }`}
-              >
-                <IcConfigurazione className="w-4 h-4" />
-                <span className="hidden md:inline">Configurazione</span>
-              </button>
-              {menu === "config" && (
-                <>
-                  <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
-                  <div
-                    role="menu"
-                    className="ac-entra absolute right-0 mt-2 w-56 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
-                  >
-                    {SCHEDE_CONFIG.map(({ tab, label }) => (
-                      <button
-                        key={tab}
-                        role="menuitem"
-                        onClick={() => {
-                          onTab(tab);
-                          setMenu(null);
-                        }}
-                        className={`w-full text-left px-3 py-2 rounded-lg text-[13px] font-semibold transition-colors ${
-                          activeTab === tab
-                            ? "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
-                            : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
-                        }`}
-                      >
-                        {label}
-                      </button>
-                    ))}
-                  </div>
-                </>
-              )}
-            </div>
+            <button
+              onClick={() => onTab("settings")}
+              aria-current={activeTab === "settings" ? "page" : undefined}
+              className={`hidden md:flex h-9 px-3 text-[13px] font-semibold rounded-lg items-center gap-2 transition-colors ${
+                activeTab === "settings"
+                  ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
+                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
+              }`}
+            >
+              <IcConfigurazione className="w-4 h-4" />
+              Configurazione
+            </button>
           )}
 
           <div className="relative">
@@ -231,11 +208,17 @@ export default function NextHeader({
               {(email || "?").slice(0, 2).toUpperCase()}
             </button>
             {menu === "account" && (
-              <>
                 <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
-                <div
+            )}
+            <AnimatePresence>
+            {menu === "account" && (
+                <motion.div
                   role="menu"
-                  className="ac-entra absolute right-0 mt-2 w-64 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
+                  // Nasce dal suo pulsante e ci rientra.
+                  initial={{ opacity: 0, scale: 0.96 }}
+                  animate={{ opacity: 1, scale: 1, transition: ENTRA }}
+                  exit={{ opacity: 0, scale: 0.96, pointerEvents: "none", transition: ESCE }}
+                  className="origin-top-right absolute right-0 mt-2 w-64 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
                 >
                   <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700 mb-2">
                     <div className="text-[12px] text-gray-600 dark:text-gray-400 truncate">
@@ -278,9 +261,9 @@ export default function NextHeader({
                       Esci
                     </button>
                   </div>
-                </div>
-              </>
+                </motion.div>
             )}
+            </AnimatePresence>
           </div>
         </div>
       </div>

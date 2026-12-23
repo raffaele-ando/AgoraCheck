@@ -184,12 +184,15 @@ export default function Maschera({
   valori,
   onCambia,
   stretti = [],
+  senzaTitoli = false,
 }: {
   campi: Campo[];
   valori: Valori;
   onCambia: (id: string, v: string | number | boolean) => void;
   /** I campi che non entrano nel loro riquadro. */
   stretti?: string[];
+  /** Senza i nomi dei gruppi: per i due o tre campi che stanno gia' in un blocco titolato. */
+  senzaTitoli?: boolean;
 }) {
   const gruppi: { nome: string; campi: Campo[] }[] = [];
   for (const c of campi) {
@@ -203,10 +206,19 @@ export default function Maschera({
     <div className="space-y-6">
       {gruppi.map((g, i) => (
         <div key={g.nome} className={i > 0 ? "pt-6 border-t border-gray-100 dark:border-gray-700" : undefined}>
-          <h3 className="text-[15px] font-bold text-gray-900 dark:text-gray-100 mb-4">{g.nome}</h3>
-          <div className="space-y-4">
+          {!senzaTitoli && (
+            <h3 className="text-[15px] font-bold text-gray-900 dark:text-gray-100 mb-4">{g.nome}</h3>
+          )}
+          {/* Una data o un luogo non chiedono una riga intera: la larghezza
+              del campo dice quanto ci si aspetta di scrivere. */}
+          <div className="grid gap-4 md:grid-cols-2">
             {g.campi.map((c) => (
-              <div key={c.id}>
+              <div
+                key={c.id}
+                className={
+                  c.tipo === "paragrafo" || c.tipo === "immagine" || c.tipo === "interruttore" ? "md:col-span-2" : undefined
+                }
+              >
                 <CampoSingolo campo={c} valori={valori} onCambia={onCambia} />
                 {/* Detto qui e non a cose fatte: il testo esce comunque,
                     ma al corpo minimo, e chi scrive lo sa mentre scrive. */}

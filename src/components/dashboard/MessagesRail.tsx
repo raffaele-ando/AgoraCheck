@@ -54,7 +54,7 @@ export default function MessagesRail({
       </div>
 
       <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
-        <button onClick={onOpenCarousel} className="w-full text-left group">
+        <button onClick={onOpenCarousel} className="relative after:absolute after:-inset-2 w-full text-left group">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 flex items-center gap-2">
               <IcCarosello className="w-4 h-4" />
@@ -112,8 +112,8 @@ export default function MessagesRail({
           </button>
         </div>
       )}
-      <details className="border-t border-gray-200 dark:border-gray-700 pt-4 group">
-        <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center justify-between">
+      <details className="border-t border-gray-200 dark:border-gray-700 pt-2 group">
+        <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 min-h-11 md:min-h-8 flex items-center justify-between">
           Da tastiera
           <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
         </summary>
@@ -143,8 +143,8 @@ export default function MessagesRail({
         </dl>
       </details>
       {children && (
-        <details className="border-t border-gray-200 dark:border-gray-700 pt-4 group">
-          <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center justify-between">
+        <details className="border-t border-gray-200 dark:border-gray-700 pt-2 group">
+          <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 min-h-11 md:min-h-8 flex items-center justify-between">
             Widget Link di Instagram
             <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
           </summary>

@@ -1,5 +1,5 @@
 import { useStrumenti } from "./pezzi/strumenti";
-import { useFinestra } from "./pezzi/Finestra";
+import { ENTRA, ESCE, useFinestra, VELO } from "./pezzi/Finestra";
 import React, { useState, useRef, useEffect } from "react";
 import { IcChiudi, IcImmagine, IcScarica } from "../ui/AcIcons";
 import { toPng } from "html-to-image";
@@ -126,7 +126,8 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
   const finestra = useFinestra<HTMLDivElement>({ esc: () => !isExporting && onClose() });
 
   return (
-    <div
+    <motion.div
+      {...VELO}
       className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[2000] flex items-center justify-center p-4"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isExporting) onClose();
@@ -137,9 +138,9 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
         role="dialog"
         aria-modal="true"
         aria-label="Esporta storia"
-        initial={{ opacity: 0, scale: 0.95 }}
-        animate={{ opacity: 1, scale: 1 }}
-        exit={{ opacity: 0, scale: 0.95 }}
+        initial={{ opacity: 0, scale: 0.96 }}
+        animate={{ opacity: 1, scale: 1, transition: ENTRA }}
+        exit={{ opacity: 0, scale: 0.96, transition: ESCE }}
         className="outline-none bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700 shrink-0">
@@ -294,6 +295,6 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
           </button>
         </div>
       </motion.div>
-    </div>
+    </motion.div>
   );
 }

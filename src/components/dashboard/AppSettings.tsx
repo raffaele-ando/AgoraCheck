@@ -23,6 +23,17 @@ import {
 } from "../../data/settings";
 
 /** Indicatore riutilizzabile di stato di salvataggio. */
+/** Neutro finche' non c'e' niente da salvare: cinque pulsanti arancioni insieme
+ *  non dicevano quale aspettava davvero. Nella Classica restano com'erano. */
+const tintaSalva = (salvato: boolean, daSalvare: boolean) =>
+  salvato
+    ? "bg-emerald-700 hover:bg-emerald-800 text-white"
+    : daSalvare
+      ? "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento"
+      : `bg-indigo-700 hover:bg-indigo-800 text-su-accento ${NEUTRO}`;
+const NEUTRO =
+  "next:bg-white next:dark:bg-gray-800 next:hover:bg-gray-50 next:dark:hover:bg-gray-700 next:border next:border-gray-300 next:dark:border-gray-600 next:text-gray-700 next:dark:text-gray-300 next:shadow-none";
+
 /** Il tasto che salva sta in fondo, l'errore in cima: lo si porta in vista
  *  una volta sola, quando compare. */
 const mostraErrore = (el: HTMLDivElement | null) => el?.scrollIntoView({ block: "nearest" });
@@ -50,6 +61,7 @@ function WhatsappSettings() {
   const [isSaved, setIsSaved] = useState(false);
   const [saveError, setSaveError] = useState("");
   const [newZone, setNewZone] = useState("");
+  const [tutte, setTutte] = useState(false);
 
   useEffect(() => {
     loadWhatsappLinksFromDB().then((data) => {
@@ -122,7 +134,7 @@ function WhatsappSettings() {
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${tintaSalva(isSaved, isDirty)}`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Link"}
@@ -152,11 +164,15 @@ function WhatsappSettings() {
         </div>
       </div>
 
-      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar next:pr-0 next:max-md:max-h-none">
-        {allLocations.map((loc) => {
+      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar next:pr-0 next:max-h-none next:overflow-visible">
+        {allLocations.map((loc, i) => {
           const val = links[loc] || "";
+          // Nella nuova si vedono le prime e quelle compilate: ventiquattro
+          // campi quasi tutti vuoti scorrevano dentro un riquadro, con una
+          // riga sempre tagliata a meta'.
+          const inVista = tutte || i < 5 || !!val || !!savedLinks[loc] || customLocations.includes(loc);
           return (
-            <div key={loc} className="flex flex-col sm:flex-row sm:items-center gap-2">
+            <div key={loc} className={`${inVista ? "" : "next:hidden"} flex flex-col sm:flex-row sm:items-center gap-2`}>
               <span className="text-[12px] font-medium text-gray-600 dark:text-gray-300 w-36 shrink-0">
                 {loc}
               </span>
@@ -180,6 +196,15 @@ function WhatsappSettings() {
           );
         })}
         
+        {!tutte && (
+          <button
+            type="button"
+            onClick={() => setTutte(true)}
+            className="hidden next:flex items-center min-h-11 md:min-h-9 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
+          >
+            Mostra tutte le {allLocations.length} zone
+          </button>
+        )}
         <div className="flex items-center gap-2 pt-2 border-t border-gray-200 dark:border-gray-700 mt-2">
             <input 
               type="text" 
@@ -279,7 +304,7 @@ function EventWidgetSettings() {
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${tintaSalva(isSaved, isDirty)}`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Eventi"}
@@ -520,7 +545,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
               <DirtyBadge isDirty={isLinkDirty} isSaved={isSaved} />
               <button
                 onClick={handleSaveLink}
-                className={`flex items-center justify-center flex-1 gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
+                className={`flex items-center justify-center flex-1 gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${tintaSalva(isSaved, isLinkDirty)}`}
               >
                 <IcSalva className="w-4 h-4" />
                 {isSaved ? "Salvato!" : "Salva Testo"}
@@ -570,7 +595,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
               />
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 shadow-md shadow-amber-500/20 next:shadow-none text-su-accento text-[13px] font-bold rounded-xl next:rounded-lg next:font-semibold next:min-h-11 next:md:min-h-9 next:py-0 transition-all w-full sm:w-auto"
+                className={`flex items-center justify-center gap-2 px-4 py-2 shadow-md shadow-amber-500/20 next:shadow-none ${tintaSalva(false, !!newAdmin.trim())} text-[13px] font-bold rounded-xl next:rounded-lg next:font-semibold next:min-h-11 next:md:min-h-9 next:py-0 transition-all w-full sm:w-auto`}
               >
                 <IcAggiungi className="w-4 h-4" /> Aggiungi Admin
               </button>

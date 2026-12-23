@@ -594,6 +594,32 @@ html, body {
   background-color: var(--color-gray-700);
 }
 
+/*
+  A tocco valgono i 44 pixel, a qualunque larghezza.
+
+  Le misure piccole erano legate alla LARGHEZZA dello schermo (`md:h-9`), ma
+  un tablet e' largo come una finestra e si usa col dito: in Messaggi
+  cinquantatre comandi su settantasei erano sotto misura. Qui decide il
+  puntatore.
+*/
+@media (pointer: coarse) {
+  .ac-next :is(select, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {
+    height: 44px;
+    min-height: 44px;
+  }
+  .ac-next input[type="range"] { height: 44px; }
+  .ac-next input[type="color"] { width: 44px; height: 44px; }
+  .ac-next :is([class*="md:h-9"], [class*="sm:h-9"], [class*="sm:h-8"], [class*="md:h-7"], .h-9):not(a[class*="inline-flex"], select, input) {
+    height: 44px;
+  }
+  .ac-next :is([class*="md:min-h-"], [class*="next:sm:min-h-9"]):is(button, a, summary, label):not([class*="after:-inset"]) {
+    min-height: 44px;
+  }
+  .ac-next :is([class*="md:w-9"], [class*="sm:w-9"], [class*="md:w-7"], .w-9):is(button, input) {
+    width: 44px;
+  }
+}
+
 /* La crocetta che svuota la ricerca: quella del browser e' azzurra. */
 .ac-next input[type="search"]::-webkit-search-cancel-button {
   -webkit-appearance: none;
@@ -630,6 +656,12 @@ html, body {
   outline: 2px solid var(--color-indigo-600);
   outline-offset: 2px;
   border-radius: 8px;
+}
+/* La finestra prende il fuoco all'apertura, ma il contorno va sui comandi: su
+   tutto il pannello era una riga arancio lungo il bordo. */
+.ac-next [role="dialog"]:focus-visible {
+  outline: none;
+  border-radius: revert-layer;
 }
 
 

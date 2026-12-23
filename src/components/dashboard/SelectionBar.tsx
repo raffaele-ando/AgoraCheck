@@ -37,7 +37,7 @@ export default function SelectionBar({
 }: SelectionBarProps) {
   return (
     <div className="fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]">
-      <div className="max-w-[1664px] mx-auto px-4 md:px-8 py-2 sm:py-3 flex items-center gap-x-3 max-[359px]:gap-x-2 sm:gap-x-4 gap-y-0 flex-wrap">
+      <div className="max-w-[1664px] mx-auto px-4 md:px-8 py-2 sm:py-3 flex items-center gap-x-3 max-[359px]:gap-x-2 sm:gap-x-4 gap-y-0 sm:gap-y-2 flex-wrap">
         <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
           {count}
         </span>
@@ -45,17 +45,13 @@ export default function SelectionBar({
           selezionati
         </span>
 
-        <span className="hidden sm:inline text-[12px] text-gray-600 dark:text-gray-400 border-l border-gray-200 dark:border-gray-600 pl-3">
-          di {totalFiltered} filtrati
-          {filterSummary ? (
-            <>
-              {" · "}
-              <span className="font-semibold text-gray-600 dark:text-gray-300">
-                {filterSummary}
-              </span>
-            </>
-          ) : null}
-        </span>
+        {/* Solo se c'e' davvero un filtro: «di 64 filtrati» lo diceva sempre. */}
+        {filterSummary && (
+          <span className="hidden sm:inline text-[12px] text-gray-600 dark:text-gray-400 border-l border-gray-200 dark:border-gray-600 pl-3">
+            di {totalFiltered} filtrati ·{" "}
+            <span className="font-semibold text-gray-600 dark:text-gray-300">{filterSummary}</span>
+          </span>
+        )}
 
         <button onClick={onSelectPage} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
           Pagina
