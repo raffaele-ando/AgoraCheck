@@ -1,3 +1,4 @@
+import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useEffect } from "react";
 import Sezione from "./Sezione";
 import { IcCarica, IcElimina, IcImmagine, IcRicarica } from "../ui/AcIcons";
@@ -183,7 +184,7 @@ export function LogoSettings() {
       id="loghi"
       titolo={
         <h3 className="text-[19px] font-bold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-          <IcImmagine className="w-5 h-5 text-indigo-500 shrink-0" />
+          <IcImmagine className="w-5 h-5 text-indigo-500 shrink-0 next:text-indigo-600" />
           Gestione Loghi
         </h3>
       }
@@ -218,12 +219,12 @@ export function LogoSettings() {
             <h4 className="font-bold text-[13px] text-gray-800 dark:text-gray-200">Grandezze Loghi/Scritte (Bacheca)</h4>
             <div className="flex items-center gap-2 shrink-0">
               {scalesDirty && !savingScales && (
-                <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 whitespace-nowrap">
+                <span className="text-nota font-semibold text-amber-600 dark:text-amber-400 flex items-center gap-1 whitespace-nowrap">
                   <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
                   Non salvate
                 </span>
               )}
-              <button onClick={saveScales} disabled={savingScales} className="px-4 min-h-[44px] sm:min-h-0 sm:py-1 bg-indigo-700 hover:bg-indigo-800 disabled:opacity-60 text-white text-[12px] font-semibold rounded-lg transition-colors">
+              <button onClick={saveScales} disabled={savingScales} className="px-4 min-h-[44px] sm:min-h-0 sm:py-1 next:sm:min-h-9 next:text-[13px] bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 disabled:opacity-60 text-su-accento text-[12px] font-semibold rounded-lg transition-colors">
                  {savingScales ? "Salvataggio..." : "Salva Grandezze"}
               </button>
             </div>
@@ -240,46 +241,46 @@ export function LogoSettings() {
              backgroundPosition: "0 0, 0 10px, 10px -10px, -10px 0px"
            }}
         >
-           <div className="absolute top-2 left-2 text-[11px] font-semibold text-gray-500 uppercase tracking-wider bg-white/80 dark:bg-black/50 px-2 py-1 rounded backdrop-blur-sm">Anteprima</div>
+           <div className="absolute top-2 left-2 text-nota font-semibold text-gray-500 uppercase tracking-wider next:normal-case next:tracking-normal next:dark:text-gray-400 bg-white/80 dark:bg-black/50 px-2 py-1 rounded backdrop-blur-sm">Anteprima</div>
            <Logo forceTextFallback={true} fallbackText="ANTEPRIMA" className="w-56 h-20 drop-shadow-sm" />
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
            <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Scritta Automatica Zona</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Scritta Automatica Zona</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.zoneScale} onChange={(e) => {
                   const newScales = {...scales, zoneScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-[11px] text-right font-mono text-gray-400 mt-1">{Math.round(scales.zoneScale * 100)}%</div>
+              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.zoneScale * 100)}%</div>
            </div>
            <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Scritta/Logo Agorà (Sotto)</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Scritta/Logo Agorà (Sotto)</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.agoraScale} onChange={(e) => {
                   const newScales = {...scales, agoraScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-[11px] text-right font-mono text-gray-400 mt-1">{Math.round(scales.agoraScale * 100)}%</div>
+              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.agoraScale * 100)}%</div>
            </div>
            <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Distanza Verticale</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Distanza Verticale</label>
               <input type="range" min="-20" max="40" step="1" value={scales.spacing} onChange={(e) => {
                   const newScales = {...scales, spacing: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-[11px] text-right font-mono text-gray-400 mt-1">{scales.spacing}px</div>
+              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{scales.spacing}px</div>
            </div>
            <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Immagine Logo Personalizzato</label>
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Immagine Logo Personalizzato</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.customLogoScale} onChange={(e) => {
                   const newScales = {...scales, customLogoScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-[11px] text-right font-mono text-gray-400 mt-1">{Math.round(scales.customLogoScale * 100)}%</div>
+              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.customLogoScale * 100)}%</div>
            </div>
         </div>
       </div>
@@ -299,7 +300,7 @@ export function LogoSettings() {
           </select>
         </div>
         <div className="sm:w-auto self-end w-full">
-           <label className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 ${saving ? 'bg-gray-400' : 'bg-indigo-600 hover:bg-indigo-700'} text-white shadow-md shadow-indigo-600/20 text-[13px] font-bold rounded-lg transition-all cursor-pointer`}>
+           <label className={`w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 next:min-h-11 next:sm:min-h-9 next:py-0 next:shadow-none next:font-semibold ${saving ? 'bg-gray-400' : 'bg-indigo-600 hover:bg-indigo-700'} text-su-accento shadow-md shadow-indigo-600/20 text-[13px] font-bold rounded-lg transition-all cursor-pointer`}>
               <IcCarica className="w-4 h-4" />
               {saving ? "Caricamento..." : "Carica Logo"}
               <input type="file" accept="image/png, image/jpeg, image/svg+xml, image/webp" className="hidden" onChange={handleUpload} disabled={saving || !selectedSlot} />
@@ -313,7 +314,8 @@ export function LogoSettings() {
           Caricamento loghi...
         </div>
       ) : logos.length === 0 ? (
-        <div className="text-[13px] font-medium text-gray-400 dark:text-gray-500 italic py-4 text-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl">
+        <div className="text-[13px] font-medium text-gray-400 dark:text-gray-500 italic py-4 text-center border-2 border-dashed border-gray-200 dark:border-gray-700 rounded-xl next:border next:border-gray-300 next:dark:border-gray-600 next:not-italic next:py-6">
+          <Disegno scena="loghi" className="hidden next:block w-[90px] h-[66px] mx-auto mb-3" />
           Nessun logo caricato. Aggiungine uno usando il modulo qui sopra.
         </div>
       ) : (

@@ -37,7 +37,7 @@ export default function SelectionBar({
 }: SelectionBarProps) {
   return (
     <div className="fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]">
-      <div className="max-w-7xl mx-auto px-4 md:px-8 py-3 flex items-center gap-3 flex-wrap">
+      <div className="max-w-[1664px] mx-auto px-4 md:px-8 py-3 flex items-center gap-3 flex-wrap">
         <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
           {count}
         </span>
@@ -57,16 +57,16 @@ export default function SelectionBar({
           ) : null}
         </span>
 
-        <button onClick={onSelectPage} className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
+        <button onClick={onSelectPage} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
           Pagina
         </button>
-        <button onClick={onSelectAll} className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
+        <button onClick={onSelectAll} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
           Tutti e {totalFiltered}
         </button>
-        <button onClick={onClear} className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
+        <button onClick={onClear} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
           Nessuno
         </button>
-        <button onClick={onCancel} className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
+        <button onClick={onCancel} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
           Annulla
         </button>
 
@@ -74,7 +74,7 @@ export default function SelectionBar({
           <button
             onClick={onArchive}
             disabled={count === 0}
-            className="px-4 py-2 rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-[13px] font-bold disabled:opacity-40"
+            className="h-11 md:h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold disabled:opacity-40"
           >
             {isArchivedView ? "Ripristina" : "Archivia"} {count || ""}
           </button>
@@ -82,16 +82,16 @@ export default function SelectionBar({
             <button
               onClick={onGroup}
               disabled={count < 2}
-              className="px-4 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-[13px] font-semibold text-gray-700 dark:text-gray-300 disabled:opacity-40"
+              className="h-11 md:h-9 px-4 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-[13px] font-semibold text-gray-700 dark:text-gray-300 disabled:opacity-40"
             >
               Raggruppa…
             </button>
           )}
-          <div className="w-px h-7 bg-gray-200 dark:bg-gray-600 mx-1" />
+          <div className="hidden sm:block w-px h-6 bg-gray-200 dark:bg-gray-600 mx-1" />
           <button
             onClick={onDelete}
             disabled={count === 0}
-            className="px-4 py-2 rounded-lg border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 text-[13px] font-semibold hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-40"
+            className="h-11 md:h-9 px-4 rounded-lg border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 text-[13px] font-semibold hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-40"
           >
             Elimina {count || ""}…
           </button>

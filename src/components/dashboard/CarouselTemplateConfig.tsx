@@ -1,5 +1,6 @@
+import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
-import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "../ui/AcIcons";
+import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcDove, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcQuando, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "../ui/AcIcons";
 import { motion, AnimatePresence } from "motion/react";
 import { toPng } from "html-to-image";
 import { 
@@ -115,8 +116,8 @@ const CarouselAutoScalingText = ({
         alignItems: config.alignItems || "flex-start",
         justifyContent: config.justifyContent || "flex-start",
         overflow: "visible",
-        border: showBorders ? (isActive ? "1px solid #6366f1" : "1px dashed rgba(99, 102, 241, 0.4)") : "none",
-        backgroundColor: showBorders ? (isActive ? "rgba(99, 102, 241, 0.05)" : "rgba(99, 102, 241, 0.02)") : "transparent",
+        border: showBorders ? (isActive ? "1px solid var(--ac-segno, #6366f1)" : "1px dashed var(--ac-segno-tenue, rgba(99, 102, 241, 0.4))") : "none",
+        backgroundColor: showBorders ? (isActive ? "var(--ac-segno-velo, rgba(99, 102, 241, 0.05))" : "rgba(99, 102, 241, 0.02)") : "transparent",
         boxSizing: "border-box",
         zIndex: isActive ? 20 : 10,
         borderRadius: "4px",
@@ -124,7 +125,7 @@ const CarouselAutoScalingText = ({
       }}
     >
       {showBorders && isActive && label && (
-        <div style={{ position: 'absolute', top: -20, left: -1, fontSize: 10, fontWeight: 'bold', color: '#fff', backgroundColor: '#6366f1', padding: '2px 8px', borderRadius: '4px 4px 4px 0', whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'absolute', top: -20, left: -1, fontSize: 10, fontWeight: 'bold', color: '#fff', backgroundColor: 'var(--ac-segno, #6366f1)', padding: '2px 8px', borderRadius: '4px 4px 4px 0', whiteSpace: 'nowrap' }}>
           {label}
         </div>
       )}
@@ -278,7 +279,10 @@ export default function CarouselTemplateConfig({
       observer.observe(containerRef.current);
     }
     return () => observer.disconnect();
-  }, [slideDimensions, selectedSlideIndex]);
+    // `isLoading` serve: finche' carica, il riquadro non esiste ancora, e
+    // senza rifarlo dopo nessuno lo misurava piu' — la scala restava al
+    // valore iniziale e il foglio non riempiva la cornice.
+  }, [slideDimensions, selectedSlideIndex, isLoading]);
 
   // Copia sincrona: due modifiche nello stesso gestore devono comporsi.
   const configRef = useRef(config);
@@ -577,7 +581,7 @@ export default function CarouselTemplateConfig({
                   style={{ width: `${(exportProgress.currentStep / exportProgress.totalSteps) * 100}%` }}
                 ></div>
               </div>
-              <div className="text-[11px] text-gray-400 dark:text-gray-500">
+              <div className="text-nota text-gray-400 dark:text-gray-500">
                 Non chiudere la finestra e consenti i download multipli se richiesto.
               </div>
             </motion.div>
@@ -659,7 +663,7 @@ export default function CarouselTemplateConfig({
             <select
               value={targetZone}
               onChange={(e) => setTargetZone(e.target.value)}
-              className="h-10 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-[13px] font-semibold text-gray-900 dark:text-gray-100 outline-none focus:border-indigo-600"
+              className="h-9 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-[13px] font-semibold text-gray-900 dark:text-gray-100 outline-none focus:border-indigo-600"
             >
               <option value="">Tutte le zone</option>
               {Object.entries(LOCATIONS)
@@ -673,7 +677,7 @@ export default function CarouselTemplateConfig({
             <button
               onClick={handleBatchExport}
               disabled={localValidatedMessages.length === 0}
-              className="h-10 px-4 bg-indigo-700 hover:bg-indigo-800 text-white disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-[13px] rounded-lg transition-colors flex items-center gap-2"
+              className="h-11 md:h-9 px-4 bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento disabled:opacity-40 disabled:cursor-not-allowed font-semibold text-[13px] rounded-lg transition-colors flex items-center gap-2"
             >
               <IcScarica className="w-4 h-4" />
               {localValidatedMessages.length > 20
@@ -685,7 +689,7 @@ export default function CarouselTemplateConfig({
       )}
       {variant === "classic" && (
         <>
-      <div className="relative overflow-hidden bg-white dark:bg-[#09090b] border border-gray-200 dark:border-gray-800 rounded-2xl p-8 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-8 mb-8 group">
+      <div className="relative overflow-hidden bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 sm:p-8 shadow-sm flex flex-col md:flex-row md:items-center justify-between gap-8 mb-8 group">
         <div className="absolute top-0 right-0 w-[40rem] h-[40rem] bg-indigo-500/10 dark:bg-indigo-500/5 rounded-full blur-[100px] -translate-y-1/2 translate-x-1/4 pointer-events-none"></div>
 
         <div className="relative z-10 max-w-2xl">
@@ -701,7 +705,7 @@ export default function CarouselTemplateConfig({
           </p>
           
           <div className="max-w-xs">
-            <label className="block text-[11px] font-semibold uppercase text-gray-400 dark:text-gray-500 tracking-wider mb-2">
+            <label className="block text-nota font-semibold uppercase text-gray-400 dark:text-gray-500 tracking-wider mb-2">
               Seleziona la Zona del Carosello
             </label>
             <div className="relative">
@@ -723,7 +727,7 @@ export default function CarouselTemplateConfig({
         <div className="relative z-10 flex flex-col items-center sm:items-end gap-4 shrink-0">
           <div className="bg-gray-50 dark:bg-gray-900 border border-gray-200 dark:border-gray-800 p-4 rounded-2xl flex items-center justify-between gap-6 shadow-sm min-w-[240px]">
             <div>
-              <div className="text-[11px] font-semibold uppercase text-gray-400 dark:text-gray-500 tracking-wider mb-1">Post Pronti per zona</div>
+              <div className="text-nota font-semibold uppercase text-gray-400 dark:text-gray-500 tracking-wider mb-1">Post Pronti per zona</div>
               {localValidatedMessages.length > 20 ? (
                 <div className="text-[13px] font-bold text-amber-700 dark:text-amber-400">
                   {localValidatedMessages.length - 20} oltre il limite di 20:
@@ -735,7 +739,7 @@ export default function CarouselTemplateConfig({
                 </div>
               )}
             </div>
-            <div className="w-14 h-14 bg-white dark:bg-black rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center font-black text-[26px] text-indigo-600 dark:text-indigo-400 shadow-sm">
+            <div className="w-14 h-14 bg-white dark:bg-black next:dark:bg-gray-900 rounded-xl border border-gray-200 dark:border-gray-800 flex items-center justify-center font-black text-[26px] text-indigo-600 dark:text-indigo-400 shadow-sm">
               {localValidatedMessages.length}
             </div>
           </div>
@@ -763,14 +767,14 @@ export default function CarouselTemplateConfig({
           <span className="text-[13px] font-semibold tracking-wide uppercase">Inizializzazione Workspace...</span>
         </div>
       ) : (
-        <div className="flex flex-col xl:flex-row items-start gap-8">
+        <div className="flex flex-col xl:flex-row items-start gap-8 next:gap-6">
           
           {/* LEFT: STICKY LIVE EDITOR & CONTROLS */}
           <div className="w-full xl:w-[480px] shrink-0 xl:sticky xl:top-[6rem] flex flex-col gap-6">
             
             {/* Editor Canvas */}
-            <div className="bg-white dark:bg-[#09090b] border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden flex flex-col shadow-sm">
-              <div className="px-6 py-6 bg-gray-50 dark:bg-gray-900/50 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
+            <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden flex flex-col shadow-sm">
+              <div className="px-6 py-6 next:py-4 bg-gray-50 dark:bg-gray-900/50 next:bg-transparent next:dark:bg-transparent border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <IcSchermo className="w-4 h-4 text-gray-400" />
                   <span className="text-[12px] font-semibold text-gray-500 dark:text-gray-400">Layout Preview {selectedSlideIndex + 1}</span>
@@ -781,7 +785,7 @@ export default function CarouselTemplateConfig({
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
-                      className="text-[11px] bg-emerald-100 dark:bg-emerald-500/20 font-semibold text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-lg"
+                      className="text-nota bg-emerald-100 dark:bg-emerald-500/20 font-semibold text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-lg"
                     >
                       Salvato
                     </motion.span>
@@ -790,10 +794,10 @@ export default function CarouselTemplateConfig({
               </div>
 
               {/* Scaleable Phone frame preview */}
-              <div className="p-8 flex items-center justify-center bg-gray-100/50 dark:bg-[#09090b] min-h-[500px]">
+              <div className="p-8 flex items-center justify-center bg-gray-100/50 next:bg-gray-100 next:dark:bg-gray-900 dark:bg-[#09090b] min-h-[500px]">
                 <div className="w-full max-w-[280px] mx-auto flex items-center justify-center relative">
                    {/* Device Frame decoration */}
-                   <div className="absolute -inset-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200/80 dark:border-gray-800 z-0"></div>
+                   <div className="next:hidden absolute -inset-4 bg-white dark:bg-gray-900 rounded-2xl shadow-xl border border-gray-200/80 dark:border-gray-800 z-0"></div>
                    
                    <div className="relative w-full bg-white rounded-xl overflow-hidden border border-gray-100 dark:border-gray-800 z-10 dark:bg-black" style={{ aspectRatio: (slideDimensions[selectedSlideIndex]?.width || 1080) / (slideDimensions[selectedSlideIndex]?.height || 1440) }} ref={containerRef}>
                       <div
@@ -850,10 +854,16 @@ export default function CarouselTemplateConfig({
                         </div>
                       </div>
                       {!activeSlideImage && (
-                        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-6 text-center bg-gray-50/50 dark:bg-gray-950/50 backdrop-blur-sm">
+                        <div className="hidden next:flex absolute inset-x-0 top-0 flex-col items-center text-center pt-3 text-[#5c5348]">
+                          <Disegno scena="sfondo" className="w-[72px] h-[53px]" />
+                          <span className="text-[12px] font-semibold mt-1">Sfondo Assente</span>
+                        </div>
+                      )}
+                      {!activeSlideImage && (
+                        <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-6 text-center bg-gray-50/50 dark:bg-gray-950/50 backdrop-blur-sm next:hidden">
                           <IcImmagine className="w-12 h-12 mb-3 opacity-20" />
                           <span className="text-[13px] font-bold text-gray-500 dark:text-gray-400">Sfondo Assente</span>
-                          <span className="text-[11px] mt-1 text-gray-400 font-medium">Seleziona uno sfondo dalla griglia a destra.</span>
+                          <span className="text-nota mt-1 text-gray-400 font-medium">Seleziona uno sfondo dalla griglia a destra.</span>
                         </div>
                       )}
                    </div>
@@ -861,15 +871,15 @@ export default function CarouselTemplateConfig({
               </div>
 
               {/* Editing Controls */}
-              <div className="bg-white dark:bg-gray-900 border-t border-gray-200 dark:border-gray-800 p-6 space-y-6">
+              <div className="bg-white dark:bg-gray-900 next:dark:bg-gray-800 border-t border-gray-200 dark:border-gray-800 p-6 space-y-6 next:p-4 next:sm:p-6">
                 
                 {/* Tabs */}
-                <div className="flex bg-gray-100 dark:bg-gray-800/50 p-2 rounded-xl">
+                <div className="flex bg-gray-100 dark:bg-gray-800/50 next:dark:bg-gray-900 p-2 rounded-xl next:p-0.5 next:rounded-lg">
                   {(["cerco", "quando", "dove"] as (keyof CarouselConfig)[]).map((tab) => (
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
-                      className={`flex-1 text-[12px] font-semibold py-3 rounded-xl transition-all capitalize tracking-wide ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200' }`}
+                      className={`flex-1 text-[12px] font-semibold py-3 rounded-xl transition-all capitalize tracking-wide next:tracking-normal next:text-[13px] next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200' }`}
                     >
                       {tab === "cerco" ? "Cerco (Testo)" : tab}
                     </button>
@@ -885,28 +895,28 @@ export default function CarouselTemplateConfig({
                     <div className="grid grid-cols-2 gap-6">
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Asse X</label>
-                          <span className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">{activeBox.left}%</span>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Asse X</label>
+                          <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.left}%</span>
                         </div>
                         <input
                           type="range"
                           min="0" max="100"
                           value={activeBox.left}
                           onChange={(e) => handleConfigChange({ left: Number(e.target.value) })}
-                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer next:bg-transparent"
                         />
                       </div>
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Asse Y</label>
-                          <span className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">{activeBox.top}%</span>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Asse Y</label>
+                          <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.top}%</span>
                         </div>
                         <input
                           type="range"
                           min="0" max="100"
                           value={activeBox.top}
                           onChange={(e) => handleConfigChange({ top: Number(e.target.value) })}
-                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer next:bg-transparent"
                         />
                       </div>
                     </div>
@@ -920,28 +930,28 @@ export default function CarouselTemplateConfig({
                     <div className="grid grid-cols-2 gap-6">
                       <div>
                          <div className="flex items-center justify-between mb-2">
-                          <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Larghezza</label>
-                          <span className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">{activeBox.width}%</span>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Larghezza</label>
+                          <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.width}%</span>
                         </div>
                         <input
                           type="range"
                           min="10" max="100"
                           value={activeBox.width}
                           onChange={(e) => handleConfigChange({ width: Number(e.target.value) })}
-                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer next:bg-transparent"
                         />
                       </div>
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="text-[11px] font-semibold text-gray-500 dark:text-gray-400">Altezza</label>
-                          <span className="text-[11px] font-mono font-semibold text-indigo-600 dark:text-indigo-400">{activeBox.height}%</span>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Altezza</label>
+                          <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.height}%</span>
                         </div>
                         <input
                           type="range"
                           min="5" max="100"
                           value={activeBox.height}
                           onChange={(e) => handleConfigChange({ height: Number(e.target.value) })}
-                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer"
+                          className="w-full accent-indigo-600 h-1.5 bg-gray-200 rounded-lg appearance-none cursor-pointer next:bg-transparent"
                         />
                       </div>
                     </div>
@@ -952,24 +962,24 @@ export default function CarouselTemplateConfig({
                   {/* Typography & Color */}
                   <div className="grid grid-cols-2 gap-6">
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2">Dimensione Base Font (px)</label>
+                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Dimensione Base Font (px)</label>
                       <input
                         type="number"
                         min="16" max="250"
                         value={activeBox.fontSize}
                         onChange={(e) => handleConfigChange({ fontSize: Number(e.target.value) })}
-                        className="w-full px-4 py-3 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl text-[13px] font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
+                        className="w-full px-4 py-3 next:px-3 next:font-normal bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl text-[13px] font-bold text-gray-900 dark:text-white focus:ring-2 focus:ring-indigo-500 outline-none transition-all"
                       />
                     </div>
                     <div>
-                      <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2">Colore Testo</label>
-                      <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-2 pl-3">
+                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Colore Testo</label>
+                      <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-2 pl-3 next:p-0 next:pl-3 next:pr-1 next:h-11 next:md:h-9 next:rounded-lg next:overflow-hidden next:bg-white next:dark:bg-gray-900 next:border-[#9c8d78] next:dark:border-[#7d6e60]">
                         <span className="text-[12px] font-mono font-semibold text-gray-600 dark:text-gray-300 flex-1">{activeBox.color.toUpperCase()}</span>
                         <input
                           type="color"
                           value={activeBox.color}
                           onChange={(e) => handleConfigChange({ color: e.target.value })}
-                          className="w-8 h-8 rounded-lg cursor-pointer shrink-0 border-0 p-0"
+                          className="w-8 h-8 next:max-md:w-11 next:max-md:h-11 rounded-lg cursor-pointer shrink-0 border-0 p-0"
                           style={{ backgroundColor: 'transparent' }}
                         />
                       </div>
@@ -979,61 +989,67 @@ export default function CarouselTemplateConfig({
                   {/* Alignments (Buttons instead of selects for better UX) */}
                   <div className="grid grid-cols-2 gap-6">
                      <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2">Allineamento Testo</label>
-                        <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl">
-                          <button 
+                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Allineamento Testo</label>
+                        <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 next:dark:bg-gray-900 rounded-xl next:p-0.5 next:rounded-lg">
+                          <button
+                            aria-label="A sinistra" 
                             onClick={() => {
                               handleConfigChange({
                                 textAlign: "left",
                                 justifyContent: "flex-start",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.textAlign === "left" || !activeBox.textAlign ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "left" || !activeBox.textAlign ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaSinistra className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
+                            aria-label="Al centro" 
                             onClick={() => {
                               handleConfigChange({
                                 textAlign: "center",
                                 justifyContent: "center",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.textAlign === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaCentro className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
+                            aria-label="A destra" 
                             onClick={() => {
                               handleConfigChange({
                                 textAlign: "right",
                                 justifyContent: "flex-end",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.textAlign === "right" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "right" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaDestra className="w-4 h-4" />
                           </button>
                         </div>
                      </div>
                      <div>
-                        <label className="block text-[11px] font-semibold text-gray-500 dark:text-gray-400 mb-2">Posizione Verticale</label>
-                        <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 rounded-xl">
-                          <button 
+                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Posizione Verticale</label>
+                        <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 next:dark:bg-gray-900 rounded-xl next:p-0.5 next:rounded-lg">
+                          <button
+                            aria-label="In alto" 
                             onClick={() => handleConfigChange({ alignItems: "flex-start" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.alignItems === "flex-start" || !activeBox.alignItems ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-start" || !activeBox.alignItems ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcSuAlBordo className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
+                            aria-label="Al centro" 
                             onClick={() => handleConfigChange({ alignItems: "center" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.alignItems === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcMeno className="w-4 h-4" />
                           </button>
-                          <button 
+                          <button
+                            aria-label="In basso" 
                             onClick={() => handleConfigChange({ alignItems: "flex-end" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all ${activeBox.alignItems === "flex-end" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-end" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcGiuAlBordo className="w-4 h-4" />
                           </button>
@@ -1048,12 +1064,12 @@ export default function CarouselTemplateConfig({
           </div>
 
           {/* RIGHT: SCROLLABLE LISTS (TEMPLATES & MESSAGES) */}
-          <div className="flex-1 w-full space-y-8 min-w-0">
+          <div className="flex-1 w-full space-y-8 min-w-0 next:space-y-6">
             
             {/* INSTRUCTIONS */}
-            <div className="bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/40 p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-6 relative overflow-hidden">
-              <div className="w-12 h-12 bg-white dark:bg-indigo-900/50 rounded-xl flex items-center justify-center shrink-0 shadow-sm border border-indigo-100 dark:border-indigo-800">
-                <IcModello className="w-6 h-6 text-indigo-600 dark:text-indigo-400" />
+            <div className="bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/40 p-6 next:p-4 next:gap-3 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-6 relative overflow-hidden next:flex-row">
+              <div className="w-12 h-12 next:w-10 next:h-10 bg-white dark:bg-indigo-900/50 rounded-xl flex items-center justify-center shrink-0 shadow-sm next:shadow-none border border-indigo-100 dark:border-indigo-800">
+                <IcModello className="w-6 h-6 next:w-5 next:h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
               <div className="text-[13px] text-gray-700 dark:text-gray-300 font-medium">
                 <span className="font-bold text-indigo-900 dark:text-indigo-200">Layout Carosello:</span> Carica fino a 20 sfondi numerati qui sotto. L'ordine degli sfondi corrisponderà all'ordine dei messaggi convalidati. Ogni testo verrà sovrapposto automaticamente.
@@ -1061,15 +1077,15 @@ export default function CarouselTemplateConfig({
             </div>
 
             {/* BACKGROUNDS GRID */}
-            <div className="bg-white dark:bg-[#09090b] border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm">
-              <div className="flex items-center justify-between mb-8">
+            <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm next:p-4 next:sm:p-6">
+              <div className="flex items-center justify-between mb-8 next:mb-6 next:gap-3">
                 <div>
                   <h3 className="text-[19px] font-bold text-gray-900 dark:text-white tracking-tight">Galleria Sfondi</h3>
                   <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-1 font-medium">
                     Formato verticale (3:4) raccomandato.
                   </p>
                 </div>
-                <div className="px-4 py-2 bg-gray-100 dark:bg-gray-800 rounded-full text-[12px] font-semibold text-gray-600 dark:text-gray-400">
+                <div className="px-4 py-2 next:px-3 next:py-0 next:leading-7 next:whitespace-nowrap next:dark:bg-gray-700 next:dark:text-gray-300 bg-gray-100 dark:bg-gray-800 rounded-full text-[12px] font-semibold text-gray-600 dark:text-gray-400">
                   {carouselBgs.filter(Boolean).length}/
                   {Math.min(20, Math.max(1, localValidatedMessages.length))} Inseriti
                 </div>
@@ -1099,9 +1115,9 @@ export default function CarouselTemplateConfig({
                       key={index}
                       layout
                       onClick={() => setSelectedSlideIndex(index)}
-                      className={`relative w-full aspect-[3/4] rounded-2xl bg-gray-50 dark:bg-gray-900 border-2 overflow-hidden cursor-pointer group flex flex-col justify-between p-3 transition-all ${
+                      className={`relative w-full aspect-[3/4] rounded-2xl next:rounded-xl bg-gray-50 dark:bg-gray-900 border-2 overflow-hidden cursor-pointer group flex flex-col justify-between p-3 transition-all ${
                         isSelected 
-                          ? "border-indigo-500 shadow-lg shadow-indigo-500/20" 
+                          ? "border-indigo-500 shadow-lg shadow-indigo-500/20 next:shadow-none" 
                           : "border-gray-200 dark:border-gray-800 hover:border-indigo-300 dark:hover:border-indigo-700/50"
                       }`}
                     >
@@ -1112,7 +1128,7 @@ export default function CarouselTemplateConfig({
                           <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-transparent z-10 opacity-60 group-hover:opacity-80 transition-opacity" />
                           
                           {/* Badge Number */}
-                          <div className="relative z-20 bg-indigo-600 text-white w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-semibold shadow-md">
+                          <div className="relative z-20 bg-indigo-600 text-su-accento w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-semibold shadow-md">
                             {index + 1}
                           </div>
                           
@@ -1123,6 +1139,7 @@ export default function CarouselTemplateConfig({
                                 e.stopPropagation();
                                 handleRemoveImage(index);
                               }}
+                              aria-label="Rimuovi"
                               className="p-2 bg-red-500/90 text-white hover:bg-red-600 backdrop-blur-md rounded-xl transition-all shadow-sm"
                               title="Rimuovi"
                             >
@@ -1132,16 +1149,16 @@ export default function CarouselTemplateConfig({
                         </>
                       ) : (
                         <>
-                          <div className="z-10 bg-gray-200 dark:bg-gray-800 text-gray-500 dark:text-gray-400 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-semibold">
+                          <div className="z-10 bg-gray-200 dark:bg-gray-800 text-gray-500 dark:text-gray-400 next:text-gray-700 next:dark:text-gray-300 w-6 h-6 rounded-full flex items-center justify-center text-[12px] font-semibold">
                             {index + 1}
                           </div>
 
                           <div className="flex-1 flex flex-col items-center justify-center text-gray-400 py-3">
-                            <IcImmagine className="w-8 h-8 opacity-20 mb-2" />
-                            <span className="text-[11px] font-semibold text-center text-gray-400">Vuoto</span>
+                            <IcImmagine className="w-8 h-8 opacity-20 mb-2 next:w-6 next:h-6 next:opacity-100 next:mb-1" />
+                            <span className="text-nota font-semibold text-center text-gray-400">Vuoto</span>
                           </div>
 
-                          <label className="relative z-20 bg-white dark:bg-gray-800 font-semibold text-gray-900 dark:text-gray-200 border border-gray-200 dark:border-gray-700 text-[11px] text-center py-2 rounded-xl cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-sm">
+                          <label className="relative z-20 bg-white dark:bg-gray-800 font-semibold text-gray-900 dark:text-gray-200 border border-gray-200 dark:border-gray-700 text-nota text-center py-2 rounded-xl next:rounded-lg next:py-0 next:leading-[44px] next:md:leading-8 next:shadow-none cursor-pointer hover:bg-gray-50 dark:hover:bg-gray-700 transition-colors shadow-sm">
                             <span>Carica</span>
                             <input
                               type="file"
@@ -1161,7 +1178,7 @@ export default function CarouselTemplateConfig({
                 carouselBgs.filter(Boolean).length < 20 && (
                   <button
                     onClick={() => setMostraTutteLeCaselle(true)}
-                    className="mt-4 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
+                    className="mt-4 next:min-h-11 next:md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
                   >
                     Mostra tutte le 20 caselle
                   </button>
@@ -1169,11 +1186,11 @@ export default function CarouselTemplateConfig({
             </div>
 
             {/* MESSAGES LIST */}
-            <div className="bg-white dark:bg-[#09090b] border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm">
-               <div className="flex items-center justify-between mb-8">
+            <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl p-8 shadow-sm next:p-4 next:sm:p-6">
+               <div className="flex items-center justify-between mb-8 next:mb-6 next:gap-3">
                 <div>
                   <h3 className="text-[19px] font-bold text-gray-900 dark:text-white tracking-tight flex items-center gap-3">
-                    <IcMessaggi className="w-6 h-6 text-gray-400" />
+                    <IcMessaggi className="w-6 h-6 text-gray-400 next:w-5 next:h-5 next:text-indigo-600" />
                     Messaggi Assegnati
                   </h3>
                   <p className="text-[13px] text-gray-500 dark:text-gray-400 mt-1 font-medium">Ordinati per data di approvazione.</p>
@@ -1182,7 +1199,8 @@ export default function CarouselTemplateConfig({
 
               {localValidatedMessages.length === 0 ? (
                 <div className="py-16 border-2 border-dashed border-gray-200 dark:border-gray-800/80 rounded-2xl flex flex-col items-center justify-center text-center p-6 bg-gray-50/50 dark:bg-gray-900/30">
-                  <IcSpunta className="w-10 h-10 text-gray-300 dark:text-gray-700 mb-4" />
+                  <IcSpunta className="w-10 h-10 text-gray-300 dark:text-gray-700 mb-4 next:hidden" />
+                  <Disegno scena="messaggi" className="hidden next:block w-[120px] h-[88px] mb-4" />
                   <span className="text-[15px] font-bold text-gray-900 dark:text-white">Nessun post convalidato{targetZone ? ` per ${targetZone}` : ''}</span>
                   <span className="text-[13px] text-gray-500 dark:text-gray-400 mt-2 max-w-sm">Per popolare il carosello, vai nella scheda "Messaggi" e clicca su "Aggiungi al Carosello".</span>
                 </div>
@@ -1198,7 +1216,7 @@ export default function CarouselTemplateConfig({
                         className="flex flex-col sm:flex-row sm:items-center justify-between p-4 bg-gray-50 dark:bg-gray-900/40 rounded-xl border border-gray-200 dark:border-gray-800 gap-4 hover:shadow-md transition-shadow group"
                       >
                         <div className="flex items-start sm:items-center gap-4 min-w-0">
-                          <div className="w-10 h-10 bg-white dark:bg-black border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white rounded-xl flex items-center justify-center font-bold text-[13px] shrink-0 shadow-sm">
+                          <div className="w-10 h-10 next:w-8 next:h-8 next:rounded-lg next:shadow-none bg-white dark:bg-black next:dark:bg-gray-900 border border-gray-200 dark:border-gray-800 text-gray-900 dark:text-white rounded-xl flex items-center justify-center font-bold text-[13px] shrink-0 shadow-sm">
                             {idx + 1}
                           </div>
                           <div className="min-w-0">
@@ -1206,8 +1224,8 @@ export default function CarouselTemplateConfig({
                               "{msg.lookingFor}"
                             </p>
                             <div className="flex flex-wrap items-center gap-2 text-[12px] text-gray-500 dark:text-gray-400 font-semibold mt-2">
-                              {msg.when && <span className="bg-gray-200 dark:bg-gray-800 px-3 py-1 rounded-lg">🗓️ {msg.when}</span>}
-                              {msg.where && <span className="bg-gray-200 dark:bg-gray-800 px-3 py-1 rounded-lg">📍 {msg.where}</span>}
+                              {msg.when && <span className="bg-gray-200 dark:bg-gray-800 px-3 py-1 rounded-lg next:inline-flex next:items-center next:gap-1 next:bg-transparent next:dark:bg-transparent next:p-0 next:font-normal"><span className="next:hidden">🗓️ </span><IcQuando className="hidden next:block w-4 h-4 shrink-0" />{msg.when}</span>}
+                              {msg.where && <span className="bg-gray-200 dark:bg-gray-800 px-3 py-1 rounded-lg next:inline-flex next:items-center next:gap-1 next:bg-transparent next:dark:bg-transparent next:p-0 next:font-normal"><span className="next:hidden">📍 </span><IcDove className="hidden next:block w-4 h-4 shrink-0" />{msg.where}</span>}
                             </div>
                           </div>
                         </div>
@@ -1216,7 +1234,7 @@ export default function CarouselTemplateConfig({
                           {msg.isFirstSlideOfCarousel ? (
                             <button
                               onClick={() => handleSetFirstSlide(msg.id)}
-                              className="flex-1 sm:flex-none justify-center text-[12px] font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-red-900/40 dark:hover:text-red-400 dark:hover:border-red-800 transition-all px-4 py-2 rounded-xl flex items-center gap-2 group"
+                              className="flex-1 sm:flex-none justify-center text-[12px] font-semibold bg-indigo-100 dark:bg-indigo-900/50 text-indigo-700 dark:text-indigo-300 border border-indigo-200 dark:border-indigo-800 hover:bg-red-50 hover:text-red-700 hover:border-red-200 dark:hover:bg-red-900/40 dark:hover:text-red-400 dark:hover:border-red-800 transition-all px-4 py-2 rounded-xl flex items-center gap-2 group next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:text-[13px]"
                             >
                               <IcBrillante className="w-3.5 h-3.5 group-hover:hidden" />
                               <span className="group-hover:hidden">Cover</span>
@@ -1225,7 +1243,7 @@ export default function CarouselTemplateConfig({
                           ) : (
                             <button
                               onClick={() => handleSetFirstSlide(msg.id)}
-                              className="flex-1 sm:flex-none justify-center text-[12px] font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white px-4 py-2 rounded-xl transition-all shadow-sm"
+                              className="flex-1 sm:flex-none justify-center text-[12px] font-semibold bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-700 hover:bg-gray-50 hover:text-gray-900 dark:hover:bg-gray-700 dark:hover:text-white px-4 py-2 rounded-xl transition-all shadow-sm next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:shadow-none next:text-[13px]"
                             >
                               Imposta Cover
                             </button>
@@ -1235,7 +1253,8 @@ export default function CarouselTemplateConfig({
                             onClick={async () => {
                               await onUnvalidateMessage(msg.id);
                             }}
-                            className="p-2 text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-xl transition-all border border-transparent hover:border-red-200 dark:hover:border-red-800/50"
+                            aria-label="Rimuovi dal Carosello"
+                            className="p-2 next:w-11 next:h-11 next:md:w-9 next:md:h-9 next:p-0 next:flex next:items-center next:justify-center next:rounded-lg text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 rounded-xl transition-all border border-transparent hover:border-red-200 dark:hover:border-red-800/50"
                             title="Rimuovi dal Carosello"
                           >
                             <IcElimina className="w-4 h-4" />

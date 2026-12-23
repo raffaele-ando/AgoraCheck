@@ -148,22 +148,23 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white dark:bg-gray-900 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
-        <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 shrink-0">
+        <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700 shrink-0">
           <h2 className="text-[19px] font-bold text-gray-900 dark:text-white">
             Esporta Storia
           </h2>
           <button
             onClick={onClose}
-            className="p-2 hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-500 dark:text-gray-400"
+            aria-label="Chiudi"
+            className="p-2 next:w-11 next:h-11 next:md:w-9 next:md:h-9 next:p-0 next:flex next:items-center next:justify-center next:rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-500 dark:text-gray-400"
           >
             <IcChiudi className="w-5 h-5" />
           </button>
         </div>
 
         <div className="flex-1 overflow-y-auto w-full flex flex-col">
-          <div className="bg-white dark:bg-gray-900 p-4 border-b border-gray-100 dark:border-gray-800 shrink-0">
+          <div className="bg-white dark:bg-gray-900 next:dark:bg-gray-800 p-4 border-b border-gray-100 dark:border-gray-800 shrink-0">
             <div className="space-y-3">
               <div>
                 <label className="block text-[12px] font-semibold text-gray-600 mb-1 dark:text-gray-400">
@@ -203,18 +204,18 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                     value={chiText} 
                     onChange={e => setChiText(e.target.value)} 
                     rows={2}
-                    className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded text-[13px] resize-none text-gray-900 dark:text-white"
+                    className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] resize-none text-gray-900 dark:text-white"
                   />
                 </div>
                 {selectedMode !== "ricerca" && (
                   <>
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Quando" : selectedMode === "risultati" ? "Esito (Trovato/a)" : selectedMode === "risultati_sondaggio" ? "Esito Opzione 1" : "Opzione 1"}</label>
-                      <input type="text" value={quandoText} onChange={e => setQuandoText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded text-[13px] text-gray-900 dark:text-white"/>
+                      <input type="text" value={quandoText} onChange={e => setQuandoText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                     </div>
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Dove" : selectedMode === "risultati" ? "Extra / Dettagli" : selectedMode === "risultati_sondaggio" ? "Esito Opzione 2" : "Opzione 2"}</label>
-                      <input type="text" value={doveText} onChange={e => setDoveText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded text-[13px] text-gray-900 dark:text-white"/>
+                      <input type="text" value={doveText} onChange={e => setDoveText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                     </div>
                   </>
                 )}
@@ -224,18 +225,18 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <div>
                     <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? "Esito Opz 3" : "Opzione 3"}</label>
-                    <input type="text" value={box4Text} onChange={e => setBox4Text(e.target.value)} placeholder="Opz 3..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded text-[13px] text-gray-900 dark:text-white"/>
+                    <input type="text" value={box4Text} onChange={e => setBox4Text(e.target.value)} placeholder="Opz 3..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                   </div>
                   <div>
                     <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? "Esito Opz 4" : "Opzione 4"}</label>
-                    <input type="text" value={box5Text} onChange={e => setBox5Text(e.target.value)} placeholder="Opz 4..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded text-[13px] text-gray-900 dark:text-white"/>
+                    <input type="text" value={box5Text} onChange={e => setBox5Text(e.target.value)} placeholder="Opz 4..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                   </div>
                 </div>
               )}
             </div>
           </div>
 
-          <div className="bg-gray-100 dark:bg-black/50 p-4 flex flex-col items-center justify-center relative flex-1 min-h-[300px]">
+          <div className="bg-gray-100 dark:bg-black/50 p-4 flex flex-col items-center justify-center relative flex-1 min-h-[300px] next:flex-none next:dark:bg-gray-900">
             <div className="w-full max-w-[220px] mx-auto flex items-center justify-center">
                <div className="relative w-full aspect-[9/16] bg-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 overflow-hidden dark:bg-gray-900" ref={containerRef}>
                   <div
@@ -276,9 +277,9 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                   </div>
                 </div>
                 {!backgroundImage && isDBReady && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-4 text-center bg-gray-50 dark:bg-gray-800/50">
-                    <IcImmagine className="w-12 h-12 mb-2 opacity-30" />
-                    <span className="text-[13px] font-medium mb-2">Nessun template configurato</span>
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-4 text-center bg-gray-50 dark:bg-gray-800/50 next:top-auto next:p-0 next:pb-4 next:bg-transparent next:dark:bg-transparent next:text-[#5c5348]">
+                    <IcImmagine className="w-12 h-12 mb-2 opacity-30 next:hidden" />
+                                        <span className="text-[13px] font-medium mb-2 next:hidden">Nessun template configurato</span>
                     <span className="text-[12px] px-4 text-center">Impostane uno nella sezione Template Storia.</span>
                   </div>
                 )}
@@ -287,16 +288,16 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
         </div>
         </div>
 
-        <div className="p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 shrink-0">
+        <div className="p-4 border-t border-gray-200 dark:border-gray-800 bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700 shrink-0">
           <button
             onClick={handleExport}
             disabled={isExporting}
-            className="w-full py-4 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
+            className="w-full py-4 next:py-0 next:h-11 next:rounded-lg next:text-[13px] bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isExporting ? (
               <>Esportazione in corso... <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /></>
             ) : (
-              <><IcScarica className="w-5 h-5" /> Scarica Immagine Pronta</>
+              <><IcScarica className="w-5 h-5 next:w-4 next:h-4" /> Scarica Immagine Pronta</>
             )}
           </button>
         </div>

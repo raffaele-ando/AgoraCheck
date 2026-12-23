@@ -10,9 +10,18 @@
 @theme {
   --font-spartan: "League Spartan", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --font-anton: "Anton", "Arial Narrow", "Helvetica Neue", Impact, sans-serif;
+
+  /* Due gettoni che cambiano valore dentro la dashboard nuova (.ac-next, piu'
+     sotto). Fuori di li' valgono quello che valevano le classi che hanno
+     sostituito, quindi la dashboard Classica, che usa gli stessi pannelli,
+     non si muove di un pixel. */
+  --text-nota: 11px;               /* .ac-next: 12px, il corpo minimo */
+  --color-su-accento: #ffffff;     /* testo sopra l'accento pieno */
 }
 
 @custom-variant dark (&:is(.dark-theme *));
+/* Vale solo nella dashboard nuova: `next:` nei pannelli condivisi con la Classica. */
+@custom-variant next (&:is(.ac-next, .ac-next *));
 
 /* -------------------------------------------------------------------------
    Brand palette as CSS variables. Light = the current cream/orange identity.
@@ -287,7 +296,7 @@ html, body {
   background-size: 380px 100%;
   animation: ac-skeleton-sweep 1.3s linear infinite;
 }
-.dark .ac-skeleton {
+.dark-theme .ac-skeleton {
   background: linear-gradient(
     90deg,
     rgb(255 255 255 / 0.06) 0%,
@@ -304,20 +313,274 @@ html, body {
   .ac-skeleton { animation: none; }
 }
 
+/* =========================================================================
+   La dashboard nuova, coi colori di AGORA'.
+
+   Non si riscrivono le classi dei componenti: si cambia il VALORE delle tinte
+   da cui pescano, e solo qui dentro. Cosi' i pannelli condivisi con la
+   dashboard Classica prendono i colori del marchio in questa e restano grigi
+   e indaco nell'altra, senza una riga di codice doppia.
+
+   `gray` e' la scala dei neutri caldi. `indigo` e' l'accento: il nome e'
+   quello di Tailwind, il colore e' l'arancio del marchio, scurito quanto
+   serve a reggere il testo bianco (#dc5f00 si ferma a 3,7:1, #a84600 fa 5,9).
+   `purple` e `pink` erano due accenti in piu' senza un significato: qui sono
+   il blu notte dei tre pallini, il secondo colore del marchio.
+   ========================================================================= */
+.ac-next {
+  --text-nota: 12px;
+
+  --color-gray-50: #f3ece0;
+  --color-gray-100: #eae0d0;
+  --color-gray-200: #ddd0bb;
+  --color-gray-300: #c6b69d;
+  --color-gray-400: #6e6356;
+  --color-gray-500: #655b4f;
+  --color-gray-600: #5c5348;
+  --color-gray-700: #453d34;
+  --color-gray-800: #2f2923;
+  --color-gray-900: #1c1b1a;
+  --color-gray-950: #100e0c;
+
+  --color-indigo-50: #fbeee2;
+  --color-indigo-100: #f6ddc6;
+  --color-indigo-200: #ecc19b;
+  --color-indigo-300: #d9935a;
+  --color-indigo-400: #b84e00;
+  --color-indigo-500: #a84600;
+  --color-indigo-600: #a84600;
+  --color-indigo-700: #8f3b00;
+  --color-indigo-800: #733000;
+  --color-indigo-900: #4f2100;
+  --color-indigo-950: #331500;
+
+  --color-purple-50: #edf1f8;
+  --color-purple-100: #dbe3f1;
+  --color-purple-200: #bccae3;
+  --color-purple-300: #8fa5cf;
+  --color-purple-400: #55719f;
+  --color-purple-500: #2b4a86;
+  --color-purple-600: #234079;
+  --color-purple-700: #1b3466;
+  --color-purple-800: #152a54;
+  --color-purple-900: #102143;
+  --color-pink-50: var(--color-purple-50);
+  --color-pink-100: var(--color-purple-100);
+  --color-pink-200: var(--color-purple-200);
+  --color-pink-300: var(--color-purple-300);
+  --color-pink-400: var(--color-purple-400);
+  --color-pink-500: var(--color-purple-500);
+  --color-pink-600: var(--color-purple-600);
+  --color-pink-700: var(--color-purple-700);
+  --color-pink-800: var(--color-purple-800);
+  --color-pink-900: var(--color-purple-900);
+
+  /* Avviso: un ocra, lontano dall'arancio quanto basta a non confondersi. */
+  --color-amber-50: #fbf3d6;
+  --color-amber-100: #f5e7b0;
+  --color-amber-200: #e6d182;
+  --color-amber-500: #8a6400;
+  --color-amber-600: #7a5800;
+  --color-amber-700: #6b4c00;
+  --color-amber-800: #5a4000;
+
+  /* Esito buono */
+  --color-emerald-500: #0f7a4f;
+  --color-emerald-600: #0b6b46;
+  --color-emerald-700: #085a3a;
+
+  /* Errore: un rosso freddo, per la stessa ragione dell'ocra. */
+  --color-red-400: #c42f45;
+  --color-red-500: #b5203a;
+  --color-red-600: #a81a34;
+  --color-red-700: #96152c;
+
+  --ac-binario: #c6b69d;
+  --ac-campo: #9c8d78;
+
+  /* I riquadri di testo disegnati sopra un'anteprima, che e' sempre su
+     foglio bianco: per questo non cambiano col tema. */
+  --ac-segno: #a84600;
+  --ac-segno-tenue: rgb(168 70 0 / 0.45);
+  --ac-segno-velo: rgb(168 70 0 / 0.08);
+  --ac-segno-quieto: #5c5348;
+}
+
+.dark-theme .ac-next {
+  --color-su-accento: #1a1207;
+
+  --color-gray-50: #faf6ef;
+  --color-gray-100: #f4ede2;
+  --color-gray-200: #e9e0d4;
+  --color-gray-300: #d8cdbf;
+  --color-gray-400: #bdb0a0;
+  --color-gray-500: #b0a393;
+  --color-gray-600: #54483d;
+  --color-gray-700: #3d342b;
+  --color-gray-800: #221d19;
+  --color-gray-900: #100e0c;
+  --color-gray-950: #0a0908;
+
+  --color-indigo-50: #3a2110;
+  --color-indigo-100: #ffe6d3;
+  --color-indigo-200: #ffd0ae;
+  --color-indigo-300: #ffb580;
+  --color-indigo-400: #ff9a4d;
+  --color-indigo-500: #ff7a1a;
+  --color-indigo-600: #ff7a1a;
+  --color-indigo-700: #ff9040;
+  --color-indigo-800: #7a3a0c;
+  --color-indigo-900: #5a2a06;
+  --color-indigo-950: #3a1b04;
+
+  --color-purple-300: #b9caec;
+  --color-purple-400: #a3b8e2;
+  --color-purple-500: #92abdd;
+  --color-purple-600: #a3b8e2;
+  --color-purple-700: #3b5488;
+  --color-purple-800: #2f4570;
+  --color-purple-900: #223355;
+
+  --color-amber-300: #ecd277;
+  --color-amber-400: #e2c256;
+  --color-amber-500: #d9b63f;
+  --color-amber-600: #e2c256;
+  --color-amber-700: #7a5f14;
+  --color-amber-800: #5c470f;
+  --color-amber-900: #43340b;
+  --color-amber-950: #2c2309;
+
+  --color-emerald-500: #4cc38a;
+  --color-emerald-600: #5fd09a;
+
+  --color-red-400: #ff9aa6;
+  --color-red-500: #ff8a98;
+  --color-red-600: #ff8a98;
+  --color-red-700: #ff9aa6;
+
+  --ac-binario: #54483d;
+  --ac-campo: #7d6e60;
+}
+
 /*
-  Il contorno di fuoco da tastiera, nel disegno nuovo della dashboard.
+  Un cursore solo, una casella sola.
+
+  Convivevano due cursori (quello del browser e uno rifatto a mano) e nel
+  tema scuro il binario era bianco. Qui il disegno e' uno; l'area toccabile
+  sale a 44 pixel sul telefono allargando l'elemento, mentre il binario
+  resta sottile perche' e' disegnato a parte.
+*/
+.ac-next input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 28px;
+  background: transparent;
+  cursor: pointer;
+}
+.ac-next input[type="range"]::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ac-binario);
+}
+.ac-next input[type="range"]::-moz-range-track {
+  height: 4px;
+  border-radius: 999px;
+  background: var(--ac-binario);
+}
+.ac-next input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  margin-top: -8px;
+  border-radius: 999px;
+  border: 2px solid var(--ag-bg);
+  background: var(--color-indigo-600);
+}
+.ac-next input[type="range"]::-moz-range-thumb {
+  width: 16px;
+  height: 16px;
+  border-radius: 999px;
+  border: 2px solid var(--ag-bg);
+  background: var(--color-indigo-600);
+}
+.ac-next input[type="checkbox"] {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  accent-color: var(--color-indigo-600);
+}
+@media (max-width: 767px) {
+  .ac-next input[type="range"] { height: 44px; }
+}
+
+/* Un'altezza sola per tutti i campi: erano nove. Il bordo dei campi
+   di testo e' a 3:1 col fondo, perche' un campo si riconosce dal bordo e da nient'altro. */
+.ac-next :is(select, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {
+  height: 36px;
+  padding-block: 0;
+  border-radius: 8px;
+}
+.ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0) {
+  border-color: var(--ac-campo);
+  background-color: #ffffff;
+}
+.dark-theme .ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0) {
+  background-color: var(--color-gray-900);
+}
+/* I menu si riconoscono gia' dalla freccia: stesso filo dei pulsanti che
+   hanno accanto, altrimenti nella stessa riga due comandi pari sembrano
+   uno acceso e uno spento. */
+.ac-next select:not(.border-indigo-300),
+.ac-next :is(button, label).border-gray-200 {
+  border-color: var(--color-gray-300);
+}
+.dark-theme .ac-next select:not(.border-indigo-300),
+.dark-theme .ac-next :is(button, label).border-gray-200 {
+  border-color: var(--color-gray-600);
+}
+@media (max-width: 767px) {
+  .ac-next :is(select, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {
+    height: 44px;
+  }
+}
+
+/* La crocetta che svuota la ricerca: quella del browser e' azzurra. */
+.ac-next input[type="search"]::-webkit-search-cancel-button {
+  -webkit-appearance: none;
+  width: 16px;
+  height: 16px;
+  cursor: pointer;
+  background: var(--ag-muted);
+  mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23000' stroke-width='1.8' stroke-linecap='round'%3E%3Cpath d='M6 6l12 12M18 6L6 18'/%3E%3C/svg%3E") center / contain no-repeat;
+}
+
+/* Freccia dei menu a tendina: la stessa ovunque, alla stessa distanza dal
+   bordo. Quella del browser ci stava attaccata e cambiava da un sistema
+   all'altro. */
+.ac-next select {
+  appearance: none;
+  padding-right: 32px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235c5348' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 10px center;
+  background-size: 16px;
+}
+.dark-theme .ac-next select {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%23bdb0a0' stroke-width='1.8' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 9.5l6 6 6-6'/%3E%3C/svg%3E");
+}
+
+/*
+  Il contorno di fuoco da tastiera.
 
   Un contorno ESTERNO e non un cambio di fondo: cosi' resta visibile anche
   sopra una riga gia' selezionata, che il fondo ce l'ha gia'. Solo
   :focus-visible, quindi non compare al clic del mouse.
 */
 .ac-next :focus-visible {
-  outline: 2px solid #4338ca;
+  outline: 2px solid var(--color-indigo-600);
   outline-offset: 2px;
   border-radius: 8px;
-}
-.dark .ac-next :focus-visible {
-  outline-color: #8e86f0;
 }
 
 
@@ -338,22 +601,5 @@ html, body {
   textarea,
   select {
     font-size: 16px;
-  }
-}
-
-/*
-  I cursori sul telefono.
-
-  Misurati alti 16 pixel: si prendono col polpastrello per sbaglio, e per
-  spostarli di poco serve una precisione che un dito non ha. L'area
-  toccabile sale a 44 senza cambiare l'aspetto del filo — si allarga
-  l'elemento e si rimpicciolisce il disegno con il riempimento.
-*/
-@media (max-width: 767px) {
-  input[type="range"] {
-    min-height: 44px;
-    padding-block: 14px;
-    box-sizing: border-box;
-    background: transparent;
   }
 }

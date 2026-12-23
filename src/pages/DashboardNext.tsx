@@ -40,15 +40,15 @@ import MessageRow from "../components/dashboard/MessageRow";
 import MessagesToolbar from "../components/dashboard/MessagesToolbar";
 import MessagesRail from "../components/dashboard/MessagesRail";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
+import StatoVuoto from "../components/dashboard/pezzi/StatoVuoto";
 import NextHeader, { SCHEDE_CONFIG, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
 import {
   IcAlias,
   IcAltro,
+  IcApri,
   IcArchivia,
   IcAttivita,
-  IcBloccato,
   IcCarosello,
-  IcCerca,
   IcChiudi,
   IcCitta,
   IcConfigurazione,
@@ -263,7 +263,7 @@ function BloccoInCaricamento({ errore }: { errore: string | null }) {
       <div className="mt-4 flex flex-wrap justify-center gap-2">
         <button
           onClick={() => window.location.reload()}
-          className="h-9 px-4 rounded-lg bg-indigo-700 hover:bg-indigo-800 text-white text-[13px] font-semibold transition-colors"
+          className="h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold transition-colors"
         >
           Ricarica
         </button>
@@ -2607,7 +2607,7 @@ export default function DashboardNext() {
         quello che sborda senza creare lo scorrimento, ed e' l'unico modo
         per avere tutte e due le cose.
       */
-      className="ac-next min-h-[100dvh] overflow-x-clip p-4 md:p-8 transition-colors duration-150 bg-gray-50 dark:bg-gray-900"
+      className="ac-next min-h-[100dvh] overflow-x-clip px-4 pb-4 md:px-8 md:pb-12 transition-colors duration-150 bg-gray-50 dark:bg-gray-900"
     >
 
       <div className="w-full max-w-[1600px] mx-auto">
@@ -2623,32 +2623,6 @@ export default function DashboardNext() {
           onToggleTheme={() => setIsDarkMode(!isDarkMode)}
           onLogout={handleLogout}
           logo={<Logo className="h-6 w-[80px]" />}
-          stato={
-            activeTab === "messages" ? (
-              <>
-                <span className="tabular-nums font-semibold text-gray-900 dark:text-gray-100">
-                  {unreadCount}
-                </span>
-                <span className="text-gray-600 dark:text-gray-400">
-                  da leggere
-                </span>
-                {filtriAttivi.length > 0 && (
-                  <>
-                    <span className="text-gray-300 dark:text-gray-400">·</span>
-                    <span className="truncate text-gray-600 dark:text-gray-400">
-                      {filtriAttivi.join(" · ")}
-                    </span>
-                    <button
-                      onClick={clearAllFilters}
-                      className="shrink-0 font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
-                    >
-                      togli
-                    </button>
-                  </>
-                )}
-              </>
-            ) : null
-          }
         />
         {activeTab === "analytics" && (
           <>
@@ -2669,11 +2643,6 @@ export default function DashboardNext() {
           </Suspense>
           </>
         )}
-        {activeTab === "story_template" && (
-          <Suspense fallback={<TabLoading />}>
-            <StoryTemplateConfig />
-          </Suspense>
-        )}
         {/*
           Su telefono la barra in fondo ha un solo tasto per tutta la
           configurazione, e porta dritto alle Impostazioni: Template
@@ -2693,16 +2662,21 @@ export default function DashboardNext() {
                 key={tab}
                 onClick={() => setActiveTab(tab)}
                 aria-current={activeTab === tab ? "page" : undefined}
-                className={`shrink-0 px-3 py-2 rounded-lg text-[13px] font-bold border transition-colors ${
+                className={`shrink-0 h-11 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
                   activeTab === tab
                     ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
-                    : "border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"
+                    : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
                 }`}
               >
                 {label}
               </button>
             ))}
           </nav>
+        )}
+        {activeTab === "story_template" && (
+          <Suspense fallback={<TabLoading />}>
+            <StoryTemplateConfig />
+          </Suspense>
         )}
         {studioAperto && (
           <div className={activeTab === "studio" ? "block" : "hidden"}>
@@ -2792,13 +2766,13 @@ export default function DashboardNext() {
                   {[0, 1, 2, 3, 4].map((i) => (
                     <div
                       key={i}
-                      className="flex gap-3 py-6 px-3 -mx-3 border-b border-gray-100 dark:border-gray-800"
+                      className="flex gap-3 py-5 border-b border-gray-200 dark:border-gray-700"
                     >
-                      <div className="ac-skeleton w-9 h-9 rounded-lg shrink-0" />
+                      <div className="ac-skeleton w-8 h-8 rounded-full shrink-0" />
                       <div className="min-w-0 flex-1">
-                        <div className="ac-skeleton h-3 w-32 rounded mb-3" />
-                        <div className="ac-skeleton h-4 rounded mb-2" />
-                        <div className="ac-skeleton h-4 rounded mb-3 w-[70%]" />
+                        <div className="ac-skeleton h-3 w-32 rounded-lg mb-3" />
+                        <div className="ac-skeleton h-4 rounded-lg mb-2" />
+                        <div className="ac-skeleton h-4 rounded-lg mb-3 w-[70%]" />
                         <div className="flex gap-2">
                           <div className="ac-skeleton h-5 w-20 rounded-lg" />
                           <div className="ac-skeleton h-5 w-24 rounded-lg" />
@@ -2819,61 +2793,32 @@ export default function DashboardNext() {
                 )}
               </div>
             ) : filteredMessages.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
-                {/* L'errore veniva mostrato SOLO nel ramo di caricamento: con
-                    loading già a false e lista vuota l'operatore leggeva
-                    "Nessun messaggio" mentre in realtà la connessione era
-                    fallita. */}
-                {snapshotsError ? (
-                  <>
-                    <IcBloccato className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                    <h3 className="text-[19px] font-medium text-gray-900 dark:text-gray-100">
-                      Impossibile caricare i dati
-                    </h3>
-                    <p className="text-red-500 text-[13px] max-w-md mx-auto mt-2 px-4">
-                      {snapshotsError}
-                    </p>
-                    <button
-                      onClick={() => window.location.reload()}
-                      className="mt-6 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold"
-                    >
-                      Ricarica
-                    </button>
-                  </>
-                ) : hasActiveFilters ? (
-                  <>
-                    <IcCerca className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-[19px] font-medium text-gray-900 dark:text-gray-100">
-                      Nessun risultato per i filtri attivi
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 mt-1">
-                      Ci sono {messages.length} messaggi caricati, ma nessuno
-                      corrisponde alla ricerca.
-                    </p>
-                    <button
-                      onClick={clearAllFilters}
-                      className="mt-6 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold"
-                    >
-                      Rimuovi i filtri
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    {/* Uno stato vuoto deve dire cosa fare, non descrivere
-                        se stesso. "I messaggi appariranno qui" e' una frase
-                        che non aggiunge niente a una lista gia' vuota. E i
-                        due vuoti sono diversi: archiviare tutto e' un
-                        traguardo, non ricevere niente e' un problema. */}
-                    <IcMessaggi className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-[19px] font-medium text-gray-900 dark:text-gray-100 ">
-                      Nessun messaggio
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 ">
-                      I messaggi in questa sezione appariranno qui.
-                    </p>
-                  </>
-                )}
-              </div>
+              /* L'errore veniva mostrato SOLO nel ramo di caricamento: con
+                 loading già a false e lista vuota l'operatore leggeva
+                 "Nessun messaggio" mentre in realtà la connessione era
+                 fallita. */
+              snapshotsError ? (
+                <StatoVuoto
+                  scena="errore"
+                  titolo="Impossibile caricare i dati"
+                  azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
+                >
+                  <span className="text-red-600 dark:text-red-400">{snapshotsError}</span>
+                </StatoVuoto>
+              ) : hasActiveFilters ? (
+                <StatoVuoto
+                  scena="risultati"
+                  titolo="Nessun risultato per i filtri attivi"
+                  azione={{ testo: "Rimuovi i filtri", onClick: clearAllFilters }}
+                >
+                  Ci sono {messages.length} messaggi caricati, ma nessuno
+                  corrisponde alla ricerca.
+                </StatoVuoto>
+              ) : (
+                <StatoVuoto scena="messaggi" titolo="Nessun messaggio">
+                  I messaggi in questa sezione appariranno qui.
+                </StatoVuoto>
+              )
             ) : (
               <div className="divide-y divide-gray-200 dark:divide-gray-700 border-t border-gray-200 dark:border-gray-700">
 
@@ -2908,6 +2853,9 @@ export default function DashboardNext() {
                       isSelected={isSelected}
                       isFocused={focusedMessageId === msg.id}
                       isSelectMode={isSelectMode}
+                      onToggleAperta={() =>
+                        setFocusedMessageId((id) => (id === msg.id ? null : msg.id))
+                      }
                       isSuperAdmin={isSuperAdmin}
                       displayName={displayName}
                       profileId={profileId}
@@ -2965,41 +2913,25 @@ export default function DashboardNext() {
 
             {loading || !profilesLoaded ? (
               <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <div className="w-8 h-8 border-4 border-black dark:border-white border-t-transparent dark:border-t-transparent rounded-full animate-spin"></div>
+                <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
                 {(isStuckLoading || snapshotsError) && (
                   <BloccoInCaricamento errore={snapshotsError} />
                 )}
               </div>
             ) : macroProfiles.length === 0 ? (
-              <div className="text-center py-16 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700">
-                {snapshotsError ? (
-                  <>
-                    <IcBloccato className="w-12 h-12 text-red-400 mx-auto mb-4" />
-                    <h3 className="text-[19px] font-medium text-gray-900 dark:text-gray-100">
-                      Impossibile caricare i profili
-                    </h3>
-                    <p className="text-red-500 text-[13px] max-w-md mx-auto mt-2 px-4">
-                      {snapshotsError}
-                    </p>
-                    <button
-                      onClick={() => window.location.reload()}
-                      className="mt-6 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold"
-                    >
-                      Ricarica
-                    </button>
-                  </>
-                ) : (
-                  <>
-                    <IcProfilo className="w-12 h-12 text-gray-300 mx-auto mb-4" />
-                    <h3 className="text-[19px] font-medium text-gray-900 dark:text-gray-100 ">
-                      Nessun profilo identificato
-                    </h3>
-                    <p className="text-gray-600 dark:text-gray-400 ">
-                      I profili analizzati dal tracker appariranno qui.
-                    </p>
-                  </>
-                )}
-              </div>
+              snapshotsError ? (
+                <StatoVuoto
+                  scena="errore"
+                  titolo="Impossibile caricare i profili"
+                  azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
+                >
+                  <span className="text-red-600 dark:text-red-400">{snapshotsError}</span>
+                </StatoVuoto>
+              ) : (
+                <StatoVuoto scena="profili" titolo="Nessun profilo identificato">
+                  I profili analizzati dal tracker appariranno qui.
+                </StatoVuoto>
+              )
             ) : (
               <>
               {/* La schermata non aveva un titolo: si apriva direttamente su
@@ -3011,10 +2943,10 @@ export default function DashboardNext() {
               </h1>
               {macroProfiles.some((m) => m.suggestions.length > 0) && (
                 <div className="flex items-center gap-2 mb-1">
-         <h2 className="text-[12px] font-semibold tracking-[0.12em] text-gray-600 dark:text-gray-300">
+         <h2 className="text-[12px] font-semibold text-gray-600 dark:text-gray-300">
                     Da verificare
                   </h2>
-                  <span className="tabular-nums text-[11px] font-semibold bg-indigo-600 text-white px-2 py-1 rounded-lg">
+                  <span className="tabular-nums text-nota font-semibold bg-indigo-600 text-su-accento min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full">
                     {macroProfiles.filter((m) => m.suggestions.length > 0).length}
                   </span>
                   <span className="text-[12px] text-gray-600 dark:text-gray-400">
@@ -3060,7 +2992,7 @@ export default function DashboardNext() {
                         >
 
                           <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isProfileSelected ? "bg-indigo-500 border-indigo-500 text-white shadow-md" : "border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 backdrop-blur-sm"}`}
+                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isProfileSelected ? "bg-indigo-500 border-indigo-500 text-su-accento shadow-md" : "border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 backdrop-blur-sm"}`}
                           >
 
                             {isProfileSelected && (
@@ -3070,11 +3002,11 @@ export default function DashboardNext() {
                         </div>
                       )}
                       <div
-                        className={`flex items-center gap-3 mb-4 pr-16 relative z-20 transition-transform duration-150 ${isProfileSelectMode ? "translate-x-8" : "translate-x-0"}`}
+                        className={`flex items-start gap-3 mb-4 relative z-20 transition-transform duration-150 ${isProfileSelectMode ? "trangray-x-8" : "trangray-x-0"}`}
                       >
 
                         <div
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-inner font-bold text-[13px]"
+                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[13px]"
                           style={{ backgroundColor: profileColor }}
                           aria-hidden="true"
                         >
@@ -3085,7 +3017,7 @@ export default function DashboardNext() {
                         <div className="min-w-0 flex-1">
 
                           <h3
-                            className="font-bold text-gray-900 dark:text-gray-100 text-[19px] sm:text-[19px] break-words whitespace-pre-wrap relative z-20"
+                            className="font-bold text-gray-900 dark:text-gray-100 text-[19px] break-words whitespace-pre-wrap relative z-20"
                             title={macro.name}
                           >
 
@@ -3105,10 +3037,10 @@ export default function DashboardNext() {
                               detto, non presentato come identità certa. */}
                           {macro.isLegacyIdentity && (
                             <div
-                              className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-[11px] font-semibold"
+                              className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-nota font-semibold"
                               title="Identità dedotta da dati storici senza token: potrebbe raggruppare persone diverse con lo stesso modello di dispositivo."
                             >
-                              <IcIncerta className="w-3 h-3" /> Identità incerta
+                              <IcIncerta className="w-4 h-4" /> Identità incerta
                             </div>
                           )}
                         </div>
@@ -3133,7 +3065,7 @@ export default function DashboardNext() {
                                 <div className="text-[12px] text-gray-800 dark:text-gray-200 leading-snug">
                                   Potrebbe essere la stessa persona di{" "}
                                   <strong className="font-bold">{other.name}</strong>
-                                  <span className="ml-2 text-[11px] font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 px-2 py-1 rounded-lg align-middle">
+                                  <span className="ml-2 text-nota font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 px-2 rounded-full align-middle leading-5 inline-block">
                                     {Math.round(sug.confidence * 100)}%
                                   </span>
                                 </div>
@@ -3146,13 +3078,13 @@ export default function DashboardNext() {
                                 <div className="flex flex-wrap items-center gap-2 mt-3">
                                   <button
                                     onClick={() => handleAcceptSuggestion(macro.id, sug.macroId)}
-                                    className="px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-[12px] font-semibold transition-colors"
+                                    className="h-11 md:h-9 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold transition-colors"
                                   >
                                     Unisci
                                   </button>
                                   <button
                                     onClick={() => setViewingMacroId(sug.macroId)}
-                                    className="px-3 py-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-[12px] font-semibold text-gray-700 dark:text-gray-300 hover:border-gray-300"
+                                    className="h-11 md:h-9 px-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:border-gray-300"
                                   >
                                     Confronta
                                   </button>
@@ -3160,7 +3092,7 @@ export default function DashboardNext() {
                                     onClick={() =>
                                       handleDismissSuggestion(macro.id, sug.dismissKey, other.name)
                                     }
-                                    className="px-3 py-2 rounded-lg text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800"
+                                    className="h-11 md:h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800"
                                   >
                                     Non è lei
                                   </button>
@@ -3230,7 +3162,7 @@ export default function DashboardNext() {
                         <div className={macro.possibleAliases.length > 0 ? "" : "hidden"}>
 
                           <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
-                            <IcIncerta className="w-3.5 h-3.5" /> Possibili alias
+                            <IcIncerta className="w-4 h-4" /> Possibili alias
                           </div>
                           <div className="flex flex-wrap gap-2">
 
@@ -3238,13 +3170,13 @@ export default function DashboardNext() {
                               macro.possibleAliases.map((s) => (
                                 <span
                                   key={s}
-                                  className="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-[11px] font-semibold"
+                                  className="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-nota font-semibold"
                                 >
                                   {s}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-[11px] text-gray-600 dark:text-gray-400 italic">
+                              <span className="text-nota text-gray-600 dark:text-gray-400 italic">
                                 Nessuno
                               </span>
                             )}
@@ -3254,7 +3186,7 @@ export default function DashboardNext() {
                         <div>
 
                           <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
-                            <IcInstagram className="w-3.5 h-3.5" /> Instagram
+                            <IcInstagram className="w-4 h-4" /> Instagram
                             associati
                           </div>
                           <div className="flex flex-wrap gap-2">
@@ -3263,13 +3195,13 @@ export default function DashboardNext() {
                               macro.instagrams.map((i) => (
                                 <span
                                   key={i}
-                                  className="px-2 py-1 bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 rounded-lg text-[11px] font-semibold"
+                                  className="px-2 py-1 bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 rounded-lg text-nota font-semibold"
                                 >
                                   @{i}
                                 </span>
                               ))
                             ) : (
-                              <span className="text-[11px] text-gray-600 dark:text-gray-400 italic">
+                              <span className="text-nota text-gray-600 dark:text-gray-400 italic">
                                 Nessuno
                               </span>
                             )}
@@ -3297,7 +3229,7 @@ export default function DashboardNext() {
                                     e.stopPropagation();
                                     handleToggleMacroIgnoreAnalytics(macro.id);
                                   }}
-                                  className={`${macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics) ? "bg-amber-600 text-white" : "bg-amber-50 dark:bg-amber-900/40 text-amber-600 dark:text-amber-400"} hover:opacity-80 text-[11px] whitespace-nowrap flex items-center justify-center gap-1 px-3 min-h-[44px] md:min-h-0 md:py-1 rounded-lg transition-colors`}
+                                  className={`${macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics) ? "bg-amber-50 dark:bg-amber-900/40 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"} border font-semibold text-nota whitespace-nowrap flex items-center justify-center gap-1 px-2 min-h-11 md:min-h-7 rounded-lg`}
                                   title="Escludi o Includi questo intero mega-profilo dalle statistiche"
                                 >
                                   {macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics) ? "Ignorato (Stats)" : "Ignora (Stats)"}
@@ -3311,23 +3243,11 @@ export default function DashboardNext() {
                                       sourceMacroId: macro.id,
                                     });
                                   }}
-                                  className="text-indigo-700 dark:text-indigo-300 hover:text-indigo-900 dark:hover:text-indigo-200 text-[11px] whitespace-nowrap flex items-center justify-center gap-1 bg-indigo-50 dark:bg-indigo-900/40 px-3 min-h-[44px] md:min-h-0 md:py-1 rounded-lg"
+                                  className="border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold text-nota whitespace-nowrap flex items-center justify-center gap-1 px-2 min-h-11 md:min-h-7 rounded-lg"
                                 >
                                   Accorpa
                                 </button>
-                                <svg
-                                  className="w-4 h-4 text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform"
-                                  fill="none"
-                                  viewBox="0 0 24 24"
-                                  stroke="currentColor"
-                                >
-                                  <path
-                                    strokeLinecap="round"
-                                    strokeLinejoin="round"
-                                    strokeWidth={2}
-                                    d="M19 9l-7 7-7-7"
-                                  />
-                                </svg>
+                                <IcApri className="w-4 h-4 text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" />
                               </div>
                             </summary>
                             <div className="space-y-2 mt-2 max-h-40 overflow-y-auto pr-1 hide-scrollbar">
@@ -3353,7 +3273,7 @@ export default function DashboardNext() {
                                       <div className="break-words whitespace-pre-wrap flex-1 flex flex-col min-w-0 flex-row items-center gap-2">
 
                                         <svg
-                                          className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 group-open/sub:rotate-90 transition-transform shrink-0"
+                                          className="w-4 h-4 text-gray-600 dark:text-gray-400 group-open/sub:rotate-90 transition-transform shrink-0"
                                           fill="none"
                                           viewBox="0 0 24 24"
                                           stroke="currentColor"
@@ -3371,7 +3291,7 @@ export default function DashboardNext() {
                                             {profiles[pid]?.name ||
                                               "Profilo senza nome"}
                                           </span>
-                                          <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap">
+                                          <span className="text-nota font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap">
                                             {pid.slice(0, 12)}...
                                           </span>
                                         </div>
@@ -3384,7 +3304,7 @@ export default function DashboardNext() {
                                               e.stopPropagation();
                                               setEditingProfileId(pid);
                                             }}
-                                            className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400 font-semibold px-3 min-h-[44px] md:min-h-0 md:py-1 rounded text-[11px] transition-colors"
+                                            className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
                                             title="Modifica Identità Dati..."
                                           >
                                             Modifica
@@ -3395,7 +3315,7 @@ export default function DashboardNext() {
                                               e.stopPropagation();
                                               handleToggleIgnoreAnalytics(pid, profiles[pid]?.ignoredFromAnalytics);
                                             }}
-                                            className={`${profiles[pid]?.ignoredFromAnalytics ? "bg-amber-600 text-white" : "bg-amber-50 dark:bg-amber-900/40 hover:bg-amber-100 dark:hover:bg-amber-900/60 text-amber-600 dark:text-amber-400"} font-semibold px-3 min-h-[44px] md:min-h-0 md:py-1 rounded text-[11px] transition-colors`}
+                                            className={`${profiles[pid]?.ignoredFromAnalytics ? "bg-amber-50 dark:bg-amber-900/40 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"} border font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors`}
                                             title="Escludi o Includi questo profilo dalle statistiche"
                                           >
                                             {profiles[pid]?.ignoredFromAnalytics ? "Ignorato (Stats)" : "Ignora (Stats)"}
@@ -3407,7 +3327,7 @@ export default function DashboardNext() {
                                               e.stopPropagation();
                                               handleScollega(pid);
                                             }}
-                                            className="bg-red-50 dark:bg-red-900/40 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 font-semibold px-3 min-h-[44px] md:min-h-0 md:py-1 rounded text-[11px] transition-colors"
+                                            className="bg-red-50 dark:bg-red-900/40 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
                                             title="Scollega da questo mega-profilo"
                                           >
                                             Scollega
@@ -3421,7 +3341,7 @@ export default function DashboardNext() {
                                               e.stopPropagation();
                                               handleRiabilitaAutoGroup(pid);
                                             }}
-                                            className="bg-emerald-50 dark:bg-emerald-900/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 font-semibold px-3 min-h-[44px] md:min-h-0 md:py-1 rounded text-[11px] transition-colors"
+                                            className="bg-emerald-50 dark:bg-emerald-900/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
                                             title="Riabilita Auto-Join"
                                           >
                                             Reset Join
@@ -3440,10 +3360,10 @@ export default function DashboardNext() {
                                               className="w-[14rem] sm:w-[16rem] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-3 shadow-sm shrink-0 snap-start flex flex-col justify-between"
                                             >
 
-                                              <div className="text-[11px] font-semibold text-gray-800 dark:text-gray-200 mb-2 break-words">
+                                              <div className="text-nota font-semibold text-gray-800 dark:text-gray-200 mb-2 break-words">
                                                 "{msg.lookingFor}"
                                               </div>
-                                              <div className="text-[11px] text-gray-600 dark:text-gray-400 space-y-1">
+                                              <div className="text-nota text-gray-600 dark:text-gray-400 space-y-1">
 
                                                 {msg.when && (
                                                   <div>
@@ -3469,7 +3389,7 @@ export default function DashboardNext() {
                                             </div>
                                           ))
                                         ) : (
-                                          <div className="text-[11px] text-gray-600 dark:text-gray-400 italic py-2">
+                                          <div className="text-nota text-gray-600 dark:text-gray-400 italic py-2">
                                             Nessuno spotted attivo.
                                           </div>
                                         )}
@@ -3502,7 +3422,7 @@ export default function DashboardNext() {
               <button
                 onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
                 disabled={currentPage === 1}
-                className={`px-4 py-2 sm:px-4 sm:py-2 w-full sm:w-auto text-[12px] sm:text-[13px] ${currentPage === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-xl shadow-sm transition-all text-center`}
+                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${currentPage === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-xl shadow-sm transition-all text-center`}
               >
 
                 Pagina Precedente
@@ -3519,7 +3439,7 @@ export default function DashboardNext() {
                     ? currentPage >= totalPagesMsg
                     : currentPage >= totalPagesProf
                 }
-                className={`px-4 py-2 sm:px-4 sm:py-2 w-full sm:w-auto text-[12px] sm:text-[13px] ${(activeTab === "messages" ? currentPage >= totalPagesMsg : currentPage >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-white"} border border-transparent font-semibold rounded-xl shadow-sm transition-all text-center`}
+                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${(activeTab === "messages" ? currentPage >= totalPagesMsg : currentPage >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-su-accento"} border border-transparent font-semibold rounded-xl shadow-sm transition-all text-center`}
               >
 
                 Prossima Pagina
@@ -3543,13 +3463,13 @@ export default function DashboardNext() {
               aria-current={activeTab === tab ? "page" : undefined}
               className={`flex-1 py-2 flex flex-col items-center gap-1 ${
                 activeTab === tab
-                  ? "text-gray-900 dark:text-gray-100"
+                  ? "text-indigo-700 dark:text-indigo-400"
                   : "text-gray-600 dark:text-gray-400"
               }`}
             >
-              <Icon className="w-[19px] h-[19px]" />
+              <Icon className="w-5 h-5" />
               <span
-                className={`text-[11px] ${activeTab === tab ? "font-semibold" : "font-semibold"}`}
+                className="text-nota font-semibold"
               >
                 {label}
               </span>
@@ -3715,7 +3635,7 @@ export default function DashboardNext() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.12 }}
-            className="bg-white dark:bg-gray-900 rounded-xl p-6 sm:p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
+            className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
           >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
@@ -3767,14 +3687,14 @@ export default function DashboardNext() {
                         onClick={() =>
                           setMergeSelectedProfiles(filtered.map((x) => x.id))
                         }
-            className="text-[11px] font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
                       >
 
                         Seleziona Tutti
                       </button>
                       <button
                         onClick={() => setMergeSelectedProfiles([])}
-            className="text-[11px] font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
                       >
 
                         Deseleziona
@@ -3798,30 +3718,29 @@ export default function DashboardNext() {
                         >
 
                           <div
-                            className={`w-5 h-5 rounded border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-indigo-500 border-indigo-500 text-white" : "border-gray-400 bg-white dark:bg-gray-800 group-hover:border-indigo-400"}`}
+                            className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-indigo-500 border-indigo-500 text-su-accento" : "border-gray-400 bg-white dark:bg-gray-800 group-hover:border-indigo-400"}`}
                           >
 
                             {isSelected && (
-                              <IcSpunta className="w-3.5 h-3.5" />
+                              <IcSpunta className="w-4 h-4" />
                             )}
                           </div>
                           <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 shadow-inner font-bold"
+                            className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[13px]"
                             style={{
                               backgroundColor: getProfileColor(
                                 macro.profileIds[0],
                               ),
                             }}
                           >
-
-                            <IcProfilo className="w-5 h-5" />
+                            {getProfileInitials(macro.name) ?? <IcProfilo className="w-5 h-5" />}
                           </div>
                           <div className="min-w-0 flex-1">
 
                             <h4 className="font-bold text-gray-900 dark:text-gray-100 break-words whitespace-pre-wrap">
                               {macro.name}
                             </h4>
-              <div className="text-[11px] text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap font-semibold tracking-wider mt-1">
+              <div className="text-nota text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap font-semibold mt-1">
 
                               {macro.profileIds.length} dispositivi
                               <span className="mx-1 opacity-50">•</span>
@@ -3832,7 +3751,7 @@ export default function DashboardNext() {
                       );
                     })}
                     {hasMore && (
-           <div className="text-center py-3 text-[12px] font-semibold text-gray-600 dark:text-gray-400 tracking-widest mt-2 border-t py-4">
+           <div className="text-center py-3 text-[12px] font-semibold text-gray-600 dark:text-gray-400 mt-2 border-t py-4">
 
                         + {filtered.length - maxResults} altri profili... usa la
                         ricerca
@@ -3850,7 +3769,7 @@ export default function DashboardNext() {
                   setMergeSearchQuery("");
                   setMergeSelectedProfiles([]);
                 }}
-                className="px-6 h-10 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-semibold text-[13px] rounded-lg transition-colors"
+                className="px-4 h-11 md:h-9 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 text-gray-700 dark:text-gray-200 font-semibold text-[13px] rounded-lg transition-colors"
               >
 
                 Annulla
@@ -3858,7 +3777,7 @@ export default function DashboardNext() {
               <button
                 onClick={confirmMergeMacro}
                 disabled={mergeSelectedProfiles.length === 0}
-                className="flex-1 h-10 bg-indigo-700 hover:bg-indigo-800 text-white font-semibold text-[13px] rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
+                className="flex-1 h-11 md:h-9 bg-indigo-600 hover:bg-indigo-700 text-su-accento font-semibold text-[13px] rounded-lg transition-colors disabled:opacity-40 disabled:cursor-not-allowed"
               >
 
                 {mergeSelectedProfiles.length === 0
@@ -3879,7 +3798,7 @@ export default function DashboardNext() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0 }}
             transition={{ duration: 0.12 }}
-            className="bg-white dark:bg-gray-900 rounded-t-2xl sm:rounded-xl p-6 sm:p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative"
+            className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative"
           >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
@@ -3951,14 +3870,14 @@ export default function DashboardNext() {
 
                 <button
                   onClick={() => setEditingProfileId(null)}
-                  className="flex-1 h-10 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-semibold text-[13px] rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+                  className="flex-1 h-11 md:h-9 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-semibold text-[13px] rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 >
 
                   Annulla
                 </button>
                 <button
                   onClick={saveProfile}
-                  className="flex-1 h-10 bg-indigo-700 text-white font-semibold text-[13px] rounded-lg hover:bg-indigo-800 transition-colors"
+                  className="flex-1 h-11 md:h-9 bg-indigo-600 text-su-accento font-semibold text-[13px] rounded-lg hover:bg-indigo-700 transition-colors"
                 >
 
                   Salva Profilo
@@ -3983,15 +3902,14 @@ export default function DashboardNext() {
               <div className="flex items-center gap-3 sm:gap-4">
 
                 <div
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0 shadow-inner font-bold text-[15px] sm:text-[19px]"
+                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[15px]"
                   style={{
                     backgroundColor: getProfileColor(
                       viewingMacro.profileIds[0],
                     ),
                   }}
                 >
-
-                  <IcProfilo className="w-5 h-5 sm:w-6 sm:h-6" />
+                  {getProfileInitials(viewingMacro.name) ?? <IcProfilo className="w-5 h-5" />}
                 </div>
                 <div>
 
@@ -4014,7 +3932,7 @@ export default function DashboardNext() {
               </div>
               <button
                 onClick={() => setViewingMacroId(null)}
-                className="p-2 sm:p-3 bg-gray-100 dark:bg-gray-700 hover:bg-red-100 dark:hover:bg-red-900/60 text-gray-600 dark:text-gray-400 hover:text-red-500 rounded-xl transition-colors"
+                className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg transition-colors"
                 title="Chiudi"
                 aria-label="Chiudi finestra"
               >
@@ -4029,14 +3947,14 @@ export default function DashboardNext() {
 
                 <button
                   onClick={() => setMacroModalTab("timeline")}
-                  className={`flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-xl font-semibold text-[12px] sm:text-[13px] transition-all whitespace-nowrap text-left ${macroModalTab === "timeline" ? "bg-indigo-700 text-white" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "timeline" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
                   <IcAttivita className="w-4 h-4 shrink-0" /> Timeline
                 </button>
                 <button
                   onClick={() => setMacroModalTab("identita")}
-                  className={`flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-xl font-semibold text-[12px] sm:text-[13px] transition-all whitespace-nowrap text-left ${macroModalTab === "identita" ? "bg-indigo-700 text-white" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "identita" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
                   <IcProfilo className="w-4 h-4 shrink-0" /> Identità (
@@ -4044,20 +3962,20 @@ export default function DashboardNext() {
                 </button>
                 <button
                   onClick={() => setMacroModalTab("dettagli")}
-                  className={`flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-xl font-semibold text-[12px] sm:text-[13px] transition-all whitespace-nowrap text-left ${macroModalTab === "dettagli" ? "bg-indigo-700 text-white" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "dettagli" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
                   <IcTecnico className="w-4 h-4 shrink-0" /> Info Tecniche
                 </button>
                 <button
                   onClick={() => setMacroModalTab("log")}
-                  className={`flex items-center gap-2 px-3 py-2 sm:px-4 sm:py-3 rounded-xl font-semibold text-[12px] sm:text-[13px] transition-all whitespace-nowrap text-left ${macroModalTab === "log" ? "bg-indigo-700 text-white" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "log" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
                   <IcDocumento className="w-4 h-4 shrink-0" /> Log Raggruppamento
                 </button>
               </div>
-              <div className="flex-1 overflow-y-auto bg-slate-50 dark:bg-slate-800 p-3 sm:p-4 md:p-6 relative">
+              <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-3 sm:p-4 md:p-6 relative">
 
                 {macroModalTab === "timeline" && (
                   <div className="max-w-3xl mx-auto flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-150">
@@ -4069,7 +3987,7 @@ export default function DashboardNext() {
                         <IcAttivita className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400 " />
                         Timeline Accessi & Messaggi
                       </h4>
-           <div className="text-[11px] sm:text-[12px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 shadow-sm self-start sm:self-auto tracking-wide">
+           <div className="text-nota sm:text-[12px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 shadow-sm self-start sm:self-auto ">
 
                         {viewingMacroStats.messages.length} Eventi
                       </div>
@@ -4077,9 +3995,7 @@ export default function DashboardNext() {
                     <div className="space-y-4">
 
                       {viewingMacroStats.messages.length === 0 ? (
-                        <div className="text-center py-8 font-medium text-gray-600 dark:text-gray-400 ">
-                          Nessun evento registrato
-                        </div>
+                        <StatoVuoto scena="eventi" compatto>Nessun evento registrato</StatoVuoto>
                       ) : (
                         viewingMacroStats.messages.map((msg, idx) => {
                           const parsedUA = msg.deviceInfo?.userAgent ? parseUserAgent(msg.deviceInfo.userAgent) : null;
@@ -4097,19 +4013,19 @@ export default function DashboardNext() {
                               {/* Timeline line */}
                               {idx !==
                                 viewingMacroStats.messages.length - 1 && (
-                                <div className="absolute left-2.5 top-8 bottom-[-16px] w-[2px] bg-slate-200 dark:bg-slate-700 rounded"></div>
+                                <div className="absolute left-2.5 top-8 bottom-[-16px] w-[2px] bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
                               )}
                               {/* Timeline dot */}
                               <div
-                                className={`absolute left-[7px] sm:left-[5px] top-[14px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white shadow-sm ${hasMessage ? "bg-indigo-500" : "bg-slate-400"}`}
+                                className={`absolute left-[7px] sm:left-[5px] top-[14px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white shadow-sm ${hasMessage ? "bg-indigo-500" : "bg-gray-400"}`}
                               ></div>
                               <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl sm:rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm transition-all hover:shadow-md">
 
                                 <div className="flex flex-wrap items-center gap-2 sm:gap-2 mb-2 sm:mb-3">
 
-                 <div className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 tracking-wider bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700 flex items-center gap-1">
+                 <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700 flex items-center gap-1">
 
-                                    <IcOra className="w-3 h-3" />
+                                    <IcOra className="w-4 h-4" />
                                     {msg.createdAt
                                       ? format(
                                           msg.createdAt.toDate(),
@@ -4119,26 +4035,26 @@ export default function DashboardNext() {
                                   </div>
                                   {parsedUA && (
                                     <>
-                                      <div className={`text-[11px] font-semibold px-2 py-1 rounded-lg flex items-center gap-1 border ${parsedUA.browser === 'Instagram In-App' ? 'text-pink-600 bg-pink-50 dark:bg-pink-900/40 border-pink-100 dark:border-pink-800' : 'text-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 border-indigo-100 dark:border-indigo-800'}`}>
-                                        {parsedUA.browser === 'Instagram In-App' ? <IcInstagram className="w-3 h-3" /> : <IcDispositivo className="w-3 h-3" />} {parsedUA.browser} {parsedUA.instagram?.version ? `v${parsedUA.instagram.version}` : ''}
+                                      <div className={`text-nota font-semibold px-2 py-1 rounded-lg flex items-center gap-1 border ${parsedUA.browser === 'Instagram In-App' ? 'text-pink-700 dark:text-pink-300 bg-pink-50 dark:bg-pink-900/60 border-pink-200 dark:border-pink-700' : 'text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600'}`}>
+                                        {parsedUA.browser === 'Instagram In-App' ? <IcInstagram className="w-4 h-4" /> : <IcDispositivo className="w-4 h-4" />} {parsedUA.browser} {parsedUA.instagram?.version ? `v${parsedUA.instagram.version}` : ''}
                                       </div>
-                                      <div className="text-[11px] font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
+                                      <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
                                         {parsedUA.os}
                                       </div>
-                                      <div className="text-[11px] font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
+                                      <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
                                         {parsedUA.device}
                                       </div>
                                       {parsedUA.instagram?.build && (
-                                        <div className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700">
+                                        <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700">
                                           Build: {parsedUA.instagram.build}
                                         </div>
                                       )}
                                     </>
                                   )}
                                   {msg.deviceInfo?.location && (
-                                    <div className="text-[11px] font-semibold text-emerald-600 bg-emerald-50 dark:bg-emerald-900/40 px-2 py-1 rounded-lg flex items-center gap-1 border border-emerald-100 dark:border-emerald-800 ">
+                                    <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg flex items-center gap-1 border border-gray-200 dark:border-gray-600">
 
-                                      <IcZona className="w-3 h-3" />
+                                      <IcZona className="w-4 h-4" />
                                       {msg.deviceInfo.location.city ||
                                         "Città ignota"}
                                       ,{" "}
@@ -4148,18 +4064,18 @@ export default function DashboardNext() {
                                   )}
                                 </div>
                                 {hasMessage ? (
-                                  <div className="bg-indigo-50 dark:bg-indigo-900/40 p-3 sm:p-4 rounded-lg sm:rounded-xl border border-indigo-100 dark:border-indigo-800 ">
+                                  <div className="bg-gray-50 dark:bg-gray-900 p-3 sm:p-4 rounded-xl border border-gray-200 dark:border-gray-700">
 
                                     <div className="text-[12px] sm:text-[13px] font-medium text-gray-900 dark:text-gray-100 border-l-2 border-indigo-400 pl-2 sm:pl-3 break-words leading-relaxed mb-2 sm:mb-3">
 
                                       "{msg.lookingFor}"
                                     </div>
                                     {(msg.city || msg.area || msg.where || msg.when) && (
-                                      <div className="flex flex-wrap gap-2 sm:gap-2 text-[11px] sm:text-[11px] text-gray-700 dark:text-gray-300 mt-2 pl-2 sm:pl-3">
+                                      <div className="flex flex-wrap gap-2 sm:gap-2 text-nota text-gray-700 dark:text-gray-300 mt-2 pl-2 sm:pl-3">
 
                                         {msg.city && (
                                           <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcRete className="w-3 h-3 text-indigo-500" />
+                                            <IcCitta className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                                             <span className="font-bold">
                                               Città:
                                             </span>
@@ -4168,7 +4084,7 @@ export default function DashboardNext() {
                                         )}
                                         {msg.area && (
                                           <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcZona className="w-3 h-3 text-indigo-500" />
+                                            <IcZona className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                                             <span className="font-bold">
                                               Zona:
                                             </span>
@@ -4177,7 +4093,7 @@ export default function DashboardNext() {
                                         )}
                                         {msg.where && (
                                           <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcZona className="w-3 h-3 text-emerald-500" />
+                                            <IcDove className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                                             <span className="font-bold">
                                               Dove:
                                             </span>
@@ -4186,7 +4102,7 @@ export default function DashboardNext() {
                                         )}
                                         {msg.when && (
                                           <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcQuando className="w-3 h-3 text-amber-500" />
+                                            <IcQuando className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                                             <span className="font-bold">
                                               Quando:
                                             </span>
@@ -4196,24 +4112,24 @@ export default function DashboardNext() {
                                       </div>
                                     )}
                                     {msg.resolution ? (
-                                      <div className="text-[11px] text-indigo-800 dark:text-indigo-200 bg-indigo-100 dark:bg-indigo-900/60 px-3 py-3 rounded-lg border border-indigo-200 dark:border-indigo-800 mt-3 font-medium whitespace-pre-wrap flex items-start gap-2 shadow-inner">
+                                      <div className="text-nota text-indigo-800 dark:text-indigo-200 bg-indigo-100 dark:bg-indigo-900/60 px-3 py-3 rounded-lg border border-indigo-200 dark:border-indigo-800 mt-3 font-medium whitespace-pre-wrap flex items-start gap-2 shadow-inner">
 
                                         <IcSpunta className="w-4 h-4 text-indigo-500 shrink-0 mt-1" />
                                         <div>
 
-                     <span className="font-semibold tracking-wider text-[11px] block mb-1 text-indigo-600">
+                     <span className="font-semibold text-nota block mb-1 text-indigo-600">
                                             Risoluzione Inserita
                                           </span>
                                           {msg.resolution}
                                         </div>
                                       </div>
                                     ) : msg.instagram ? (
-                                      <div className="text-[11px] text-purple-800 dark:text-purple-300 bg-purple-100/50 dark:bg-purple-900/40 px-3 py-3 rounded-lg border border-purple-200 dark:border-purple-800 mt-3 font-medium flex items-start gap-2 shadow-inner">
+                                      <div className="text-nota text-purple-800 dark:text-purple-300 bg-purple-100/50 dark:bg-purple-900/40 px-3 py-3 rounded-lg border border-purple-200 dark:border-purple-800 mt-3 font-medium flex items-start gap-2 shadow-inner">
 
                                         <IcInstagram className="w-4 h-4 text-purple-500 shrink-0 mt-1" />
                                         <div>
 
-                     <span className="font-semibold tracking-wider text-[11px] block mb-1 text-purple-600 dark:text-purple-400">
+                     <span className="font-semibold text-nota block mb-1 text-purple-600 dark:text-purple-400">
                                             Tag Instagram Originale
                                           </span>
                                           @{msg.instagram}
@@ -4256,7 +4172,7 @@ export default function DashboardNext() {
                         </button>
                         <button
                           onClick={() => handleDownloadMacroLog(viewingMacro)}
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-700 text-white border border-transparent rounded-xl text-[12px] font-semibold transition-all shadow-sm"
+                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-su-accento border border-transparent rounded-xl text-[12px] font-semibold transition-all shadow-sm"
                         >
                           <IcScarica className="w-4 h-4" /> Scarica
                         </button>
@@ -4265,7 +4181,7 @@ export default function DashboardNext() {
 
                     <div className="space-y-6">
                       <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
-            <h5 className="font-bold text-[13px] tracking-wide mb-4 text-emerald-600 flex items-center gap-2"><IcSpunta className="w-4 h-4"/> Regole di Match Attivate</h5>
+            <h5 className="font-bold text-[13px] mb-4 text-emerald-600 flex items-center gap-2"><IcSpunta className="w-4 h-4"/> Regole di Match Attivate</h5>
                         {Object.entries(viewingMacro.linkReasons || {}).map(([edgeKey, reasons]) => {
                           const [pid1, pid2] = edgeKey.split("|");
                           const prof1 = profiles[pid1]?.name || pid1;
@@ -4287,7 +4203,7 @@ export default function DashboardNext() {
                       </div>
 
                       <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
-            <h5 className="font-bold text-[13px] tracking-wide mb-4 text-indigo-600 flex items-center gap-2"><IcDispositivo className="w-4 h-4"/> Dati Hardware Grezzi per Dispositivo</h5>
+            <h5 className="font-bold text-[13px] mb-4 text-indigo-600 flex items-center gap-2"><IcDispositivo className="w-4 h-4"/> Dati Hardware Grezzi per Dispositivo</h5>
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                           {viewingMacro.profileIds.map((pid: string) => {
                             const fp = (viewingMacro.compFootprints as any)?.[pid];
@@ -4296,49 +4212,49 @@ export default function DashboardNext() {
                               <div key={pid} className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">
                                 <div className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-400 mb-2 truncate">{pname}</div>
                                 {fp ? (
-                                  <div className="space-y-2 text-[11px] font-mono text-gray-600 dark:text-gray-400">
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                  <div className="space-y-2 text-nota font-mono text-gray-600 dark:text-gray-400">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">clientMark:</span>
                                       <span className="break-all">{fp.clientMark || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Canvas:</span>
                                       <span className="break-all">{fp.canvas || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Audio:</span>
                                       <span className="break-all">{fp.audio || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">GPU:</span>
                                       <span className="break-all">{fp.gpu || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Screen:</span>
                                       <span className="break-all">{fp.screen || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Cores:</span>
                                       <span className="break-all">{fp.cores || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Rects:</span>
                                       <span className="break-all">{fp.rects || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">Math:</span>
                                       <span className="break-all">{fp.math || "-"}</span>
                                     </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded border border-gray-200 dark:border-gray-600">
+                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
                                       <span className="w-20 font-bold shrink-0">UserAgent:</span>
                                       <span className="break-all">{fp.userAgent || "-"}</span>
                                     </div>
-                                    <div className="mt-2 text-indigo-500 font-bold p-2 bg-indigo-50 dark:bg-indigo-900/30 rounded inline-block w-full break-all">
+                                    <div className="mt-2 text-indigo-500 font-bold p-2 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg inline-block w-full break-all">
                                       SEED: {fp.seed}
                                     </div>
                                   </div>
                                 ) : (
-                                  <div className="text-[11px] text-gray-600 italic">Impronta non calcolata / vecchi dati.</div>
+                                  <div className="text-nota text-gray-600 italic">Impronta non calcolata / vecchi dati.</div>
                                 )}
                               </div>
                             );
@@ -4358,7 +4274,7 @@ export default function DashboardNext() {
                         <IcProfilo className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" /> Identità
                         Separate
                       </h4>
-           <div className="text-[11px] font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 tracking-wider text-center">
+           <div className="text-nota font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 text-center">
 
                         Formato da {viewingMacro.profileIds.length}{" "}
                         dispositivi
@@ -4397,7 +4313,7 @@ export default function DashboardNext() {
                                       {profiles[pid]?.name ||
                                         "Profilo senza nome"}
                                     </span>
-                                    <span className="text-[11px] font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap mt-1 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded border border-gray-100 dark:border-gray-700 self-start">
+                                    <span className="text-nota font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap mt-1 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700 self-start">
                                       {pid}
                                     </span>
                                   </div>
@@ -4420,7 +4336,7 @@ export default function DashboardNext() {
                                 {profileMsgs.length > 0 ? (
                                   <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl sm:rounded-xl p-3 sm:p-4 border border-gray-100 dark:border-gray-700 ">
 
-                                    <h5 className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-widest text-indigo-500 mb-2 sm:mb-3 px-1">
+                                    <h5 className="text-nota font-semibold text-indigo-500 mb-2 sm:mb-3 px-1">
                                       {profileMsgs.length} Spotted inviati
                                     </h5>
                                     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2">
@@ -4431,12 +4347,12 @@ export default function DashboardNext() {
                                           className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl p-3 shadow-sm"
                                         >
 
-                                          <div className="text-[11px] font-semibold text-gray-700 dark:text-gray-300 mb-2 break-words leading-snug">
+                                          <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 mb-2 break-words leading-snug">
                                             "{msg.lookingFor}"
                                           </div>
-                                          <div className="flex items-center gap-2 text-[11px] font-semibold text-gray-600 dark:text-gray-400 ">
+                                          <div className="flex items-center gap-2 text-nota font-semibold text-gray-600 dark:text-gray-400 ">
 
-                                            <IcOra className="w-3 h-3" />
+                                            <IcOra className="w-4 h-4" />
                                             {msg.createdAt
                                               ? format(
                                                   msg.createdAt.toDate(),
@@ -4452,7 +4368,7 @@ export default function DashboardNext() {
                                   <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 border-dashed flex flex-col items-center justify-center text-center">
 
                                     <IcAttivita className="w-6 h-6 text-gray-300 mb-2" />
-                                    <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+                                    <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
                                       Nessuno Spotted Inviato
                                     </span>
                                   </div>
@@ -4501,7 +4417,7 @@ export default function DashboardNext() {
                         </div>
                         <div>
 
-                          <div className="text-[11px] uppercase font-semibold text-gray-600 dark:text-gray-400 tracking-widest mb-1 sm:mb-1">
+                          <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-1 sm:mb-1">
                             Primo Avvistamento
                           </div>
                           <div className="text-[12px] sm:text-[13px] font-semibold text-indigo-900 dark:text-indigo-300">
@@ -4522,7 +4438,7 @@ export default function DashboardNext() {
                         </div>
                         <div>
 
-                          <div className="text-[11px] uppercase font-semibold text-gray-600 dark:text-gray-400 tracking-widest mb-1">
+                          <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-1">
                             Ultimo Avvistamento
                           </div>
                           <div className="text-[13px] font-bold text-indigo-900 dark:text-indigo-300">
@@ -4540,7 +4456,7 @@ export default function DashboardNext() {
 
                       <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
 
-                        <h4 className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-widest text-emerald-600 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-nota font-semibold text-emerald-600 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcDispositivo className="w-4 h-4 sm:w-5 sm:h-5" /> Segnali
                           Hardware e dispositivi (
                           {viewingMacroStats.hardwareSignals.length})
@@ -4558,28 +4474,28 @@ export default function DashboardNext() {
                                     <div key={fp} className="bg-emerald-50 dark:bg-emerald-900/10 p-3 rounded-xl border border-emerald-100 dark:border-emerald-800 shadow-sm space-y-2">
                                       {parsed ? (
                                         <>
-                                          <div className="flex flex-wrap gap-2 text-[11px] font-semibold">
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                          <div className="flex flex-wrap gap-2 text-nota font-semibold">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
                                               {parsed.browser} {parsed.instagram?.version ? `v${parsed.instagram.version}` : ''}
                                             </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
                                               {parsed.os}
                                             </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
                                               Device: {parsed.device}
                                             </div>
                                             {parsed.instagram?.build && (
-                                              <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                              <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
                                                 Build: {parsed.instagram.build}
                                               </div>
                                             )}
                                           </div>
-                                          <div className="text-[11px] font-mono text-emerald-800 dark:text-emerald-200 bg-white dark:bg-gray-800/50 p-2 rounded border border-emerald-200 dark:border-emerald-800 break-words whitespace-pre-wrap leading-relaxed opacity-80">
+                                          <div className="text-nota font-mono text-emerald-800 dark:text-emerald-200 bg-white dark:bg-gray-800/50 p-2 rounded-lg border border-emerald-200 dark:border-emerald-800 break-words whitespace-pre-wrap leading-relaxed opacity-80">
                                             {raw}
                                           </div>
                                         </>
                                       ) : (
-                                        <div className="text-[11px] font-mono text-emerald-800 dark:text-emerald-200 break-words whitespace-pre-wrap max-w-full">
+                                        <div className="text-nota font-mono text-emerald-800 dark:text-emerald-200 break-words whitespace-pre-wrap max-w-full">
                                           {fp}
                                         </div>
                                       )}
@@ -4589,7 +4505,7 @@ export default function DashboardNext() {
                                 return (
                                   <span
                                     key={fp}
-                                    className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm break-words whitespace-pre-wrap max-w-full inline-block"
+                                    className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm break-words whitespace-pre-wrap max-w-full inline-block"
                                   >
 
                                     {fp}
@@ -4606,7 +4522,7 @@ export default function DashboardNext() {
                       </div>
                       <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
 
-                        <h4 className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-widest text-amber-600 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-nota font-semibold text-amber-600 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcRete className="w-4 h-4 sm:w-5 sm:h-5" /> Rete & IP (
                           {viewingMacroStats.ipAddresses.length +
                             viewingMacroStats.netHints.length}
@@ -4617,7 +4533,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.ipAddresses.length > 0 && (
                             <div>
 
-                              <div className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-2">
+                              <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-2">
                                 INDIRIZZI DI RETE
                               </div>
                               <div className="flex flex-wrap gap-3">
@@ -4625,7 +4541,7 @@ export default function DashboardNext() {
                                 {viewingMacroStats.ipAddresses.map((ip) => (
                                   <span
                                     key={ip}
-                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
+                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
                                   >
 
                                     {ip}
@@ -4637,7 +4553,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.netHints.length > 0 && (
                             <div>
 
-                              <div className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 mb-2">
+                              <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-2">
                                 ALTRI SUGGERIMENTI DI RETE
                               </div>
                               <div className="flex flex-wrap gap-3">
@@ -4645,7 +4561,7 @@ export default function DashboardNext() {
                                 {viewingMacroStats.netHints.map((ip) => (
                                   <span
                                     key={ip}
-                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
+                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
                                   >
 
                                     {ip}
@@ -4658,7 +4574,7 @@ export default function DashboardNext() {
                       </div>
                       <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
 
-                        <h4 className="text-[11px] sm:text-[11px] font-semibold uppercase tracking-widest text-indigo-600 dark:text-indigo-400 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-nota font-semibold text-indigo-600 dark:text-indigo-400 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5" /> Configurazione Dispositivo
                         </h4>
                         <div className="flex flex-wrap gap-3">
@@ -4666,7 +4582,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.automationSignals.map((bot) => (
                             <span
                               key={bot}
-                              className="bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-indigo-100 dark:border-indigo-800 shadow-sm"
+                              className="bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-indigo-100 dark:border-indigo-800 shadow-sm"
                             >
 
                               {bot}
@@ -4675,7 +4591,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.permissionsList.map((p) => (
                             <span
                               key={p}
-                              className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm"
+                              className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm"
                             >
 
                               {p}
@@ -4684,7 +4600,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.storageInfo.map((s) => (
                             <span
                               key={s}
-                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-[11px] font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm"
+                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm"
                             >
 
                               {s}
@@ -4717,7 +4633,7 @@ export default function DashboardNext() {
           piu', cioe' subito dopo un'azione di massa — quando la notifica
           porta "Annulla". */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none ${
+        className={`fixed left-1/2 -trangray-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none ${
           isAnySelectMode ? "bottom-24" : "bottom-4"
         } md:bottom-4`}
         role="status"

@@ -14,7 +14,7 @@ import { useRef } from "react";
 import type { Campo, Valori } from "./tipi";
 import { IcCarica, IcChiudi } from "../components/ui/AcIcons";
 
-const ETICHETTA = "block text-[12px] font-bold text-gray-700 dark:text-gray-300 mb-1.5";
+const ETICHETTA = "block text-[12px] font-semibold text-gray-700 dark:text-gray-300 mb-2";
 const CASELLA =
   "w-full px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] text-gray-900 dark:text-gray-100 placeholder:text-gray-400 dark:placeholder:text-gray-500 focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 transition-colors";
 
@@ -46,7 +46,7 @@ function CampoImmagine({
             type="button"
             onClick={() => onCambia("")}
             aria-label={`Togli ${campo.nome.toLowerCase()}`}
-            className="absolute top-2 right-2 w-7 h-7 rounded-lg bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-600 flex items-center justify-center text-gray-700 dark:text-gray-200"
+            className="absolute top-2 right-2 w-11 h-11 md:w-9 md:h-9 rounded-lg bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-600 flex items-center justify-center text-gray-700 dark:text-gray-200"
           >
             <IcChiudi className="w-4 h-4" />
           </button>
@@ -60,10 +60,10 @@ function CampoImmagine({
             e.preventDefault();
             leggi(e.dataTransfer.files?.[0]);
           }}
-          className="w-full h-28 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-1.5 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
+          className="w-full h-28 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 flex flex-col items-center justify-center gap-2 text-gray-500 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 transition-colors"
         >
           <IcCarica className="w-5 h-5" />
-          <span className="text-[12px] font-bold">Scegli un file o trascinalo qui</span>
+          <span className="text-[12px] font-semibold">Scegli un file o trascinalo qui</span>
         </button>
       )}
       <input ref={input} type="file" accept="image/*" className="hidden" onChange={(e) => leggi(e.target.files?.[0])} />
@@ -109,9 +109,9 @@ export function CampoSingolo({
               type="color"
               value={String(v ?? "#000000")}
               onChange={(e) => onCambia(campo.id, e.target.value)}
-              className="w-10 h-9 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent cursor-pointer"
+              className="w-11 h-11 md:w-9 md:h-9 shrink-0 p-1 rounded-lg border border-gray-200 dark:border-gray-600 bg-transparent cursor-pointer"
             />
-            <input value={String(v ?? "")} onChange={(e) => onCambia(campo.id, e.target.value)} className={`${CASELLA} font-mono`} />
+            <input value={String(v ?? "")} onChange={(e) => onCambia(campo.id, e.target.value)} className={`${CASELLA} tabular-nums`} />
           </div>
         </label>
       );
@@ -153,7 +153,7 @@ export function CampoSingolo({
 
     case "interruttore":
       return (
-        <label className="flex items-center justify-between gap-3 py-1 cursor-pointer">
+        <label className="flex items-center justify-between gap-3 min-h-11 md:min-h-9 cursor-pointer">
           <span className="text-[13px] font-bold text-gray-700 dark:text-gray-300">{campo.nome}</span>
           <input
             type="checkbox"
@@ -203,7 +203,7 @@ export default function Maschera({
     <div className="space-y-6">
       {gruppi.map((g, i) => (
         <div key={g.nome} className={i > 0 ? "pt-6 border-t border-gray-100 dark:border-gray-700" : undefined}>
-          <h3 className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest mb-3">{g.nome}</h3>
+          <h3 className="text-[15px] font-bold text-gray-900 dark:text-gray-100 mb-4">{g.nome}</h3>
           <div className="space-y-4">
             {g.campi.map((c) => (
               <div key={c.id}>
@@ -211,7 +211,7 @@ export default function Maschera({
                 {/* Detto qui e non a cose fatte: il testo esce comunque,
                     ma al corpo minimo, e chi scrive lo sa mentre scrive. */}
                 {stretti.includes(c.id) && (
-                  <p className="mt-1.5 text-[12px] font-bold text-amber-700 dark:text-amber-400">
+                  <p className="mt-2 text-[12px] font-semibold text-amber-700 dark:text-amber-400">
                     Non ci sta: accorcia, o uscirà più piccolo del previsto.
                   </p>
                 )}

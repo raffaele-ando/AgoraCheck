@@ -85,7 +85,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
   // Su schermo largo non c'e' niente da richiudere.
   if (!stretto) {
     return (
-      <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border ${bordo} p-6`}>
+      <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} p-6`}>
         {/* Titolo e comandi sulla stessa riga, e un po' d'aria sotto:
             prima del passaggio a Sezione il margine stava sul titolo, e
             senza non si staccava piu' dalla descrizione. */}
@@ -99,7 +99,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
   }
 
   return (
-    <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border ${bordo} overflow-hidden`}>
+    <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} overflow-hidden`}>
       <button
         onClick={cambia}
         aria-expanded={aperta}

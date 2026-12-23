@@ -9,7 +9,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { db } from "../../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { computeProfileColor } from "../../utils/profiling";
+import { computeProfileSlotColor } from "../../utils/profiling";
 import {
   AreaChart,
   Area,
@@ -45,14 +45,43 @@ interface AnalyticsProps {
   macroProfiles: any[];
   visits: any[];
 }
-const COLORS = [
-  "#6366f1",
-  "#10b981",
-  "#f59e0b",
-  "#ec4899",
-  "#8b5cf6",
-  "#3b82f6",
-];
+/*
+ * I colori dei grafici: arancio e blu notte del marchio per primi, perche'
+ * sono la coppia piu' lontana che c'e' — anche per chi confonde rosso e
+ * verde. Con l'arancio e il verde di prima quella coppia si perdeva.
+ */
+const TINTE = {
+  chiaro: ["#c25400", "#234079", "#9a7b12", "#3f7f6c", "#8a7c6b", "#8a4a66"],
+  scuro: ["#ff7a1a", "#92abdd", "#e2c256", "#6fc3a5", "#bdb0a0", "#d99bb3"],
+};
+
+/** Una scheda con un numero: la stessa, per tutti e otto gli indicatori. */
+function Indicatore({ etichetta, valore, ordine, onClick }: { etichetta: string; valore: string; ordine: number; onClick?: () => void }) {
+  return (
+    <motion.button
+      type="button"
+      initial={{ opacity: 0, y: 12 }}
+      animate={{ opacity: 1, y: 0 }}
+      transition={{ delay: ordine * 0.05 }}
+      onClick={onClick}
+      className="group text-left bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm hover:border-gray-300 dark:hover:border-gray-600 flex sm:flex-col items-center sm:items-stretch gap-4 sm:gap-0"
+    >
+      {/* Sul telefono la scheda e' una riga: numero, nome, freccia. Cosi'
+          si vedono tutte in una schermata e si confrontano, che e' il
+          motivo per cui si guardano. */}
+      <span className="order-2 sm:order-1 flex-1 min-w-0 truncate text-[13px] font-semibold text-gray-600 dark:text-gray-400">
+        {etichetta}
+      </span>
+      <span className="order-1 sm:order-2 shrink-0 w-[3ch] sm:w-auto sm:mt-2 text-[26px] sm:text-[44px] leading-none font-black tracking-tight tabular-nums text-gray-900 dark:text-gray-100">
+        {valore}
+      </span>
+      <span className="order-3 shrink-0 sm:mt-6 sm:pt-4 sm:border-t border-gray-100 dark:border-gray-700 flex items-center justify-between text-[13px] font-semibold text-indigo-700 dark:text-indigo-400">
+        <span className="hidden sm:inline">Vedi dettagli</span>
+        <IcFreccia className="w-4 h-4 group-hover:translate-x-1 transition-transform" />
+      </span>
+    </motion.button>
+  );
+}
 
 /**
  * Il tema è applicato con la classe `dark-theme` sull'elemento radice, che
@@ -133,19 +162,20 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
   const [detailVisible, setDetailVisible] = useState(DETAIL_PAGE_SIZE);
 
   // Palette dei grafici, dipendente dal tema.
+  const colori = isDark ? TINTE.scuro : TINTE.chiaro;
   const chartTheme = useMemo(
     () => ({
-      grid: isDark ? "#374151" : "#f3f4f6",
-      tick: isDark ? "#9ca3af" : "#9ca3af",
-      tickStrong: isDark ? "#d1d5db" : "#4b5563",
+      grid: isDark ? "#3d342b" : "#eae0d0",
+      tick: isDark ? "#bdb0a0" : "#5c5348",
+      tickStrong: isDark ? "#e9e0d4" : "#2f2923",
       tooltip: {
-        borderRadius: "16px",
-        border: "none",
+        borderRadius: "8px",
+        border: `1px solid ${isDark ? "#3d342b" : "#ddd0bb"}`,
         boxShadow: "0 10px 25px -5px rgba(0, 0, 0, 0.25)",
-        backgroundColor: isDark ? "#1f2937" : "#ffffff",
+        backgroundColor: isDark ? "#221d19" : "#ffffff",
         color: isDark ? "#f3f4f6" : "#111827",
       } as React.CSSProperties,
-      cursorFill: isDark ? "#374151" : "#f3f4f6",
+      cursorFill: isDark ? "#3d342b" : "#eae0d0",
     }),
     [isDark],
   );
@@ -497,8 +527,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
         Sul telefono i tre numeri stanno su UNA riga, e la spiegazione di
         «non calcolabile» in una sola riga sotto.
 
-        Misurato, con zero visite questo blocco era alto 340 pixel — il 40%
-        dello schermo — per dire «non c'e' niente da dire»: un trattino
+        Con zero visite questo blocco era alto circa 205 pixel, un quarto
+        dello schermo, per dire «non c'e' niente da dire»: un trattino
         grande come un titolo, una frase che spiega il trattino, e poi gli
         altri due numeri a capo. Ora e' una riga di numeri e una di nota.
         Su schermo largo e' rimasto com'era.
@@ -512,7 +542,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
             </div>
             {stats.conversionRate === null ? (
               <>
-                <div className="text-[26px] sm:text-5xl font-black tracking-tight text-gray-600 dark:text-gray-400 leading-none">
+                <div className="text-[26px] sm:text-[44px] font-black tracking-tight text-gray-600 dark:text-gray-400 leading-none">
                   —
                 </div>
                 <div className="hidden sm:block mt-2 text-[12px] text-gray-600 dark:text-gray-400 max-w-xs">
@@ -520,7 +550,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                 </div>
               </>
             ) : (
-              <div className="text-[26px] sm:text-5xl font-black tracking-tight text-gray-900 dark:text-gray-100 tabular-nums leading-none">
+              <div className="text-[26px] sm:text-[44px] font-black tracking-tight text-gray-900 dark:text-gray-100 tabular-nums leading-none">
                 {stats.conversionRate}
                 <span className="text-[19px] sm:text-[26px] text-gray-600 dark:text-gray-400">%</span>
               </div>
@@ -551,7 +581,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       <div className="space-y-12">
         {/* SECTION 1: SPOTTED & MESSAGES */}
         <section className="space-y-6">
-          <div className="flex items-center gap-3 mb-6">
+          <div className="flex items-start gap-3 mb-6">
             <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
               <IcAttivita className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
@@ -564,43 +594,14 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 md:gap-6">
             {kpis.filter(k => ["Totale Avvistamenti", "Spotted Effettuati", "Sondaggi Creati", "Ricerche Create"].includes(k.label)).map((kpi, i) => (
-              <motion.div
-                key={kpi.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                onClick={kpi.onClick}
-                className={`group bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-150 flex flex-row sm:flex-col items-center sm:items-stretch sm:justify-between gap-4 overflow-hidden relative cursor-pointer hover:shadow-xl sm:hover:-translate-y-1`}
-              >
-                {/*
-                  Sul telefono la scheda e' una RIGA: numero, nome, freccia.
-                  Misurata, in colonna era alta 420 pixel per un numero solo,
-                  e quattro schede facevano scorrere per due schermate e mezza
-                  prima di arrivare ai grafici. In riga sono 88 pixel l'una:
-                  si vedono tutte e quattro in una schermata e si confrontano,
-                  che e' il motivo per cui si guardano.
-                */}
-                <div className="relative z-10 flex flex-row sm:flex-col items-center sm:items-start gap-4 sm:gap-0 min-w-0 flex-1">
-                  <div className="text-[28px] sm:text-5xl font-black text-gray-900 dark:text-gray-100 tabular-nums tracking-tight sm:order-2 shrink-0 w-[3ch] sm:w-auto">
-                    {kpi.value.toLocaleString()}
-                  </div>
-                  <div className={`text-[12px] font-semibold ${kpi.text} sm:mb-3 sm:order-1 inline-flex items-center px-3 py-2 rounded-xl ${kpi.bg} min-w-0`}>
-                    <span className="truncate">{kpi.label}</span>
-                  </div>
-                </div>
-                <div className={`relative z-10 shrink-0 sm:mt-6 sm:pt-4 sm:border-t border-gray-100 dark:border-gray-700 flex items-center sm:justify-between gap-2 text-gray-600 dark:text-gray-400 ${kpi.text} transition-colors`}>
-                  <span className="hidden sm:inline text-[12px] font-semibold">Vedi dettagli</span>
-                  <IcFreccia className={`w-4 h-4 transform group-hover:translate-x-1 border border-transparent ${kpi.border} rounded-full transition-all`} />
-                </div>
-                <div className={`absolute -right-6 -bottom-6 w-24 h-24 rounded-full ${kpi.bg} opacity-50 blur-2xl group-hover:scale-150 transition-transform duration-150 pointer-events-none`}></div>
-              </motion.div>
+              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
             ))}
           </div>
 
-          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 md:gap-8 items-start">
-            <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col">
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
+            <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col">
               <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-3">
+                <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-3">
                   Andamento Traffico
                 </h3>
                 <span className="text-[12px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-3 py-2 rounded-xl">
@@ -614,20 +615,20 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                       <AreaChart data={stats.trafficData} margin={{ top: 10, right: 10, left: -20, bottom: 0 }}>
                         <defs>
                           <linearGradient id="colorViews" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#6366f1" stopOpacity={0.8} />
-                            <stop offset="95%" stopColor="#6366f1" stopOpacity={0} />
+                            <stop offset="5%" stopColor={colori[1]} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={colori[1]} stopOpacity={0} />
                           </linearGradient>
                           <linearGradient id="colorActions" x1="0" y1="0" x2="0" y2="1">
-                            <stop offset="5%" stopColor="#10b981" stopOpacity={0.8} />
-                            <stop offset="95%" stopColor="#10b981" stopOpacity={0} />
+                            <stop offset="5%" stopColor={colori[0]} stopOpacity={0.25} />
+                            <stop offset="95%" stopColor={colori[0]} stopOpacity={0} />
                           </linearGradient>
                         </defs>
                         <CartesianGrid strokeDasharray="4 4" vertical={false} stroke={chartTheme.grid} />
-                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: chartTheme.tick, fontWeight: 600 }} dy={15} />
-                        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: chartTheme.tick, fontWeight: 600 }} dx={-10} />
-                        <RechartsTooltip contentStyle={chartTheme.tooltip} cursor={{ stroke: "#6366f1", strokeWidth: 1, strokeDasharray: "4 4" }} />
-                        <Area type="monotone" dataKey="views" name="Accessi Totali" stroke="#6366f1" strokeWidth={3} fillOpacity={1} fill="url(#colorViews)" />
-                        <Area type="monotone" dataKey="actions" name="Spotted" stroke="#10b981" strokeWidth={3} fillOpacity={1} fill="url(#colorActions)" />
+                        <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tick, fontWeight: 600 }} dy={8} height={32} />
+                        <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tick, fontWeight: 600 }} dx={-10} />
+                        <RechartsTooltip contentStyle={chartTheme.tooltip} cursor={{ stroke: chartTheme.tick, strokeWidth: 1, strokeDasharray: "4 4" }} />
+                        <Area type="monotone" dataKey="views" name="Accessi Totali" stroke={colori[1]} strokeWidth={2} fillOpacity={1} fill="url(#colorViews)" />
+                        <Area type="monotone" dataKey="actions" name="Spotted" stroke={colori[0]} strokeWidth={2} fillOpacity={1} fill="url(#colorActions)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -635,9 +636,9 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
               </div>
             </div>
 
-            <div className="flex flex-col gap-6 md:gap-8">
-              <div className="bg-white dark:bg-gray-800 p-6 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1 relative group overflow-hidden">
-                <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-6 sticky z-10 flex items-center gap-3">
+            <div className="contents">
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1 relative group overflow-hidden">
+                <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-6 sticky z-10 flex items-center gap-3">
                   Sistemi Operativi
                 </h3>
                 <div className="h-[160px] sm:h-[180px] w-full relative z-10">
@@ -645,8 +646,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                     <div style={{ position: "absolute", top: 0, left: 0, right: 0, bottom: 0 }}>
                       <ResponsiveContainer width="100%" height="100%">
                         <PieChart>
-                          <Pie data={stats.platformData} cx="50%" cy="50%" innerRadius={60} outerRadius={80} paddingAngle={5} dataKey="value" className="cursor-pointer focus:outline-none transition-transform hover:scale-105 duration-150" onClick={(data) => setDetailView({ title: `Piattaforma: ${data.name}`, type: "messages", data: messages.filter((m) => getPlatform(m) === data.name) })}>
-                            {stats.platformData.map((entry, index) => <Cell key={`cell-${entry.name}`} fill={COLORS[index % COLORS.length]} />)}
+                          <Pie data={stats.platformData} cx="50%" cy="50%" innerRadius={56} outerRadius={80} stroke="none" paddingAngle={5} dataKey="value" className="cursor-pointer focus:outline-none transition-transform hover:scale-105 duration-150" onClick={(data) => setDetailView({ title: `Piattaforma: ${data.name}`, type: "messages", data: messages.filter((m) => getPlatform(m) === data.name) })}>
+                            {stats.platformData.map((entry, index) => <Cell key={`cell-${entry.name}`} fill={colori[index % colori.length]} />)}
                           </Pie>
                           <RechartsTooltip contentStyle={chartTheme.tooltip} />
                         </PieChart>
@@ -654,18 +655,18 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                     </div>
                   )}
                 </div>
-                <div className="flex flex-wrap gap-2 justify-center mt-6 relative z-10 bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                <div className="flex flex-wrap gap-2 justify-center mt-6 relative z-10 bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
                   {stats.platformData.map((p, i) => (
-                    <div key={p.name} className="flex items-center gap-2 text-[12px] text-gray-700 dark:text-gray-300 font-semibold tracking-wide bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
-                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: COLORS[i % COLORS.length] }}></div>
+                    <div key={p.name} className="flex items-center gap-2 text-[12px] text-gray-700 dark:text-gray-300 font-semibold bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-100 dark:border-gray-700 shadow-sm">
+                      <div className="w-2.5 h-2.5 rounded-full" style={{ backgroundColor: colori[i % colori.length] }}></div>
                       {p.name} <span className="text-gray-600 dark:text-gray-400 font-medium">({p.value})</span>
                     </div>
                   ))}
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-gray-800 p-6 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
-                <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
+              <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
+                <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
                   Sorgente Accessi (Browser)
                 </h3>
                 <div className="relative h-[200px] sm:h-[220px] w-full mt-2">
@@ -674,11 +675,10 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                       <ResponsiveContainer width="100%" height="100%">
                         <BarChart data={stats.browserData} layout="vertical" margin={{ top: 0, right: 0, left: -10, bottom: 0 }}>
                           <CartesianGrid strokeDasharray="3 3" horizontal={false} stroke={chartTheme.grid} />
-                          <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 10, fill: chartTheme.tick, fontWeight: 600 }} />
-                          <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 11, fill: chartTheme.tickStrong, fontWeight: "bold" }} width={100} />
+                          <XAxis type="number" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tick, fontWeight: 600 }} />
+                          <YAxis dataKey="name" type="category" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tickStrong, fontWeight: "bold" }} width={100} />
                           <RechartsTooltip cursor={{ fill: chartTheme.cursorFill }} contentStyle={chartTheme.tooltip} />
-                          <Bar dataKey="value" name="Visite" fill="#8b5cf6" radius={[0, 6, 6, 0]} className="cursor-pointer hover:opacity-80 transition-opacity" onClick={(data) => setDetailView({ title: `Sorgente: ${data.name}`, type: "messages", data: messages.filter((m) => getBrowser(m) === data.name) })}>
-                            {stats.browserData.map((entry) => <Cell key={`cell-${entry.name}`} fill={COLORS[stats.browserData.indexOf(entry) % COLORS.length]} />)}
+                          <Bar dataKey="value" name="Visite" fill={colori[0]} barSize={28} radius={[0, 6, 6, 0]} className="cursor-pointer hover:opacity-80 transition-opacity" onClick={(data) => setDetailView({ title: `Sorgente: ${data.name}`, type: "messages", data: messages.filter((m) => getBrowser(m) === data.name) })}>
                           </Bar>
                         </BarChart>
                       </ResponsiveContainer>
@@ -692,9 +692,9 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
         {/* SECTION 2: USERS & IDENTITIES */}
         <section className="space-y-6">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/40 border border-amber-100 dark:border-amber-800 flex items-center justify-center shrink-0">
-              <IcProfilo className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
+              <IcProfilo className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div>
               <h2 className="text-[19px] font-bold text-gray-800 dark:text-gray-200">Dispositivi & Identità</h2>
@@ -705,37 +705,16 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             {kpis.filter(k => ["Dispositivi Unici", "Identità Unificate"].includes(k.label)).map((kpi, i) => (
-              <motion.div
-                key={kpi.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                onClick={kpi.onClick}
-                className={`group bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-150 flex flex-row sm:flex-col items-center sm:items-stretch sm:justify-between gap-4 overflow-hidden relative cursor-pointer hover:shadow-xl sm:hover:-translate-y-1`}
-              >
-                <div className="relative z-10 flex flex-row sm:flex-col items-center sm:items-start gap-4 sm:gap-0 min-w-0 flex-1">
-                  <div className={`text-[11px] sm:text-[12px] font-semibold uppercase tracking-widest ${kpi.text} sm:mb-3 sm:order-1 inline-flex items-center px-3 py-2 rounded-xl ${kpi.bg} min-w-0`}>
-                    <span className="truncate">{kpi.label}</span>
-                  </div>
-                  <div className="text-[28px] sm:text-5xl font-black text-gray-900 dark:text-gray-100 tabular-nums tracking-tight sm:order-2 shrink-0">
-                    {kpi.value.toLocaleString()}
-                  </div>
-                </div>
-                <div className={`relative z-10 shrink-0 sm:mt-6 sm:pt-4 sm:border-t border-gray-100 dark:border-gray-700 flex items-center sm:justify-between gap-2 text-gray-600 dark:text-gray-400 ${kpi.text} transition-colors`}>
-         <span className="hidden sm:inline text-[11px] sm:text-[12px] font-semibold tracking-wider">Vedi dettagli</span>
-                  <IcFreccia className={`w-4 h-4 transform group-hover:translate-x-1 border border-transparent ${kpi.border} rounded-full transition-all`} />
-                </div>
-                <div className={`absolute -right-6 -bottom-6 w-24 h-24 rounded-full ${kpi.bg} opacity-50 blur-2xl group-hover:scale-150 transition-transform duration-150 pointer-events-none`}></div>
-              </motion.div>
+              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
             ))}
           </div>
         </section>
 
         {/* SECTION 3: VISITS & FORMS */}
         <section className="space-y-6">
-          <div className="flex items-center gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-pink-50 dark:bg-pink-900/40 border border-pink-100 dark:border-pink-800 flex items-center justify-center shrink-0">
-              <IcRete className="w-5 h-5 text-pink-600 dark:text-pink-400" />
+          <div className="flex items-start gap-3 mb-6">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
+              <IcRete className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div>
               <h2 className="text-[19px] font-bold text-gray-800 dark:text-gray-200">Visite & Form</h2>
@@ -746,74 +725,53 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 md:gap-6">
             {kpis.filter(k => ["Totale Utenti (Entrati)", "Conversione spotted"].includes(k.label)).map((kpi, i) => (
-              <motion.div
-                key={kpi.label}
-                initial={{ opacity: 0, y: 20 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.1 }}
-                onClick={kpi.onClick}
-                className={`group bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm transition-all duration-150 flex flex-row sm:flex-col items-center sm:items-stretch sm:justify-between gap-4 overflow-hidden relative border-pink-100 cursor-pointer hover:shadow-xl sm:hover:-translate-y-1`}
-              >
-                <div className="relative z-10 flex flex-row sm:flex-col items-center sm:items-start gap-4 sm:gap-0 min-w-0 flex-1">
-                  <div className={`text-[11px] sm:text-[12px] font-semibold uppercase tracking-widest ${kpi.text} sm:mb-3 sm:order-1 inline-flex items-center px-3 py-2 rounded-xl ${kpi.bg} min-w-0`}>
-                    <span className="truncate">{kpi.label}</span>
-                  </div>
-                  <div className="text-[28px] sm:text-5xl font-black text-gray-900 dark:text-gray-100 tabular-nums tracking-tight sm:order-2 shrink-0">
-                    {kpi.value.toLocaleString()}
-                  </div>
-                </div>
-                <div className={`relative z-10 shrink-0 sm:mt-6 sm:pt-4 sm:border-t border-gray-100 dark:border-gray-700 flex items-center sm:justify-between gap-2 text-gray-600 dark:text-gray-400 ${kpi.text} transition-colors`}>
-         <span className="hidden sm:inline text-[11px] sm:text-[12px] font-semibold tracking-wider">Vedi dettagli</span>
-                  <IcFreccia className={`w-4 h-4 transform group-hover:translate-x-1 border border-transparent ${kpi.border} rounded-full transition-all`} />
-                </div>
-                <div className={`absolute -right-6 -bottom-6 w-24 h-24 rounded-full ${kpi.bg} opacity-50 blur-2xl transition-transform duration-150 pointer-events-none`}></div>
-              </motion.div>
+              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
             ))}
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 mt-6 md:mt-8">
             {/* Abandonment Rate UI */}
-            <div className="bg-white dark:bg-gray-800 p-6 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
-              <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
+              <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
                 Abbandoni per Campo
               </h3>
               <div className="space-y-4">
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">1. Quando?</span>
-                  <span className="font-bold text-red-500 text-[19px]">{stats.abandoned.when}</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">1. Quando?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.when}</span>
                 </div>
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">2. Dove?</span>
-                  <span className="font-bold text-red-500 text-[19px]">{stats.abandoned.where}</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">2. Dove?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.where}</span>
                 </div>
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">3. Chi cerchi?</span>
-                  <span className="font-bold text-red-500 text-[19px]">{stats.abandoned.lookingFor}</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">3. Chi cerchi?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.lookingFor}</span>
                 </div>
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">Interrotto prima di scrivere</span>
-                  <span className="font-bold text-red-500 text-[19px]">{stats.abandoned.none}</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Interrotto prima di scrivere</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.none}</span>
                 </div>
               </div>
             </div>
 
             {/* Time spent UI */}
-            <div className="bg-white dark:bg-gray-800 p-6 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
-              <h3 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
+            <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
+              <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-6 flex items-center gap-3">
                 Tempo medio di compilazione
               </h3>
               <div className="space-y-4">
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">1. Quando?</span>
-                  <span className="font-bold text-indigo-500 text-[19px]">{stats.avgTimeWhen}s</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">1. Quando?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhen}s</span>
                 </div>
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">2. Dove?</span>
-                  <span className="font-bold text-indigo-500 text-[19px]">{stats.avgTimeWhere}s</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">2. Dove?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhere}s</span>
                 </div>
-                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
-                  <span className="font-bold text-gray-600 dark:text-gray-400">3. Chi cerchi?</span>
-                  <span className="font-bold text-indigo-500 text-[19px]">{stats.avgTimeLookingFor}s</span>
+                <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700">
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">3. Chi cerchi?</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeLookingFor}s</span>
                 </div>
               </div>
             </div>
@@ -824,13 +782,13 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       {createPortal(
         <AnimatePresence>
           {detailView && (
-            <div className="fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[200] flex justify-center items-end md:items-center p-0 md:p-6">
+            <div className="ac-next fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[200] flex justify-center items-end md:items-center p-0 md:p-6">
               <motion.div
                 initial={{ opacity: 0, y: 50, scale: 1 }}
                 animate={{ opacity: 1, y: 0, scale: 1 }}
                 exit={{ opacity: 0, y: 50, scale: 1 }}
                 transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                className="bg-gray-50 dark:bg-gray-800/50 rounded-t-[2rem] md:rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] md:h-auto md:max-h-[85vh] flex flex-col overflow-hidden relative"
+                className="bg-gray-50 dark:bg-gray-800/50 rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] md:h-auto md:max-h-[85vh] flex flex-col overflow-hidden relative"
               >
 
               {/* Header */}
@@ -845,13 +803,13 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                       {detailView.data.length}
                     </span>
                   </h2>
-         <p className="text-[11px] md:text-[12px] text-gray-600 dark:text-gray-400 font-semibold tracking-wide ">
+         <p className="text-[12px] text-gray-600 dark:text-gray-400 font-semibold ">
                     Dettaglio statistica per la voce selezionata
                   </p>
                 </div>
                 <button
                   onClick={() => setDetailView(null)}
-                  className="w-10 h-10 flex flex-col items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-red-500 rounded-full text-gray-600 dark:text-gray-400 transition-all active:scale-95 shrink-0 ml-4"
+                  className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-600 dark:text-gray-300 shrink-0 ml-4"
                 >
 
                   <IcChiudi className="w-5 h-5" />
@@ -871,7 +829,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                         <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
 
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] tracking-widest border-b border-gray-200 dark:border-gray-600 ">
+             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
 
                             <tr>
 
@@ -885,7 +843,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-gray-100">
+                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
 
                             {detailRows.map((m) => (
                               <tr
@@ -914,27 +872,27 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                                         {m.where && (
                                           <span className="flex items-center gap-1">
-                                            <IcZona className="w-3 h-3 text-gray-600 dark:text-gray-400 " />
+                                            <IcZona className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
                                             {m.where}
                                           </span>
                                         )}
                                         {m.when && (
                                           <span className="flex items-center gap-1">
-                                            <IcOra className="w-3 h-3 text-gray-600 dark:text-gray-400 " />
+                                            <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
                                             {m.when}
                                           </span>
                                         )}
                                       </div>
                                       {m.instagram && (
                                         <div className="text-[12px] text-pink-600 font-semibold mt-2 pt-2 border-t border-gray-50 dark:border-gray-800 flex items-center gap-2">
-                                          <IcInstagram className="w-3 h-3" /> @
+                                          <IcInstagram className="w-4 h-4" /> @
                                           {m.instagram}
                                         </div>
                                       )}
                                     </div>
                                   ) : (
                                     <span className="text-gray-600 dark:text-gray-400 italic font-medium">
-                                      ✨ Solo visualizzazione (Nessun messaggio)
+                                      Solo visualizzazione (Nessun messaggio)
                                     </span>
                                   )}
                                 </td>
@@ -943,9 +901,9 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                   <div className="flex flex-col gap-2">
 
                                     {m.deviceInfo?.location && (
-                                      <div className="text-[11px] bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800 px-3 py-2 rounded-lg flex items-center gap-2 w-max font-semibold">
+                                      <div className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-lg flex items-center gap-2 w-max font-semibold">
 
-                                        <IcZona className="w-3.5 h-3.5" />
+                                        <IcZona className="w-4 h-4" />
                                         {m.deviceInfo.location.city},
                                         {m.deviceInfo.location.country}
                                       </div>
@@ -955,8 +913,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                       const ip = adv?.network?.ip || adv?.n?.ip;
                                       if (!ip) return null;
                                       return (
-                                        <div className="text-[11px] font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg w-max font-semibold flex items-center gap-2">
-                                          <IcDispositivo className="w-3.5 h-3.5" />
+                                        <div className="text-nota font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg w-max font-semibold flex items-center gap-2">
+                                          <IcDispositivo className="w-4 h-4" />
                                           IP: {ip}
                                         </div>
                                       );
@@ -967,10 +925,10 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                                   <div className="flex flex-col items-center gap-2">
 
-                                    <span className="text-[11px] bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-3 py-2 rounded-xl font-semibold w-24 text-center">
+                                    <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold w-24 text-center">
                                       {getPlatform(m)}
                                     </span>
-                                    <span className="text-[11px] bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-3 py-2 rounded-xl font-semibold w-24 text-center">
+                                    <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold w-24 text-center">
                                       {getBrowser(m)}
                                     </span>
                                   </div>
@@ -994,7 +952,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                             <span className="text-[12px] font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-xl flex items-center gap-2">
 
-                              <IcOra className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 " />
+                              <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
                               {m.createdAt
                                 ? format(
                                     m.createdAt.toDate(),
@@ -1004,15 +962,15 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                             </span>
                             <div className="flex gap-2">
 
-               <span className="text-[11px] bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-3 py-1 rounded-lg font-semibold tracking-wider">
+               <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold ">
                                 {getPlatform(m)}
                               </span>
-               <span className="text-[11px] bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 border border-indigo-100 dark:border-indigo-800 px-3 py-1 rounded-lg font-semibold tracking-wider">
+               <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold ">
                                 {getBrowser(m)}
                               </span>
                             </div>
                           </div>
-                          <div className="bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700 ">
+                          <div className="bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
                             {m.lookingFor ? (
                               <div className="flex flex-col">
@@ -1020,30 +978,30 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                 <div className="font-bold text-gray-900 dark:text-gray-100 text-[13px] leading-relaxed mb-3">
                                   "{m.lookingFor}"
                                 </div>
-                                <div className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 flex flex-wrap gap-x-4 gap-y-2">
+                                <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 flex flex-wrap gap-x-4 gap-y-2">
 
                                   {m.where && (
                                     <span className="flex items-center gap-2">
-                                      <IcZona className="w-3.5 h-3.5" />
+                                      <IcZona className="w-4 h-4" />
                                       {m.where}
                                     </span>
                                   )}
                                   {m.when && (
                                     <span className="flex items-center gap-2">
-                                      <IcOra className="w-3.5 h-3.5" /> {m.when}
+                                      <IcOra className="w-4 h-4" /> {m.when}
                                     </span>
                                   )}
                                 </div>
                                 {m.instagram && (
-                                  <div className="text-[11px] bg-pink-50 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300 border border-pink-100 dark:border-pink-800 px-3 py-2 rounded-xl font-semibold mt-4 self-start flex items-center gap-2">
-                                    <IcInstagram className="w-3.5 h-3.5" /> @
+                                  <div className="text-nota bg-pink-50 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300 border border-pink-100 dark:border-pink-800 px-3 py-2 rounded-xl font-semibold mt-4 self-start flex items-center gap-2">
+                                    <IcInstagram className="w-4 h-4" /> @
                                     {m.instagram}
                                   </div>
                                 )}
                               </div>
                             ) : (
                               <div className="text-[12px] text-gray-600 dark:text-gray-400 italic font-semibold text-center py-2">
-                                ✨ Visita senza account o messaggio
+                                Visita senza account o messaggio
                               </div>
                             )}
                           </div>
@@ -1055,9 +1013,9 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                             <div className="flex flex-wrap gap-2">
 
                               {m.deviceInfo?.location && (
-                                <div className="text-[11px] bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 border border-emerald-100 dark:border-emerald-800 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
+                                <div className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
 
-                                  <IcZona className="w-3 h-3" />
+                                  <IcZona className="w-4 h-4" />
                                   {m.deviceInfo.location.city},
                                   {m.deviceInfo.location.country}
                                 </div>
@@ -1067,8 +1025,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                 const ip = adv?.network?.ip || adv?.n?.ip;
                                 if (!ip) return null;
                                 return (
-                                  <div className="text-[11px] font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
-                                    <IcDispositivo className="w-3 h-3" /> IP: {ip}
+                                  <div className="text-nota font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
+                                    <IcDispositivo className="w-4 h-4" /> IP: {ip}
                                   </div>
                                 );
                               })()}
@@ -1089,7 +1047,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                         <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
 
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] tracking-widest border-b border-gray-200 dark:border-gray-600 ">
+             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
 
                             <tr>
 
@@ -1104,7 +1062,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-gray-100">
+                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
 
                             {detailRows.map((p) => {
                               const userMessages =
@@ -1123,20 +1081,20 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                     <div className="flex items-center gap-4">
 
                                       <div
-                                        className="w-12 h-12 rounded-full flex flex-col items-center justify-center text-white font-bold shadow-inner shrink-0"
+                                        className="w-10 h-10 rounded-full flex flex-col items-center justify-center text-white font-bold shrink-0"
                                         style={{
-                                          backgroundColor: computeProfileColor(p.id),
+                                          backgroundColor: computeProfileSlotColor((p as { profileIds?: string[] }).profileIds?.[0] ?? p.id),
                                         }}
                                       >
 
-                                        <IcProfilo className="w-6 h-6" />
+                                        <IcProfilo className="w-5 h-5" />
                                       </div>
                                       <div>
 
                                         <div className="font-bold text-gray-900 dark:text-gray-100 text-[15px]">
                                           {p.name || "Senza Nome"}
                                         </div>
-                                        <div className="text-[11px] font-mono font-semibold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-2 py-1 rounded mt-2 inline-block">
+                                        <div className="text-nota font-mono font-semibold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-2 py-1 rounded-lg mt-2 inline-block">
                                           {p.id}
                                         </div>
                                       </div>
@@ -1144,7 +1102,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                   </td>
                                   <td className="px-6 py-6 text-center">
 
-                                    <span className="text-[13px] font-bold px-4 py-2 bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 text-indigo-700 dark:text-indigo-300 rounded-xl">
+                                    <span className="text-[13px] font-bold px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
 
                                       {userMessages.length} accessi
                                       registrati
@@ -1166,7 +1124,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                             </div>
                                           ))}
                                         {searchMessages.length > 3 && (
-                     <div className="text-[11px] font-semibold tracking-wider text-indigo-600 dark:text-indigo-400 px-2 pt-2 text-center w-full block">
+                     <div className="text-nota font-semibold text-indigo-600 dark:text-indigo-400 px-2 pt-2 text-center w-full block">
                                             +{searchMessages.length - 3} spotted
                                             nascosti
                                           </div>
@@ -1202,27 +1160,27 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                             <div className="flex items-center gap-4 pb-4 border-b border-gray-50 dark:border-gray-800">
 
                               <div
-                                className="w-14 h-14 rounded-full flex items-center justify-center text-white font-bold shrink-0 shadow-inner"
+                                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0"
                                 style={{
-                                  backgroundColor: computeProfileColor(p.id),
+                                  backgroundColor: computeProfileSlotColor((p as { profileIds?: string[] }).profileIds?.[0] ?? p.id),
                                 }}
                               >
 
-                                <IcProfilo className="w-7 h-7" />
+                                <IcProfilo className="w-5 h-5" />
                               </div>
                               <div className="min-w-0 flex-1">
 
                                 <div className="font-bold text-gray-900 dark:text-gray-100 text-[15px] truncate">
                                   {p.name || "Senza Nome"}
                                 </div>
-                                <div className="text-[11px] font-semibold font-mono bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded px-3 py-1 mt-2 truncate inline-block">
+                                <div className="text-nota font-semibold font-mono bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-lg px-3 py-1 mt-2 truncate inline-block">
                                   {p.id}
                                 </div>
                               </div>
                             </div>
-                            <div className="flex flex-col bg-gray-50 dark:bg-gray-800/50 p-4 rounded-xl border border-gray-100 dark:border-gray-700 gap-3 text-center">
+                            <div className="flex flex-col bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700 gap-3 text-center">
 
-                              <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
                                 Accessi Registrati
                               </span>
                               <span className="text-[26px] font-black text-indigo-600 dark:text-indigo-400 block">
@@ -1231,7 +1189,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                             </div>
                             <div className="flex flex-col gap-3 pt-2">
 
-                              <span className="text-[11px] font-semibold text-indigo-500 dark:text-indigo-400 uppercase tracking-widest bg-indigo-50 dark:bg-indigo-900/40 px-3 py-2 rounded-lg w-max border border-indigo-100 dark:border-indigo-800 ">
+                              <span className="text-nota font-semibold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 py-2 rounded-lg w-max border border-indigo-100 dark:border-indigo-800 ">
                                 Ultimi Spotted
                               </span>
                               {searchMessages.length > 0 ? (
@@ -1240,13 +1198,13 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                   {searchMessages.slice(0, 3).map((sm) => (
                                     <div
                                       key={sm.id}
-                                      className="text-[11px] bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 p-4 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm font-semibold leading-relaxed"
+                                      className="text-nota bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 p-4 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm font-semibold leading-relaxed"
                                     >
                                       "{sm.lookingFor}"
                                     </div>
                                   ))}
                                   {searchMessages.length > 3 && (
-                                    <div className="text-[11px] text-indigo-600 dark:text-indigo-400 font-semibold text-center py-2 tracking-widest uppercase">
+                                    <div className="text-nota text-indigo-600 dark:text-indigo-400 font-semibold text-center py-2">
                                       +{searchMessages.length - 3} spotted
                                       nascosti
                                     </div>
@@ -1274,7 +1232,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
                         <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
 
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] tracking-widest border-b border-gray-200 dark:border-gray-600 ">
+             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
 
                             <tr>
 
@@ -1289,7 +1247,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                               </th>
                             </tr>
                           </thead>
-                          <tbody className="divide-y divide-gray-100">
+                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
 
                             {detailRows.map((m) => {
                               const relatedMsgs = [
@@ -1329,7 +1287,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                       {m.name || "Profilo Senza Nome"}
                                     </div>
                                     {m.profileIds.length > 1 && (
-                   <div className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-1 rounded-lg inline-block tracking-wider border border-purple-100 dark:border-purple-800 ">
+                   <div className="text-nota font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-1 rounded-lg inline-block border border-purple-100 dark:border-purple-800 ">
                                         Unione di {m.profileIds.length} Profili
                                         Base
                                       </div>
@@ -1344,10 +1302,10 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                         {m.profileIds.map((pid: string) => (
                                           <span
                                             key={pid}
-                                            className="text-[11px] font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm text-gray-600 dark:text-gray-400 flex items-center gap-2"
+                                            className="text-nota font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm text-gray-600 dark:text-gray-400 flex items-center gap-2"
                                           >
 
-                                            <IcDispositivo className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 " />
+                                            <IcDispositivo className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
                                             {pid.substring(0, 12)}...
                                           </span>
                                         ))}
@@ -1358,10 +1316,10 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                           {uniqueIPs.map((ip) => (
                                             <span
                                               key={ip}
-                                              className="text-[11px] font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-1 sm:py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-2"
+                                              className="text-nota font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-1 sm:py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-2"
                                             >
 
-                                              <IcRete className="w-3.5 h-3.5 text-amber-500" />
+                                              <IcRete className="w-4 h-4 text-amber-500" />
                                               {ip}
                                             </span>
                                           ))}
@@ -1371,7 +1329,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                   </td>
                                   <td className="px-6 py-6 text-right">
 
-                                    <span className="text-[11px] font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-xl whitespace-nowrap">
+                                    <span className="text-nota font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-xl whitespace-nowrap">
                                       {mostRecentMsg?.createdAt
                                         ? format(
                                             mostRecentMsg.createdAt.toDate(),
@@ -1424,15 +1382,15 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                 {m.name || "Profilo Senza Nome"}
                               </div>
                               {m.profileIds.length > 1 && (
-                                <div className="text-[11px] font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-2 rounded-lg inline-block w-max border border-purple-100 dark:border-purple-800 mt-3 uppercase tracking-widest">
+                                <div className="text-nota font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-2 rounded-lg inline-block w-max border border-purple-100 dark:border-purple-800 mt-3 ">
                                   Condivide {m.profileIds.length} Profili
                                 </div>
                               )}
                             </div>
                             <div className="bg-gray-50 dark:bg-gray-800/50 p-4 flex flex-col gap-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
-                              <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest flex items-center gap-2">
-                                <IcTecnico className="w-3.5 h-3.5" /> Dispositivi
+                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 flex items-center gap-2">
+                                <IcTecnico className="w-4 h-4" /> Dispositivi
                                 Collegati
                               </span>
                               <div className="flex flex-wrap gap-2">
@@ -1440,7 +1398,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                 {m.profileIds.map((pid: string) => (
                                   <span
                                     key={pid}
-                                    className="text-[11px] font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 shadow-sm flex items-center gap-1"
+                                    className="text-nota font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 shadow-sm flex items-center gap-1"
                                   >
 
                                     {pid.substring(0, 10)}...
@@ -1450,8 +1408,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                               {uniqueIPs.length > 0 && (
                                 <>
 
-                                  <span className="text-[11px] font-semibold text-amber-600 uppercase tracking-widest flex items-center gap-2 mt-2">
-                                    <IcRete className="w-3.5 h-3.5" /> IP
+                                  <span className="text-nota font-semibold text-amber-600 flex items-center gap-2 mt-2">
+                                    <IcRete className="w-4 h-4" /> IP
                                     Tracciati
                                   </span>
                                   <div className="flex flex-wrap gap-2">
@@ -1459,7 +1417,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                     {uniqueIPs.map((ip) => (
                                       <span
                                         key={ip}
-                                        className="text-[11px] font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-1"
+                                        className="text-nota font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-1"
                                       >
 
                                         {ip}
@@ -1471,12 +1429,12 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                             </div>
                             <div className="flex items-center justify-between pt-2">
 
-                              <span className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest">
+                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
                                 Ultima acquisizione
                               </span>
                               <span className="text-[12px] font-semibold text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 shadow-sm px-3 py-2 rounded-xl flex items-center gap-2">
 
-                                <IcOra className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 " />
+                                <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
                                 {mostRecentMsg?.createdAt
                                   ? format(
                                       mostRecentMsg.createdAt.toDate(),
@@ -1500,16 +1458,16 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                         <table className="min-w-full text-left border-collapse">
                           <thead>
                             <tr className="bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 tracking-widest dark:text-gray-400">
+               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
                                 Date / Time
                               </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 tracking-widest dark:text-gray-400">
+               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
                                 Status
                               </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 tracking-widest dark:text-gray-400">
+               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
                                 Timings
                               </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 tracking-widest dark:text-gray-400">
+               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
                                 Platform / Browser
                               </th>
                             </tr>
@@ -1519,7 +1477,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                               <tr key={v.id} className="hover:bg-indigo-50 dark:hover:bg-indigo-900/40 transition-colors">
                                 <td className="px-6 py-4">
                                   <div className="flex items-center gap-2">
-                                    <IcOra className="w-4 h-4 text-gray-600" />
+                                    <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400" />
                                     <span className="text-[13px] font-bold text-gray-800 dark:text-gray-200">
                                       {v.createdAt ? format(v.createdAt.toDate ? v.createdAt.toDate() : new Date(v.createdAt), "dd/MM/yyyy HH:mm") : "-"}
                                     </span>
@@ -1537,15 +1495,15 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                                 </td>
                                 <td className="px-6 py-4">
                                   <div className="flex gap-2">
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">W: {v.fieldTimeWhen || 0}s</span>
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">D: {v.fieldTimeWhere || 0}s</span>
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">C: {v.fieldTimeLookingFor || 0}s</span>
+                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">W: {v.fieldTimeWhen || 0}s</span>
+                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">D: {v.fieldTimeWhere || 0}s</span>
+                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">C: {v.fieldTimeLookingFor || 0}s</span>
                                   </div>
                                 </td>
                                 <td className="px-6 py-4">
                                   <div className="flex flex-col">
                                     <span className="text-[13px] font-medium text-gray-900 dark:text-gray-100 space-x-1 flex items-center">
-                                      {v.platform === "iOS" && <IcSchermo className="inline w-4 h-4 text-gray-600"/>}
+                                      {v.platform === "iOS" && <IcSchermo className="inline w-4 h-4 text-gray-600 dark:text-gray-400"/>}
                                       {v.platform === "Android" && <IcSchermo className="inline w-4 h-4 text-emerald-500"/>}
                                       {(v.platform === "Mac OS" || v.platform === "Windows") && <IcDispositivo className="inline w-4 h-4 text-indigo-500"/>}
                                       <span>{v.platform || "-"}</span>
@@ -1576,9 +1534,9 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                           <div>
                             <span className="text-[12px] font-semibold text-gray-600 mb-1 block dark:text-gray-400">Timings (s)</span>
                             <div className="flex gap-2">
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">When: {v.fieldTimeWhen || 0}</span>
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">Where: {v.fieldTimeWhere || 0}</span>
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded">Who: {v.fieldTimeLookingFor || 0}</span>
+                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">When: {v.fieldTimeWhen || 0}</span>
+                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">Where: {v.fieldTimeWhere || 0}</span>
+                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">Who: {v.fieldTimeLookingFor || 0}</span>
                             </div>
                           </div>
                         </div>
@@ -1595,7 +1553,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                       onClick={() =>
                         setDetailVisible((v) => v + DETAIL_PAGE_SIZE)
                       }
-                      className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold shadow-sm transition-colors"
+                      className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-bold shadow-sm transition-colors"
                     >
                       Mostra altri {Math.min(
                         DETAIL_PAGE_SIZE,
@@ -1641,7 +1599,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
               aria-checked={trackAllBrowsers}
               disabled={loadingSettings}
               onClick={toggleTrackAllBrowsers}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${trackAllBrowsers ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`}
+              className={`relative after:absolute after:-inset-2.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${trackAllBrowsers ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`}
             >
               <span className="sr-only">Raccogli da tutti i browser</span>
               <span aria-hidden="true" className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-gray-900 shadow ring-0 transition duration-150 ease-in-out ${trackAllBrowsers ? 'translate-x-5' : 'translate-x-0'}`}></span>
@@ -1652,8 +1610,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
         <div className="bg-white dark:bg-gray-800 p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-amber-50 dark:bg-amber-900/40 border border-amber-100 dark:border-amber-800 flex items-center justify-center shrink-0">
-              <IcConfigurazione className="w-5 h-5 text-amber-600 dark:text-amber-400" />
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
+              <IcConfigurazione className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
             </div>
             <div>
               <h3 className="text-[13px] font-bold text-gray-800 dark:text-gray-200">Modalità Admin (Il tuo dispositivo)</h3>
@@ -1671,7 +1629,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
               role="switch" 
               aria-checked={isAdminTrackingIgnored}
               onClick={toggleAdminTracking}
-              className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2 ${isAdminTrackingIgnored ? 'bg-amber-600' : 'bg-gray-200 dark:bg-gray-700'}`}
+              className={`relative after:absolute after:-inset-2.5 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${isAdminTrackingIgnored ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`}
             >
               <span className="sr-only">Ignora Admin</span>
               <span aria-hidden="true" className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white dark:bg-gray-900 shadow ring-0 transition duration-150 ease-in-out ${isAdminTrackingIgnored ? 'translate-x-5' : 'translate-x-0'}`}></span>

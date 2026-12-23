@@ -2,7 +2,7 @@ import React, { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
 import { readDocDataSafe } from "../../utils/firestoreRead";
-import { IcAggiungi, IcBloccato, IcElimina, IcLink, IcMessaggi, IcPersone, IcSalva } from "../ui/AcIcons";
+import { IcAggiungi, IcBloccato, IcElimina, IcLink, IcMessaggi, IcPersone, IcQuando, IcSalva } from "../ui/AcIcons";
 import { LogoSettings } from "./LogoSettings";
 import Sezione from "./Sezione";
 import { LOCATIONS, formatArea } from "../../data/locations";
@@ -45,14 +45,14 @@ function useUnsavedGuard(isDirty: boolean) {
 function DirtyBadge({ isDirty, isSaved }: { isDirty: boolean; isSaved: boolean }) {
   if (isSaved) {
     return (
-      <span className="text-[11px] font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
+      <span className="text-nota font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
         Salvato
       </span>
     );
   }
   if (!isDirty) return null;
   return (
-    <span className="text-[11px] font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap flex items-center gap-1">
+    <span className="text-nota font-semibold text-amber-600 dark:text-amber-400 whitespace-nowrap flex items-center gap-1">
       <span className="w-1.5 h-1.5 rounded-full bg-amber-500" />
       Modifiche non salvate
     </span>
@@ -108,7 +108,7 @@ function WhatsappSettings() {
       id="whatsapp"
       titolo={
         <h3 className="text-[19px] font-bold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-          <IcMessaggi className="w-5 h-5 text-emerald-500 shrink-0" />
+          <IcMessaggi className="w-5 h-5 text-emerald-500 shrink-0 next:text-indigo-600" />
           Gruppi WhatsApp per Zona
         </h3>
       }
@@ -117,7 +117,7 @@ function WhatsappSettings() {
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 text-white" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Link"}
@@ -143,11 +143,11 @@ function WhatsappSettings() {
         <div>
            <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Sottotitolo Widget</label>
            <input type="text" value={links["_subtitle"] || ""} placeholder="Entra nel Gruppo WhatsApp di {zona}" onChange={e => setLinks({...links, _subtitle: e.target.value})} className="w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-[13px] text-gray-800 dark:text-gray-200 focus:outline-none focus:border-emerald-500 transition-colors" />
-           <p className="text-[11px] text-gray-400 mt-1">Usa <code className="bg-gray-200 dark:bg-gray-800 px-1 rounded">{'{zona}'}</code> in titolo o sottotitolo per inserire dinamicamente il nome della zona o toglilo per lasciarlo fisso.</p>
+           <p className="text-nota text-gray-400 mt-1">Usa <code className="next:text-gray-800 next:dark:text-gray-200 bg-gray-200 dark:bg-gray-800 px-1 rounded">{'{zona}'}</code> in titolo o sottotitolo per inserire dinamicamente il nome della zona o toglilo per lasciarlo fisso.</p>
         </div>
       </div>
 
-      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar">
+      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar next:pr-0">
         {allLocations.map((loc) => {
           const val = links[loc] || "";
           return (
@@ -167,7 +167,7 @@ function WhatsappSettings() {
                    const newLinks = {...links};
                    delete newLinks[loc];
                    setLinks(newLinks);
-                 }} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg">
+                 }} aria-label={`Togli ${loc}`} className="p-2 text-red-500 hover:bg-red-50 dark:hover:bg-red-900/20 rounded-lg">
                    <IcElimina className="w-4 h-4" />
                  </button>
               )}
@@ -184,7 +184,7 @@ function WhatsappSettings() {
               onKeyDown={(e) => e.key === 'Enter' && handleAddZone()}
               className="flex-1 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-[13px] text-gray-800 dark:text-gray-200 focus:outline-none focus:border-emerald-500 transition-colors"
             />
-            <button onClick={handleAddZone} className="px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold text-[13px] rounded-lg flex items-center justify-center">
+            <button onClick={handleAddZone} aria-label="Aggiungi zona" className="next:min-h-11 next:md:min-h-9 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold text-[13px] rounded-lg flex items-center justify-center">
               <IcAggiungi className="w-4 h-4" />
             </button>
         </div>
@@ -261,7 +261,8 @@ function EventWidgetSettings() {
       id="eventi"
       titolo={
         <h3 className="text-[19px] font-bold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-          <span className="text-[19px]">🪩</span>
+          <span className="text-[19px] next:hidden">🪩</span>
+          <IcQuando className="w-5 h-5 shrink-0 text-indigo-600 hidden next:block" />
           Widget Eventi Multisala
         </h3>
       }
@@ -270,7 +271,7 @@ function EventWidgetSettings() {
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 text-white" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Eventi"}
@@ -292,7 +293,7 @@ function EventWidgetSettings() {
                 <input type="checkbox" checked={ev.enabled} onChange={e => handleUpdateEvent(ev.id, { enabled: e.target.checked })} className="w-4 h-4 text-[#DC5F00] rounded focus:ring-[#DC5F00] bg-gray-100 dark:bg-gray-700 border-gray-300 dark:border-gray-600" />
                 <span className="text-[13px] font-bold text-gray-700 dark:text-gray-300">Abilita questo evento</span>
               </label>
-              <button onClick={() => handleRemoveEvent(ev.id)} className="text-red-500 hover:text-red-700 text-[12px] font-semibold transition-colors">
+              <button onClick={() => handleRemoveEvent(ev.id)} className="next:min-h-11 next:md:min-h-0 text-red-500 hover:text-red-700 text-[12px] font-semibold transition-colors">
                 Rimuovi Evento
               </button>
             </div>
@@ -341,8 +342,8 @@ function EventWidgetSettings() {
           </div>
         ))}
         
-        <button onClick={handleAddEvent} className="w-full py-3 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-gray-500 dark:text-gray-400 font-bold hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:border-[#DC5F00]/50 hover:text-[#DC5F00] transition-all flex items-center justify-center gap-2">
-          <IcAggiungi className="w-5 h-5" /> Aggiungi Evento
+        <button onClick={handleAddEvent} className="w-full py-3 next:min-h-11 next:md:min-h-9 next:py-0 next:border next:rounded-lg next:text-[13px] next:font-semibold next:text-gray-700 next:dark:text-gray-300 next:hover:border-gray-400 next:hover:text-gray-900 next:dark:hover:text-gray-100 border-2 border-dashed border-gray-300 dark:border-gray-600 rounded-xl text-gray-500 dark:text-gray-400 font-bold hover:bg-gray-50 dark:hover:bg-gray-700/50 hover:border-[#DC5F00]/50 hover:text-[#DC5F00] transition-all flex items-center justify-center gap-2">
+          <IcAggiungi className="w-5 h-5 next:w-4 next:h-4" /> Aggiungi Evento
         </button>
       </div>
     </Sezione>
@@ -465,8 +466,8 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
    * l'altro. Sono blocchi indipendenti: vanno affiancati.
    */
   return (
-    <div className="w-full max-w-[1200px] mx-auto py-8 text-left">
-      <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">
+    <div className="w-full max-w-[1200px] mx-auto py-8 text-left next:max-w-none next:py-0">
+      <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 next:mb-6">
         Impostazioni Dashboard
       </h1>
       
@@ -477,7 +478,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
           apertaAllInizio
           titolo={
             <h3 className="text-[19px] font-bold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-              <IcLink className="w-5 h-5 text-indigo-500 shrink-0" />
+              <IcLink className="w-5 h-5 text-indigo-500 shrink-0 next:text-indigo-600" />
               Widget Link di Instagram
             </h3>
           }
@@ -509,7 +510,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
               <DirtyBadge isDirty={isLinkDirty} isSaved={isSaved} />
               <button
                 onClick={handleSaveLink}
-                className={`flex items-center justify-center flex-1 gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 text-white" }`}
+                className={`flex items-center justify-center flex-1 gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
               >
                 <IcSalva className="w-4 h-4" />
                 {isSaved ? "Salvato!" : "Salva Testo"}
@@ -531,15 +532,15 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
         {isSuperAdmin ? (
           <Sezione
             id="accessi"
-            bordo="border-amber-100 dark:border-amber-900/30"
+            bordo="border-amber-100 dark:border-amber-900/30 next:border-gray-100 next:dark:border-gray-700"
             titolo={
               <h3 className="text-[19px] font-bold flex items-center gap-2 text-gray-800 dark:text-gray-200">
-                <IcPersone className="w-5 h-5 text-amber-500 shrink-0" />
+                <IcPersone className="w-5 h-5 text-amber-500 shrink-0 next:text-indigo-600" />
                 Gestione Dashboard Limitata
               </h3>
             }
           >
-            <p className="text-[13px] text-gray-500 mb-6 font-medium leading-relaxed max-w-lg dark:text-gray-400">
+            <p className="text-[13px] text-gray-500 mb-6 font-medium leading-relaxed max-w-lg next:max-w-none dark:text-gray-400">
               Come <b>Super Admin</b>, puoi concedere ad altri l'accesso alla dashboard (visione dei messaggi base, nessuna visibilità di IP e telemetria, nessuna gestione degli admin). Aggiungi qui la loro email Gmail.
             </p>
 
@@ -555,23 +556,23 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
                 placeholder="email@gmail.com"
                 value={newAdmin}
                 onChange={(e) => setNewAdmin(e.target.value)}
-                className="flex-1 max-w-sm px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl text-[13px] font-bold text-gray-800 dark:text-gray-200 focus:outline-none focus:border-amber-500 transition-colors"
+                className="flex-1 max-w-sm next:max-w-none px-3 py-2 bg-gray-50 dark:bg-gray-900/50 border border-gray-200 dark:border-gray-600 rounded-xl text-[13px] font-bold text-gray-800 dark:text-gray-200 focus:outline-none focus:border-amber-500 transition-colors"
               />
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 shadow-md shadow-amber-500/20 text-white text-[13px] font-bold rounded-xl transition-all w-full sm:w-auto"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 shadow-md shadow-amber-500/20 next:shadow-none text-su-accento text-[13px] font-bold rounded-xl next:rounded-lg next:font-semibold transition-all w-full sm:w-auto"
               >
                 <IcAggiungi className="w-4 h-4" /> Aggiungi Admin
               </button>
             </form>
 
             <div className="space-y-2">
-              <div className="text-[11px] font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 border-b border-gray-100 dark:border-gray-700 pb-2">
+              <div className="text-nota font-semibold uppercase tracking-wider text-gray-400 dark:text-gray-500 mb-3 border-b next:normal-case next:tracking-normal border-gray-100 dark:border-gray-700 pb-2">
                 Amministratori con Dashboard Limitata
               </div>
               
               {admins.length === 0 ? (
-                <div className="text-[13px] font-medium text-gray-400 dark:text-gray-500 italic py-2">
+                <div className="text-[13px] font-medium text-gray-400 dark:text-gray-500 italic py-2 next:not-italic">
                   Per ora nessuno, oltre a te.
                 </div>
               ) : (

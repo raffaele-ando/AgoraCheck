@@ -81,7 +81,7 @@ export default function NextHeader({
 
   return (
     <header className="sticky top-0 z-40 -mx-4 md:-mx-8 px-4 md:px-8 mb-6 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-700">
-      <div className="h-[54px] flex items-center gap-3 sm:gap-6">
+      <div className="h-14 flex items-center gap-3 sm:gap-6">
         <div className="shrink-0">
           {logo ?? (
             <span className="font-bold tracking-[0.18em] text-[13px]">AGORÀ</span>
@@ -102,7 +102,7 @@ export default function NextHeader({
                 key={tab}
                 onClick={() => onTab(tab)}
                 aria-current={activeTab === tab ? "page" : undefined}
-                className={`px-3 py-2 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
+                className={`h-9 px-3 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
                   activeTab === tab
                     ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
@@ -112,9 +112,9 @@ export default function NextHeader({
                 <span className="hidden sm:inline">{label}</span>
                 {tab === "messages" && unreadCount > 0 && (
                   <span
-                    className={`tabular-nums text-[11px] font-semibold px-2 py-1 rounded-lg ${
+                    className={`tabular-nums text-nota font-semibold min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full ${
                       activeTab === tab
-                        ? "bg-indigo-600 text-white"
+                        ? "bg-indigo-600 text-su-accento"
                         : "bg-gray-200 dark:bg-gray-700 text-gray-600 dark:text-gray-300"
                     }`}
                   >
@@ -150,7 +150,7 @@ export default function NextHeader({
                 onClick={() => setMenu(menu === "config" ? null : "config")}
                 aria-expanded={menu === "config"}
                 aria-haspopup="menu"
-                className={`px-3 py-2 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
+                className={`h-9 px-3 text-[13px] font-semibold rounded-lg flex items-center gap-2 transition-colors ${
                   inConfig
                     ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
                     : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
@@ -195,7 +195,7 @@ export default function NextHeader({
               aria-expanded={menu === "account"}
               aria-haspopup="menu"
               aria-label="Il tuo account"
-              className="w-11 h-11 md:w-7 md:h-7 rounded-lg bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-[13px] md:text-[11px] font-semibold flex items-center justify-center shrink-0"
+              className="w-11 h-11 md:w-9 md:h-9 rounded-full bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-[13px] font-semibold flex items-center justify-center shrink-0"
             >
               {(email || "?").slice(0, 2).toUpperCase()}
             </button>
@@ -211,7 +211,7 @@ export default function NextHeader({
                       {email}
                     </div>
                     {isSuperAdmin && (
-           <span className="mt-1 inline-block text-[11px] font-semibold tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-2 py-1 rounded">
+           <span className="mt-1 inline-block text-nota font-semibold tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-2 py-1 rounded">
                         Super admin
                       </span>
                     )}
@@ -222,14 +222,14 @@ export default function NextHeader({
                     </span>
                     <button
                       onClick={onToggleTheme}
-                      className="ml-auto px-3 py-1 rounded-lg text-[12px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
+                      className="ml-auto h-11 md:h-7 px-3 rounded-lg text-[12px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
                     >
                       {isDarkMode ? "Scuro" : "Chiaro"}
                     </button>
                   </div>
                   <a
                     href="/"
-                    className="w-full block text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                    className="w-full flex items-center min-h-11 md:min-h-9 text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                   >
                     Vai alla bacheca pubblica
                   </a>
@@ -241,7 +241,7 @@ export default function NextHeader({
                   <button
                     role="menuitem"
                     onClick={onLogout}
-                    className="w-full text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 border-t border-gray-100 dark:border-gray-700 mt-2 pt-2"
+                    className="w-full min-h-11 md:min-h-9 text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 border-t border-gray-100 dark:border-gray-700 mt-2 pt-2"
                   >
                     Esci
                   </button>

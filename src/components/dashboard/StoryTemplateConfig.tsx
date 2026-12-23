@@ -1,3 +1,4 @@
+import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";
 import { motion } from "framer-motion";
@@ -202,14 +203,14 @@ export const AutoScalingText = ({ text, config, showBorders, isActive, label }: 
         alignItems: config.alignItems || "flex-start",
         justifyContent: config.justifyContent || "flex-start",
         overflow: "visible", // let it temporarily overflow during calculation
-        border: showBorders ? (isActive ? "2px dashed #4f46e5" : "1px dashed rgba(0,0,0,0.3)") : "none",
-        backgroundColor: showBorders ? (isActive ? "rgba(79, 70, 229, 0.1)" : "rgba(0,0,0,0.05)") : "transparent",
+        border: showBorders ? (isActive ? "2px dashed var(--ac-segno, #4f46e5)" : "1px dashed rgba(0,0,0,0.3)") : "none",
+        backgroundColor: showBorders ? (isActive ? "var(--ac-segno-velo, rgba(79, 70, 229, 0.1))" : "rgba(0,0,0,0.05)") : "transparent",
         boxSizing: showBorders ? "border-box" : "content-box",
         zIndex: 10,
       }}
     >
       {showBorders && label && (
-        <div style={{ position: 'absolute', top: -20, left: 0, fontSize: 12, fontWeight: 'bold', color: isActive ? '#4f46e5' : 'rgba(0,0,0,0.5)', backgroundColor: 'white', padding: '0 4px', borderRadius: 4, whiteSpace: 'nowrap' }}>
+        <div style={{ position: 'absolute', top: -20, left: 0, fontSize: 12, fontWeight: 'bold', color: isActive ? 'var(--ac-segno, #4f46e5)' : 'var(--ac-segno-quieto, rgba(0,0,0,0.5))', backgroundColor: 'white', padding: '0 4px', borderRadius: 4, whiteSpace: 'nowrap' }}>
           {label}
         </div>
       )}
@@ -506,32 +507,35 @@ export default function StoryTemplateConfig() {
   }, [viewMode]);
 
   return (
-    <div className="w-full max-w-7xl mx-auto space-y-4">
-      <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit">
+    <div className="w-full max-w-7xl mx-auto space-y-4 next:max-w-none">
+      <h1 className="hidden next:block text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">
+        Template storia
+      </h1>
+      <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit next:p-0.5 next:rounded-lg">
         <button
           onClick={() => setViewMode("editor")}
-          className={`px-4 py-2 text-[13px] font-bold rounded-lg transition-colors ${viewMode === "editor" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+          className={`px-4 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "editor" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
         >
           Editor Template
         </button>
         <button
           onClick={() => setViewMode("gallery")}
-          className={`px-4 py-2 text-[13px] font-bold rounded-lg transition-colors ${viewMode === "gallery" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+          className={`px-4 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "gallery" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
         >
           Riepilogo Template
         </button>
       </div>
 
       {viewMode === "gallery" && (
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 p-6">
-           <h2 className="text-[19px] font-bold mb-4 dark:text-white">Stato Template Salvati</h2>
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 p-6">
+           <h2 className="text-[19px] font-bold mb-4 dark:text-white next:text-gray-900 next:dark:text-gray-100">Stato Template Salvati</h2>
            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
              {galleryData.map(item => (
-                <div key={`${item.target}-${item.mode}`} className="border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden flex flex-col bg-gray-50 dark:bg-gray-800/50 hover:border-indigo-300 hover:shadow-md transition-all">
-                   <div className="p-2 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900">
+                <div key={`${item.target}-${item.mode}`} className="border border-gray-200 dark:border-gray-800 rounded-xl overflow-hidden flex flex-col bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900 hover:border-indigo-300 hover:shadow-md transition-all">
+                   <div className="p-2 border-b border-gray-200 dark:border-gray-800 flex items-center justify-between bg-white dark:bg-gray-900 next:dark:bg-gray-800">
                      <div className="flex-1 truncate">
-                       <div className="text-[11px] sm:text-[12px] font-semibold text-gray-500 uppercase tracking-widest truncate dark:text-gray-400">{item.target}</div>
-                       <div className="text-[11px] sm:text-[13px] font-semibold capitalize truncate">{item.mode}</div>
+                       <div className="text-nota sm:text-[12px] font-semibold text-gray-500 uppercase tracking-widest next:tracking-normal truncate dark:text-gray-400">{item.target}</div>
+                       <div className="text-nota sm:text-[13px] font-semibold capitalize truncate">{item.mode}</div>
                      </div>
                      {item.hasImage ? (
                        <IcSpunta className="w-4 h-4 text-emerald-500 ml-1 shrink-0" />
@@ -558,8 +562,8 @@ export default function StoryTemplateConfig() {
                                     left: `${boxCnf.left}%`,
                                     width: `${boxCnf.width}%`,
                                     height: `${boxCnf.height}%`,
-                                    border: '1px dashed rgba(79, 70, 229, 0.4)',
-                                    backgroundColor: 'rgba(79, 70, 229, 0.1)',
+                                    border: '1px dashed var(--ac-segno-tenue, rgba(79, 70, 229, 0.4))',
+                                    backgroundColor: 'var(--ac-segno-velo, rgba(79, 70, 229, 0.1))',
                                   }} />
                                 )
                               })}
@@ -567,8 +571,8 @@ export default function StoryTemplateConfig() {
                          </div>
                       ) : (
                          <div className="flex flex-col items-center justify-center h-full text-gray-400 aspect-[9/16] w-full border border-dashed border-gray-300 dark:border-gray-700 rounded cursor-pointer hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors">
-                           <IcImmagine className="w-6 h-6 mb-1 opacity-50" />
-                           <span className="text-[11px] font-semibold text-center">Aggiungi</span>
+                           <IcImmagine className="w-6 h-6 mb-1 opacity-50 next:opacity-100" />
+                           <span className="text-nota font-semibold text-center">Aggiungi</span>
                          </div>
                       )}
                    </div>
@@ -582,7 +586,7 @@ export default function StoryTemplateConfig() {
         <motion.div
         initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 overflow-hidden flex flex-col md:flex-row"
+        className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 overflow-hidden flex flex-col md:flex-row"
       >
         {/* Left Side: Preview */}
         {/* L'anteprima e' un telefono alto 560 pixel e largo 315: teneva
@@ -590,7 +594,7 @@ export default function StoryTemplateConfig() {
             tutto vuoto, mentre i comandi — che sono una dozzina — stavano
             nell'altra meta'. Ora l'anteprima prende lo stretto necessario
             e lo spazio va dove si lavora. */}
-        <div className="w-full md:w-[400px] shrink-0 bg-gray-100 dark:bg-black/50 p-6 flex flex-col items-center justify-center relative border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800 overflow-hidden">
+        <div className="w-full md:w-[400px] shrink-0 bg-gray-100 dark:bg-black/50 next:dark:bg-gray-900 p-6 flex flex-col items-center justify-center next:md:justify-start relative border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-800 overflow-hidden">
           <div className="w-full max-w-[320px] mx-auto flex items-center justify-center mb-4">
              <div className="relative w-full aspect-[9/16] bg-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 overflow-hidden dark:bg-gray-900" ref={containerRef}>
                 <div
@@ -638,8 +642,9 @@ export default function StoryTemplateConfig() {
                   </div>
                 </div>
                 {!backgroundImage && isDBReady && (
-                  <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400">
-                    <IcImmagine className="w-12 h-12 mb-2 opacity-50" />
+                  <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 next:justify-start next:pt-4 next:text-[#5c5348]">
+                    <IcImmagine className="w-12 h-12 mb-2 opacity-50 next:hidden" />
+                    <Disegno scena="sfondo" className="hidden next:block w-[90px] h-[66px] mb-1" />
                     <span className="text-[12px] font-medium px-4 text-center leading-snug">Nessuno sfondo caricato</span>
                   </div>
                 )}
@@ -649,10 +654,10 @@ export default function StoryTemplateConfig() {
 
         {/* Right Side: Controls */}
         <div className="flex-1 flex flex-col max-h-full">
-          <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900">
+          <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700">
             <div>
               <h2 className="text-[19px] font-bold text-gray-900 dark:text-white flex items-center gap-2">
-                <IcConfigurazione className="w-6 h-6 text-indigo-500" />
+                <IcConfigurazione className="w-6 h-6 text-indigo-500 next:w-5 next:h-5 next:text-indigo-600" />
                 Impostazioni Template
               </h2>
               <p className="text-[13px] text-gray-500 dark:text-gray-400">Sfondi per Target e Configurazioni per Modalità</p>
@@ -696,7 +701,7 @@ export default function StoryTemplateConfig() {
               </div>
             </div>
 
-            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[11px] leading-relaxed">
+            <div className="flex items-start gap-2 p-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-nota leading-relaxed">
               <span className="font-bold shrink-0">!</span>
               <span>
                 Lo <b>sfondo</b> è specifico per la zona selezionata, ma la{" "}
@@ -714,8 +719,8 @@ export default function StoryTemplateConfig() {
               </label>
               
               <div className="flex items-center gap-3">
-                <label className="flex-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-800/40 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-medium px-4 py-3 rounded-xl cursor-pointer transition-colors flex items-center justify-center gap-2">
-                  <IcCarica className="w-5 h-5" />
+                <label className="flex-1 bg-indigo-50 hover:bg-indigo-100 dark:bg-indigo-900/30 dark:hover:bg-indigo-800/40 border border-indigo-200 dark:border-indigo-700 text-indigo-700 dark:text-indigo-300 font-medium px-4 py-3 rounded-xl next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:text-[13px] next:font-semibold next:bg-white next:dark:bg-gray-800 next:border-gray-300 next:dark:border-gray-600 next:text-gray-800 next:dark:text-gray-200 cursor-pointer transition-colors flex items-center justify-center gap-2">
+                  <IcCarica className="w-5 h-5 next:w-4 next:h-4" />
                   <span>Carica Sfondo PNG/JPG</span>
                   <input
                     type="file"
@@ -727,7 +732,7 @@ export default function StoryTemplateConfig() {
                 {backgroundImage && (
                   <button 
                     onClick={clearTemplate}
-                    className="p-3 text-red-500 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-xl transition-colors"
+                    className="p-3 next:min-h-11 next:md:min-h-9 next:py-0 next:text-[13px] next:rounded-lg text-red-500 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-xl transition-colors"
                     title="Rimuovi sfondo"
                   >
                     <span className="font-bold">Rimuovi</span>
@@ -744,12 +749,12 @@ export default function StoryTemplateConfig() {
                 <IcTesto className="w-4 h-4" /> Selezione Riquadro Testo
               </label>
 
-              <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl overflow-x-auto">
+              <div className="flex bg-gray-100 dark:bg-gray-800 next:dark:bg-gray-900 p-1 rounded-xl overflow-x-auto next:p-0.5 next:rounded-lg">
                 {getTabsForMode().map((tab) => (
                   <button
                     key={tab}
                     onClick={() => setActiveTab(tab)}
-                    className={`flex-1 min-w-[80px] text-[12px] sm:text-[13px] font-semibold capitalize py-2 px-2 sm:px-3 rounded-lg transition-colors whitespace-nowrap ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300' }`}
+                    className={`flex-1 min-w-[80px] text-[12px] sm:text-[13px] font-semibold capitalize py-2 px-2 sm:px-3 rounded-lg transition-colors whitespace-nowrap next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-700 dark:hover:text-gray-300' }`}
                   >
                     {getLabelForModeAndTab(tab)}
                   </button>
@@ -757,7 +762,7 @@ export default function StoryTemplateConfig() {
               </div>
 
               {/* Box Settings */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 rounded-xl space-y-4 border border-gray-100 dark:border-gray-700/50">
+              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900/60 rounded-xl space-y-4 border border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[13px] font-bold text-gray-800 dark:text-gray-200 capitalize">Box: {getLabelForModeAndTab(activeTab)}</span>
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -782,7 +787,7 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ top: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1">{activeBox.top}%</div>
+                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.top}%</div>
                     </div>
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Da sinistra (X %)</label>
@@ -793,7 +798,7 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ left: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1">{activeBox.left}%</div>
+                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.left}%</div>
                     </div>
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Larghezza Box (%)</label>
@@ -804,7 +809,7 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ width: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1">{activeBox.width}%</div>
+                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.width}%</div>
                     </div>
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Altezza Box (%)</label>
@@ -815,7 +820,7 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ height: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1">{activeBox.height}%</div>
+                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.height}%</div>
                     </div>
                   </div>
 
@@ -837,7 +842,7 @@ export default function StoryTemplateConfig() {
                           type="color"
                           value={activeBox.color}
                           onChange={(e) => handleConfigChange({ color: e.target.value })}
-                          className="w-10 h-10 p-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer"
+                          className="w-10 h-10 next:w-11 next:h-11 next:md:w-9 next:md:h-9 p-1 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg cursor-pointer"
                         />
                         <input 
                           type="text" 

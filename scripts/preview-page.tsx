@@ -45,7 +45,7 @@ const pagina = renderToStaticMarkup(
     <div className="divide-y divide-gray-200 dark:divide-gray-700 border-t border-gray-200 dark:border-gray-700">
       {messaggi.map((m) => (
         <MessageRow
-          key={m.id} msg={m} isSelected={false} isSelectMode={false} isSuperAdmin
+          key={m.id} msg={m} isSelected={false} isSelectMode={false} onToggleAperta={() => {}} isSuperAdmin
           displayName={m.nome} profileId={`p-${m.id}`} profileColor={m.colore}
           msgMacro={{ instagrams: m.tags }}
           profiles={{ [`p-${m.id}`]: { possibleAliases: m.alias } }}

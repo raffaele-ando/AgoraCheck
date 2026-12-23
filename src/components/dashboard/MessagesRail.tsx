@@ -14,7 +14,7 @@
  * Sotto i 1024 pixel questa colonna non esiste: gli stessi dati tornano in
  * una riga compatta sopra la lista (vedi MessagesToolbar).
  */
-import { IcCarosello, IcFiltro } from "../ui/AcIcons";
+import { IcApri, IcCarosello, IcFiltro } from "../ui/AcIcons";
 
 export interface MessagesRailProps {
   unreadCount: number;
@@ -43,7 +43,7 @@ export default function MessagesRail({
   const quota = Math.min(carouselCount / carouselMax, 1) * 100;
 
   return (
-    <aside className="hidden lg:block w-full space-y-6 sticky top-[70px] self-start">
+    <aside className="hidden lg:block w-full space-y-6 sticky top-20 self-start">
       <div>
         <div className="text-[44px] font-black leading-none tabular-nums text-gray-900 dark:text-gray-100">
           {unreadCount}
@@ -55,9 +55,9 @@ export default function MessagesRail({
 
       <div className="border-t border-gray-200 dark:border-gray-700 pt-4">
         <button onClick={onOpenCarousel} className="w-full text-left group">
-          <div className="flex items-baseline justify-between mb-2">
+          <div className="flex items-center justify-between mb-2">
             <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 flex items-center gap-2">
-              <IcCarosello className="w-3.5 h-3.5" />
+              <IcCarosello className="w-4 h-4" />
               Carosello
             </span>
             <span
@@ -66,10 +66,10 @@ export default function MessagesRail({
               }`}
             >
               {Math.min(carouselCount, carouselMax)}
-              <span className="text-gray-600">/{carouselMax}</span>
+              <span className="text-gray-600 dark:text-gray-400">/{carouselMax}</span>
             </span>
           </div>
-          <div className="h-[5px] rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
+          <div className="h-1 rounded-full bg-gray-200 dark:bg-gray-700 overflow-hidden">
             <div
               className={`h-full ${oltre ? "bg-amber-500" : "bg-indigo-600"}`}
               style={{ width: `${quota}%` }}
@@ -96,7 +96,7 @@ export default function MessagesRail({
                 key={f}
                 className="text-[12px] text-gray-700 dark:text-gray-300 flex items-start gap-2"
               >
-                <IcFiltro className="w-3.5 h-3.5 shrink-0 mt-1 text-gray-600" />
+                <IcFiltro className="w-4 h-4 shrink-0 mt-0.5 text-gray-600 dark:text-gray-400" />
                 <span className="min-w-0 break-words">{f}</span>
               </li>
             ))}
@@ -113,13 +113,11 @@ export default function MessagesRail({
         </div>
       )}
       <details className="border-t border-gray-200 dark:border-gray-700 pt-4 group">
-        <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center justify-between mb-2">
+        <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center justify-between">
           Da tastiera
-          <span className="text-gray-600 group-open:rotate-180 transition-transform">
-            ⌄
-          </span>
+          <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
         </summary>
-        <dl className="text-[12px] text-gray-600 dark:text-gray-400 space-y-2">
+        <dl className="mt-3 text-[12px] text-gray-600 dark:text-gray-400 space-y-2">
           {[
             ["J K", "scorri i messaggi"],
             ["E", "archivia"],
@@ -133,7 +131,7 @@ export default function MessagesRail({
                 {tasto.split(" ").map((t) => (
                   <kbd
                     key={t}
-                    className="font-mono text-[11px] bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded px-2 py-1 mr-1"
+                    className="font-mono text-nota bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 rounded-md px-2 py-1 mr-1"
                   >
                     {t}
                   </kbd>
@@ -148,9 +146,7 @@ export default function MessagesRail({
         <details className="border-t border-gray-200 dark:border-gray-700 pt-4 group">
           <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 flex items-center justify-between">
             Widget Link di Instagram
-            <span className="text-gray-600 group-open:rotate-180 transition-transform">
-              ⌄
-            </span>
+            <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
           </summary>
           <div className="mt-3">{children}</div>
         </details>

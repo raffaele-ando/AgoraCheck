@@ -86,10 +86,10 @@ export default function ConfirmDialog({
 
   const confermaClasse =
     kind === "distruttivo"
-      ? "bg-red-700 hover:bg-red-800 text-white"
+      ? "bg-red-700 hover:bg-red-600 text-su-accento"
       : kind === "attenzione"
-        ? "bg-amber-600 hover:bg-amber-700 text-white"
-        : "bg-indigo-700 hover:bg-indigo-800 text-white";
+        ? "bg-amber-600 hover:bg-amber-500 text-su-accento"
+        : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento";
 
   const restanti = preview ? preview.length - MAX_PREVIEW : 0;
 
@@ -107,9 +107,9 @@ export default function ConfirmDialog({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.12 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-gray-900 rounded-t-2xl sm:rounded-xl w-full sm:max-w-md shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+        className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
       >
-        <div className="p-6 sm:p-6">
+        <div className="p-6">
           <h2
             id={titleId}
             className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50"
@@ -126,7 +126,7 @@ export default function ConfirmDialog({
           )}
 
           {preview && preview.length > 0 && (
-            <ul className="mt-4 rounded-xl bg-gray-50 dark:bg-gray-800/60 border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700 text-[12px]">
+            <ul className="mt-4 rounded-xl bg-gray-50 dark:bg-gray-900/60 border border-gray-200 dark:border-gray-700 divide-y divide-gray-200 dark:divide-gray-700 text-[12px]">
               {preview.slice(0, MAX_PREVIEW).map((riga, i) => (
                 <li
                   key={i}
@@ -147,17 +147,17 @@ export default function ConfirmDialog({
           {children && <div className="mt-4">{children}</div>}
         </div>
 
-        <div className="flex gap-2 px-6 sm:px-6 py-4 bg-gray-50 dark:bg-gray-800/60 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex gap-2 px-6 py-4 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-700">
           <button
             ref={cancelRef}
             onClick={onCancel}
-            className="flex-1 h-10 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
+            className="flex-1 h-11 md:h-9 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             {cancelLabel}
           </button>
           <button
             onClick={onConfirm}
-            className={`flex-1 h-10 rounded-lg text-[13px] font-semibold transition-colors ${confermaClasse}`}
+            className={`flex-1 h-11 md:h-9 rounded-lg text-[13px] font-semibold transition-colors ${confermaClasse}`}
           >
             {confirmLabel}
           </button>

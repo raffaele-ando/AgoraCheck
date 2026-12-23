@@ -39,6 +39,8 @@ export interface MessageRowProps {
   /** La riga che ha il fuoco da tastiera: J e K la spostano. */
   isFocused?: boolean;
   isSelectMode: boolean;
+  /** Apre la riga, o la richiude se era gia' aperta. */
+  onToggleAperta: () => void;
   isSuperAdmin: boolean;
   displayName: string;
   profileId: string;
@@ -75,6 +77,7 @@ export default function MessageRow(props: MessageRowProps) {
     isSelected,
   isFocused = false,
     isSelectMode,
+    onToggleAperta,
     isSuperAdmin,
     displayName,
     profileId,
@@ -106,68 +109,70 @@ export default function MessageRow(props: MessageRowProps) {
   } = props;
 
   /*
-   * La riga e' CHIUSA finche' non la si guarda.
+   * La riga e' CHIUSA finche' non la si apre.
    *
    * Misurata sulla dashboard vera, una riga era alta in media 238 pixel
-   * (da 174 a 367): su uno schermo da 1080 ne entravano quattro, e una coda
-   * di 86 messaggi voleva ventuno schermate. Ma per decidere se un messaggio
-   * va archiviato bastano il nome, il testo e la data: zona, alias,
-   * risoluzione e dettagli tecnici servono solo su quello che stai
-   * guardando davvero.
+   * (da 174 a 367): su uno schermo da 1080 ne entravano quattro. Per
+   * decidere se un messaggio va archiviato bastano il nome, il testo e la
+   * data: il resto serve solo su quello che stai guardando davvero.
    *
-   * Quindi il resto compare sulla riga sotto il puntatore, su quella che ha
-   * il fuoco da tastiera (J/K) e su quelle scelte. Nient'altro: niente stato
-   * in React, niente ridisegni, solo group-hover.
+   * Si apre toccandola (o con J/K), e non piu' al passaggio del mouse. Il
+   * mouse non esiste sul telefono, quindi li' una riga non si apriva
+   * affatto e Archivia non si raggiungeva; e su schermo largo la lista
+   * cambiava altezza sotto il puntatore a ogni riga attraversata. Il
+   * passaggio del mouse accende i comandi, che hanno gia' il loro posto.
    */
   const aperta = isFocused || isSelected || isSelectMode;
-  const soloDaAperta = aperta ? "" : "hidden group-hover:block";
+  const soloDaAperta = aperta ? "" : "hidden";
+  const accesi = aperta
+    ? ""
+    : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100";
 
   return (
     <article
       key={msg.id}
       id={`ac-msg-${msg.id}`}
-      className={`flex gap-3 sm:gap-3 py-6 px-3 -mx-3 transition-colors ${
+      className={`relative isolate group flex gap-3 py-4 sm:py-5 cursor-pointer before:absolute before:-z-10 before:inset-y-0 before:-inset-x-4 md:before:-left-8 md:before:-right-4 ${
         isSelected
-          ? "bg-indigo-50 dark:bg-indigo-900/30"
-          : "hover:bg-white dark:hover:bg-gray-800/60"
-      } ${
-        isFocused
-          ? "ring-2 ring-indigo-600 ring-offset-2 ring-offset-gray-50 dark:ring-offset-gray-900 rounded-lg"
-          : ""
-      } relative group`}
-      onClick={() =>
-        isSelectMode ? toggleSelection(msg.id) : undefined
-      }
-      style={{ cursor: isSelectMode ? "pointer" : "default" }}
+          ? "before:bg-indigo-50 dark:before:bg-indigo-900/40"
+          : aperta && !isSelectMode
+            ? "before:bg-white dark:before:bg-gray-800"
+            : "hover:before:bg-white/60 dark:hover:before:bg-gray-800/60"
+      }`}
+      onClick={() => {
+        if (isSelectMode) return toggleSelection(msg.id);
+        // Chi sta selezionando del testo non sta aprendo la riga.
+        if (window.getSelection()?.toString()) return;
+        onToggleAperta();
+      }}
     >
-      {/* Colonna di sinistra: scelta e stato di lettura.
-          La casella compare al passaggio del mouse, cosi' non
-          serve piu' entrare in "modalita' selezione" da un
-          pulsante lontano dalla lista su cui agisce. */}
-      <div className="shrink-0 w-4 sm:w-5 pt-1 flex flex-col items-center gap-2">
+      {/* La casella sta nel margine della pagina, non in una colonna sua:
+          quella colonna, vuota quasi sempre, spingeva nome e testo 32 pixel
+          a destra di tutto il resto. Sul telefono il margine non basta, e
+          compare in riga solo mentre si sceglie. */}
+      <div
+        className={`${isSelectMode ? "flex" : "hidden md:flex"} shrink-0 items-center h-8 md:absolute md:-left-6`}
+        onClick={(e) => e.stopPropagation()}
+      >
         <input
           type="checkbox"
           checked={isSelected}
           onChange={() => toggleSelection(msg.id)}
-          onClick={(e) => e.stopPropagation()}
           aria-label={`Seleziona il messaggio di ${displayName}`}
-          className={`w-[15px] h-[15px] rounded accent-indigo-600 transition-opacity ${
+          className={
             isSelected || isSelectMode
-              ? "opacity-100"
+              ? ""
               : "opacity-0 group-hover:opacity-100 focus:opacity-100"
-          }`}
+          }
         />
       </div>
 
-      {/* Il quadrato del profilo: quadrato e non cerchio,
-          perche' il cerchio e' gia' la casella di scelta. */}
-      {/* Il quadrato del profilo porta addosso il pallino del non letto:
-          prima aveva una colonna tutta sua, larga venti pixel piu' il
-          distanziamento, per un cerchietto da sei. */}
+      {/* Il cerchio del profilo, lo stesso delle schede Profili. Porta
+          addosso il pallino del non letto. */}
       <div className="relative shrink-0">
       {!msg.isArchived && (
         <span
-          className="absolute -top-0.5 -right-0.5 z-10 w-[7px] h-[7px] rounded-full bg-indigo-600 ring-2 ring-gray-50 dark:ring-gray-900"
+          className="absolute top-0 right-0 z-10 w-2 h-2 rounded-full bg-indigo-600 ring-2 ring-gray-50 dark:ring-gray-900"
           title="Non letto"
         />
       )}
@@ -183,16 +188,16 @@ export default function MessageRow(props: MessageRowProps) {
             else setEditingProfileId(profileId);
           }}
           title="Apri il profilo"
-          className="shrink-0 w-7 h-7 rounded-lg flex items-center justify-center text-white text-[11px] font-semibold hover:opacity-85 transition-opacity"
+          className="relative after:absolute after:-inset-1.5 md:after:hidden shrink-0 w-8 h-8 rounded-full flex items-center justify-center text-white text-nota font-semibold hover:opacity-85 transition-opacity"
           style={{ backgroundColor: profileColor }}
         >
           {getProfileInitials(displayName) ?? (
-            <IcProfilo className="w-3.5 h-3.5" />
+            <IcProfilo className="w-4 h-4" />
           )}
         </button>
       ) : (
-        <div className="shrink-0 w-7 h-7 rounded-lg bg-gray-300 dark:bg-gray-600 flex items-center justify-center text-white">
-          <IcProfilo className="w-3.5 h-3.5" />
+        <div className="shrink-0 w-8 h-8 rounded-full bg-gray-300 dark:bg-gray-600 flex items-center justify-center text-white">
+          <IcProfilo className="w-4 h-4" />
         </div>
       )}
       </div>
@@ -219,7 +224,7 @@ export default function MessageRow(props: MessageRowProps) {
                 e.stopPropagation();
                 handleUngroupDevice(msg.id);
               }}
-              className="text-[11px] font-semibold text-gray-600 dark:text-gray-400 hover:text-red-600 hover:underline shrink-0"
+              className="text-nota font-semibold text-gray-600 dark:text-gray-400 hover:text-red-600 hover:underline shrink-0"
             >
               gruppo manuale · rimuovi
             </button>
@@ -227,7 +232,7 @@ export default function MessageRow(props: MessageRowProps) {
           {(msg.type === "sondaggio" ||
             msg.type === "ricerca" ||
             ((!msg.type || msg.type === "spotted") && !msg.when && !msg.where)) && (
-      <span className="text-[11px] font-semibold tracking-wider text-gray-600 dark:text-gray-400 shrink-0">
+      <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 shrink-0">
               {msg.type === "sondaggio" ? "Sondaggio" : "Ricerca"}
             </span>
           )}
@@ -240,10 +245,10 @@ export default function MessageRow(props: MessageRowProps) {
           </span>
         </div>
       {/* Core Content */}
-      <div className={aperta ? "mb-4" : "mb-0 group-hover:mb-4"}>
+      <div className={aperta ? "mb-4" : ""}>
         <p
-          className={`text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words text-[15px] sm:text-[15px] leading-relaxed max-w-[62ch] ${
-            aperta ? "" : "line-clamp-2 group-hover:line-clamp-none"
+          className={`text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words text-[15px] leading-relaxed max-w-[62ch] ${
+            aperta ? "" : "line-clamp-2"
           }`}
         >
 
@@ -267,7 +272,7 @@ export default function MessageRow(props: MessageRowProps) {
           <div className="flex flex-wrap gap-x-4 gap-y-1">
             {msg.city && (
               <div className="flex items-center gap-2">
-                <IcCitta className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+                <IcCitta className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
                 <div className="text-[12px] text-gray-600 dark:text-gray-400">
                   <span>{formatCity(msg.city)}</span>
                 </div>
@@ -275,7 +280,7 @@ export default function MessageRow(props: MessageRowProps) {
             )}
             {msg.area && msg.area !== msg.city && (
               <div className="flex items-center gap-2">
-                <IcZona className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+                <IcZona className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
                 <div className="text-[12px] text-gray-600 dark:text-gray-400">
                   <span>{formatArea(msg.area, msg.city || "")}</span>
                 </div>
@@ -283,7 +288,7 @@ export default function MessageRow(props: MessageRowProps) {
             )}
             {msg.when && (
               <div className="flex items-center gap-2">
-                <IcQuando className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+                <IcQuando className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
                 <div className="text-[12px] text-gray-600 dark:text-gray-400">
                   <span>{msg.when}</span>
                 </div>
@@ -291,7 +296,7 @@ export default function MessageRow(props: MessageRowProps) {
             )}
             {msg.where && (
               <div className="flex items-center gap-2">
-                <IcDove className="w-3.5 h-3.5 text-gray-600 shrink-0" />
+                <IcDove className="w-4 h-4 text-gray-600 dark:text-gray-400 shrink-0" />
                 <div className="text-[12px] text-gray-600 dark:text-gray-400">
                   <span>{msg.where}</span>
                 </div>
@@ -319,19 +324,19 @@ export default function MessageRow(props: MessageRowProps) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 text-white text-[12px] font-semibold bg-gradient-to-r from-purple-600 to-pink-500 dark:from-purple-500 dark:to-pink-400 px-2 py-[3px] rounded-lg max-w-full break-words hover:opacity-90 transition-opacity"
+            className="inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[12px] font-semibold bg-purple-50 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 max-w-full break-words"
           >
-            <IcInstagram className="w-3 h-3 shrink-0" />@{tag}
+            <IcInstagram className="w-4 h-4 shrink-0" />@{tag}
           </a>
         ))}
         {isSuperAdmin &&
                           profiles[profileId]?.possibleAliases &&
                           profiles[profileId].possibleAliases!.length > 0 && (
                             <span
-                              className="inline-flex items-center gap-2 px-2 py-[3px] rounded-lg text-[12px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                              className="inline-flex items-center gap-2 h-7 px-2 rounded-lg text-[12px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
                               title={profiles[profileId].possibleAliases!.join(" · ")}
                             >
-                              <IcAlias className="w-3 h-3" />
+                              <IcAlias className="w-4 h-4" />
                               {profiles[profileId].possibleAliases!.length} possibili alias
                             </span>
                           )}
@@ -339,16 +344,12 @@ export default function MessageRow(props: MessageRowProps) {
         <div
           className={
             editingMessageId === `loc-${msg.id}`
-              ? "p-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-900/30"
+              ? "basis-full p-3 rounded-xl border border-indigo-200 dark:border-indigo-800 bg-indigo-50/60 dark:bg-indigo-900/30"
               : "flex flex-wrap items-center gap-2"
           }
         >
-          <div className="flex items-center gap-2">
-            <div
-              className={`flex items-center gap-2 ${(msg.city || msg.area) ? "text-indigo-600 dark:text-indigo-300" : "text-gray-600 dark:text-gray-400 "}`}
-            >
-              <span className="sr-only">Zona selezionata</span>
-            </div>
+          <div className="flex items-center">
+            <span className="sr-only">Zona selezionata</span>
             {!isSelectMode && editingMessageId !== `loc-${msg.id}` && (
               <button
                 onClick={(e) => {
@@ -357,7 +358,7 @@ export default function MessageRow(props: MessageRowProps) {
                   setLocationInputCity(msg.city || "");
                   setLocationInputArea(msg.area || "");
                 }}
-                className="text-[11px] font-semibold px-2 py-1 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
+                className="text-nota font-semibold min-h-11 md:min-h-7 px-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
               >
                 {(msg.city || msg.area) ? "Cambia zona" : "+ Aggiungi zona"}
               </button>
@@ -395,13 +396,13 @@ export default function MessageRow(props: MessageRowProps) {
               <div className="flex justify-end gap-2 mt-3">
                 <button
                   onClick={() => setEditingMessageId(null)}
-                  className="px-3 py-2 rounded-lg text-[12px] font-semibold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
+                  className="h-11 md:h-9 px-4 rounded-lg text-[13px] font-semibold bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 hover:bg-gray-300 dark:hover:bg-gray-600"
                 >
                   Annulla
                 </button>
                 <button
                   onClick={() => saveMessageLocation(msg.id)}
-                  className="px-3 py-2 rounded-lg text-[12px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-white shadow-sm"
+                  className="h-11 md:h-9 px-4 rounded-lg text-[13px] font-semibold bg-indigo-600 hover:bg-indigo-700 text-su-accento shadow-sm"
                 >
                   Salva
                 </button>
@@ -413,21 +414,15 @@ export default function MessageRow(props: MessageRowProps) {
         <div
           className={
             editingMessageId === msg.id
-              ? "p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-900/25"
+              ? "basis-full p-3 rounded-xl border border-emerald-200 dark:border-emerald-800 bg-emerald-50/60 dark:bg-emerald-900/25"
               : "flex flex-wrap items-center gap-2"
           }
         >
 
-          <div className="flex items-center gap-2">
-
-            <div
-              className={`flex items-center gap-2 ${msg.resolution ? "text-indigo-600 dark:text-indigo-300" : "text-gray-600 dark:text-gray-400 "}`}
-            >
-
-              <span className="sr-only">
+          <div className="flex items-center">
+            <span className="sr-only">
                 {msg.resolution ? "Risoluzione" : "Aggiungi risoluzione"}
               </span>
-            </div>
             {!isSelectMode && editingMessageId !== msg.id && (
               <button
                 onClick={(e) => {
@@ -435,7 +430,7 @@ export default function MessageRow(props: MessageRowProps) {
                   setEditingMessageId(msg.id);
                   setResolutionInput(msg.resolution || "");
                 }}
-                className={`text-[11px] font-semibold px-2 py-1 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
+                className={`text-nota font-semibold min-h-11 md:min-h-7 px-2 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
               >
 
                 {msg.resolution
@@ -464,14 +459,14 @@ export default function MessageRow(props: MessageRowProps) {
 
                 <button
                   onClick={() => setEditingMessageId(null)}
-         className="px-3 py-2 bg-gray-200 dark:bg-gray-600 text-gray-700 dark:text-gray-300 text-[11px] font-semibold tracking-wider rounded-lg hover:bg-gray-300 transition-colors"
+         className="h-11 md:h-9 px-4 bg-gray-200 dark:bg-gray-700 text-gray-700 dark:text-gray-300 text-[13px] font-semibold rounded-lg hover:bg-gray-300 transition-colors"
                 >
 
                   Annulla
                 </button>
                 <button
                   onClick={() => saveMessageResolution(msg.id)}
-         className="px-3 py-2 bg-indigo-600 text-white text-[11px] font-semibold tracking-wider rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
+         className="h-11 md:h-9 px-4 bg-indigo-600 text-su-accento text-[13px] font-semibold rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
                 >
 
                   Salva
@@ -495,7 +490,7 @@ export default function MessageRow(props: MessageRowProps) {
                 e.stopPropagation();
                 toggleArchiveStatus(msg.id, !!msg.isArchived);
               }}
-              className="flex-1 sm:flex-none sm:min-w-[180px] h-9 px-3 rounded-lg text-[12px] font-semibold flex items-center justify-center gap-2 bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
+              className="flex-1 sm:flex-none sm:min-w-[180px] h-11 px-4 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-2 bg-indigo-600 hover:bg-indigo-700 text-su-accento"
             >
               <IcArchivia className="w-4 h-4" />
               {msg.isArchived ? "Ripristina" : "Archivia"}
@@ -506,9 +501,9 @@ export default function MessageRow(props: MessageRowProps) {
                 setExportingMessage(msg);
               }}
               aria-label="Esporta storia"
-              className="w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300"
+              className="w-11 h-11 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300"
             >
-              <IcStoria className="w-[17px] h-[17px]" />
+              <IcStoria className="w-4 h-4" />
             </button>
             {isSuperAdmin && (
               <button
@@ -517,13 +512,13 @@ export default function MessageRow(props: MessageRowProps) {
                                   toggleCarousel(msg);
                                 }}
                 aria-label="Carosello"
-                className={`w-9 h-9 rounded-lg border flex items-center justify-center ${
+                className={`w-11 h-11 rounded-lg border flex items-center justify-center ${
                   msg.isValidatedForCarousel
                     ? "border-emerald-300 bg-emerald-50 text-emerald-700 dark:bg-emerald-900/40 dark:border-emerald-700 dark:text-emerald-300"
                     : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300"
                 }`}
               >
-                <IcCarosello className="w-[17px] h-[17px]" />
+                <IcCarosello className="w-4 h-4" />
               </button>
             )}
             <button
@@ -532,9 +527,9 @@ export default function MessageRow(props: MessageRowProps) {
                 handleDeleteMessage(msg.id);
               }}
               aria-label="Elimina messaggio"
-              className="w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600"
+              className="w-11 h-11 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-red-700 dark:text-red-400"
             >
-              <IcElimina className="w-[17px] h-[17px]" />
+              <IcElimina className="w-4 h-4" />
             </button>
           </>
         )}
@@ -562,7 +557,7 @@ export default function MessageRow(props: MessageRowProps) {
                 e.stopPropagation();
                 navigator.clipboard?.writeText(msg.id);
               }}
-              className="text-[11px] font-mono text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
+              className="text-nota font-mono text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               title="Copia l'identificativo del messaggio"
             >
               id: {msg.id}
@@ -572,10 +567,10 @@ export default function MessageRow(props: MessageRowProps) {
 
               <div className="flex items-start gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-100 dark:border-gray-700 ">
 
-                <IcDispositivo className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
+                <IcDispositivo className="w-4 h-4 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
                 <div className="min-w-0">
 
-         <div className="text-[11px] tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
+         <div className="text-nota tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
                     Piattaforma
                   </div>
                   <div
@@ -590,10 +585,10 @@ export default function MessageRow(props: MessageRowProps) {
               </div>
               <div className="flex items-start gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-100 dark:border-gray-700 ">
 
-                <IcSchermo className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
+                <IcSchermo className="w-4 h-4 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
                 <div className="min-w-0">
 
-         <div className="text-[11px] tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
+         <div className="text-nota tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
                     Risoluzione
                   </div>
                   <div className="text-[12px] font-medium text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap">
@@ -605,10 +600,10 @@ export default function MessageRow(props: MessageRowProps) {
               </div>
               <div className="flex items-start gap-2 bg-gray-50 dark:bg-gray-800/50 rounded-xl p-3 border border-gray-100 dark:border-gray-700 col-span-2 sm:col-span-1">
 
-                <IcRete className="w-3.5 h-3.5 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
+                <IcRete className="w-4 h-4 text-gray-600 dark:text-gray-400 mt-1 shrink-0" />
                 <div className="min-w-0">
 
-         <div className="text-[11px] tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
+         <div className="text-nota tracking-wider font-semibold text-gray-600 dark:text-gray-400 ">
                     Lingua & Fuso
                   </div>
                   <div className="text-[12px] font-medium text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap">
@@ -621,7 +616,7 @@ export default function MessageRow(props: MessageRowProps) {
                 </div>
               </div>
           </div>
-          <div className="text-[11px] text-gray-600 dark:text-gray-400 font-mono break-all leading-relaxed bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
+          <div className="text-nota text-gray-600 dark:text-gray-400 font-mono break-all leading-relaxed bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
             {msg.deviceInfo?.userAgent}
           </div>
@@ -637,12 +632,12 @@ export default function MessageRow(props: MessageRowProps) {
                   behavior: p.behavior || p.b || {},
                 };
                 return (
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-[11px] font-mono text-gray-600 dark:text-gray-400 ">
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-nota font-mono text-gray-600 dark:text-gray-400 ">
 
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
-           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-[11px] tracking-wider">
-                        <IcRete className="w-3 h-3 text-indigo-500" />
+           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
+                        <IcRete className="w-4 h-4 text-indigo-500" />
                         Rete & Posizione
                       </strong>
                       <div>
@@ -690,8 +685,8 @@ export default function MessageRow(props: MessageRowProps) {
                     </div>
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
-           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-[11px] tracking-wider">
-                        <IcTecnico className="w-3 h-3 text-purple-500" />
+           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
+                        <IcTecnico className="w-4 h-4 text-purple-500" />
                         Hardware
                       </strong>
                       <div
@@ -765,8 +760,8 @@ export default function MessageRow(props: MessageRowProps) {
                     </div>
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
 
-           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-[11px] tracking-wider">
-                        <IcAttivita className="w-3 h-3 text-amber-500" />
+           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
+                        <IcAttivita className="w-4 h-4 text-amber-500" />
                         Comportamento
                       </strong>
                       <div>
@@ -859,8 +854,8 @@ export default function MessageRow(props: MessageRowProps) {
                     </div>
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 overflow-hidden">
 
-           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-[11px] tracking-wider">
-                        <IcDispositivo className="w-3 h-3 text-emerald-500" />
+           <strong className="text-gray-800 dark:text-gray-200 flex items-center gap-2 mb-2 font-sans text-nota tracking-wider">
+                        <IcDispositivo className="w-4 h-4 text-emerald-500" />
                         Software / Hash
                       </strong>
                       <div className="break-words whitespace-pre-wrap">
@@ -1023,7 +1018,7 @@ export default function MessageRow(props: MessageRowProps) {
                 );
               } catch (err: any) {
                 return (
-                  <div className="text-[11px] text-gray-600 dark:text-gray-400 break-all bg-gray-100 dark:bg-gray-700 p-3 rounded-xl border border-gray-200 dark:border-gray-600 ">
+                  <div className="text-nota text-gray-600 dark:text-gray-400 break-all bg-gray-100 dark:bg-gray-700 p-3 rounded-xl border border-gray-200 dark:border-gray-600 ">
                     Error: {err.message} | Raw:
                     {typeof msg.advancedInfo === "string"
                       ? msg.advancedInfo
@@ -1037,33 +1032,28 @@ export default function MessageRow(props: MessageRowProps) {
       )}
       </div>
 
-      {/* I comandi stanno a destra della riga da lg in su, e
-          scendono sotto il testo quando lo schermo si
-          stringe: "Archivia" a tutta larghezza sotto il
-          pollice. Archivia e' pieno perche' e' il gesto che
-          ripeti di piu'; eliminare, che e' irreversibile,
-          vive dentro il menu. */}
-      {/* Un comando sempre, gli altri sulla riga che stai guardando.
-          Cinque righe per quattro comandi facevano venti bersagli
-          persistenti sullo stesso schermo, tutti dello stesso peso — e fra
-          questi Elimina, che e' irreversibile, era un'icona grigia uguale
-          alle altre due. Ora Elimina e' staccato da un divisore e compare
-          solo a riga aperta. */}
+      {/* I comandi stanno sul bordo destro, sempre nello stesso punto: quelli
+          spenti occupano gia' il loro posto, cosi' passare il mouse non ne
+          sposta nessuno. Da spenti non si toccano: su un tablet, dove il
+          mouse non c'e', un dito prenderebbe Elimina senza vederlo. Archivia e' l'ultimo perche' e' il gesto che si
+          ripete, e il bordo e' il bersaglio piu' facile; Elimina, che e'
+          irreversibile, sta all'altro capo e dietro un divisore. Da chiusa la
+          riga ha un comando neutro: l'arancio e' per quella che si sta
+          guardando, non per venti pulsanti insieme. */}
       {!isSelectMode && (
-        <div className="hidden lg:flex shrink-0 items-start gap-1">
+        <div className="hidden lg:flex shrink-0 items-start gap-2 ml-auto">
           <button
             onClick={(e) => {
               e.stopPropagation();
-              toggleArchiveStatus(msg.id, !!msg.isArchived);
+              handleDeleteMessage(msg.id);
             }}
-            title={msg.isArchived ? "Rimetti fra i nuovi" : "Archivia"}
-            className="h-8 px-3 rounded-lg text-[12px] font-semibold flex items-center gap-2 bg-gray-900 text-white hover:bg-gray-800 dark:bg-gray-100 dark:text-gray-900 dark:hover:bg-white transition-colors"
+            title="Elimina messaggio"
+            aria-label="Elimina messaggio"
+            className={`w-9 h-9 rounded-lg flex items-center justify-center text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 ${accesi}`}
           >
-            <IcArchivia className="w-4 h-4" />
-            <span className="hidden lg:inline">
-              {msg.isArchived ? "Ripristina" : "Archivia"}
-            </span>
+            <IcElimina className="w-4 h-4" />
           </button>
+          <span aria-hidden="true" className={`w-px h-5 mt-2 bg-gray-200 dark:bg-gray-700 ${accesi}`} />
           <button
             onClick={(e) => {
               e.stopPropagation();
@@ -1071,27 +1061,24 @@ export default function MessageRow(props: MessageRowProps) {
             }}
             title="Esporta storia"
             aria-label="Esporta storia"
-            className={`w-8 h-8 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:border-gray-300 transition-colors ${
-              aperta ? "" : "hidden group-hover:flex"
-            }`}
+            className={`w-9 h-9 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 flex items-center justify-center text-gray-600 dark:text-gray-300 hover:border-gray-300 ${accesi}`}
           >
             <IcStoria className="w-4 h-4" />
           </button>
           {isSuperAdmin && (
             <button
               onClick={(e) => {
-                                  e.stopPropagation();
-                                  toggleCarousel(msg);
-                                }}
+                e.stopPropagation();
+                toggleCarousel(msg);
+              }}
               title={
                 msg.isValidatedForCarousel
                   ? "Togli dal carosello"
                   : "Aggiungi al carosello"
               }
               aria-label="Carosello"
-              className={`w-8 h-8 rounded-lg border items-center justify-center transition-colors ${
-                aperta ? "flex" : "hidden group-hover:flex"
-              } ${
+              aria-pressed={!!msg.isValidatedForCarousel}
+              className={`w-9 h-9 rounded-lg border flex items-center justify-center ${accesi} ${
                 msg.isValidatedForCarousel
                   ? "border-emerald-300 dark:border-emerald-700 bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300"
                   : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 hover:border-gray-300"
@@ -1100,25 +1087,20 @@ export default function MessageRow(props: MessageRowProps) {
               <IcCarosello className="w-4 h-4" />
             </button>
           )}
-          <span
-            aria-hidden="true"
-            className={`w-px h-8 bg-gray-200 dark:bg-gray-700 mx-1 ${
-              aperta ? "block" : "hidden group-hover:block"
-            }`}
-          />
           <button
             onClick={(e) => {
               e.stopPropagation();
-              handleDeleteMessage(msg.id);
+              toggleArchiveStatus(msg.id, !!msg.isArchived);
             }}
-            title="Elimina messaggio"
-            aria-label="Elimina messaggio"
-            className={`h-8 px-3 rounded-lg border border-red-200 dark:border-red-900 bg-white dark:bg-gray-800 items-center gap-2 text-[12px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors ${
-              aperta ? "flex" : "hidden group-hover:flex"
+            title={msg.isArchived ? "Rimetti fra i nuovi" : "Archivia"}
+            className={`w-[112px] h-9 rounded-lg text-[13px] font-semibold flex items-center justify-center gap-2 border ${
+              aperta
+                ? "bg-indigo-600 hover:bg-indigo-700 border-transparent text-su-accento"
+                : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-800 dark:text-gray-200 hover:border-gray-300"
             }`}
           >
-            <IcElimina className="w-4 h-4" />
-            Elimina
+            <IcArchivia className="w-4 h-4" />
+            {msg.isArchived ? "Ripristina" : "Archivia"}
           </button>
         </div>
       )}

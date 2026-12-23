@@ -65,6 +65,7 @@ const righe = messaggi.map((m) =>
       key={m.id}
       msg={m}
       isSelected={false}
+      onToggleAperta={() => {}}
       isSelectMode={false}
       isSuperAdmin
       displayName={m.nome}

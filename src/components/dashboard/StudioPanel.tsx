@@ -38,13 +38,13 @@ import { IcAggiungi, IcAttesa, IcElimina, IcScarica, IcSelezione } from "../ui/A
 
 /* I mattoni del sistema, scritti una volta sola invece che a ogni riga. */
 const SCHEDA =
-  "bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm";
+  "bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm";
 const TITOLETTO =
-  "text-[11px] font-semibold text-gray-600 dark:text-gray-400 uppercase tracking-widest";
+  "text-[13px] font-semibold text-gray-600 dark:text-gray-400";
 const BOTTONE_PIENO =
-  "px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-white text-[13px] font-bold shadow-sm transition-colors disabled:opacity-50 disabled:cursor-not-allowed";
+  "min-h-11 md:min-h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed";
 const BOTTONE_VUOTO =
-  "px-4 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-[13px] font-bold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50";
+  "min-h-11 md:min-h-9 px-4 rounded-lg border border-gray-200 dark:border-gray-600 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors disabled:opacity-50";
 
 /** I valori che cambiano a ogni scheda. */
 /**
@@ -178,10 +178,7 @@ export default function StudioPanel() {
   }, [fmt, stretto]);
 
   return (
-    <div className="w-full max-w-[1200px] mx-auto py-8 text-left">
-      {/* L'intestazione e' quella della dashboard: stessa altezza, stesso
-          fondo velato, stesso bordo. Cambiando pagina non deve sembrare
-          di aver cambiato programma. */}
+    <div className="w-full text-left">
 
       <div>
         {/* Titolo di pagina come in Carosello e in Impostazioni: 26 nero,
@@ -226,11 +223,11 @@ export default function StudioPanel() {
               */}
               <div className="md:hidden space-y-4">
                 <label className="block">
-                  <span className={`${TITOLETTO} block mb-1.5`}>Modello</span>
+                  <span className={`${TITOLETTO} block mb-2`}>Modello</span>
                   <select
                     value={modello.id}
                     onChange={(e) => cambiaModello(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-bold text-gray-900 dark:text-gray-100"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-semibold text-gray-900 dark:text-gray-100"
                   >
                     {MODELLI.map((m) => (
                       <option key={m.id} value={m.id}>{m.nome}</option>
@@ -239,11 +236,11 @@ export default function StudioPanel() {
                 </label>
                 {modello.varianti && modello.varianti.length > 1 && (
                   <label className="block">
-                    <span className={`${TITOLETTO} block mb-1.5`}>Variante</span>
+                    <span className={`${TITOLETTO} block mb-2`}>Variante</span>
                     <select
                       value={variante}
                       onChange={(e) => setVariante(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-bold text-gray-900 dark:text-gray-100"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-semibold text-gray-900 dark:text-gray-100"
                     >
                       {modello.varianti.map((v) => (
                         <option key={v.id} value={v.id}>{v.nome}</option>
@@ -260,7 +257,7 @@ export default function StudioPanel() {
                     key={m.id}
                     onClick={() => cambiaModello(m.id)}
                     aria-pressed={modello.id === m.id}
-                    className={`px-3 py-2 rounded-lg text-[13px] font-bold border transition-colors ${
+                    className={`h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
                       modello.id === m.id
                         ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
                         : "border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -280,7 +277,7 @@ export default function StudioPanel() {
                         key={v.id}
                         onClick={() => setVariante(v.id)}
                         aria-pressed={variante === v.id}
-                        className={`px-3 py-2 rounded-lg text-[13px] font-bold border transition-colors ${
+                        className={`h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
                           variante === v.id
                             ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
                             : "border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
@@ -311,7 +308,7 @@ export default function StudioPanel() {
                 solo aprendole a una a una.
               */}
               {modello.multiplo && (
-                <div className="mb-5 pb-5 border-b border-gray-100 dark:border-gray-700">
+                <div className="mb-6 pb-6 border-b border-gray-100 dark:border-gray-700">
                   <h2 className={`${TITOLETTO} mb-3`}>
                     {schede.length === 1 ? "1 scheda" : `${schede.length} schede`}
                   </h2>
@@ -323,14 +320,14 @@ export default function StudioPanel() {
                           <button
                             onClick={() => setAttiva(i)}
                             aria-current={attiva === i ? "true" : undefined}
-                            className={`flex-1 min-w-0 text-left px-3 py-2 rounded-lg text-[13px] flex items-center gap-3 transition-colors ${
+                            className={`flex-1 min-w-0 text-left min-h-11 md:min-h-9 px-3 rounded-lg text-[13px] flex items-center gap-3 transition-colors ${
                               attiva === i
                                 ? "bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
                                 : "text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
                             }`}
                           >
                             <span className="tabular-nums font-bold shrink-0 w-5">{i + 1}</span>
-                            <span className={`truncate ${et ? "font-semibold" : "italic text-gray-600 dark:text-gray-400"}`}>
+                            <span className={`truncate ${et ? "font-semibold" : "text-gray-600 dark:text-gray-400"}`}>
                               {et || "vuota"}
                             </span>
                           </button>
@@ -338,9 +335,9 @@ export default function StudioPanel() {
                             <button
                               onClick={() => togliScheda(i)}
                               aria-label={`Togli la scheda ${i + 1}`}
-                              className="shrink-0 w-8 h-8 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
+                              className="shrink-0 w-11 h-11 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                             >
-                              <IcElimina className="w-3.5 h-3.5" />
+                              <IcElimina className="w-4 h-4" />
                             </button>
                           )}
                         </li>
@@ -349,7 +346,7 @@ export default function StudioPanel() {
                   </ol>
                   <button
                     onClick={aggiungiScheda}
-                    className="mt-2 w-full px-3 py-2 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-bold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
+                    className="mt-2 w-full min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
                   >
                     <IcAggiungi className="w-4 h-4" />
                     Aggiungi una scheda
@@ -360,7 +357,7 @@ export default function StudioPanel() {
             </div>
           </div>
 
-          <div className="order-1 md:order-2 sticky top-[54px] md:top-[78px] z-20 justify-self-stretch md:justify-self-start -mx-4 md:mx-0 px-4 md:px-0 pt-2 pb-3 md:p-0 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur md:bg-transparent md:backdrop-blur-none">
+          <div className="order-1 md:order-2 sticky top-14 md:top-20 z-20 justify-self-stretch md:justify-self-start -mx-4 md:mx-0 px-4 md:px-0 pt-2 pb-3 md:p-0 bg-gray-50/95 dark:bg-gray-900/95 backdrop-blur md:bg-transparent md:backdrop-blur-none">
             <div className={`${SCHEDA} p-3 md:p-4 flex md:block items-center md:items-stretch gap-3`}>
               <Tela modello={modello} valori={valori} variante={variante} larghezza={largaAnteprima} indice={attiva} mostraRiquadri={riquadri} onNonEntra={segnala} />
               {/* Sul telefono il tasto Scarica sta qui, accanto
@@ -376,7 +373,7 @@ export default function StudioPanel() {
                     Tutte ({schede.length})
                   </button>
                 )}
-                <span className="text-[11px] tabular-nums text-gray-600 dark:text-gray-400">
+                <span className="text-nota tabular-nums text-gray-600 dark:text-gray-400">
                   {fmt.nome} · {fmt.larghezza}×{fmt.altezza}
                 </span>
               </div>
@@ -396,15 +393,15 @@ export default function StudioPanel() {
                   </button>
                 )}
               </div>
-              <div className="hidden md:flex mt-3 items-center justify-between gap-4 text-[11px]">
+              <div className="hidden md:flex mt-3 items-center justify-between gap-4 text-nota">
                 <span className="tabular-nums text-gray-600 dark:text-gray-400">
                   {fmt.nome} · {fmt.larghezza}×{fmt.altezza}
                 </span>
                 <button
                   onClick={() => setRiquadri((r) => !r)}
-                  className="flex items-center gap-1.5 font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
+                  className="flex items-center gap-2 font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
                 >
-                  <IcSelezione className="w-3.5 h-3.5" />
+                  <IcSelezione className="w-4 h-4" />
                   {riquadri ? "Nascondi i riquadri" : "Mostra i riquadri"}
                 </button>
               </div>
