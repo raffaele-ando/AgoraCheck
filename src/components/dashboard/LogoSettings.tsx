@@ -217,7 +217,7 @@ export function LogoSettings() {
       )}
 
       {/* Impostazioni scala loghi */}
-      <div className="mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl space-y-4">
+      <div className="clear-both mb-6 p-4 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl space-y-4">
         {/* A capo sul telefono: il titolo e' lungo e a 390 pixel passava
             SOTTO il tasto «Salva Grandezze», illeggibile. */}
         <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
@@ -251,41 +251,41 @@ export function LogoSettings() {
         </div>
 
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-           <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Scritta Automatica Zona</label>
+           <div className="next:relative">
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Scritta Automatica Zona</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.zoneScale} onChange={(e) => {
                   const newScales = {...scales, zoneScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.zoneScale * 100)}%</div>
+              <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.zoneScale * 100)}%</div>
            </div>
-           <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Scritta/Logo Agorà (Sotto)</label>
+           <div className="next:relative">
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Scritta/Logo Agorà (Sotto)</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.agoraScale} onChange={(e) => {
                   const newScales = {...scales, agoraScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.agoraScale * 100)}%</div>
+              <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.agoraScale * 100)}%</div>
            </div>
-           <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Distanza Verticale</label>
+           <div className="next:relative">
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Distanza Verticale</label>
               <input type="range" min="-20" max="40" step="1" value={scales.spacing} onChange={(e) => {
                   const newScales = {...scales, spacing: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{scales.spacing}px</div>
+              <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{scales.spacing}px</div>
            </div>
-           <div>
-              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9">Immagine Logo Personalizzato</label>
+           <div className="next:relative">
+              <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300 next:lg:min-h-9 next:pr-11">Immagine Logo Personalizzato</label>
               <input type="range" min="0.5" max="2" step="0.05" value={scales.customLogoScale} onChange={(e) => {
                   const newScales = {...scales, customLogoScale: parseFloat(e.target.value)};
                   setScales(newScales);
                   updateLogoScalesCache(newScales);
               }} className="w-full accent-indigo-600" />
-              <div className="text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.customLogoScale * 100)}%</div>
+              <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-nota text-right font-mono text-gray-400 mt-1 next:font-sans next:tabular-nums">{Math.round(scales.customLogoScale * 100)}%</div>
            </div>
         </div>
       </div>

@@ -34,6 +34,12 @@ export interface SezioneProps {
    * si puo' fare, quindi i comandi vanno in cima al contenuto.
    */
   azioni?: React.ReactNode;
+  /**
+   * Sul telefono, nella dashboard nuova, i comandi stanno in fondo e restano
+   * a portata di pollice mentre si scorre la sezione. Serve a chi salva: in
+   * cima, il tasto spariva appena si cominciava a compilare.
+   */
+  azioniInBasso?: boolean;
   children: React.ReactNode;
 }
 
@@ -49,7 +55,7 @@ function leggiMemoria(): Record<string, boolean> {
   }
 }
 
-export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "border-gray-100 dark:border-gray-700", azioni, children }: SezioneProps) {
+export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "border-gray-100 dark:border-gray-700", azioni, azioniInBasso = false, children }: SezioneProps) {
   const [stretto, setStretto] = useState(() => {
     try {
       return window.matchMedia("(max-width: 1023px)").matches;
@@ -99,7 +105,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
   }
 
   return (
-    <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} overflow-hidden`}>
+    <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} overflow-hidden next:overflow-clip`}>
       <button
         onClick={cambia}
         aria-expanded={aperta}
@@ -111,9 +117,19 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
         />
       </button>
       {aperta && (
-        <div className="ac-entra px-4 pb-5">
-          {azioni && <div className="flex justify-end mb-4">{azioni}</div>}
-          {children}
+        <div className={`ac-entra px-4 pb-5 ${azioniInBasso ? "next:pb-0 next:flex next:flex-col" : ""}`}>
+          {azioni && (
+            <div
+              className={`flex justify-end mb-4 ${
+                azioniInBasso
+                  ? "next:order-last next:sticky next:z-10 next:bottom-14 next:md:bottom-0 next:-mx-4 next:mb-0 next:mt-4 next:px-4 next:py-3 next:bg-white next:dark:bg-gray-800 next:border-t next:border-gray-100 next:dark:border-gray-700 next:[&>div]:w-full next:[&_button]:flex-1"
+                  : "next:float-right next:-mt-3 next:-mr-3 next:mb-0"
+              }`}
+            >
+              {azioni}
+            </div>
+          )}
+          <div className={azioniInBasso ? "min-w-0" : "contents"}>{children}</div>
         </div>
       )}
     </div>

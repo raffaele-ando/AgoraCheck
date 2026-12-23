@@ -523,23 +523,23 @@ export default function StoryTemplateConfig() {
       <h1 className="hidden next:block text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">
         Template storia
       </h1>
-      <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit next:p-0.5 next:rounded-lg">
+      <div className="flex bg-gray-100 dark:bg-gray-800 p-1 rounded-xl w-fit next:p-0.5 next:rounded-lg next:max-md:w-full">
         <button
           onClick={() => setViewMode("editor")}
-          className={`px-4 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "editor" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+          className={`next:max-md:flex-1 px-4 next:max-md:px-2 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "editor" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
         >
           Editor Template
         </button>
         <button
           onClick={() => setViewMode("gallery")}
-          className={`px-4 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "gallery" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
+          className={`next:max-md:flex-1 px-4 next:max-md:px-2 py-2 next:py-0 next:min-h-11 next:md:min-h-8 next:rounded-md next:font-semibold text-[13px] font-bold rounded-lg transition-colors ${viewMode === "gallery" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400" : "text-gray-500 hover:text-gray-700 dark:hover:text-gray-300"}`}
         >
           Riepilogo Template
         </button>
       </div>
 
       {viewMode === "gallery" && (
-        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 p-6">
+        <div className="bg-white dark:bg-gray-900 rounded-2xl shadow-sm border border-gray-200 dark:border-gray-800 next:dark:bg-gray-800 next:dark:border-gray-700 p-6 next:max-md:p-4">
            <h2 className="text-[19px] font-bold mb-4 dark:text-white next:text-gray-900 next:dark:text-gray-100">Stato Template Salvati</h2>
            <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 lg:grid-cols-5 xl:grid-cols-6 gap-4">
              {galleryData.map(item => (
@@ -666,7 +666,7 @@ export default function StoryTemplateConfig() {
                 {!backgroundImage && isDBReady && (
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 next:justify-start next:pt-4 next:text-[#5c5348]">
                     <IcImmagine className="w-12 h-12 mb-2 opacity-50 next:hidden" />
-                    <Disegno scena="sfondo" className="hidden next:block w-[90px] h-[66px] mb-1" />
+                    <Disegno scena="sfondo" className="hidden next:block w-[90px] h-[66px] mb-1 next:max-[359px]:w-[56px] next:max-[359px]:h-[41px]" />
                     <span className="text-[12px] font-medium px-4 text-center leading-snug">Nessuno sfondo caricato</span>
                   </div>
                 )}
@@ -676,7 +676,7 @@ export default function StoryTemplateConfig() {
 
         {/* Right Side: Controls */}
         <div className="flex-1 flex flex-col max-h-full">
-          <div className="p-6 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700">
+          <div className="p-6 next:max-md:p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700">
             <div>
               <h2 className="text-[19px] font-bold text-gray-900 dark:text-white flex items-center gap-2">
                 <IcConfigurazione className="w-6 h-6 text-indigo-500 next:w-5 next:h-5 next:text-indigo-600" />
@@ -691,10 +691,10 @@ export default function StoryTemplateConfig() {
             )}
           </div>
 
-          <div className="p-6 space-y-6 flex-1 overflow-y-auto">
+          <div className="p-6 next:max-md:p-4 space-y-6 flex-1 overflow-y-auto">
           
             {/* Mode and Target Selectors */}
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-2 next:max-md:grid-cols-1 gap-4">
               <div>
                 <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">Modalità (Stile Testi)</label>
                 <select
@@ -784,7 +784,7 @@ export default function StoryTemplateConfig() {
               </div>
 
               {/* Box Settings */}
-              <div className="p-4 bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900/60 rounded-xl space-y-4 border border-gray-100 dark:border-gray-700/50">
+              <div className="p-4 next:max-md:p-3 bg-gray-50 dark:bg-gray-800/50 next:dark:bg-gray-900/60 rounded-xl space-y-4 border border-gray-100 dark:border-gray-700/50">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[13px] font-bold text-gray-800 dark:text-gray-200 capitalize">Box: {getLabelForModeAndTab(activeTab)}</span>
                   <label className="flex items-center gap-2 cursor-pointer">
@@ -799,9 +799,9 @@ export default function StoryTemplateConfig() {
                 </div>
 
                 <div className={`space-y-4 transition-opacity ${activeBox.enabled ? 'opacity-100' : 'opacity-40 pointer-events-none'}`}>
-                  <div className="grid grid-cols-2 gap-4">
-                    <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Dall'alto (Y %)</label>
+                  <div className="grid grid-cols-2 gap-4 next:items-end">
+                    <div className="next:relative">
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400 next:pr-8">Dall'alto (Y %)</label>
                       <input
                         type="range"
                         min="0" max="100"
@@ -809,10 +809,10 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ top: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.top}%</div>
+                      <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.top}%</div>
                     </div>
-                    <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Da sinistra (X %)</label>
+                    <div className="next:relative">
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400 next:pr-8">Da sinistra (X %)</label>
                       <input
                         type="range"
                         min="0" max="100"
@@ -820,10 +820,10 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ left: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.left}%</div>
+                      <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.left}%</div>
                     </div>
-                    <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Larghezza Box (%)</label>
+                    <div className="next:relative">
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400 next:pr-8">Larghezza Box (%)</label>
                       <input
                         type="range"
                         min="10" max="100"
@@ -831,10 +831,10 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ width: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.width}%</div>
+                      <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.width}%</div>
                     </div>
-                    <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Altezza Box (%)</label>
+                    <div className="next:relative">
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400 next:pr-8">Altezza Box (%)</label>
                       <input
                         type="range"
                         min="5" max="100"
@@ -842,11 +842,11 @@ export default function StoryTemplateConfig() {
                         onChange={(e) => handleConfigChange({ height: Number(e.target.value) })}
                         className="w-full accent-indigo-600"
                       />
-                      <div className="text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.height}%</div>
+                      <div className="next:absolute next:top-0 next:right-0 next:mt-0 text-right text-[12px] text-gray-400 font-mono mt-1 next:font-sans next:tabular-nums">{activeBox.height}%</div>
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-4 pt-2 border-t border-gray-200 dark:border-gray-700">
+                  <div className="grid grid-cols-2 gap-4 next:items-end next:pt-4 pt-2 border-t border-gray-200 dark:border-gray-700">
                     <div>
                       <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Dimensione Base Font (px)</label>
                       <input
@@ -870,11 +870,11 @@ export default function StoryTemplateConfig() {
                           type="text" 
                           value={activeBox.color.toUpperCase()}
                           onChange={(e) => handleConfigChange({ color: e.target.value })}
-                          className="flex-1 w-full px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-[13px] font-mono text-gray-900 dark:text-white"
+                          className="flex-1 min-w-0 w-full px-3 next:max-md:px-2 next:font-sans next:tabular-nums py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-[13px] font-mono text-gray-900 dark:text-white"
                         />
                       </div>
                     </div>
-                    <div className="col-span-2 grid grid-cols-2 gap-4 mt-2">
+                    <div className="col-span-2 grid grid-cols-2 gap-4 next:items-end mt-2">
                       <div>
                         <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">Allineamento Orizzontale</label>
                         <select

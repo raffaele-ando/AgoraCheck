@@ -23,6 +23,10 @@ import {
 } from "../../data/settings";
 
 /** Indicatore riutilizzabile di stato di salvataggio. */
+/** Il tasto che salva sta in fondo, l'errore in cima: lo si porta in vista
+ *  una volta sola, quando compare. */
+const mostraErrore = (el: HTMLDivElement | null) => el?.scrollIntoView({ block: "nearest" });
+
 function DirtyBadge({ isDirty, isSaved }: { isDirty: boolean; isSaved: boolean }) {
   if (isSaved) {
     return (
@@ -112,12 +116,13 @@ function WhatsappSettings() {
           Gruppi WhatsApp per Zona
         </h3>
       }
+      azioniInBasso
       azioni={
         <div className="flex items-center gap-3">
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Link"}
@@ -126,7 +131,7 @@ function WhatsappSettings() {
       }
     >
       {saveError && (
-        <div className="mb-4 text-[12px] font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400 p-3 rounded-lg border border-red-100 dark:border-red-800">
+        <div ref={mostraErrore} className="scroll-mt-20 mb-4 text-[12px] font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400 p-3 rounded-lg border border-red-100 dark:border-red-800">
           {saveError}
         </div>
       )}
@@ -147,7 +152,7 @@ function WhatsappSettings() {
         </div>
       </div>
 
-      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar next:pr-0">
+      <div className="space-y-3 max-h-[400px] overflow-y-auto pr-2 custom-scrollbar next:pr-0 next:max-md:max-h-none">
         {allLocations.map((loc) => {
           const val = links[loc] || "";
           return (
@@ -268,12 +273,13 @@ function EventWidgetSettings() {
           Widget Eventi Multisala
         </h3>
       }
+      azioniInBasso
       azioni={
         <div className="flex items-center gap-3">
           <DirtyBadge isDirty={isDirty} isSaved={isSaved} />
           <button
             onClick={handleSave}
-            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
+            className={`flex-shrink-0 flex items-center justify-center gap-2 px-4 next:max-md:px-3 next:whitespace-nowrap py-2 text-[13px] font-bold rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:font-semibold ${ isSaved ? "bg-emerald-700 hover:bg-emerald-800 text-white" : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento" }`}
           >
             <IcSalva className="w-4 h-4" />
             {isSaved ? "Salvato!" : "Salva Eventi"}
@@ -282,7 +288,7 @@ function EventWidgetSettings() {
       }
     >
       {saveError && (
-        <div className="mb-4 text-[12px] font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400 p-3 rounded-lg border border-red-100 dark:border-red-800">
+        <div ref={mostraErrore} className="scroll-mt-20 mb-4 text-[12px] font-semibold text-red-600 bg-red-50 dark:bg-red-900/30 dark:text-red-400 p-3 rounded-lg border border-red-100 dark:border-red-800">
           {saveError}
         </div>
       )}
@@ -475,7 +481,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
         Impostazioni Dashboard
       </h1>
       
-      <div className="columns-1 lg:columns-2 gap-6 [&>*]:mb-6 [&>*]:break-inside-avoid">
+      <div className="columns-1 lg:columns-2 gap-6 [&>*]:mb-6 next:max-md:[&>*]:mb-3 [&>*]:break-inside-avoid">
         {/* Link config */}
         <Sezione
           id="link"
@@ -564,7 +570,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
               />
               <button
                 type="submit"
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 shadow-md shadow-amber-500/20 next:shadow-none text-su-accento text-[13px] font-bold rounded-xl next:rounded-lg next:font-semibold transition-all w-full sm:w-auto"
+                className="flex items-center justify-center gap-2 px-4 py-2 bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 shadow-md shadow-amber-500/20 next:shadow-none text-su-accento text-[13px] font-bold rounded-xl next:rounded-lg next:font-semibold next:min-h-11 next:md:min-h-9 next:py-0 transition-all w-full sm:w-auto"
               >
                 <IcAggiungi className="w-4 h-4" /> Aggiungi Admin
               </button>

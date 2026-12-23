@@ -570,7 +570,28 @@ html, body {
 @media (max-width: 767px) {
   .ac-next :is(select, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {
     height: 44px;
+    /* `flex-1` in colonna azzera l'altezza: i campi dei gruppi WhatsApp e
+       l'indirizzo degli amministratori erano alti 21 pixel. */
+    min-height: 44px;
   }
+  /* A 16px (sotto, iPhone ingrandisce la pagina) il grassetto di mezzi campi
+     e la meta' regolare sembravano due famiglie diverse. */
+  .ac-next :is(select, textarea, input):not(.font-mono) {
+    font-weight: 400;
+  }
+}
+/* Un segnaposto lungo finisce coi puntini, non a meta' di una lettera. */
+.ac-next input:placeholder-shown {
+  text-overflow: ellipsis;
+}
+
+/* Al buio #221d19 e' il colore dei pannelli: un filo dello stesso colore su un
+   pannello non si vede, e sparivano i divisori e i bordi delle caselle. */
+.dark-theme .ac-next .dark\:border-gray-800 {
+  border-color: var(--color-gray-700);
+}
+.dark-theme .ac-next .h-px.dark\:bg-gray-800 {
+  background-color: var(--color-gray-700);
 }
 
 /* La crocetta che svuota la ricerca: quella del browser e' azzurra. */

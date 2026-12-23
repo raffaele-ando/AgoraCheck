@@ -269,13 +269,15 @@ export default function NextHeader({
                       {totalMessages.toLocaleString("it-IT")} messaggi in totale
                     </div>
                   )}
-                  <button
-                    role="menuitem"
-                    onClick={onLogout}
-                    className="w-full min-h-11 md:min-h-9 text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30 border-t border-gray-100 dark:border-gray-700 mt-2 pt-2"
-                  >
-                    Esci
-                  </button>
+                  <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">
+                    <button
+                      role="menuitem"
+                      onClick={onLogout}
+                      className="w-full min-h-11 md:min-h-9 text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30"
+                    >
+                      Esci
+                    </button>
+                  </div>
                 </div>
               </>
             )}

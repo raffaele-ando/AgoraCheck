@@ -165,7 +165,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                 <select 
                   value={selectedMode} 
                   onChange={e => setSelectedMode(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border-none rounded-lg text-[13px] font-bold text-gray-900 dark:text-white"
+                  className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border-none next:border-solid next:border rounded-lg text-[13px] font-bold text-gray-900 dark:text-white"
                 >
                   <option value="spotted">Spotted</option>
                   <option value="ricerca">Ricerca</option>
@@ -229,7 +229,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
           </div>
 
           <div className="bg-gray-100 dark:bg-black/50 p-4 flex flex-col items-center justify-center relative flex-1 min-h-[300px] next:flex-none next:dark:bg-gray-900">
-            <div className="w-full max-w-[220px] mx-auto flex items-center justify-center">
+            <div className="w-full max-w-[220px] next:max-md:max-w-[176px] mx-auto flex items-center justify-center">
                <div className="relative w-full aspect-[9/16] bg-white rounded-xl shadow-lg border border-gray-200 dark:border-gray-800 overflow-hidden dark:bg-gray-900" ref={containerRef}>
                   <div
                   ref={captureRef}

@@ -327,7 +327,7 @@ export default function MessageRow(props: MessageRowProps) {
           </div>
         )}
 
-        <div className="flex flex-wrap items-center gap-2">
+        <div className="flex flex-wrap items-center gap-x-2 gap-y-3 md:gap-y-2">
         {/* Instagram: la pastiglia col gradiente dice gia' da se' di che
             piattaforma si tratta, quindi non serve ne' un'intestazione
             "INSTAGRAM ASSOCIATI" ne' un riquadro attorno. Il segno sta
@@ -346,7 +346,7 @@ export default function MessageRow(props: MessageRowProps) {
             target="_blank"
             rel="noopener noreferrer"
             onClick={(e) => e.stopPropagation()}
-            className="inline-flex items-center gap-1 h-7 px-2 rounded-lg text-[12px] font-semibold bg-purple-50 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 max-w-full break-words"
+            className="relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden inline-flex items-center gap-1 h-8 md:h-7 px-2 rounded-lg text-[12px] font-semibold bg-purple-50 dark:bg-purple-900/60 text-purple-700 dark:text-purple-300 border border-purple-200 dark:border-purple-700 max-w-full break-words"
           >
             <IcInstagram className="w-4 h-4 shrink-0" />@{tag}
           </a>
@@ -355,7 +355,7 @@ export default function MessageRow(props: MessageRowProps) {
                           profiles[profileId]?.possibleAliases &&
                           profiles[profileId].possibleAliases!.length > 0 && (
                             <span
-                              className="inline-flex items-center gap-2 h-7 px-2 rounded-lg text-[12px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
+                              className="inline-flex items-center gap-2 h-8 md:h-7 px-2 rounded-lg text-[12px] font-semibold bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800"
                               title={profiles[profileId].possibleAliases!.join(" · ")}
                             >
                               <IcAlias className="w-4 h-4" />
@@ -380,14 +380,14 @@ export default function MessageRow(props: MessageRowProps) {
                   setLocationInputCity(msg.city || "");
                   setLocationInputArea(msg.area || "");
                 }}
-                className="text-nota font-semibold min-h-11 md:min-h-7 px-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
+                className="relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg text-gray-600 dark:text-gray-400 hover:text-indigo-700 dark:hover:text-indigo-300 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border border-dashed border-gray-300 dark:border-gray-600"
               >
                 {(msg.city || msg.area) ? "Cambia zona" : "+ Aggiungi zona"}
               </button>
             )}
           </div>
           {editingMessageId === `loc-${msg.id}` ? (
-            <div className="mt-2" onClick={(e) => e.stopPropagation()}>
+            <div onClick={(e) => e.stopPropagation()}>
               <div className="space-y-2">
                 <select
                   value={locationInputCity}
@@ -452,7 +452,7 @@ export default function MessageRow(props: MessageRowProps) {
                   setEditingMessageId(msg.id);
                   setResolutionInput(msg.resolution || "");
                 }}
-                className={`text-nota font-semibold min-h-11 md:min-h-7 px-2 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
+                className={`relative after:absolute after:inset-x-0 after:-inset-y-1.5 md:after:hidden text-left text-nota font-semibold min-h-8 md:min-h-7 px-2 rounded-lg transition-colors ${msg.resolution ? "bg-emerald-50 dark:bg-emerald-900/40 text-emerald-800 dark:text-emerald-300 border border-emerald-200 dark:border-emerald-800" : "text-gray-600 dark:text-gray-400 border border-dashed border-gray-300 dark:border-gray-600 hover:text-emerald-700 hover:border-emerald-300"}`}
               >
 
                 {msg.resolution
@@ -463,7 +463,6 @@ export default function MessageRow(props: MessageRowProps) {
           </div>
           {editingMessageId === msg.id ? (
             <div
-              className="mt-2"
               onClick={(e) => e.stopPropagation()}
             >
 

@@ -81,7 +81,7 @@ export default function MessagesToolbar({
     <button
       onClick={() => onViewFilter(valore)}
       aria-pressed={viewFilter === valore}
-      className={`h-11 sm:h-8 px-3 rounded-md text-[13px] font-semibold transition-colors flex items-center ${
+      className={`flex-1 sm:flex-none justify-center h-11 sm:h-8 px-3 max-[359px]:px-1.5 rounded-md text-[13px] font-semibold transition-colors flex items-center ${
         viewFilter === valore
           ? "bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-gray-100"
           : "text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
@@ -96,7 +96,7 @@ export default function MessagesToolbar({
       {/* Riga dei comandi: tutto cio' che restringe la lista sta qui, su
           una riga sola, perche' fa tutto lo stesso mestiere. */}
       <div className="flex flex-wrap items-center gap-2">
-        <div className="flex sm:p-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 shrink-0">
+        <div className="flex flex-1 sm:flex-none sm:p-0.5 rounded-lg bg-gray-100 dark:bg-gray-800 sm:shrink-0">
           {segmento("new", "Nuovi")}
           {segmento("archived", "Archiviati")}
         </div>
@@ -127,7 +127,7 @@ export default function MessagesToolbar({
               : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300"
           }`}
         >
-          <IcFiltro className="w-4 h-4" />
+          <IcFiltro className="w-4 h-4 max-[359px]:hidden" />
           Filtri
           {quantiFiltri > 0 && <span className="tabular-nums">{quantiFiltri}</span>}
           <IcApri className={`w-4 h-4 transition-transform ${filtriAperti ? "rotate-180" : ""}`} />
@@ -160,7 +160,7 @@ export default function MessagesToolbar({
           value={selectedZoneFilter}
           onChange={(e) => onZone(e.target.value)}
           aria-label="Filtra per zona"
-          className={`${filtriAperti ? "" : "hidden sm:block"} h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors outline-none ${
+          className={`${filtriAperti ? "" : "hidden sm:block"} grow sm:grow-0 h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold border transition-colors outline-none ${
             selectedZoneFilter
               ? "border-indigo-300 dark:border-indigo-700 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
               : "border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300"
@@ -177,7 +177,7 @@ export default function MessagesToolbar({
         {hasActiveFilters && (
           <button
             onClick={onClearFilters}
-            className={`${filtriAperti ? "" : "hidden sm:flex"} h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 items-center gap-2`}
+            className={`${filtriAperti ? "flex" : "hidden sm:flex"} h-11 sm:h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-gray-100 dark:hover:bg-gray-800 items-center gap-2`}
           >
             <IcFiltro className="w-4 h-4" />
             Rimuovi filtri
@@ -210,7 +210,7 @@ export default function MessagesToolbar({
             due righe sotto: due volte la stessa cosa a centoventi pixel
             di distanza. */}
         {(hasActiveFilters || searchQuery) && (
-          <span className="tabular-nums text-[12px] font-semibold text-gray-600 dark:text-gray-400">
+          <span className="hidden sm:inline tabular-nums text-[12px] font-semibold text-gray-600 dark:text-gray-400">
             {resultCount} risultati
           </span>
         )}
@@ -218,8 +218,23 @@ export default function MessagesToolbar({
 
       {/* Riga di riepilogo: i numeri su cui si agisce, al posto delle due
           schede grandi che li contenevano prima. */}
-      <div className="lg:hidden flex flex-wrap items-center gap-x-4 sm:gap-x-8 mt-2">
-        <div className="shrink-0 flex items-baseline gap-2">
+      <div className="lg:hidden flex flex-wrap items-center gap-x-4 max-[359px]:gap-x-2 sm:gap-x-8 mt-2">
+        {/* Sul telefono, cercando, il conteggio prende il posto di «da
+            leggere»: comparendo sopra la ricerca la spingeva in basso
+            mentre ci si stava scrivendo dentro. */}
+        {(hasActiveFilters || searchQuery) && (
+          <div className="sm:hidden shrink-0 flex items-baseline gap-2">
+            <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
+              {resultCount}
+            </span>
+            <span className="text-[12px] text-gray-600 dark:text-gray-400">risultati</span>
+          </div>
+        )}
+        <div
+          className={`shrink-0 items-baseline gap-2 ${
+            hasActiveFilters || searchQuery ? "hidden sm:flex" : "flex"
+          }`}
+        >
           <span className="text-[15px] sm:text-[19px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
             {unreadCount}
           </span>
@@ -237,7 +252,7 @@ export default function MessagesToolbar({
             }
           >
             <IcCarosello
-              className={`w-4 h-4 ${oltreIlLimite ? "text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-400"}`}
+              className={`w-4 h-4 max-[359px]:hidden ${oltreIlLimite ? "text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-400"}`}
             />
             <span
               className={`text-[13px] font-bold tabular-nums ${

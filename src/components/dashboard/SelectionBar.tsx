@@ -37,11 +37,11 @@ export default function SelectionBar({
 }: SelectionBarProps) {
   return (
     <div className="fixed bottom-0 inset-x-0 z-50 bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 shadow-[0_-8px_24px_-12px_rgba(0,0,0,0.18)]">
-      <div className="max-w-[1664px] mx-auto px-4 md:px-8 py-2 sm:py-3 flex items-center gap-x-3 sm:gap-x-4 gap-y-0 flex-wrap">
+      <div className="max-w-[1664px] mx-auto px-4 md:px-8 py-2 sm:py-3 flex items-center gap-x-3 max-[359px]:gap-x-2 sm:gap-x-4 gap-y-0 flex-wrap">
         <span className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
           {count}
         </span>
-        <span className="text-[13px] font-semibold text-gray-600 dark:text-gray-300">
+        <span className="max-[359px]:sr-only text-[13px] font-semibold text-gray-600 dark:text-gray-300">
           selezionati
         </span>
 

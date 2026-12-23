@@ -117,7 +117,7 @@ export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
            <select 
               value={selectedArea} 
               onChange={e => setSelectedArea(e.target.value)}
-              className="px-2 py-2 next:pl-3 next:pr-8 text-nota sm:text-[12px] font-semibold bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg outline-none flex-1 sm:flex-none text-gray-700 dark:text-gray-300 min-w-0 flex-1 transition-colors"
+              className="px-2 py-2 next:pl-3 next:pr-8 text-nota sm:text-[12px] font-semibold bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-lg outline-none flex-1 sm:flex-none text-gray-700 dark:text-gray-300 min-w-0 flex-1 next:max-lg:basis-full transition-colors"
            >
              {(LOCATIONS[selectedCity] || []).map(a => <option key={a} value={a}>{formatArea(a, selectedCity)}</option>)}
            </select>

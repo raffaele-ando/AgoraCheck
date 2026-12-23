@@ -2434,8 +2434,10 @@ export default function DashboardNext() {
 
       // 2. Only Spotted filter
       if (onlyPostsFilter) {
-        const isPostType = !m.type || m.type === "spotted";
-        if (!isPostType) return false;
+        // Senza quando ne' dove la riga e le statistiche lo chiamano
+        // «Ricerca»: il filtro diceva «spotted» e li mostrava lo stesso.
+        const spotted = (!m.type || m.type === "spotted") && (m.when || m.where);
+        if (!spotted) return false;
       }
 
       // 3. Zone filter
@@ -2780,7 +2782,7 @@ export default function DashboardNext() {
           isDarkMode={isDarkMode}
           onToggleTheme={() => setIsDarkMode(!isDarkMode)}
           onLogout={handleLogout}
-          logo={<Logo className="h-6 w-[80px]" />}
+          logo={<Logo className="h-6 w-[80px] [&_img]:object-left" />}
         />
         {activeTab === "analytics" && (
           <>
@@ -2814,13 +2816,13 @@ export default function DashboardNext() {
             l'ultima usciva dal bordo e niente diceva che ci fosse. Due
             righe corte si vedono tutte. */}
         {inConfigurazione && (
-          <nav className="md:hidden mb-6 flex flex-wrap gap-2">
+          <nav className="md:hidden mb-6 grid grid-cols-2 gap-2">
             {SCHEDE_CONFIG.map(({ tab, label }) => (
               <button
                 key={tab}
                 onClick={() => cambiaScheda(tab)}
                 aria-current={activeTab === tab ? "page" : undefined}
-                className={`shrink-0 h-11 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
+                className={`min-h-11 px-2 py-1 leading-tight rounded-lg text-[13px] font-semibold border transition-colors ${
                   activeTab === tab
                     ? "border-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300"
                     : "border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300"
@@ -3081,9 +3083,14 @@ export default function DashboardNext() {
                   <span className="text-red-600 dark:text-red-400">{snapshotsError}</span>
                 </StatoVuoto>
               ) : (
-                <StatoVuoto scena="profili" titolo="Nessun profilo identificato">
-                  I profili analizzati dal tracker appariranno qui.
-                </StatoVuoto>
+                <>
+                  <h1 className="md:hidden text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 -mb-2">
+                    Profili
+                  </h1>
+                  <StatoVuoto scena="profili" titolo="Nessun profilo identificato">
+                    I profili analizzati dal tracker appariranno qui.
+                  </StatoVuoto>
+                </>
               )
             ) : (
               <>
@@ -3096,10 +3103,10 @@ export default function DashboardNext() {
               </h1>
               {macroProfiles.some((m) => m.suggestions.length > 0) && (
                 <div className="flex items-center gap-2 mb-1">
-         <h2 className="text-[12px] font-semibold text-gray-600 dark:text-gray-300">
+         <h2 className="shrink-0 text-[12px] font-semibold text-gray-600 dark:text-gray-300">
                     Da verificare
                   </h2>
-                  <span className="tabular-nums text-nota font-semibold bg-indigo-600 text-su-accento min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full">
+                  <span className="tabular-nums text-nota font-semibold bg-indigo-600 text-su-accento shrink-0 min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full">
                     {macroProfiles.filter((m) => m.suggestions.length > 0).length}
                   </span>
                   <span className="text-[12px] text-gray-600 dark:text-gray-400">
@@ -3217,10 +3224,12 @@ export default function DashboardNext() {
                                 key={sug.macroId}
                                 className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/25 border border-indigo-200 dark:border-indigo-800"
                               >
-                                <div className="text-[12px] text-gray-800 dark:text-gray-200 leading-snug">
-                                  Potrebbe essere la stessa persona di{" "}
-                                  <strong className="font-bold">{other.name}</strong>
-                                  <span className="ml-2 text-nota font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 px-2 rounded-full align-middle leading-5 inline-block">
+                                <div className="flex items-start justify-between gap-2 text-[12px] text-gray-800 dark:text-gray-200 leading-snug">
+                                  <span className="min-w-0 text-pretty">
+                                    Potrebbe essere la stessa persona di{" "}
+                                    <strong className="font-bold">{other.name}</strong>
+                                  </span>
+                                  <span className="shrink-0 text-nota font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 px-2 rounded-full align-middle leading-5 inline-block">
                                     {Math.round(sug.confidence * 100)}%
                                   </span>
                                 </div>
@@ -3233,13 +3242,13 @@ export default function DashboardNext() {
                                 <div className="flex flex-wrap items-center gap-2 mt-3">
                                   <button
                                     onClick={() => handleAcceptSuggestion(macro.id, sug.macroId)}
-                                    className="h-11 md:h-9 px-3 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold transition-colors"
+                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold transition-colors"
                                   >
                                     Unisci
                                   </button>
                                   <button
                                     onClick={() => setViewingMacroId(sug.macroId)}
-                                    className="h-11 md:h-9 px-3 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:border-gray-300"
+                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:border-gray-300"
                                   >
                                     Confronta
                                   </button>
@@ -3247,7 +3256,7 @@ export default function DashboardNext() {
                                     onClick={() =>
                                       handleDismissSuggestion(macro.id, sug.dismissKey, other.name)
                                     }
-                                    className="h-11 md:h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800"
+                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800"
                                   >
                                     Non è lei
                                   </button>
@@ -3376,7 +3385,7 @@ export default function DashboardNext() {
                                 Profili Dispositivo/Manuali (
                                 {macro.profileIds.length})
                               </span>
-                              <div className="flex items-center gap-2">
+                              <div className="flex items-center gap-2 max-md:w-full">
 
                                 <button
                                   onClick={(e) => {
@@ -3402,7 +3411,7 @@ export default function DashboardNext() {
                                 >
                                   Accorpa
                                 </button>
-                                <IcApri className="w-4 h-4 text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" />
+                                <IcApri className="w-4 h-4 ml-auto text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" />
                               </div>
                             </summary>
                             <div className="space-y-2 mt-2 max-h-40 overflow-y-auto pr-1 hide-scrollbar">
@@ -3572,17 +3581,17 @@ export default function DashboardNext() {
         {!loading &&
           (activeTab === "messages" || activeTab === "profiles") &&
           (activeTab === "messages" ? totalPagesMsg : totalPagesProf) > 1 && (
-            <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 py-8">
+            <div className="mt-2 sm:mt-8 flex flex-wrap items-center justify-center gap-2 sm:gap-4 py-4 sm:py-8">
 
               <button
                 onClick={() => vaiAPagina(paginaQui - 1)}
                 disabled={paginaQui === 1}
-                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${paginaQui === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-lg text-center`}
+                className={`h-11 md:h-9 px-2 sm:px-4 flex-1 sm:flex-none text-[13px] ${paginaQui === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-lg text-center`}
               >
 
                 Pagina Precedente
               </button>
-              <span className="text-[12px] sm:text-[13px] font-semibold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 order-first sm:order-none">
+              <span className="text-[12px] sm:text-[13px] font-semibold text-gray-600 dark:text-gray-400 sm:bg-gray-100 sm:dark:bg-gray-700 px-3 py-2 rounded-lg sm:border border-gray-200 dark:border-gray-600 order-first w-full text-center sm:w-auto sm:order-none">
 
                 Pagina {paginaQui} di{" "}
                 {activeTab === "messages" ? totalPagesMsg : totalPagesProf}
@@ -3594,7 +3603,7 @@ export default function DashboardNext() {
                     ? paginaQui >= totalPagesMsg
                     : paginaQui >= totalPagesProf
                 }
-                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${(activeTab === "messages" ? paginaQui >= totalPagesMsg : paginaQui >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-su-accento"} border border-transparent font-semibold rounded-lg text-center`}
+                className={`h-11 md:h-9 px-2 sm:px-4 flex-1 sm:flex-none text-[13px] ${(activeTab === "messages" ? paginaQui >= totalPagesMsg : paginaQui >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-su-accento"} border border-transparent font-semibold rounded-lg text-center`}
               >
 
                 Prossima Pagina
@@ -3817,7 +3826,7 @@ export default function DashboardNext() {
                 className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 outline-none p-3 rounded-xl focus:border-indigo-500 transition-colors font-semibold text-gray-900 dark:text-gray-100 "
               />
             </div>
-            <div className="flex-1 overflow-y-auto mb-6 space-y-2 pr-1 hide-scrollbar">
+            <div className="flex-1 overflow-y-auto mb-6 space-y-2 hide-scrollbar">
 
               {(() => {
                 const filtered = macroProfiles
@@ -3849,14 +3858,14 @@ export default function DashboardNext() {
                         onClick={() =>
                           setMergeSelectedProfiles(filtered.map((x) => x.id))
                         }
-            className="text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="min-h-11 md:min-h-0 text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
                       >
 
                         Seleziona Tutti
                       </button>
                       <button
                         onClick={() => setMergeSelectedProfiles([])}
-            className="text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="min-h-11 md:min-h-0 text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
                       >
 
                         Deseleziona
@@ -4105,36 +4114,43 @@ export default function DashboardNext() {
             <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
 
               {/* Sidebar/Top Navbar for Modal */}
-              <div className="md:w-56 lg:w-64 shrink-0 bg-gray-50 dark:bg-gray-800/50 border-b md:border-b-0 md:border-r border-gray-100 dark:border-gray-700 p-3 md:p-4 flex flex-row md:flex-col gap-2 md:gap-2 overflow-x-auto md:overflow-y-auto hide-scrollbar">
+              <div className="md:w-56 lg:w-64 shrink-0 bg-gray-50 dark:bg-gray-800/50 border-b md:border-b-0 md:border-r border-gray-100 dark:border-gray-700 p-3 md:p-4 flex flex-row md:flex-col gap-2 md:gap-2 overflow-x-auto md:overflow-y-auto hide-scrollbar"
+                // Una scheda mezza nascosta si porta in vista da sola.
+                onClick={(e) =>
+                  (e.target as HTMLElement)
+                    .closest("button")
+                    ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })
+                }
+              >
 
                 <button
                   onClick={() => setMacroModalTab("timeline")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "timeline" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "timeline" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
-                  <IcAttivita className="w-4 h-4 shrink-0" /> Timeline
+                  <IcAttivita className="hidden md:block w-4 h-4 shrink-0" /> Timeline
                 </button>
                 <button
                   onClick={() => setMacroModalTab("identita")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "identita" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "identita" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
-                  <IcProfilo className="w-4 h-4 shrink-0" /> Identità (
+                  <IcProfilo className="hidden md:block w-4 h-4 shrink-0" /> Identità (
                   {viewingMacro.profileIds.length})
                 </button>
                 <button
                   onClick={() => setMacroModalTab("dettagli")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "dettagli" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "dettagli" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
-                  <IcTecnico className="w-4 h-4 shrink-0" /> Info Tecniche
+                  <IcTecnico className="hidden md:block w-4 h-4 shrink-0" /> Info Tecniche
                 </button>
                 <button
                   onClick={() => setMacroModalTab("log")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "log" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
+                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "log" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
                 >
 
-                  <IcDocumento className="w-4 h-4 shrink-0" /> Log Raggruppamento
+                  <IcDocumento className="hidden md:block w-4 h-4 shrink-0" /> Log Raggruppamento
                 </button>
               </div>
               <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-3 sm:p-4 md:p-6 relative">
@@ -4179,7 +4195,7 @@ export default function DashboardNext() {
                               )}
                               {/* Timeline dot */}
                               <div
-                                className={`absolute left-[7px] sm:left-[5px] top-[14px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white shadow-sm ${hasMessage ? "bg-indigo-500" : "bg-gray-400"}`}
+                                className={`absolute left-[7px] sm:left-[5px] top-[14px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white dark:border-gray-900 shadow-sm ${hasMessage ? "bg-indigo-500" : "bg-gray-400"}`}
                               ></div>
                               <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl sm:rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm transition-all hover:shadow-md">
 
@@ -4274,12 +4290,12 @@ export default function DashboardNext() {
                                       </div>
                                     )}
                                     {msg.resolution ? (
-                                      <div className="text-nota text-indigo-800 dark:text-indigo-200 bg-indigo-100 dark:bg-indigo-900/60 px-3 py-3 rounded-lg border border-indigo-200 dark:border-indigo-800 mt-3 font-medium whitespace-pre-wrap flex items-start gap-2 shadow-inner">
+                                      <div className="text-nota text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/40 px-3 py-3 rounded-lg border border-emerald-200 dark:border-emerald-800 mt-3 font-medium whitespace-pre-wrap flex items-start gap-2">
 
-                                        <IcSpunta className="w-4 h-4 text-indigo-500 shrink-0 mt-1" />
+                                        <IcSpunta className="w-4 h-4 shrink-0 mt-0.5" />
                                         <div>
 
-                     <span className="font-semibold text-nota block mb-1 text-indigo-600">
+                     <span className="font-semibold text-nota block mb-1">
                                             Risoluzione Inserita
                                           </span>
                                           {msg.resolution}
@@ -4319,7 +4335,7 @@ export default function DashboardNext() {
                     <div className="mb-4 sm:mb-6 border-b border-gray-200 dark:border-gray-600 pb-3 sm:pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
                       <div>
                         <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                          <IcDocumento className="w-4 h-4 sm:w-5 sm:h-5 text-amber-500" /> Report di Analisi Gruppo
+                          <IcDocumento className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400" /> Report di Analisi Gruppo
                         </h4>
                         <p className="text-[12px] sm:text-[13px] text-gray-600 dark:text-gray-400 mt-2">
                           Analisi sulle metriche hardware ed edges del grafo che ha determinato il raggruppamento di questi dispositivi come singola persona.
@@ -4328,13 +4344,13 @@ export default function DashboardNext() {
                       <div className="flex gap-2 w-full sm:w-auto">
                         <button
                           onClick={() => handleCopyMacroLog(viewingMacro)}
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-xl text-[12px] font-semibold transition-all shadow-sm"
+                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-11 md:min-h-9 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-lg text-[13px] font-semibold transition-all"
                         >
                           <IcCopia className="w-4 h-4" /> Copia
                         </button>
                         <button
                           onClick={() => handleDownloadMacroLog(viewingMacro)}
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2 bg-amber-600 hover:bg-amber-500 text-su-accento border border-transparent rounded-xl text-[12px] font-semibold transition-all shadow-sm"
+                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-11 md:min-h-9 bg-indigo-600 hover:bg-indigo-700 text-su-accento border border-transparent rounded-lg text-[13px] font-semibold transition-all"
                         >
                           <IcScarica className="w-4 h-4" /> Scarica
                         </button>
@@ -4350,7 +4366,7 @@ export default function DashboardNext() {
                           const prof2 = profiles[pid2]?.name || pid2;
                           return (
                             <div key={edgeKey} className="mb-4 last:mb-0 p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">
-                              <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2">Relazione Rilevata: <span className="text-indigo-600 dark:text-indigo-400">{prof1}</span> <span className="mx-1 text-gray-600">↔</span> <span className="text-indigo-600 dark:text-indigo-400">{prof2}</span></div>
+                              <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2">Relazione Rilevata: <span className="text-indigo-600 dark:text-indigo-400">{prof1}</span> <span className="mx-1 text-gray-600 dark:text-gray-400">↔</span> <span className="text-indigo-600 dark:text-indigo-400">{prof2}</span></div>
                               <ul className="space-y-2 ml-1">
                                 {(reasons as string[]).map((r: string, i: number) => (
                                   <li key={i} className="text-[12px] flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{r}</li>
@@ -4565,7 +4581,7 @@ export default function DashboardNext() {
 
                       <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
 
-                        <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-500" />
+                        <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400" />
                         Informazioni di Rete e Dispositivo
                       </h4>
                     </div>
