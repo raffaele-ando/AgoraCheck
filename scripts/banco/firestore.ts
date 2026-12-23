@@ -1,80 +1,47 @@
 /*
- * Un finto firebase/firestore: risponde con i dati del banco e ingoia ogni
- * scrittura. Serve a far girare la dashboard vera dentro un browser senza
- * rete, senza accesso e senza toccare il database di produzione.
+ * Un finto firebase/firestore che si RICORDA cio' che gli scrivi.
+ *
+ * Quello di prima ingoiava le scritture: la dashboard si poteva fotografare
+ * ma non provare, perche' archiviando un messaggio non succedeva niente.
+ * Qui le scritture cambiano i dati, avvisano chi ascolta, e restano in
+ * `globalThis.__scritture` cosi' una prova puo' controllarle.
+ *
+ *   ?guasto    ogni scrittura viene rifiutata, come con permessi mancanti
+ *   ?bloccato  il database non risponde mai
+ *   ?vuoto     nessun messaggio, nessun profilo
+ *   ?lento     ogni scrittura impiega un secondo e mezzo
  */
 import { MESSAGGI, PROFILI, VISITE } from "./dati";
-
-const docSnap = (id: string, data: any) => ({
-  id,
-  exists: () => data !== undefined,
-  data: () => data,
-  get: (k: string) => data?.[k],
-});
-
-const querySnap = (righe: { id: string; data: any }[]) => ({
-  docs: righe.map((r) => ({ ...docSnap(r.id, r.data), ref: { id: r.id } })),
-  size: righe.length,
-  empty: righe.length === 0,
-  forEach: (f: (d: any) => void) => righe.forEach((r) => f(docSnap(r.id, r.data))),
-});
-
-const perCollezione = (nome: string) => {
-  if (nome === "messages") return MESSAGGI.map((m) => ({ id: m.id, data: m }));
-  if (nome === "visits") return VISITE.map((v) => ({ id: v.id, data: v }));
-  if (nome === "profiles")
-    return Object.entries(PROFILI).map(([id, data]) => ({ id, data }));
-  return [];
-};
-
-export const collection = (_db: any, nome: string) => ({ __nome: nome });
-export const doc = (_db: any, nome: string, id?: string) => ({
-  __nome: typeof nome === "string" ? nome : "",
-  id: id ?? "finto",
-});
-export const query = (rif: any, ..._v: any[]) => rif;
-export const orderBy = () => ({});
-export const where = () => ({});
-export const limit = () => ({});
-export const startAfter = () => ({});
-export const onSnapshot = (rif: any, cb: any) => {
-  // ?bloccato finge un database che non risponde mai: serve a fotografare
-  // cosa vede l'operatore quando i dati non arrivano.
-  if (typeof location !== "undefined" && location.search.includes("bloccato"))
-    return () => {};
-  const nome = rif?.__nome ?? "";
-  setTimeout(() => cb(querySnap(perCollezione(nome))), 0);
-  return () => {};
-};
-export const getDocs = async (rif: any) => querySnap(perCollezione(rif?.__nome ?? ""));
-export const getDoc = async (rif: any) => {
-  if (rif?.__nome === "config")
-    return docSnap(rif.id, { tagline: "Scrivi il tuo spotted", admins: [] });
-  return docSnap(rif?.id ?? "x", undefined);
-};
-export const getDocFromCache = getDoc;
-export const updateDoc = async () => {};
-export const setDoc = async () => {};
-export const addDoc = async () => ({ id: "nuovo" });
-export const deleteDoc = async () => {};
-export const deleteField = () => undefined;
-export const arrayUnion = (...v: any[]) => v;
-export const increment = (n: number) => n;
-export const serverTimestamp = () => new Date();
-export const writeBatch = () => ({
-  update: () => {},
-  set: () => {},
-  delete: () => {},
-  commit: async () => {},
-});
-export class Timestamp {
-  static fromDate(d: Date) {
-    return { toDate: () => d, toMillis: () => d.getTime() };
-  }
-  static now() {
-    return Timestamp.fromDate(new Date());
-  }
-}
-export const initializeFirestore = () => ({});
-export const persistentLocalCache = () => ({});
-export const persistentMultipleTabManager = () => ({});
+const TOGLI = Symbol("togli");
+const con = (k: string) => typeof location !== "undefined" && location.search.includes(k);
+const M: Record<string, Map<string, any>> = { messages: new Map(), visits: new Map(), profiles: new Map() };
+if (!con("vuoto")) MESSAGGI.forEach((m: any) => M.messages.set(m.id, { ...m }));
+const base = new Date("2026-09-14T21:00:00").getTime();
+for (let i = 0; i < (con("vuoto") ? 0 : 59); i++) { const d = new Date(base - i * 5400_000); M.messages.set("x" + i, { id: "x" + i, lookingFor: `Messaggio di prova numero ${i + 1}`, city: i % 2 ? "MILANO" : "GENOVA", area: i % 2 ? "BOVISA" : "GENOVA", isArchived: false, isValidatedForCarousel: false, createdAt: { toDate: () => d, toMillis: () => d.getTime(), seconds: d.getTime() / 1000 }, deviceInfo: (MESSAGGI[i % 5] as any).deviceInfo }); }
+VISITE.forEach((v: any) => M.visits.set(v.id, v)); if (!con("vuoto")) Object.entries(PROFILI).forEach(([k, v]) => M.profiles.set(k, v));
+const col = (n: string) => (M[n] ??= new Map());
+const ds = (id: string, data: any, nome = "") => ({ id, ref: { __nome: nome, id }, exists: () => data !== undefined, data: () => data, get: (k: string) => data?.[k] });
+const passa = (d: any, f: any[] = []) => f.every(([k, op, v]) => (op === "==" ? d?.[k] === v : op === "!=" ? d?.[k] !== v : op === "in" ? v.includes(d?.[k]) : true));
+const qs = (rif: any) => { const nome = rif.__nome; const r = [...col(nome)].filter(([, d]) => passa(d, rif.f)).map(([id, d]) => ds(id, d, nome)); if (nome === "messages") r.sort((a, b) => b.data().createdAt.toMillis() - a.data().createdAt.toMillis()); return { docs: r, size: r.length, empty: !r.length, forEach: (f: any) => r.forEach(f), docChanges: () => [], metadata: { fromCache: false } } as any; };
+const L = new Set<{ rif: any; cb: any }>();
+const uno = (rif: any) => { const d = col(rif.__nome).get(rif.id); if (d === undefined && rif.__nome === "config") return ds(rif.id, { tagline: "Scrivi il tuo spotted", admins: [] }, "config"); return ds(rif.id, d, rif.__nome); };
+const avvisa = (n: string) => setTimeout(() => L.forEach((l) => l.rif.__nome === n && l.cb(l.rif.id ? uno(l.rif) : qs(l.rif))), 0);
+const W = ((globalThis as any).__scritture = [] as any[]);
+const scrivi = (op: string, rif: any, dati?: any, unisci = true) => { W.push([op, rif.__nome, rif.id, dati && JSON.parse(JSON.stringify(dati, (_k, v) => (v === TOGLI ? "«togli»" : v)))]);
+  if (typeof dati === "object") for (const k in dati) if (dati[k] === undefined) throw new Error(`Function ${op}() called with invalid data. Unsupported field value: undefined (${k})`);
+  const c = col(rif.__nome); if (op === "delete") c.delete(rif.id); else { if (op === "update" && !c.has(rif.id) && rif.__nome === "messages") throw new Error("No document to update"); const o = unisci ? { ...(c.get(rif.id) || {}) } : {}; for (const [k, v] of Object.entries(dati || {})) v === TOGLI ? delete (o as any)[k] : ((o as any)[k] = (v as any)?.__unione ? [...new Set([...((o as any)[k] || []), ...(v as any).__unione])] : v); c.set(rif.id, o); } avvisa(rif.__nome); };
+const prova = async () => { await new Promise((r) => setTimeout(r, con("lento") ? 1500 : 60)); if (con("guasto")) { const e: any = new Error("Missing or insufficient permissions."); e.code = "permission-denied"; throw e; } };
+export const collection = (_: any, n: string) => ({ __nome: n });
+let k = 0; export const doc = (a: any, n?: string, id?: string) => n === undefined ? { __nome: a.__nome, id: "nuovo" + ++k } : { __nome: n, id: id ?? "nuovo" + ++k };
+export const query = (r: any, ...v: any[]) => ({ ...r, f: [...(r.f || []), ...v.filter((x) => x?.w).map((x) => x.w)] }); export const orderBy = () => ({}); export const where = (...w: any[]) => ({ w }); export const limit = () => ({}); export const startAfter = () => ({});
+export const onSnapshot = (rif: any, a: any, b?: any) => { const cb = typeof a === "function" ? a : b; if (con("bloccato")) return () => {}; const l = { rif, cb }; L.add(l); setTimeout(() => cb(rif.id ? uno(rif) : qs(rif)), 0); return () => L.delete(l); };
+export const getDocs = async (r: any) => qs(r); export const getDoc = async (r: any) => uno(r); export const getDocFromCache = getDoc; export const getDocsFromCache = getDocs;
+export const getCountFromServer = async (r: any) => ({ data: () => ({ count: col(r.__nome).size }) });
+export const updateDoc = async (r: any, d: any) => { await prova(); scrivi("update", r, d); };
+export const setDoc = async (r: any, d: any, o?: any) => { await prova(); scrivi("set", r, d, !!o?.merge); };
+export const addDoc = async (r: any, d: any) => { await prova(); const x = doc(r); scrivi("set", x, d, false); return x; };
+export const deleteDoc = async (r: any) => { await prova(); scrivi("delete", r); };
+export const deleteField = () => TOGLI; export const arrayUnion = (...v: any[]) => ({ __unione: v }); export const arrayRemove = arrayUnion; export const increment = (n: number) => n; export const serverTimestamp = () => new Date();
+export const writeBatch = () => { const q: any[] = []; return { update: (r: any, d: any) => q.push(["update", r, d]), set: (r: any, d: any, o?: any) => q.push(["set", r, d, !!o?.merge]), delete: (r: any) => q.push(["delete", r]), commit: async () => { await prova(); q.forEach(([o, r, d, u]) => scrivi(o, r, d, u ?? true)); } }; };
+export class Timestamp { static fromDate(d: Date) { return { toDate: () => d, toMillis: () => d.getTime() }; } static now() { return Timestamp.fromDate(new Date()); } }
+export const initializeFirestore = () => ({}); export const persistentLocalCache = () => ({}); export const persistentMultipleTabManager = () => ({});
