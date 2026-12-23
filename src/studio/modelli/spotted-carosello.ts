@@ -16,7 +16,7 @@
  *   carosello con due schede numero 7.
  */
 import type { Modello } from "../tipi";
-import { CARATTERE_TESTO, CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma, riga, testata } from "../marchio";
+import { CARATTERE_TESTO, CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma, riga, testata, MARCHIO_CHIARO } from "../marchio";
 
 export const spottedCarosello: Modello = {
   id: "spotted-carosello",
@@ -50,6 +50,9 @@ export const spottedCarosello: Modello = {
     {
       id: "inchiostro", nome: "Inchiostro", fondo: INCHIOSTRO,
       ritocchi: {
+        ...MARCHIO_CHIARO,
+        // Sullo scuro «spento» vuol dire piu' buio, non piu' chiaro.
+        barra: { spento: { larghezza: 4.17, altezza: 40, colore: "#6b3510" } },
         ateneo: { colore: "#f2ecdf" },
         quando: { colore: "#f2ecdf" },
         dove: { colore: "#f2ecdf" },

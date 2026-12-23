@@ -8,6 +8,7 @@
  * di aprirla — ed e' cosi' che si finisce a "riprodurre a memoria" un
  * disegno che si ha sottomano.
  */
+import { useCopia } from "./pezzi/strumenti";
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
 import { LOCATIONS } from "../../data/locations";
@@ -71,6 +72,10 @@ export interface MessageRowProps {
   getProfileInitials: (name?: string) => string | null;
 }
 
+/** Un dato tecnico, o la verita' che non c'e': prima si leggeva «undefined». */
+const nd = (v: unknown, unita = "") =>
+  v === undefined || v === null || v === "" ? "N/A" : `${v}${unita}`;
+
 export default function MessageRow(props: MessageRowProps) {
   const {
     msg,
@@ -122,8 +127,11 @@ export default function MessageRow(props: MessageRowProps) {
    * cambiava altezza sotto il puntatore a ogni riga attraversata. Il
    * passaggio del mouse accende i comandi, che hanno gia' il loro posto.
    */
-  const aperta = isFocused || isSelected || isSelectMode;
-  const soloDaAperta = aperta ? "" : "hidden";
+  const copia = useCopia();
+  // Mentre si sceglie le righe restano corte: servono a scorrere e a
+  // spuntare, e aperte tutte insieme ne entravano due per schermo.
+  const aperta = isFocused && !isSelectMode;
+  const soloDaAperta = aperta ? "ac-entra" : "hidden";
   const accesi = aperta
     ? ""
     : "opacity-0 pointer-events-none group-hover:opacity-100 group-hover:pointer-events-auto focus-visible:opacity-100";
@@ -139,8 +147,11 @@ export default function MessageRow(props: MessageRowProps) {
             ? "before:bg-white dark:before:bg-gray-800"
             : "hover:before:bg-white/60 dark:hover:before:bg-gray-800/60"
       }`}
-      onClick={() => {
+      onClick={(e) => {
         if (isSelectMode) return toggleSelection(msg.id);
+        // Un comando dentro la riga e' un comando, non un tocco sulla riga:
+        // aprendo «Dettagli tecnici» la riga si richiudeva.
+        if ((e.target as HTMLElement).closest("a, button, input, select, textarea, label, details")) return;
         // Chi sta selezionando del testo non sta aprendo la riga.
         if (window.getSelection()?.toString()) return;
         onToggleAperta();
@@ -247,6 +258,17 @@ export default function MessageRow(props: MessageRowProps) {
       {/* Core Content */}
       <div className={aperta ? "mb-4" : ""}>
         <p
+          // Raggiungibile e apribile anche da tastiera.
+          role="button"
+          tabIndex={0}
+          aria-expanded={isSelectMode ? undefined : aperta}
+          onKeyDown={(e) => {
+            if (e.key !== "Enter" && e.key !== " ") return;
+            e.preventDefault();
+            e.stopPropagation();
+            if (isSelectMode) toggleSelection(msg.id);
+            else onToggleAperta();
+          }}
           className={`text-gray-900 dark:text-gray-100 whitespace-pre-wrap break-words text-[15px] leading-relaxed max-w-[62ch] ${
             aperta ? "" : "line-clamp-2"
           }`}
@@ -555,7 +577,7 @@ export default function MessageRow(props: MessageRowProps) {
             <button
               onClick={(e) => {
                 e.stopPropagation();
-                navigator.clipboard?.writeText(msg.id);
+                copia(msg.id, "Identificativo copiato");
               }}
               className="text-nota font-mono text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300"
               title="Copia l'identificativo del messaggio"
@@ -657,13 +679,13 @@ export default function MessageRow(props: MessageRowProps) {
                           GEO:
                         </span>{" "}
                         {adv.network?.city},{" "}
-                        {adv.network?.region}
+                        {nd(adv.network?.region)}
                       </div>
                       <div className="break-words whitespace-pre-wrap">
                         <span className="text-gray-600 dark:text-gray-400 ">
                           PROV:
                         </span>{" "}
-                        {adv.network?.netProvider}
+                        {nd(adv.network?.netProvider)}
                       </div>
                       <div className="break-words whitespace-pre-wrap">
                         <span className="text-gray-600 dark:text-gray-400 ">
@@ -680,7 +702,7 @@ export default function MessageRow(props: MessageRowProps) {
                         adv.network?.connectionType ===
                           "Unknown"
                           ? "Nascosto"
-                          : `${adv.network?.connectionType} (${adv.network?.downlink}M, RTT: ${adv.network?.rtt || "?"}ms)(DS: ${adv.network?.saveData ? "On" : "Off"})`}
+                          : `${nd(adv.network?.connectionType)} (${nd(adv.network?.downlink)}M, RTT: ${adv.network?.rtt || "?"}ms)(DS: ${adv.network?.saveData ? "On" : "Off"})`}
                       </div>
                     </div>
                     <div className="space-y-2 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
@@ -693,7 +715,7 @@ export default function MessageRow(props: MessageRowProps) {
                         className="break-words whitespace-pre-wrap"
                         title={
                           adv.hardware?.detailedWebGL
-                            ? `Vend: ${adv.hardware.detailedWebGL.vendor}, Rndr: ${adv.hardware.detailedWebGL.renderer}, MaxTex: ${adv.hardware.detailedWebGL.maxTextureSize}, Exts: ${adv.hardware.detailedWebGL.extensionsCount}`
+                            ? `Vend: ${nd(adv.hardware.detailedWebGL.vendor)}, Rndr: ${nd(adv.hardware.detailedWebGL.renderer)}, MaxTex: ${nd(adv.hardware.detailedWebGL.maxTextureSize)}, Exts: ${nd(adv.hardware.detailedWebGL.extensionsCount)}`
                             : ""
                         }
                       >
@@ -707,21 +729,21 @@ export default function MessageRow(props: MessageRowProps) {
                         <span className="text-gray-600 dark:text-gray-400 ">
                           CPU/RAM:
                         </span>{" "}
-                        {adv.hardware?.cores}C /{" "}
-                        {adv.hardware?.ram}GB
+                        {nd(adv.hardware?.cores, "C")} /{" "}
+                        {nd(adv.hardware?.ram, "GB")}
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
                           RES:
                         </span>{" "}
-                        {adv.hardware?.screen} (
-                        {adv.hardware?.pixelRatio}x)
+                        {nd(adv.hardware?.screen)} (
+                        {nd(adv.hardware?.pixelRatio, "x")})
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
                           TCH/MEDIA:
                         </span>{" "}
-                        {adv.hardware?.maxTouchPoints} pt /{" "}
+                        {nd(adv.hardware?.maxTouchPoints)} pt /{" "}
                         {adv.hardware?.mediaDeviceCount || 0}
                         dev
                       </div>
@@ -734,14 +756,14 @@ export default function MessageRow(props: MessageRowProps) {
                         adv.hardware?.battery?.level ===
                           "Sconosciuta"
                           ? "Nascosta"
-                          : `${adv.hardware?.battery?.level} (${adv.hardware?.battery?.charging === true ? "In Carica" : adv.hardware?.battery?.charging === false ? "A Batteria" : "ND"})`}
+                          : `${nd(adv.hardware?.battery?.level)} (${adv.hardware?.battery?.charging === true ? "In Carica" : adv.hardware?.battery?.charging === false ? "A Batteria" : "ND"})`}
                       </div>
                       {adv.hardware?.inputDeviceCount > 0 && (
                         <div className="break-words whitespace-pre-wrap">
                           <span className="text-gray-600 dark:text-gray-400 ">
                             GPAD:
                           </span>{" "}
-                          {adv.hardware.inputDeviceCount} (
+                          {nd(adv.hardware.inputDeviceCount)} (
                           {adv.hardware.inputDeviceIds?.join(
                             ", ",
                           ) || ""}
@@ -750,7 +772,7 @@ export default function MessageRow(props: MessageRowProps) {
                       )}
                       <div
                         className="break-words whitespace-pre-wrap"
-                        title={adv.hardware?.extraSensors}
+                        title={nd(adv.hardware?.extraSensors)}
                       >
                         <span className="text-gray-600 dark:text-gray-400 ">
                           SENS:
@@ -768,14 +790,14 @@ export default function MessageRow(props: MessageRowProps) {
                         <span className="text-gray-600 dark:text-gray-400 ">
                           TIME/SCL:
                         </span>{" "}
-                        {adv.behavior?.sessionTimeSeconds}s /{" "}
-                        {adv.behavior?.maxScrollDepth}% MAX
+                        {nd(adv.behavior?.sessionTimeSeconds, "s")} /{" "}
+                        {nd(adv.behavior?.maxScrollDepth, "% MAX")}
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
                           CLK/RAGE:
                         </span>{" "}
-                        {adv.behavior?.clicks} /{" "}
+                        {nd(adv.behavior?.clicks)} /{" "}
                         {adv.behavior?.repeatClicks || 0}
                       </div>
                       <div className="break-words whitespace-pre-wrap">
@@ -783,16 +805,16 @@ export default function MessageRow(props: MessageRowProps) {
                           DIST:
                         </span>{" "}
                         {adv.behavior?.pointerDistance
-                          ? `${adv.behavior.pointerDistance}px`
+                          ? `${nd(adv.behavior.pointerDistance)}px`
                           : "0px"}
                       </div>
                       <div>
                         <span className="text-gray-600 dark:text-gray-400 ">
                           KEY/BACK:
                         </span>{" "}
-                        {adv.behavior?.keyEvents}
+                        {nd(adv.behavior?.keyEvents)}
                         {adv.behavior?.keyPaceMs
-                          ? `(~${adv.behavior.keyPaceMs}ms)`
+                          ? `(~${nd(adv.behavior.keyPaceMs)}ms)`
                           : ""}
                         / {adv.behavior?.corrections || 0} bs
                       </div>
@@ -825,7 +847,7 @@ export default function MessageRow(props: MessageRowProps) {
                               adv.behavior.fieldDurations,
                             ).length
                           : 0}
-                        flds / {adv.behavior?.blurCount} /{" "}
+                        flds / {nd(adv.behavior?.blurCount)} /{" "}
                         {adv.behavior?.pastes || 0} /{" "}
                         {adv.behavior?.copies || 0} /{" "}
                         {adv.behavior?.cuts || 0}
@@ -843,11 +865,11 @@ export default function MessageRow(props: MessageRowProps) {
                             TILT:
                           </span>
                           &alpha;:
-                          {adv.behavior.orientationSample.alpha}
+                          {nd(adv.behavior.orientationSample.alpha)}
                           &deg;, &beta;:
-                          {adv.behavior.orientationSample.beta}
+                          {nd(adv.behavior.orientationSample.beta)}
                           &deg;, &gamma;:
-                          {adv.behavior.orientationSample.gamma}
+                          {nd(adv.behavior.orientationSample.gamma)}
                           &deg;
                         </div>
                       )}

@@ -514,6 +514,34 @@ html, body {
   .ac-next input[type="range"] { height: 44px; }
 }
 
+/*
+  Movimento.
+
+  Due durate: 120 ms per cio' che risponde a un dito, 200 per cio' che
+  compare. Le schede della finestra profilo chiedevano da sempre un'entrata
+  con classi (`animate-in`) di un pacchetto mai installato: non si muoveva
+  niente. Qui hanno il loro disegno. Il colore resta istantaneo, vedi sopra.
+*/
+@keyframes ac-entra {
+  from { opacity: 0; transform: translateY(-4px); }
+  to   { opacity: 1; transform: none; }
+}
+.ac-next .ac-entra,
+.ac-next .animate-in {
+  animation: ac-entra 200ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+.ac-next :is(button, a, label, [role="button"]) {
+  transition-duration: 120ms;
+}
+@media (prefers-reduced-motion: reduce) {
+  .ac-next *,
+  .ac-next *::before,
+  .ac-next *::after {
+    animation-duration: 1ms !important;
+    transition-duration: 1ms !important;
+  }
+}
+
 /* Un'altezza sola per tutti i campi: erano nove. Il bordo dei campi
    di testo e' a 3:1 col fondo, perche' un campo si riconosce dal bordo e da nient'altro. */
 .ac-next :is(select, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"]) {

@@ -32,6 +32,7 @@ import "../../studio/caratteri.css";
 import Tela from "../../studio/Tela";
 import Maschera from "../../studio/Maschera";
 import { MODELLI } from "../../studio/modelli";
+import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { FORMATI, type Modello, type Valori } from "../../studio/tipi";
 import { catturaSicura, nomeFile, scarica } from "../../studio/esporta";
 import { IcAggiungi, IcAttesa, IcElimina, IcScarica, IcSelezione } from "../ui/AcIcons";
@@ -85,11 +86,60 @@ function valoriProgetto(m: Modello): Valori {
   return v;
 }
 
+/** Un carosello di Instagram porta al massimo venti immagini, e la barra venti segni. */
+const MASSIMO_SCHEDE = 20;
+
+/*
+ * Le bozze: una per modello, in questo browser.
+ *
+ * Cambiare modello per dare un'occhiata, o ricaricare la pagina, cancellava
+ * venti spotted gia' scritti. Le immagini si tengono finche' c'e' posto: se
+ * non ci stanno si salva il testo, che e' la parte che costa rifare.
+ */
+interface Bozza { variante: string; schede: Valori[]; progetto: Valori }
+interface Bozze { modello: string; bozze: Record<string, Bozza> }
+const CHIAVE_BOZZE = "ac-studio-bozze";
+const leggiBozze = (): Bozze => {
+  try {
+    const b = JSON.parse(localStorage.getItem(CHIAVE_BOZZE) || "null");
+    if (b?.bozze) return b;
+  } catch { /* archiviazione bloccata: si riparte da capo */ }
+  return { modello: MODELLI[0].id, bozze: {} };
+};
+const scriviBozze = (b: Bozze) => {
+  const senzaImmagini = (v: Valori): Valori =>
+    Object.fromEntries(Object.entries(v).filter(([, x]) => !(typeof x === "string" && x.startsWith("data:"))));
+  try {
+    localStorage.setItem(CHIAVE_BOZZE, JSON.stringify(b));
+  } catch {
+    try {
+      const leggere = Object.fromEntries(
+        Object.entries(b.bozze).map(([k, x]) => [
+          k,
+          { ...x, schede: x.schede.map(senzaImmagini), progetto: senzaImmagini(x.progetto) },
+        ]),
+      );
+      localStorage.setItem(CHIAVE_BOZZE, JSON.stringify({ ...b, bozze: leggere }));
+    } catch { /* niente bozze: il resto funziona */ }
+  }
+};
+const daBozza = (m: Modello, b?: Bozza): Bozza => ({
+  variante: m.varianti?.some((v) => v.id === b?.variante) ? b!.variante : m.varianti?.[0]?.id ?? "",
+  schede: b?.schede?.length ? b.schede.map((x) => ({ ...valoriScheda(m), ...x })) : [valoriScheda(m)],
+  progetto: { ...valoriProgetto(m), ...b?.progetto },
+});
+
 export default function StudioPanel() {
-  const [modello, setModello] = useState<Modello>(MODELLI[0]);
-  const [variante, setVariante] = useState<string>(MODELLI[0].varianti?.[0]?.id ?? "");
-  const [schede, setSchede] = useState<Valori[]>([valoriScheda(MODELLI[0])]);
-  const [progetto, setProgetto] = useState<Valori>(valoriProgetto(MODELLI[0]));
+  const { avvisa } = useStrumenti();
+  const bozzeRef = useRef<Bozze>(null as unknown as Bozze);
+  bozzeRef.current ??= leggiBozze();
+  const [modello, setModello] = useState<Modello>(
+    () => MODELLI.find((m) => m.id === bozzeRef.current.modello) ?? MODELLI[0],
+  );
+  const [iniziale] = useState(() => daBozza(modello, bozzeRef.current.bozze[modello.id]));
+  const [variante, setVariante] = useState<string>(iniziale.variante);
+  const [schede, setSchede] = useState<Valori[]>(iniziale.schede);
+  const [progetto, setProgetto] = useState<Valori>(iniziale.progetto);
   const [attiva, setAttiva] = useState(0);
   const [riquadri, setRiquadri] = useState(false);
   const [lavoro, setLavoro] = useState<string>("");
@@ -114,11 +164,39 @@ export default function StudioPanel() {
   const cambiaModello = (id: string) => {
     const m = MODELLI.find((x) => x.id === id);
     if (!m) return;
+    const b = daBozza(m, bozzeRef.current.bozze[m.id]);
     setModello(m);
-    setVariante(m.varianti?.[0]?.id ?? "");
-    setSchede([valoriScheda(m)]);
-    setProgetto(valoriProgetto(m));
+    setVariante(b.variante);
+    setSchede(b.schede);
+    setProgetto(b.progetto);
     setAttiva(0);
+    setStretti([]);
+  };
+
+  const salvaBozza = useSalvaDopo<Bozze>((b) => scriviBozze(b));
+  useEffect(() => {
+    const b = { modello: modello.id, bozze: { ...bozzeRef.current.bozze, [modello.id]: { variante, schede, progetto } } };
+    bozzeRef.current = b;
+    salvaBozza(b, "bozze");
+  }, [modello, variante, schede, progetto, salvaBozza]);
+
+  const scritto = schede.length > 1 || schede.some((v) => campiScheda.some((c) => c.tipo !== "colore" && v[c.id] && v[c.id] !== c.predefinito));
+  const ricomincia = () => {
+    const prima = { schede, attiva };
+    setSchede([valoriScheda(modello)]);
+    setAttiva(0);
+    avvisa("Bozza svuotata", "ok", {
+      label: "Annulla",
+      run: () => {
+        if (bozzeRef.current.modello !== modello.id) {
+          bozzeRef.current.bozze[modello.id] = { ...bozzeRef.current.bozze[modello.id], schede: prima.schede };
+          scriviBozze(bozzeRef.current);
+          return;
+        }
+        setSchede(prima.schede);
+        setAttiva(prima.attiva);
+      },
+    });
   };
 
   const cambia = (campo: string, v: string | number | boolean) =>
@@ -128,6 +206,7 @@ export default function StudioPanel() {
     setProgetto((p) => ({ ...p, [campo]: v }));
 
   const aggiungiScheda = () => {
+    if (schede.length >= MASSIMO_SCHEDE) return;
     setSchede((s) => [...s, valoriScheda(modello)]);
     setAttiva(schede.length);
   };
@@ -136,6 +215,23 @@ export default function StudioPanel() {
     if (schede.length === 1) return;
     setSchede((s) => s.filter((_, k) => k !== i));
     setAttiva((a) => (a >= i && a > 0 ? a - 1 : a));
+    const tolta = schede[i];
+    if (!etichettaScheda(modello, tolta)) return;
+    const id = modello.id;
+    avvisa(`Scheda ${i + 1} tolta`, "ok", {
+      label: "Annulla",
+      run: () => {
+        const rimetti = (s: Valori[]) => [...s.slice(0, i), tolta, ...s.slice(i)];
+        if (bozzeRef.current.modello !== id) {
+          const b = bozzeRef.current.bozze[id];
+          if (b) b.schede = rimetti(b.schede);
+          scriviBozze(bozzeRef.current);
+          return;
+        }
+        setSchede(rimetti);
+        setAttiva(i);
+      },
+    });
   };
 
   const esporta = async (tutte: boolean) => {
@@ -149,11 +245,15 @@ export default function StudioPanel() {
         scarica(png, nomeFile(modello, modello.multiplo ? i : undefined));
       } catch (e) {
         console.error("esportazione fallita", e);
-        setLavoro("Non sono riuscito a creare il file. Riprova.");
+        // Il messaggio stava DENTRO al pulsante, che restava spento per
+        // sempre: per riprovare bisognava ricaricare la pagina.
+        setLavoro("");
+        avvisa("Non sono riuscito a creare il file. Riprova.", "error");
         return;
       }
     }
     setLavoro("");
+    avvisa(indici.length === 1 ? "Immagine scaricata" : `${indici.length} immagini scaricate`, "ok");
   };
 
   // Una storia e un quadrato non possono avere la stessa larghezza, o la
@@ -346,14 +446,23 @@ export default function StudioPanel() {
                   </ol>
                   <button
                     onClick={aggiungiScheda}
-                    className="mt-2 w-full min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
+                    disabled={schede.length >= MASSIMO_SCHEDE}
+                    className="disabled:opacity-60 disabled:cursor-not-allowed mt-2 w-full min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
                   >
                     <IcAggiungi className="w-4 h-4" />
-                    Aggiungi una scheda
+                    {schede.length >= MASSIMO_SCHEDE ? "Venti schede: il massimo di Instagram" : "Aggiungi una scheda"}
                   </button>
                 </div>
               )}
               <Maschera campi={campiScheda} valori={valori} onCambia={cambia} stretti={stretti} />
+              {scritto && (
+                <div className="mt-6 pt-4 border-t border-gray-100 dark:border-gray-700 flex items-center justify-between gap-3 text-[12px] text-gray-600 dark:text-gray-400">
+                  <span>Bozza salvata in questo browser</span>
+                  <button onClick={ricomincia} className="min-h-11 md:min-h-9 px-3 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700">
+                    Ricomincia
+                  </button>
+                </div>
+              )}
             </div>
           </div>
 

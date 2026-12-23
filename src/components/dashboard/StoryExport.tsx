@@ -1,3 +1,5 @@
+import { useStrumenti } from "./pezzi/strumenti";
+import { useFinestra } from "./pezzi/Finestra";
 import React, { useState, useRef, useEffect } from "react";
 import { IcChiudi, IcImmagine, IcScarica } from "../ui/AcIcons";
 import { toPng } from "html-to-image";
@@ -93,14 +95,11 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
     return () => observer.disconnect();
   }, []);
 
+  const { avvisa } = useStrumenti();
   const handleExport = async () => {
     if (!captureRef.current) return;
-    if (!backgroundImage) {
-      alert(
-        "Nessun template configurato: l'immagine esce col fondo neutro.",
-      );
-      return;
-    }
+    // Senza sfondo si esporta lo stesso, col fondo neutro: e' quello che
+    // l'avviso qui sopra promette, e prima il pulsante si rifiutava.
     setIsExporting(true);
     try {
       const dataUrl = await toPng(captureRef.current, {
@@ -115,24 +114,16 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
         },
       });
       const ok = downloadDataUrl(dataUrl, `agora-story-${Date.now()}.png`);
-      if (!ok) alert("Il browser ha bloccato il download. Riprova.");
+      avvisa(ok ? "Immagine scaricata" : "Il browser ha bloccato il download. Riprova.", ok ? "ok" : "error");
     } catch (err) {
       console.error("Error exporting image", err);
-      alert(
-        "Errore durante l'esportazione. Se l'immagine di sfondo viene da un dominio esterno, ricaricala dalla sezione Template.",
-      );
+      avvisa("Errore durante l'esportazione. Se l'immagine di sfondo viene da un dominio esterno, ricaricala dalla sezione Template.", "error");
     } finally {
       setIsExporting(false);
     }
   };
 
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && !isExporting) onClose();
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [onClose, isExporting]);
+  const finestra = useFinestra<HTMLDivElement>({ esc: () => !isExporting && onClose() });
 
   return (
     <div
@@ -140,15 +131,16 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isExporting) onClose();
       }}
-      role="dialog"
-      aria-modal="true"
-      aria-label="Esporta storia"
     >
       <motion.div
+        ref={finestra}
+        role="dialog"
+        aria-modal="true"
+        aria-label="Esporta storia"
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="outline-none bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700 shrink-0">
           <h2 className="text-[19px] font-bold text-gray-900 dark:text-white">

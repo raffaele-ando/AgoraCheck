@@ -1,3 +1,4 @@
+import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
 import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcDove, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcQuando, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "../ui/AcIcons";
@@ -182,6 +183,7 @@ export default function CarouselTemplateConfig({
   }, [carouselBgs]);
 
   const [config, setConfig] = useState<CarouselConfig>(DEFAULT_CAROUSEL_CONFIG);
+  const { avvisa, chiedi } = useStrumenti();
   const [previewScale, setPreviewScale] = useState(0.25);
   const [activeTab, setActiveTab] = useState<keyof CarouselConfig>("cerco");
   const [isDBReady, setIsDBReady] = useState(false);
@@ -222,6 +224,8 @@ export default function CarouselTemplateConfig({
 
   const containerRef = useRef<HTMLDivElement>(null);
   const captureBatchRef = useRef<HTMLDivElement>(null);
+  const zonaRef = useRef(targetZone);
+  zonaRef.current = targetZone;
 
   // Load configuration and backgrounds
   useEffect(() => {
@@ -290,31 +294,21 @@ export default function CarouselTemplateConfig({
     configRef.current = config;
   }, [config]);
 
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    },
-    [],
-  );
-
   /**
    * Salvataggio ritardato: prima ogni tick di uno slider produceva una scrittura
    * su Firestore, quindi decine di scritture per un singolo trascinamento.
    */
-  const scheduleSave = (next: CarouselConfig, zone: string) => {
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(async () => {
-      try {
-        const configId = zone ? `carousel_config_${zone}` : "carousel_config";
-        await setDoc(doc(db, "settings", configId), { config: next });
-        setSavedStatus(true);
-        setTimeout(() => setSavedStatus(false), 1500);
-      } catch (e) {
-        console.warn("Error saving carousel config", e);
-      }
-    }, 400);
-  };
+  const scheduleSave = useSalvaDopo<CarouselConfig>(async (next, zone) => {
+    try {
+      const configId = zone ? `carousel_config_${zone}` : "carousel_config";
+      await setDoc(doc(db, "settings", configId), { config: next });
+      setSavedStatus(true);
+      setTimeout(() => setSavedStatus(false), 1500);
+    } catch (e) {
+      console.warn("Error saving carousel config", e);
+      avvisa("Non sono riuscito a salvare la posizione dei testi", "error");
+    }
+  });
 
   /**
    * Applica una modifica al riquadro attivo.
@@ -362,7 +356,7 @@ export default function CarouselTemplateConfig({
       setTimeout(() => setSavedStatus(false), 1500);
     } catch (e) {
       console.warn("Error setting first slide:", e);
-      alert("Errore nell'impostare la prima slide.");
+      avvisa("Errore nell'impostare la prima slide.", "error");
     }
   };
 
@@ -402,9 +396,10 @@ export default function CarouselTemplateConfig({
             const toStore = r2 || compressedUrl;
 
             // Save local state
-            const targetBgs = [...carouselBgs];
-            targetBgs[index] = toStore;
-            setCarouselBgs(targetBgs);
+            // Dalla copia di ADESSO, non da quella di quando si e' scelto il
+            // file: due sfondi caricati di seguito si cancellavano a vicenda.
+            if (zonaRef.current === targetZone)
+              setCarouselBgs((prev) => prev.map((x, i) => (i === index ? toStore : x)));
 
             try {
               const bgId = targetZone ? `carousel_bg_${targetZone}_${index}` : `carousel_bg_${index}`;
@@ -414,7 +409,7 @@ export default function CarouselTemplateConfig({
               setTimeout(() => setSavedStatus(false), 1500);
             } catch (err) {
               console.warn("Could not save image to Firestore", err);
-              alert("Errore durante il salvataggio. L'immagine è troppo grande.");
+              avvisa("Errore durante il salvataggio. L'immagine è troppo grande.", "error");
             }
           }
         };
@@ -426,19 +421,28 @@ export default function CarouselTemplateConfig({
 
   // Remove background slide image
   const handleRemoveImage = async (index: number) => {
-    if (!window.confirm(`Sei sicuro di voler rimuovere lo sfondo per il post ${index + 1}?`)) return;
+    const testo = `Sei sicuro di voler rimuovere lo sfondo per il post ${index + 1}?`;
+    const si = await chiedi({
+      kind: "attenzione",
+      title: "Rimuovere lo sfondo?",
+      consequence: testo,
+      confirmLabel: "Rimuovi",
+      classico: testo,
+    });
+    if (!si) return;
+    const prima = carouselBgs[index];
+    const metti = (v: string | null) =>
+      setCarouselBgs((prev) => prev.map((x, i) => (i === index ? v : x)));
+    metti(null);
     try {
-      const targetBgs = [...carouselBgs];
-      targetBgs[index] = null;
-      setCarouselBgs(targetBgs);
-
       const bgId = targetZone ? `carousel_bg_${targetZone}_${index}` : `carousel_bg_${index}`;
-      const bgDoc = doc(db, "settings", bgId);
-      await deleteDoc(bgDoc);
+      await deleteDoc(doc(db, "settings", bgId));
       setSavedStatus(true);
       setTimeout(() => setSavedStatus(false), 1500);
     } catch (err) {
       console.warn("Error deleting document", err);
+      metti(prima);
+      avvisa("Non sono riuscito a rimuovere lo sfondo", "error");
     }
   };
 
@@ -458,12 +462,16 @@ export default function CarouselTemplateConfig({
     const warning = missingBg.length
       ? `\n\nAttenzione: ${missingBg.length} slide non hanno uno sfondo (${missingBg.join(", ")}) e verranno generate su fondo bianco.`
       : "";
-    if (
-      !window.confirm(
-        `Inizierai lo scaricamento sequenziale di ${countToExport} immagini per il carosello. Se richiesto dal browser, acconsenti al download di file multipli.${warning}`,
-      )
-    )
-      return;
+    const testo = `Inizierai lo scaricamento sequenziale di ${countToExport} immagini per il carosello. Se richiesto dal browser, acconsenti al download di file multipli.`;
+    const si = await chiedi({
+      kind: "neutro",
+      title: `Esportare ${countToExport} immagini?`,
+      consequence: testo,
+      note: warning.trim() || undefined,
+      confirmLabel: `Esporta ${countToExport}`,
+      classico: testo + warning,
+    });
+    if (!si) return;
 
     setExportProgress({
       isOpen: true,
@@ -524,7 +532,7 @@ export default function CarouselTemplateConfig({
 
     } catch (err) {
       console.warn("Batch Export failed", err);
-      alert("Esportazione interrotta per un errore. Riprova.");
+      avvisa("Esportazione interrotta per un errore. Riprova.", "error");
       setExportProgress(prev => ({ ...prev, isOpen: false }));
     } finally {
       setActiveExportMessage(null);
@@ -1114,6 +1122,12 @@ export default function CarouselTemplateConfig({
                     <motion.div 
                       key={index}
                       layout
+                      tabIndex={0}
+                      onKeyDown={(e) => {
+                        if (e.target !== e.currentTarget || (e.key !== "Enter" && e.key !== " ")) return;
+                        e.preventDefault();
+                        setSelectedSlideIndex(index);
+                      }}
                       onClick={() => setSelectedSlideIndex(index)}
                       className={`relative w-full aspect-[3/4] rounded-2xl next:rounded-xl bg-gray-50 dark:bg-gray-900 border-2 overflow-hidden cursor-pointer group flex flex-col justify-between p-3 transition-all ${
                         isSelected 

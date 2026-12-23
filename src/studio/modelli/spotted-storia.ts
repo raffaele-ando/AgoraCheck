@@ -10,7 +10,7 @@
  * originale.
  */
 import type { Modello } from "../tipi";
-import { CREMA, INCHIOSTRO, campoAteneo, firmaStoria, riga, testata } from "../marchio";
+import { CREMA, INCHIOSTRO, campoAteneo, firmaStoria, riga, testata, MARCHIO_CHIARO } from "../marchio";
 
 export const spottedStoria: Modello = {
   id: "spotted-storia",
@@ -41,6 +41,7 @@ export const spottedStoria: Modello = {
     {
       id: "inchiostro", nome: "Inchiostro", fondo: INCHIOSTRO,
       ritocchi: {
+        ...MARCHIO_CHIARO,
         ateneo: { colore: "#f2ecdf" }, quando: { colore: "#f2ecdf" },
         dove: { colore: "#f2ecdf" }, messaggio: { colore: "#f2ecdf" },
         link: { colore: "#f2ecdf" },

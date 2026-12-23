@@ -4,6 +4,8 @@
  * Copia di Analytics.tsx con la gerarchia rifatta. File separato perche'
  * il disegno precedente deve restare confrontabile e intatto.
  */
+import { useStrumenti } from "./pezzi/strumenti";
+import { useFinestra } from "./pezzi/Finestra";
 import React, { useMemo, useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
@@ -54,6 +56,31 @@ const TINTE = {
   chiaro: ["#c25400", "#234079", "#9a7b12", "#3f7f6c", "#8a7c6b", "#8a4a66"],
   scuro: ["#ff7a1a", "#92abdd", "#e2c256", "#6fc3a5", "#bdb0a0", "#d99bb3"],
 };
+
+/** La cornice della finestra di dettaglio. Vive fuori da `.ac-next`. */
+function Dettaglio({ nome, onChiudi, children }: { nome: string; onChiudi: () => void; children: React.ReactNode }) {
+  const ref = useFinestra<HTMLDivElement>({ esc: onChiudi });
+  return (
+    <div
+      className="ac-next fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[200] flex justify-center items-end md:items-center p-0 md:p-6"
+      onClick={(e) => e.target === e.currentTarget && onChiudi()}
+    >
+      <motion.div
+        ref={ref}
+        role="dialog"
+        aria-modal="true"
+        aria-label={nome}
+        initial={{ opacity: 0, y: 24 }}
+        animate={{ opacity: 1, y: 0 }}
+        exit={{ opacity: 0, y: 24 }}
+        transition={{ duration: 0.2, ease: [0.22, 1, 0.36, 1] }}
+        className="outline-none bg-gray-50 dark:bg-gray-900 rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] md:h-auto md:max-h-[85vh] flex flex-col overflow-hidden relative"
+      >
+        {children}
+      </motion.div>
+    </div>
+  );
+}
 
 /** Una scheda con un numero: la stessa, per tutti e otto gli indicatori. */
 function Indicatore({ etichetta, valore, ordine, onClick }: { etichetta: string; valore: string; ordine: number; onClick?: () => void }) {
@@ -198,14 +225,6 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
     };
   }, [detailView]);
 
-  React.useEffect(() => {
-    if (!detailView) return;
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Escape") setDetailView(null);
-    };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
-  }, [detailView]);
 
   const [trackAllBrowsers, setTrackAllBrowsers] = useState(false);
   const [loadingSettings, setLoadingSettings] = useState(true);
@@ -222,13 +241,19 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
     });
   }, []);
 
+  const { avvisa, chiedi } = useStrumenti();
   const toggleTrackAllBrowsers = async () => {
     const spegnendo = trackAllBrowsers;
-    const ok = window.confirm(
-      spegnendo
-        ? "Da adesso il sito raccoglierà i dati SOLO dal browser interno di Instagram.\n\nGli accessi da Safari, Chrome e dagli altri browser non verranno più registrati, per tutti i visitatori. Procedo?"
-        : "Da adesso il sito raccoglierà i dati da TUTTI i browser, non solo da quello interno di Instagram. Procedo?",
-    );
+    const testo = spegnendo
+      ? "Da adesso il sito raccoglierà i dati SOLO dal browser interno di Instagram.\n\nGli accessi da Safari, Chrome e dagli altri browser non verranno più registrati, per tutti i visitatori. Procedo?"
+      : "Da adesso il sito raccoglierà i dati da TUTTI i browser, non solo da quello interno di Instagram. Procedo?";
+    const ok = await chiedi({
+      kind: "attenzione",
+      title: "Cambiare cosa viene raccolto?",
+      consequence: testo.replace(" Procedo?", ""),
+      confirmLabel: spegnendo ? "Solo Instagram" : "Tutti i browser",
+      classico: testo,
+    });
     if (!ok) return;
     const newVal = !trackAllBrowsers;
     setTrackAllBrowsers(newVal);
@@ -237,6 +262,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
     } catch (e) {
       console.error("Failed to update settings:", e);
       setTrackAllBrowsers(!newVal);
+      avvisa("Non sono riuscito a salvare la scelta", "error");
     }
   };
 
@@ -782,14 +808,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       {createPortal(
         <AnimatePresence>
           {detailView && (
-            <div className="ac-next fixed inset-0 bg-gray-900/40 backdrop-blur-sm z-[200] flex justify-center items-end md:items-center p-0 md:p-6">
-              <motion.div
-                initial={{ opacity: 0, y: 50, scale: 1 }}
-                animate={{ opacity: 1, y: 0, scale: 1 }}
-                exit={{ opacity: 0, y: 50, scale: 1 }}
-                transition={{ type: "spring", bounce: 0, duration: 0.4 }}
-                className="bg-gray-50 dark:bg-gray-800/50 rounded-t-2xl md:rounded-2xl shadow-2xl w-full max-w-6xl h-[90vh] md:h-auto md:max-h-[85vh] flex flex-col overflow-hidden relative"
-              >
+            <Dettaglio nome={detailView.title} onChiudi={() => setDetailView(null)}>
 
               {/* Header */}
               <div className="flex items-center justify-between p-6 md:p-8 border-b border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 z-20 shrink-0">
@@ -809,6 +828,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                 </div>
                 <button
                   onClick={() => setDetailView(null)}
+                  aria-label="Chiudi"
                   className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-600 dark:text-gray-300 shrink-0 ml-4"
                 >
 
@@ -1563,8 +1583,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                   </div>
                 )}
               </div>
-            </motion.div>
-          </div>
+            </Dettaglio>
         )}
       </AnimatePresence>,
       document.body

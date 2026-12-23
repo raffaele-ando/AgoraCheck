@@ -16,8 +16,7 @@
  */
 import type { Modello } from "../tipi";
 import {
-  CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata,
-} from "../marchio";
+  CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata, MARCHIO_CHIARO } from "../marchio";
 
 export const risultati: Modello = {
   id: "risultati",
@@ -62,6 +61,7 @@ export const risultati: Modello = {
     {
       id: "inchiostro", nome: "Inchiostro", fondo: "#1c1b1a",
       ritocchi: {
+        ...MARCHIO_CHIARO,
         ateneo: { colore: CREMA }, quando: { colore: CREMA }, dove: { colore: CREMA },
         messaggio: { colore: CREMA }, esito1: { colore: CREMA }, esito2: { colore: CREMA },
         mez1: { colore: "#2b2927" }, mez2: { colore: "#2b2927" }, riq1: { colore: "#2b2927" },

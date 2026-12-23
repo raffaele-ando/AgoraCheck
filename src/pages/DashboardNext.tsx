@@ -12,6 +12,8 @@ import {
   type GeoEvent,
 } from "../utils/profiling";
 import { motion } from "motion/react";
+import Finestra from "../components/dashboard/pezzi/Finestra";
+import { FornitoreStrumenti, type Domanda, type Strumenti } from "../components/dashboard/pezzi/strumenti";
 import {
   collection,
   query,
@@ -342,6 +344,31 @@ export default function DashboardNext() {
     setToasts((prev) => prev.filter((t) => t.id !== id));
   }, []);
 
+  // La domanda aperta in questo momento, e chi ne aspetta la risposta.
+  const [domanda, setDomanda] = useState<(Domanda & { rispondi: (si: boolean) => void }) | null>(null);
+  // Le modifiche non salvate, dichiarate dai pannelli (vedi useNonSalvato).
+  const sospesiRef = useRef(new Map<string, () => Promise<boolean>>());
+  const strumenti = useMemo<Strumenti>(
+    () => ({
+      avvisa: notify,
+      chiedi: (d) =>
+        new Promise((rispondi) =>
+          setDomanda({
+            ...d,
+            rispondi: (si) => {
+              setDomanda(null);
+              rispondi(si);
+            },
+          }),
+        ),
+      sospeso: (id, salva) => {
+        if (salva) sospesiRef.current.set(id, salva);
+        else sospesiRef.current.delete(id);
+      },
+    }),
+    [notify],
+  );
+
   /**
    * Esegue N scritture rispettando il limite di 500 operazioni per batch
    * imposto da Firestore, e restituisce l'esito reale invece di limitarsi a un
@@ -467,34 +494,61 @@ export default function DashboardNext() {
     }
   });
 
+  /** La scheda in cui si vuole andare, ferma finche' non si decide delle modifiche. */
+  const [versoScheda, setVersoScheda] = useState<NextTab | null>(null);
+  const attivaRef = useRef(activeTab);
+  attivaRef.current = activeTab;
+
+  /*
+   * Ogni scheda entra nella cronologia: il tasto Indietro torna a quella di
+   * prima. Con `replaceState`, com'era, Indietro usciva dalla dashboard: sul
+   * telefono, dove e' il gesto piu' naturale che ci sia, chiudeva tutto.
+   */
+  const vaiAScheda = useCallback((t: NextTab, storia = true) => {
+    if (t === attivaRef.current) return;
+    if (storia) {
+      try {
+        window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${t}`);
+      } catch {
+        /* cronologia non disponibile: la scheda funziona lo stesso */
+      }
+    }
+    setActiveTab(t);
+    setCurrentPage(1);
+    // Una scheda nuova si legge dall'inizio, non da dov'era l'altra.
+    window.scrollTo(0, 0);
+  }, []);
+  const cambiaScheda = useCallback(
+    (t: NextTab) => {
+      if (t !== attivaRef.current && sospesiRef.current.size > 0) setVersoScheda(t);
+      else vaiAScheda(t);
+    },
+    [vaiAScheda],
+  );
+
   useEffect(() => {
     try {
-      // `replaceState` e non `pushState`: cambiare scheda non e' un passo
-      // di navigazione, e riempire la cronologia vorrebbe dire che il
-      // tasto indietro ripercorre ogni scheda toccata invece di riportare
-      // dove si era prima di entrare.
-      const nuovo = `${window.location.pathname}${window.location.search}#${activeTab}`;
-      if (window.location.hash.replace(/^#/, "") !== activeTab) {
-        window.history.replaceState(null, "", nuovo);
-      }
+      if (window.location.hash.replace(/^#/, "") !== attivaRef.current)
+        window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${attivaRef.current}`);
     } catch {
-      /* cronologia non disponibile: la scheda funziona lo stesso */
+      /* niente */
     }
-  }, [activeTab]);
-
-  // Il tasto indietro e avanti del browser devono cambiare scheda.
-  useEffect(() => {
     const ascolta = () => {
-      try {
-        const h = window.location.hash.replace(/^#/, "");
-        if (SCHEDE_VALIDE.includes(h as NextTab)) setActiveTab(h as NextTab);
-      } catch {
-        /* niente */
-      }
+      const h = window.location.hash.replace(/^#/, "") as NextTab;
+      if (!SCHEDE_VALIDE.includes(h) || h === attivaRef.current) return;
+      if (sospesiRef.current.size > 0) {
+        // Il browser si e' gia' spostato: lo si rimette dov'era e si chiede.
+        window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${attivaRef.current}`);
+        setVersoScheda(h);
+      } else vaiAScheda(h, false);
     };
+    window.addEventListener("popstate", ascolta);
     window.addEventListener("hashchange", ascolta);
-    return () => window.removeEventListener("hashchange", ascolta);
-  }, []);
+    return () => {
+      window.removeEventListener("popstate", ascolta);
+      window.removeEventListener("hashchange", ascolta);
+    };
+  }, [vaiAScheda]);
   /*
    * Lo Studio, una volta aperto, non si smonta piu'.
    *
@@ -616,10 +670,13 @@ export default function DashboardNext() {
       const newCustomInstagrams = profileCustomInstagramsInput
         .split(",")
         .map((s) =>
+          // Prima minuscolo, POI via i caratteri non ammessi: al contrario le
+          // maiuscole venivano cancellate, e «Marco_B» diventava «arco_».
           s
             .trim()
-            .replace(/[^a-z0-9._]/g, "")
-            .toLowerCase(),
+            .toLowerCase()
+            .replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, "")
+            .replace(/[^a-z0-9._]/g, ""),
         )
         .filter(Boolean);
       /* Track removed tags to prevent auto-sync from restoring them */ const currentProfile =
@@ -683,6 +740,7 @@ export default function DashboardNext() {
         }
       }
       setEditingProfileId(null);
+      notify("Profilo salvato", "ok");
     } catch (err: any) {
       if (err.message?.includes("Missing or insufficient permissions")) {
         const errInfo = {
@@ -710,6 +768,32 @@ export default function DashboardNext() {
       }
     }
   };
+  /**
+   * Rimette i legami di questi profili com'erano un momento fa: in
+   * questa chiusura `profiles` e' ancora quello di prima della scrittura.
+   */
+  const annullaLegami = (pids: string[]) => {
+    const prima = pids.map((pid) => [pid, profiles[pid]] as const);
+    return {
+      label: "Annulla",
+      run: () => {
+        const batch = writeBatch(db);
+        for (const [pid, p] of prima)
+          batch.set(
+            doc(db, "profiles", pid),
+            {
+              linkedToProfileId: p?.linkedToProfileId ?? deleteField(),
+              excludeFromAutoGrouping: p?.excludeFromAutoGrouping ?? deleteField(),
+            },
+            { merge: true },
+          );
+        batch.commit().catch((e) => {
+          console.error(e);
+          notify("Non sono riuscito ad annullare", "error");
+        });
+      },
+    };
+  };
   const handleScollega = async (pid: string) => {
     try {
       await setDoc(
@@ -717,6 +801,7 @@ export default function DashboardNext() {
         { excludeFromAutoGrouping: true, linkedToProfileId: deleteField() },
         { merge: true },
       );
+      notify("Profilo scollegato", "ok", annullaLegami([pid]));
     } catch (err: any) {
       if (err.message?.includes("Missing or insufficient permissions")) {
         const errInfo = {
@@ -731,6 +816,7 @@ export default function DashboardNext() {
         console.error("Firestore Error: ", JSON.stringify(errInfo));
       }
       console.error("Errore nello scollegamento", err);
+      notify("Non sono riuscito a scollegare il profilo", "error");
     }
   };
   const handleRiabilitaAutoGroup = async (pid: string) => {
@@ -740,8 +826,10 @@ export default function DashboardNext() {
         { excludeFromAutoGrouping: false },
         { merge: true },
       );
+      notify("Il profilo torna a raggrupparsi da solo", "ok");
     } catch (err: any) {
       console.error("Errore nel riabilitare auto-group", err);
+      notify("Non sono riuscito a salvare la scelta", "error");
     }
   };
   const handleToggleIgnoreAnalytics = async (pid: string, currentStatus: boolean | undefined) => {
@@ -751,8 +839,10 @@ export default function DashboardNext() {
         { ignoredFromAnalytics: !currentStatus },
         { merge: true },
       );
+      notify(currentStatus ? "Rientra nelle statistiche" : "Escluso dalle statistiche", "ok");
     } catch (err: any) {
       console.error("Errore nel toggle ignore analytics", err);
+      notify("Non sono riuscito a salvare la scelta", "error");
     }
   };
   const handleToggleMacroIgnoreAnalytics = async (macroId: string) => {
@@ -766,8 +856,10 @@ export default function DashboardNext() {
     }
     try {
       await batch.commit();
+      notify(newStatus ? "Escluso dalle statistiche" : "Rientra nelle statistiche", "ok");
     } catch (err) {
       console.error("Errore nel toggle ignore analytics per macro", err);
+      notify("Non sono riuscito a salvare la scelta", "error");
     }
   };
   /**
@@ -796,7 +888,7 @@ export default function DashboardNext() {
           );
         }
         await batch.commit();
-        notify(`«${target.name}» unito a «${source.name}»`, "ok");
+        notify(`«${target.name}» unito a «${source.name}»`, "ok", annullaLegami(target.profileIds));
       } catch (e) {
         console.error("Errore unione suggerita", e);
         notify("Non sono riuscito a unire i due profili", "error");
@@ -846,10 +938,21 @@ export default function DashboardNext() {
         }
       }
       await batch.commit();
+      const uniti = mergeSelectedProfiles.flatMap(
+        (id) => macroProfiles.find((m) => m.id === id)?.profileIds ?? [],
+      );
+      const n = mergeSelectedProfiles.length;
+      notify(
+        `${n} ${n === 1 ? "profilo unito" : "profili uniti"} a «${sourceMacro.name}»`,
+        "ok",
+        annullaLegami(uniti),
+      );
       setShowMergeModal({ isOpen: false, sourceMacroId: null });
       setMergeSelectedProfiles([]);
+      setMergeSearchQuery("");
     } catch (e) {
       console.error("Errore unione", e);
+      notify("Non sono riuscito a unire i profili", "error");
     }
   };
   const parseAdvancedInfo = (msg: any) => {
@@ -2060,8 +2163,11 @@ export default function DashboardNext() {
   const [confirmModalState, setConfirmModalState] = useState<ConfirmModalState>(
     { isOpen: false, messageId: null, type: null },
   );
+  // Un doppio clic su «Elimina» non deve partire due volte.
+  const inCorsoRef = useRef(false);
   const confirmAction = async () => {
-    if (!confirmModalState.isOpen) return;
+    if (!confirmModalState.isOpen || inCorsoRef.current) return;
+    inCorsoRef.current = true;
     try {
       if (confirmModalState.type === "delete") {
         await deleteDoc(doc(db, "messages", confirmModalState.messageId));
@@ -2122,11 +2228,32 @@ export default function DashboardNext() {
       console.error(error);
       notify("Errore durante l'operazione: " + (error?.message || ""), "error");
     } finally {
+      inCorsoRef.current = false;
       setConfirmModalState({ isOpen: false, messageId: null, type: null });
     }
   };
   const handleDeleteMessage = (messageId: string) => {
     setConfirmModalState({ isOpen: true, messageId, type: "delete" });
+  };
+  /** Dentro o fuori dal carosello, con la risposta e la via del ritorno. */
+  const alternaCarosello = async (msgId: string, dentro: boolean) => {
+    const scrivi = (v: boolean) =>
+      updateDoc(doc(db, "messages", msgId), { isValidatedForCarousel: v });
+    try {
+      await scrivi(dentro);
+      notify(dentro ? "Aggiunto al carosello" : "Tolto dal carosello", "ok", {
+        label: "Annulla",
+        run: () => {
+          scrivi(!dentro).catch((e) => {
+            console.error(e);
+            notify("Non sono riuscito ad annullare", "error");
+          });
+        },
+      });
+    } catch (e) {
+      console.error(e);
+      notify("Non sono riuscito a cambiare il carosello", "error");
+    }
   };
   const toggleArchiveStatus = async (
     messageId: string,
@@ -2185,6 +2312,8 @@ export default function DashboardNext() {
       );
     } else {
       reportBulkOutcome(res, targetStatus ? "messaggi archiviati" : "messaggi ripristinati");
+      // Non e' andata: la scelta resta, cosi' si riprova senza rifarla.
+      if (res.done === 0) return;
     }
     setIsSelectMode(false);
     setSelectedMessages([]);
@@ -2357,6 +2486,21 @@ export default function DashboardNext() {
     () => messages.reduce((n, m) => (m.isArchived ? n : n + 1), 0),
     [messages],
   );
+
+  // La selezione segue cio' che si vede: un filtro acceso dopo aver scelto
+  // nascondeva dei messaggi che «Elimina» avrebbe cancellato lo stesso.
+  useEffect(() => {
+    const visibili = new Set(filteredMessages.map((m) => m.id));
+    setSelectedMessages((prev) =>
+      prev.every((id) => visibili.has(id)) ? prev : prev.filter((id) => visibili.has(id)),
+    );
+  }, [filteredMessages]);
+  // Cambiando cio' che si cerca si riparte dalla prima pagina, e la riga
+  // aperta si chiude: era aperta in un elenco che non c'e' piu'.
+  useEffect(() => {
+    setCurrentPage(1);
+    setFocusedMessageId(null);
+  }, [searchQuery, onlyPostsFilter, selectedZoneFilter, viewFilter, pageSize]);
 
   const totalPagesMsg = Math.ceil(filteredMessages.length / pageSize) || 1;
   // La pagina corrente può eccedere il totale dopo un filtro più restrittivo:
@@ -2546,16 +2690,16 @@ export default function DashboardNext() {
           e.preventDefault();
           // Il fuoco scende prima di archiviare: la riga sparisce dalla lista
           // e senza questo il fuoco resterebbe su un messaggio che non c'e'.
-          vaiA(indice + 1);
+          // Dall'ultima riga sale, perche' sotto non c'e' niente.
+          if (lista.length === 1) setFocusedMessageId(null);
+          else vaiA(indice === lista.length - 1 ? indice - 1 : indice + 1);
           toggleArchiveStatus(corrente.id, !!corrente.isArchived);
           return;
         case "c":
         case "C":
           if (!corrente) return;
           e.preventDefault();
-          updateDoc(doc(db, "messages", corrente.id), {
-            isValidatedForCarousel: !corrente.isValidatedForCarousel,
-          });
+          alternaCarosello(corrente.id, !corrente.isValidatedForCarousel);
           return;
         case "s":
         case "S":
@@ -2565,7 +2709,8 @@ export default function DashboardNext() {
           toggleSelection(corrente.id);
           return;
         case "Enter":
-          if (!corrente) return;
+          // Su un pulsante o un collegamento Invio e' SUO.
+          if (!corrente || bersaglio?.closest("a, button, summary, [role=button]")) return;
           e.preventDefault();
           {
             const dettagli = document.getElementById(
@@ -2594,7 +2739,20 @@ export default function DashboardNext() {
     editingMessageId,
   ]);
 
+  const paginaQui = activeTab === "messages" ? safePageMsg : safePageProf;
+  const vaiAPagina = (n: number) => {
+    setCurrentPage(n);
+    setFocusedMessageId(null);
+    window.scrollTo(0, 0);
+  };
+  /** Dalla casella di una riga: spuntarla E' entrare in selezione. */
+  const spuntaRiga = (id: string) => {
+    setIsSelectMode(true);
+    toggleSelection(id);
+  };
+
   return (
+    <FornitoreStrumenti value={strumenti}>
     <div
       /*
         `overflow-x-clip` e non `hidden`.
@@ -2614,7 +2772,7 @@ export default function DashboardNext() {
 
         <NextHeader
           activeTab={activeTab}
-          onTab={setActiveTab}
+          onTab={cambiaScheda}
           unreadCount={unreadCount}
           isSuperAdmin={isSuperAdmin}
           email={auth.currentUser?.email}
@@ -2660,7 +2818,7 @@ export default function DashboardNext() {
             {SCHEDE_CONFIG.map(({ tab, label }) => (
               <button
                 key={tab}
-                onClick={() => setActiveTab(tab)}
+                onClick={() => cambiaScheda(tab)}
                 aria-current={activeTab === tab ? "page" : undefined}
                 className={`shrink-0 h-11 px-3 rounded-lg text-[13px] font-semibold border transition-colors ${
                   activeTab === tab
@@ -2695,10 +2853,7 @@ export default function DashboardNext() {
             <CarouselTemplateConfig
               variant="next"
               validatedMessages={carouselValidatedMessages}
-              onUnvalidateMessage={async (msgId) => {
-                const docRef = doc(db, "messages", msgId);
-                await updateDoc(docRef, { isValidatedForCarousel: false });
-              }}
+              onUnvalidateMessage={(msgId) => alternaCarosello(msgId, false)}
             />
           </Suspense>
         )}
@@ -2740,7 +2895,7 @@ export default function DashboardNext() {
               }}
               isSuperAdmin={isSuperAdmin}
               carouselCount={carouselValidatedMessages.length}
-              onOpenCarousel={() => setActiveTab("carousel")}
+              onOpenCarousel={() => cambiaScheda("carousel")}
               linkWidget={
                 <LinkWidgetCard latestMessage={messages.find((m) => !m.isArchived)} />
               }
@@ -2867,7 +3022,7 @@ export default function DashboardNext() {
                       locationInputCity={locationInputCity}
                       locationInputArea={locationInputArea}
                       resolutionInput={resolutionInput}
-                      toggleSelection={toggleSelection}
+                      toggleSelection={spuntaRiga}
                       setViewingMacroId={setViewingMacroId}
                       setEditingProfileId={setEditingProfileId}
                       setEditingMessageId={setEditingMessageId}
@@ -2881,9 +3036,7 @@ export default function DashboardNext() {
                       toggleArchiveStatus={toggleArchiveStatus}
                       setExportingMessage={setExportingMessage}
                       toggleCarousel={(m) =>
-                        updateDoc(doc(db, "messages", m.id), {
-                          isValidatedForCarousel: !m.isValidatedForCarousel,
-                        })
+                        alternaCarosello(m.id, !m.isValidatedForCarousel)
                       }
                       getProfileInstagrams={getProfileInstagrams}
                       parseAdvancedInfo={parseAdvancedInfo}
@@ -2898,7 +3051,7 @@ export default function DashboardNext() {
             <MessagesRail
               unreadCount={unreadCount}
               carouselCount={carouselValidatedMessages.length}
-              onOpenCarousel={() => setActiveTab("carousel")}
+              onOpenCarousel={() => cambiaScheda("carousel")}
               activeFilters={filtriAttivi}
               onClearFilters={clearAllFilters}
               resultCount={filteredMessages.length}
@@ -2938,7 +3091,7 @@ export default function DashboardNext() {
                   "Da verificare", cioe' su un sottotitolo. Su telefono, dove
                   la navigazione sta in fondo, non c'era nulla che dicesse in
                   che sezione ci si trova. */}
-              <h1 className="md:hidden text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 mb-4">
+              <h1 className="md:hidden text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 -mb-2">
                 Profili
               </h1>
               {macroProfiles.some((m) => m.suggestions.length > 0) && (
@@ -3002,7 +3155,7 @@ export default function DashboardNext() {
                         </div>
                       )}
                       <div
-                        className={`flex items-start gap-3 mb-4 relative z-20 transition-transform duration-150 ${isProfileSelectMode ? "trangray-x-8" : "trangray-x-0"}`}
+                        className={`flex items-start gap-3 mb-4 relative z-20 transition-transform duration-150 ${isProfileSelectMode ? "translate-x-8" : "translate-x-0"}`}
                       >
 
                         <div
@@ -3021,7 +3174,9 @@ export default function DashboardNext() {
                             title={macro.name}
                           >
 
-                            {macro.name}
+                            <button type="button" className="text-left rounded-md">
+                              {macro.name}
+                            </button>
                           </h3>
                           <div className="text-[12px] text-gray-600 dark:text-gray-400 font-medium mt-1">
 
@@ -3420,26 +3575,26 @@ export default function DashboardNext() {
             <div className="mt-8 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4 py-8">
 
               <button
-                onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-                disabled={currentPage === 1}
-                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${currentPage === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-xl shadow-sm transition-all text-center`}
+                onClick={() => vaiAPagina(paginaQui - 1)}
+                disabled={paginaQui === 1}
+                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${paginaQui === 1 ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-800/50 text-gray-700 dark:text-gray-300 "} border border-gray-200 dark:border-gray-600 font-semibold rounded-lg text-center`}
               >
 
                 Pagina Precedente
               </button>
               <span className="text-[12px] sm:text-[13px] font-semibold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 px-3 py-2 rounded-lg border border-gray-200 dark:border-gray-600 order-first sm:order-none">
 
-                Pagina {currentPage} di{" "}
+                Pagina {paginaQui} di{" "}
                 {activeTab === "messages" ? totalPagesMsg : totalPagesProf}
               </span>
               <button
-                onClick={() => setCurrentPage((p) => p + 1)}
+                onClick={() => vaiAPagina(paginaQui + 1)}
                 disabled={
                   activeTab === "messages"
-                    ? currentPage >= totalPagesMsg
-                    : currentPage >= totalPagesProf
+                    ? paginaQui >= totalPagesMsg
+                    : paginaQui >= totalPagesProf
                 }
-                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${(activeTab === "messages" ? currentPage >= totalPagesMsg : currentPage >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-su-accento"} border border-transparent font-semibold rounded-xl shadow-sm transition-all text-center`}
+                className={`h-11 md:h-9 px-4 w-full sm:w-auto text-[13px] ${(activeTab === "messages" ? paginaQui >= totalPagesMsg : paginaQui >= totalPagesProf) ? "opacity-50 cursor-not-allowed bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 " : "bg-indigo-600 hover:bg-indigo-700 text-su-accento"} border border-transparent font-semibold rounded-lg text-center`}
               >
 
                 Prossima Pagina
@@ -3456,13 +3611,16 @@ export default function DashboardNext() {
               ["analytics", "Statistiche", IcStatistiche],
               ["settings", "Config.", IcConfigurazione],
             ] as const
-          ).map(([tab, label, Icon]) => (
+          ).map(([tab, label, Icon]) => {
+            // «Config.» resta accesa su tutti e quattro i suoi pannelli.
+            const qui = activeTab === tab || (tab === "settings" && inConfigurazione);
+            return (
             <button
               key={tab}
-              onClick={() => setActiveTab(tab)}
-              aria-current={activeTab === tab ? "page" : undefined}
+              onClick={() => cambiaScheda(tab)}
+              aria-current={qui ? "page" : undefined}
               className={`flex-1 py-2 flex flex-col items-center gap-1 ${
-                activeTab === tab
+                qui
                   ? "text-indigo-700 dark:text-indigo-400"
                   : "text-gray-600 dark:text-gray-400"
               }`}
@@ -3474,7 +3632,8 @@ export default function DashboardNext() {
                 {label}
               </span>
             </button>
-          ))}
+            );
+          })}
         </nav>
       )}
       {/* Lo spazio sotto all'ultimo contenuto.
@@ -3600,6 +3759,7 @@ export default function DashboardNext() {
               messages.find((m) => m.id === id)?.lookingFor || "(senza testo)",
           )}
           confirmLabel="Raggruppa"
+          invioConferma
           onConfirm={confirmGroupDevices}
           onCancel={() => setShowGroupPrompt(false)}
         >
@@ -3626,17 +3786,18 @@ export default function DashboardNext() {
           const nomeProfiloDestinazione =
             macroProfiles.find((m) => m.id === showMergeModal.sourceMacroId)
               ?.name || "questo profilo";
+          const chiudiUnione = () => {
+            setShowMergeModal({ isOpen: false, sourceMacroId: null });
+            setMergeSearchQuery("");
+            setMergeSelectedProfiles([]);
+          };
           return (
-        <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-[999]">
-
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.12 }}
-            className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
-          >
+        <Finestra
+          nome="Unire altri profili"
+          onChiudi={chiudiUnione}
+          sfondo="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-[999]"
+          className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
+        >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
               Unire altri profili in «{nomeProfiloDestinazione}»?
@@ -3649,6 +3810,7 @@ export default function DashboardNext() {
 
               <input
                 type="text"
+                data-fuoco
                 placeholder="Cerca per nome profilo..."
                 value={mergeSearchQuery}
                 onChange={(e) => setMergeSearchQuery(e.target.value)}
@@ -3785,21 +3947,16 @@ export default function DashboardNext() {
                   : `Unisci ${mergeSelectedProfiles.length} ${mergeSelectedProfiles.length === 1 ? "profilo" : "profili"} in «${nomeProfiloDestinazione}»`}
               </button>
             </div>
-          </motion.div>
-        </div>
+          </Finestra>
           );
         })()}
       {editingProfileId && (
-        <div className="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-[1100]">
-
-          <motion.div
-            role="dialog"
-            aria-modal="true"
-            initial={{ opacity: 0, y: 12 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.12 }}
-            className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative"
-          >
+        <Finestra
+          nome="Gestione Profilo Singolo"
+          onChiudi={() => setEditingProfileId(null)}
+          sfondo="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-[1100]"
+          className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative"
+        >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
               Gestione Profilo Singolo
@@ -3809,7 +3966,13 @@ export default function DashboardNext() {
               ogni messaggio che gli appartiene: è l'unico modo per
               riconoscerlo a colpo d'occhio nella lista.
             </p>
-            <div className="space-y-4">
+            <form
+              className="space-y-4"
+              onSubmit={(e) => {
+                e.preventDefault();
+                saveProfile();
+              }}
+            >
 
               <div>
 
@@ -3869,6 +4032,7 @@ export default function DashboardNext() {
               <div className="pt-4 flex gap-3 flex-col-reverse sm:flex-row">
 
                 <button
+                  type="button"
                   onClick={() => setEditingProfileId(null)}
                   className="flex-1 h-11 md:h-9 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 font-semibold text-[13px] rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
                 >
@@ -3876,26 +4040,24 @@ export default function DashboardNext() {
                   Annulla
                 </button>
                 <button
-                  onClick={saveProfile}
+                  type="submit"
                   className="flex-1 h-11 md:h-9 bg-indigo-600 text-su-accento font-semibold text-[13px] rounded-lg hover:bg-indigo-700 transition-colors"
                 >
 
                   Salva Profilo
                 </button>
               </div>
-            </div>
-          </motion.div>
-        </div>
+            </form>
+          </Finestra>
       )}
       {viewingMacroId && viewingMacro && viewingMacroStats && (
-        <div className="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex justify-end z-[1000]">
-
-          <motion.div
-            initial={{ x: 32, opacity: 0 }}
-            animate={{ x: 0, opacity: 1 }}
-            transition={{ duration: 0.18 }}
-            className="bg-white dark:bg-gray-800 w-full max-w-3xl h-full shadow-2xl relative flex flex-col overflow-hidden border-l border-gray-200 dark:border-gray-700"
-          >
+        <Finestra
+          nome={viewingMacro.name}
+          onChiudi={() => setViewingMacroId(null)}
+          sfondo="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex justify-end z-[1000]"
+          className="bg-white dark:bg-gray-800 w-full max-w-3xl h-full shadow-2xl relative flex flex-col overflow-hidden border-l border-gray-200 dark:border-gray-700"
+          lato
+        >
 
             <div className="p-4 sm:p-6 md:px-6 md:py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between shrink-0">
 
@@ -4409,9 +4571,9 @@ export default function DashboardNext() {
                     </div>
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
 
-                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-3 sm:gap-4">
+                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 flex items-center gap-3 sm:gap-4">
 
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 dark:bg-indigo-900/40 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-800 ">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0 border border-gray-200 dark:border-gray-600 ">
 
                           <IcOra className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400 " />
                         </div>
@@ -4430,9 +4592,9 @@ export default function DashboardNext() {
                           </div>
                         </div>
                       </div>
-                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-3 sm:gap-4">
+                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 flex items-center gap-3 sm:gap-4">
 
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-indigo-50 dark:bg-indigo-900/40 rounded-full flex items-center justify-center shrink-0 border border-indigo-100 dark:border-indigo-800 ">
+                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0 border border-gray-200 dark:border-gray-600 ">
 
                           <IcAttivita className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400 " />
                         </div>
@@ -4454,9 +4616,9 @@ export default function DashboardNext() {
                     </div>
                     <div className="space-y-4 sm:space-y-6">
 
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
+                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
 
-                        <h4 className="text-nota font-semibold text-emerald-600 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcDispositivo className="w-4 h-4 sm:w-5 sm:h-5" /> Segnali
                           Hardware e dispositivi (
                           {viewingMacroStats.hardwareSignals.length})
@@ -4471,31 +4633,31 @@ export default function DashboardNext() {
                                   const raw = fp.replace("Browser/Device: ", "");
                                   parsed = parseUserAgent(raw);
                                   return (
-                                    <div key={fp} className="bg-emerald-50 dark:bg-emerald-900/10 p-3 rounded-xl border border-emerald-100 dark:border-emerald-800 shadow-sm space-y-2">
+                                    <div key={fp} className="bg-gray-100 dark:bg-gray-700 p-3 rounded-xl border border-gray-200 dark:border-gray-600 space-y-2">
                                       {parsed ? (
                                         <>
                                           <div className="flex flex-wrap gap-2 text-nota font-semibold">
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
                                               {parsed.browser} {parsed.instagram?.version ? `v${parsed.instagram.version}` : ''}
                                             </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
                                               {parsed.os}
                                             </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
                                               Device: {parsed.device}
                                             </div>
                                             {parsed.instagram?.build && (
-                                              <div className="px-2 py-1 bg-white dark:bg-gray-800 text-emerald-700 dark:text-emerald-300 rounded-lg border border-emerald-200 dark:border-emerald-700 shadow-sm">
+                                              <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
                                                 Build: {parsed.instagram.build}
                                               </div>
                                             )}
                                           </div>
-                                          <div className="text-nota font-mono text-emerald-800 dark:text-emerald-200 bg-white dark:bg-gray-800/50 p-2 rounded-lg border border-emerald-200 dark:border-emerald-800 break-words whitespace-pre-wrap leading-relaxed opacity-80">
+                                          <div className="text-nota font-mono text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800/50 p-2 rounded-lg border border-gray-200 dark:border-gray-600 break-words whitespace-pre-wrap leading-relaxed">
                                             {raw}
                                           </div>
                                         </>
                                       ) : (
-                                        <div className="text-nota font-mono text-emerald-800 dark:text-emerald-200 break-words whitespace-pre-wrap max-w-full">
+                                        <div className="text-nota font-mono text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap max-w-full">
                                           {fp}
                                         </div>
                                       )}
@@ -4505,7 +4667,7 @@ export default function DashboardNext() {
                                 return (
                                   <span
                                     key={fp}
-                                    className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm break-words whitespace-pre-wrap max-w-full inline-block"
+                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 break-words whitespace-pre-wrap max-w-full inline-block"
                                   >
 
                                     {fp}
@@ -4515,21 +4677,23 @@ export default function DashboardNext() {
                             )}
                           </div>
                         ) : (
-                          <div className="text-[13px] font-medium text-gray-600 dark:text-gray-400 italic bg-gray-50 dark:bg-gray-800/50 px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
+                          <div className="text-[13px] font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
                             Nessun segnale hardware...
                           </div>
                         )}
                       </div>
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
+                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
 
-                        <h4 className="text-nota font-semibold text-amber-600 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcRete className="w-4 h-4 sm:w-5 sm:h-5" /> Rete & IP (
                           {viewingMacroStats.ipAddresses.length +
                             viewingMacroStats.netHints.length}
                           )
                         </h4>
                         <div className="space-y-4">
-
+                          {viewingMacroStats.ipAddresses.length + viewingMacroStats.netHints.length === 0 && (
+                            <div className="text-[13px] text-gray-600 dark:text-gray-400">Nessun dato</div>
+                          )}
                           {viewingMacroStats.ipAddresses.length > 0 && (
                             <div>
 
@@ -4541,7 +4705,7 @@ export default function DashboardNext() {
                                 {viewingMacroStats.ipAddresses.map((ip) => (
                                   <span
                                     key={ip}
-                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
+                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
                                   >
 
                                     {ip}
@@ -4561,7 +4725,7 @@ export default function DashboardNext() {
                                 {viewingMacroStats.netHints.map((ip) => (
                                   <span
                                     key={ip}
-                                    className="bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-amber-100 dark:border-amber-800 shadow-sm"
+                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
                                   >
 
                                     {ip}
@@ -4572,17 +4736,20 @@ export default function DashboardNext() {
                           )}
                         </div>
                       </div>
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
+                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
 
-                        <h4 className="text-nota font-semibold text-indigo-600 dark:text-indigo-400 mb-3 sm:mb-4 flex items-center gap-2">
+                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
                           <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5" /> Configurazione Dispositivo
                         </h4>
                         <div className="flex flex-wrap gap-3">
 
+                          {viewingMacroStats.automationSignals.length + viewingMacroStats.permissionsList.length + viewingMacroStats.storageInfo.length === 0 && (
+                            <div className="text-[13px] text-gray-600 dark:text-gray-400">Nessun dato</div>
+                          )}
                           {viewingMacroStats.automationSignals.map((bot) => (
                             <span
                               key={bot}
-                              className="bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-indigo-100 dark:border-indigo-800 shadow-sm"
+                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
                             >
 
                               {bot}
@@ -4591,7 +4758,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.permissionsList.map((p) => (
                             <span
                               key={p}
-                              className="bg-emerald-50 dark:bg-emerald-900/40 text-emerald-700 dark:text-emerald-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-emerald-100 dark:border-emerald-800 shadow-sm"
+                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
                             >
 
                               {p}
@@ -4600,7 +4767,7 @@ export default function DashboardNext() {
                           {viewingMacroStats.storageInfo.map((s) => (
                             <span
                               key={s}
-                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm"
+                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
                             >
 
                               {s}
@@ -4613,8 +4780,7 @@ export default function DashboardNext() {
                 )}
               </div>
             </div>
-          </motion.div>
-        </div>
+          </Finestra>
       )}
       
       {exportingMessage && (
@@ -4633,9 +4799,9 @@ export default function DashboardNext() {
           piu', cioe' subito dopo un'azione di massa — quando la notifica
           porta "Annulla". */}
       <div
-        className={`fixed left-1/2 -trangray-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none ${
-          isAnySelectMode ? "bottom-24" : "bottom-4"
-        } md:bottom-4`}
+        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none ${
+          isAnySelectMode ? "bottom-32 md:bottom-20" : "bottom-20 md:bottom-4"
+        }`}
         role="status"
         aria-live="polite"
       >
@@ -4659,7 +4825,7 @@ export default function DashboardNext() {
                   t.undo!.run();
                   dismissToast(t.id);
                 }}
-                className="shrink-0 px-3 py-1 -my-1 rounded-lg bg-black/10 dark:bg-white/15 hover:bg-black/20 dark:hover:bg-white/25 text-[12px] font-semibold transition-colors"
+                className="shrink-0 h-11 md:h-7 px-3 -my-3 md:-my-1 rounded-lg md:bg-black/10 md:dark:bg-white/15 md:hover:bg-black/20 md:dark:hover:bg-white/25 underline md:no-underline underline-offset-4 text-[13px] font-bold"
               >
                 {t.undo.label}
               </button>
@@ -4667,13 +4833,52 @@ export default function DashboardNext() {
             <button
               onClick={() => dismissToast(t.id)}
               aria-label="Chiudi notifica"
-              className="shrink-0 opacity-70 hover:opacity-100 transition-opacity"
+              className="shrink-0 w-11 h-11 md:w-7 md:h-7 -my-3 md:-my-1 -mr-3 md:-mr-1 flex items-center justify-center rounded-lg"
             >
               <IcChiudi className="w-4 h-4" />
             </button>
           </motion.div>
         ))}
       </div>
+      {domanda && (
+        <ConfirmDialog
+          kind={domanda.kind}
+          title={domanda.title}
+          consequence={domanda.consequence}
+          note={domanda.note}
+          confirmLabel={domanda.confirmLabel}
+          onConfirm={() => domanda.rispondi(true)}
+          onCancel={() => domanda.rispondi(false)}
+        />
+      )}
+      {versoScheda && (
+        <ConfirmDialog
+          kind="attenzione"
+          title="Ci sono modifiche non salvate"
+          consequence="Se esci adesso vanno perse."
+          cancelLabel="Resta qui"
+          altra={{
+            label: "Esci senza salvare",
+            onClick: () => {
+              sospesiRef.current.clear();
+              setVersoScheda(null);
+              vaiAScheda(versoScheda);
+            },
+          }}
+          confirmLabel="Salva ed esci"
+          onConfirm={async () => {
+            const esiti = await Promise.all([...sospesiRef.current.values()].map((f) => f()));
+            setVersoScheda(null);
+            // Se un salvataggio non riesce si resta: l'errore e' li' da leggere.
+            if (esiti.every(Boolean)) {
+              sospesiRef.current.clear();
+              vaiAScheda(versoScheda);
+            } else notify("Non sono riuscito a salvare tutto: controlla gli errori", "error");
+          }}
+          onCancel={() => setVersoScheda(null)}
+        />
+      )}
     </div>
+    </FornitoreStrumenti>
   );
 }

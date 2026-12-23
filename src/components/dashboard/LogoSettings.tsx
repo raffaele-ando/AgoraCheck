@@ -1,3 +1,4 @@
+import { useNonSalvato } from "./pezzi/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useEffect } from "react";
 import Sezione from "./Sezione";
@@ -41,6 +42,7 @@ export function LogoSettings() {
   const [pendingDelete, setPendingDelete] = useState<string | null>(null);
 
   const scalesDirty = JSON.stringify(scales) !== JSON.stringify(savedScales);
+  useNonSalvato("grandezze", scalesDirty, () => saveScales());
 
   const flash = (text: string, kind: "ok" | "error") => {
     setStatusMsg({ text, kind });
@@ -103,10 +105,12 @@ export function LogoSettings() {
       setSavedScales(scales);
       setSavingScales(false);
       flash("Grandezze salvate", "ok");
+      return true;
     } catch(err: any) {
       console.error(err);
       setSavingScales(false);
       flash("Errore nel salvataggio delle grandezze: " + (err?.message || ""), "error");
+      return false;
     }
   };
 
@@ -151,6 +155,7 @@ export function LogoSettings() {
         await setDoc(doc(db, "logos", id), { name, dataUrl: finalUrl });
         clearLogoCache();
         loadLogos();
+        flash("Logo caricato", "ok");
       } catch (err: any) {
         console.error(err);
         flash("Errore durante il salvataggio: " + err.message, "error");

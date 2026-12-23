@@ -370,3 +370,14 @@ export const campoAteneo = {
   predefinito: "POLIMI", ambito: "progetto" as const, gruppo: "Il progetto",
   esempio: "POLIMI, BOCCONI, IULM…",
 };
+
+/**
+ * Il marchio sul fondo scuro: arco, AGORA' e pallini in crema. Sono neri e
+ * blu notte, e sull'inchiostro sparivano.
+ */
+export const MARCHIO_CHIARO = Object.fromEntries(
+  [
+    ["arco", "arco-crema"], ["marchio", "agora-crema"], ["marchio-testata", "agora-crema"],
+    ["bollo1", "pallini-a-crema"], ["bollo2", "pallini-b-crema"], ["bollo3", "pallini-c-crema"],
+  ].map(([id, file]) => [id, { fonte: `/studio/${file}.png` }]),
+);

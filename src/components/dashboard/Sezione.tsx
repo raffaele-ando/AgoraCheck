@@ -111,7 +111,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
         />
       </button>
       {aperta && (
-        <div className="px-4 pb-5">
+        <div className="ac-entra px-4 pb-5">
           {azioni && <div className="flex justify-end mb-4">{azioni}</div>}
           {children}
         </div>

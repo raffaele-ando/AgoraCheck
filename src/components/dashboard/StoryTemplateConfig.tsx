@@ -1,3 +1,4 @@
+import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";
@@ -237,6 +238,7 @@ export const AutoScalingText = ({ text, config, showBorders, isActive, label }: 
 import { LOCATIONS } from "../../data/locations";
 
 export default function StoryTemplateConfig() {
+  const { avvisa } = useStrumenti();
   const [backgroundImage, setBackgroundImage] = useState<string | null>(null);
   const [config, setConfig] = useState<TemplateConfig>(DEFAULT_CONFIG);
   const [previewScale, setPreviewScale] = useState(0.25);
@@ -248,6 +250,8 @@ export default function StoryTemplateConfig() {
   const [selectedTarget, setSelectedTarget] = useState<string>("DEFAULT");
 
   const containerRef = useRef<HTMLDivElement>(null);
+  const zonaRef = useRef("");
+  zonaRef.current = `${selectedTarget}|${selectedMode}`;
 
   useEffect(() => {
     setIsDBReady(false);
@@ -296,31 +300,23 @@ export default function StoryTemplateConfig() {
     configRef.current = config;
   }, [config]);
 
-  const saveTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  useEffect(
-    () => () => {
-      if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    },
-    [],
-  );
-
   /**
    * Salvataggio ritardato.
    *
    * Prima ogni singolo `onChange` di uno slider scriveva su Firestore: trascinare
    * "Posizione Y" da 20 a 80 produceva decine di scritture in un secondo.
    */
-  const scheduleSave = (next: TemplateConfig, mode: string) => {
-    if (saveTimerRef.current) clearTimeout(saveTimerRef.current);
-    saveTimerRef.current = setTimeout(() => {
-      saveConfigToDB(next, mode)
-        .then(() => {
-          setSavedStatus(true);
-          setTimeout(() => setSavedStatus(false), 2000);
-        })
-        .catch((err) => console.warn("Salvataggio configurazione fallito", err));
-    }, 400);
-  };
+  const scheduleSave = useSalvaDopo<TemplateConfig>((next, mode) => {
+    saveConfigToDB(next, mode)
+      .then(() => {
+        setSavedStatus(true);
+        setTimeout(() => setSavedStatus(false), 2000);
+      })
+      .catch((err) => {
+        console.warn("Salvataggio configurazione fallito", err);
+        avvisa("Non sono riuscito a salvare la posizione dei testi", "error");
+      });
+  });
 
   /**
    * Applica una modifica al riquadro attivo.
@@ -382,7 +378,7 @@ export default function StoryTemplateConfig() {
               setTimeout(() => setSavedStatus(false), 2000);
             } catch (err) {
               console.warn("Could not save image to Firestore", err);
-              alert("Errore durante il salvataggio o immagine ancora troppo grande per il database.");
+              avvisa("Errore durante il salvataggio o immagine ancora troppo grande per il database.", "error");
             }
           }
         };
@@ -393,10 +389,26 @@ export default function StoryTemplateConfig() {
   };
 
   const clearTemplate = async () => {
+    const prima = backgroundImage;
+    const [zona, modo] = [selectedTarget, selectedMode];
     setBackgroundImage(null);
-    await clearImageFromDB(selectedTarget, selectedMode);
-    setSavedStatus(true);
-    setTimeout(() => setSavedStatus(false), 2000);
+    try {
+      await clearImageFromDB(zona, modo);
+      setSavedStatus(true);
+      setTimeout(() => setSavedStatus(false), 2000);
+      avvisa("Sfondo rimosso", "ok", prima ? {
+        label: "Annulla",
+        run: () => {
+          saveImageToDB(prima, zona, modo)
+            .then(() => setBackgroundImage((c) => (zonaRef.current === `${zona}|${modo}` ? prima : c)))
+            .catch(() => avvisa("Non sono riuscito ad annullare", "error"));
+        },
+      } : undefined);
+    } catch (err) {
+      console.warn("Rimozione sfondo fallita", err);
+      setBackgroundImage(prima);
+      avvisa("Non sono riuscito a rimuovere lo sfondo", "error");
+    }
   };
 
   const activeBox = (config[activeTab] || DEFAULT_CONFIG[activeTab]) as BoxConfig;
@@ -543,7 +555,17 @@ export default function StoryTemplateConfig() {
                        <div className="w-4 h-4 rounded-full border-2 border-dashed border-gray-300 dark:border-gray-600 ml-1 shrink-0" />
                      )}
                    </div>
-                   <div className="p-3 flex items-center justify-center flex-1" onClick={() => {
+                   <div
+                      className="p-3 flex items-center justify-center flex-1"
+                      role="button"
+                      tabIndex={0}
+                      aria-label={`Apri il template ${item.target} ${item.mode}`}
+                      onKeyDown={(e) => {
+                        if (e.key !== "Enter" && e.key !== " ") return;
+                        e.preventDefault();
+                        e.currentTarget.click();
+                      }}
+                      onClick={() => {
                       setSelectedTarget(item.target);
                       setSelectedMode(item.mode as any);
                       setViewMode("editor");

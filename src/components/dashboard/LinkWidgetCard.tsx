@@ -1,3 +1,4 @@
+import { useCopia } from "./pezzi/strumenti";
 import React, { useState, useEffect } from "react";
 import { IcCopia, IcSpunta, IcLink } from "../ui/AcIcons";
 import { LinkWidgetConfig, loadLinkConfigFromDB, DEFAULT_LINK_CONFIG } from "../../data/settings";
@@ -42,8 +43,9 @@ export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
     }
   }, [latestMessage?.id, latestMessage?.type, latestMessage?.city, latestMessage?.area]);
 
-  const copyToClipboard = (text: string, type: 'domain' | 'label' | 'url') => {
-    navigator.clipboard.writeText(text);
+  const copia = useCopia();
+  const copyToClipboard = async (text: string, type: 'domain' | 'label' | 'url') => {
+    if (!(await copia(text))) return;
     if (type === 'domain') {
       setCopiedDomain(true);
       setTimeout(() => setCopiedDomain(false), 2000);

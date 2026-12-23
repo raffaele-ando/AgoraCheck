@@ -42,8 +42,7 @@
 import type { Modello } from "../tipi";
 import {
   CARATTERE_TESTO, CORPO_MINORE, CORPO_TESTO, CREMA, INCHIOSTRO,
-  PIENO_LARGHEZZA, PIENO_X, RIQUADRO, campoAteneo, etichetta, firma, testataAgora,
-} from "../marchio";
+  PIENO_LARGHEZZA, PIENO_X, RIQUADRO, campoAteneo, etichetta, firma, testataAgora, MARCHIO_CHIARO } from "../marchio";
 
 export const divulgativo: Modello = {
   id: "divulgativo",
@@ -123,6 +122,7 @@ export const divulgativo: Modello = {
     {
       id: "inchiostro", nome: "Inchiostro", fondo: "#1c1b1a",
       ritocchi: {
+        ...MARCHIO_CHIARO,
         ateneo: { colore: CREMA },
         titolo: { colore: CREMA },
         testo: { colore: CREMA },

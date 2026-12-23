@@ -1,3 +1,4 @@
+import { useNonSalvato } from "./pezzi/strumenti";
 import React, { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -20,26 +21,6 @@ import {
   loadEventWidgetConfigFromDB,
   saveEventWidgetConfigToDB,
 } from "../../data/settings";
-
-/**
- * Avvisa prima di abbandonare la pagina con modifiche non salvate.
- *
- * In questa scheda convivono riquadri che salvano automaticamente (template)
- * e riquadri che richiedono un click su "Salva" (link WhatsApp, eventi, link
- * widget). Nulla segnalava la differenza: si potevano modificare dieci link e
- * perderli cambiando scheda.
- */
-function useUnsavedGuard(isDirty: boolean) {
-  useEffect(() => {
-    if (!isDirty) return;
-    const handler = (e: BeforeUnloadEvent) => {
-      e.preventDefault();
-      e.returnValue = "";
-    };
-    window.addEventListener("beforeunload", handler);
-    return () => window.removeEventListener("beforeunload", handler);
-  }, [isDirty]);
-}
 
 /** Indicatore riutilizzabile di stato di salvataggio. */
 function DirtyBadge({ isDirty, isSaved }: { isDirty: boolean; isSaved: boolean }) {
@@ -74,20 +55,39 @@ function WhatsappSettings() {
   }, []);
 
   const isDirty = JSON.stringify(links) !== JSON.stringify(savedLinks);
-  useUnsavedGuard(isDirty);
+  useNonSalvato("whatsapp", isDirty, () => handleSave());
 
   const handleSave = async () => {
     setSaveError("");
     try {
-      // Puliamo i link vuoti (tranne _title e _subtitle)
-      const cleaned = Object.fromEntries(Object.entries(links).filter(([k, v]) => (k.startsWith("_") ? true : v && v.trim() !== "")));
+      // Puliamo i link vuoti (tranne _title e _subtitle) e mettiamo il
+      // protocollo a chi l'ha lasciato fuori incollando.
+      const cleaned = Object.fromEntries(
+        Object.entries(links)
+          .filter(([k, v]) => (k.startsWith("_") ? true : v && v.trim() !== ""))
+          .map(([k, v]) => {
+            const t = (v || "").trim();
+            return [k, k.startsWith("_") ? v : /^[\w-]+(\.[\w-]+)+\//.test(t) ? `https://${t}` : t];
+          }),
+      );
+      // Questo indirizzo finisce su un pulsante della bacheca: se non e' un
+      // collegamento, chi lo preme non arriva da nessuna parte.
+      const sbagliati = Object.entries(cleaned)
+        .filter(([k, v]) => !k.startsWith("_") && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(v))
+        .map(([k]) => k);
+      if (sbagliati.length > 0) {
+        setSaveError(`Non sembrano indirizzi web: ${sbagliati.join(", ")}. Devono cominciare con https://`);
+        return false;
+      }
       await saveWhatsappLinksToDB(cleaned);
       setLinks(cleaned);
       setSavedLinks(cleaned);
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 2000);
+      return true;
     } catch (e: any) {
       setSaveError("Salvataggio non riuscito: " + (e?.message || "errore sconosciuto"));
+      return false;
     }
   };
 
@@ -184,7 +184,7 @@ function WhatsappSettings() {
               onKeyDown={(e) => e.key === 'Enter' && handleAddZone()}
               className="flex-1 px-3 py-2 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg text-[13px] text-gray-800 dark:text-gray-200 focus:outline-none focus:border-emerald-500 transition-colors"
             />
-            <button onClick={handleAddZone} aria-label="Aggiungi zona" className="next:min-h-11 next:md:min-h-9 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold text-[13px] rounded-lg flex items-center justify-center">
+            <button onClick={handleAddZone} aria-label="Aggiungi zona" disabled={!newZone.trim()} className="next:disabled:opacity-50 next:min-h-11 next:md:min-h-9 px-3 py-2 bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-700 dark:text-gray-200 font-bold text-[13px] rounded-lg flex items-center justify-center">
               <IcAggiungi className="w-4 h-4" />
             </button>
         </div>
@@ -208,7 +208,7 @@ function EventWidgetSettings() {
   }, []);
 
   const isDirty = JSON.stringify(config) !== JSON.stringify(savedConfig);
-  useUnsavedGuard(isDirty);
+  useNonSalvato("eventi", isDirty, () => handleSave());
 
   const handleSave = async () => {
     setSaveError("");
@@ -217,8 +217,10 @@ function EventWidgetSettings() {
       setSavedConfig(config);
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 2000);
+      return true;
     } catch (e: any) {
       setSaveError("Salvataggio non riuscito: " + (e?.message || "errore sconosciuto"));
+      return false;
     }
   };
 
@@ -392,7 +394,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
 
   const isLinkDirty =
     JSON.stringify(linkConfig) !== JSON.stringify(savedLinkConfig);
-  useUnsavedGuard(isLinkDirty);
+  useNonSalvato("sticker", isLinkDirty, () => handleSaveLink());
 
   const handleSaveLink = async () => {
     setLinkSaveError("");
@@ -401,10 +403,12 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
       setSavedLinkConfig(linkConfig);
       setIsSaved(true);
       setTimeout(() => setIsSaved(false), 2000);
+      return true;
     } catch (e: any) {
       setLinkSaveError(
         "Salvataggio non riuscito: " + (e?.message || "errore sconosciuto"),
       );
+      return false;
     }
   };
 

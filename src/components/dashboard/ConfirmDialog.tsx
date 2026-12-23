@@ -1,5 +1,6 @@
-import { useEffect, useRef } from "react";
+import { useRef } from "react";
 import { motion } from "motion/react";
+import { useFinestra } from "./pezzi/Finestra";
 
 /**
  * Una sola finestra di conferma per tutta la dashboard nuova.
@@ -33,6 +34,10 @@ interface Props {
   cancelLabel?: string;
   onConfirm: () => void;
   onCancel: () => void;
+  /** Una terza strada, fra le due. */
+  altra?: { label: string; onClick: () => void };
+  /** Invio in un campo della finestra conferma. */
+  invioConferma?: boolean;
   children?: React.ReactNode;
 }
 
@@ -48,48 +53,22 @@ export default function ConfirmDialog({
   cancelLabel = "Annulla",
   onConfirm,
   onCancel,
+  altra,
+  invioConferma,
   children,
 }: Props) {
-  const cancelRef = useRef<HTMLButtonElement>(null);
-  const panelRef = useRef<HTMLDivElement>(null);
   const titleId = useRef(
     `ac-conferma-${Math.random().toString(36).slice(2, 8)}`,
   ).current;
 
-  // Il fuoco parte da Annulla quando l'azione distrugge: la via di uscita e'
-  // il valore predefinito, non la via senza ritorno.
-  useEffect(() => {
-    if (kind === "distruttivo") cancelRef.current?.focus();
-  }, [kind]);
-
-  // Il fuoco non esce dalla finestra finche' e' aperta.
-  useEffect(() => {
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key !== "Tab" || !panelRef.current) return;
-      const fuocabili = panelRef.current.querySelectorAll<HTMLElement>(
-        'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-      );
-      if (fuocabili.length === 0) return;
-      const primo = fuocabili[0];
-      const ultimo = fuocabili[fuocabili.length - 1];
-      if (e.shiftKey && document.activeElement === primo) {
-        e.preventDefault();
-        ultimo.focus();
-      } else if (!e.shiftKey && document.activeElement === ultimo) {
-        e.preventDefault();
-        primo.focus();
-      }
-    };
-    document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
-  }, []);
+  // Il fuoco parte da Annulla quando l'azione distrugge (`data-fuoco`): la
+  // via di uscita e' il valore predefinito, non la via senza ritorno.
+  const panelRef = useFinestra<HTMLDivElement>({ esc: onCancel });
 
   const confermaClasse =
     kind === "distruttivo"
       ? "bg-red-700 hover:bg-red-600 text-su-accento"
-      : kind === "attenzione"
-        ? "bg-amber-600 hover:bg-amber-500 text-su-accento"
-        : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento";
+      : "bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento";
 
   const restanti = preview ? preview.length - MAX_PREVIEW : 0;
 
@@ -107,7 +86,13 @@ export default function ConfirmDialog({
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: 0.12 }}
         onClick={(e) => e.stopPropagation()}
-        className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
+        onKeyDown={(e) => {
+          if (invioConferma && e.key === "Enter" && (e.target as HTMLElement).tagName === "INPUT") {
+            e.preventDefault();
+            onConfirm();
+          }
+        }}
+        className="outline-none bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl w-full sm:max-w-md shadow-xl border border-gray-200 dark:border-gray-700 overflow-hidden"
       >
         <div className="p-6">
           <h2
@@ -147,17 +132,25 @@ export default function ConfirmDialog({
           {children && <div className="mt-4">{children}</div>}
         </div>
 
-        <div className="flex gap-2 px-6 py-4 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex flex-wrap gap-2 px-6 py-4 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-700">
           <button
-            ref={cancelRef}
+            data-fuoco={kind === "distruttivo" ? "" : undefined}
             onClick={onCancel}
-            className="flex-1 h-11 md:h-9 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
+            className="flex-1 h-11 md:h-9 px-3 whitespace-nowrap rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 transition-colors"
           >
             {cancelLabel}
           </button>
+          {altra && (
+            <button
+              onClick={altra.onClick}
+              className="flex-1 h-11 md:h-9 px-3 whitespace-nowrap rounded-lg text-[13px] font-semibold text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700"
+            >
+              {altra.label}
+            </button>
+          )}
           <button
             onClick={onConfirm}
-            className={`flex-1 h-11 md:h-9 rounded-lg text-[13px] font-semibold transition-colors ${confermaClasse}`}
+            className={`flex-1 h-11 md:h-9 px-3 whitespace-nowrap rounded-lg text-[13px] font-semibold transition-colors ${confermaClasse}`}
           >
             {confirmLabel}
           </button>

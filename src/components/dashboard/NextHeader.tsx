@@ -9,7 +9,7 @@
  *
  * Qui e' una riga sola: tre sezioni di lavoro e un menu per il resto.
  */
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import {
   IcAltro,
   IcConfigurazione,
@@ -73,6 +73,37 @@ export default function NextHeader({
   logo,
 }: NextHeaderProps) {
   const [menu, setMenu] = useState<null | "config" | "account">(null);
+  const testata = useRef<HTMLElement>(null);
+  // Da tastiera un menu si apre, si percorre con le frecce e si lascia con
+  // Esc, tornando al pulsante che l'ha aperto.
+  useEffect(() => {
+    if (!menu) return;
+    const aperto = document.activeElement as HTMLElement | null;
+    const voci = () => [
+      ...(testata.current?.querySelectorAll<HTMLElement>('[role="menu"] button, [role="menu"] a') ?? []),
+    ];
+    const tasto = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.stopImmediatePropagation();
+        setMenu(null);
+        aperto?.focus();
+      } else if (e.key === "Tab") setMenu(null);
+      else if (["ArrowDown", "ArrowUp", "Home", "End"].includes(e.key)) {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        const v = voci();
+        const qui = v.indexOf(document.activeElement as HTMLElement);
+        const n =
+          e.key === "Home" ? 0
+          : e.key === "End" ? v.length - 1
+          : e.key === "ArrowDown" ? (qui + 1) % v.length
+          : (qui <= 0 ? v.length : qui) - 1;
+        v[n]?.focus();
+      }
+    };
+    window.addEventListener("keydown", tasto, true);
+    return () => window.removeEventListener("keydown", tasto, true);
+  }, [menu]);
   const inConfig =
     activeTab === "story_template" ||
     activeTab === "carousel" ||
@@ -80,7 +111,7 @@ export default function NextHeader({
     activeTab === "studio";
 
   return (
-    <header className="sticky top-0 z-40 -mx-4 md:-mx-8 px-4 md:px-8 mb-6 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-700">
+    <header ref={testata} className="sticky top-0 z-40 -mx-4 md:-mx-8 px-4 md:px-8 mb-6 bg-gray-50/90 dark:bg-gray-900/90 backdrop-blur border-b border-gray-200 dark:border-gray-700">
       <div className="h-14 flex items-center gap-3 sm:gap-6">
         <div className="shrink-0">
           {logo ?? (
@@ -164,7 +195,7 @@ export default function NextHeader({
                   <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
                   <div
                     role="menu"
-                    className="absolute right-0 mt-2 w-56 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
+                    className="ac-entra absolute right-0 mt-2 w-56 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
                   >
                     {SCHEDE_CONFIG.map(({ tab, label }) => (
                       <button
@@ -204,7 +235,7 @@ export default function NextHeader({
                 <div className="fixed inset-0 z-[70]" onClick={() => setMenu(null)} />
                 <div
                   role="menu"
-                  className="absolute right-0 mt-2 w-64 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
+                  className="ac-entra absolute right-0 mt-2 w-64 z-[80] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-xl shadow-xl p-2"
                 >
                   <div className="px-3 py-2 border-b border-gray-100 dark:border-gray-700 mb-2">
                     <div className="text-[12px] text-gray-600 dark:text-gray-400 truncate">
