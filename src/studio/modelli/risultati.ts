@@ -19,6 +19,11 @@ import {
   CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata,
 } from "../marchio";
 
+const ESITI = [
+  ...esito(1, 102.13, "esito1", CORPO_TESTO),
+  ...esito(2, 133.94, "esito2", CORPO_TESTO),
+];
+
 export const risultati: Modello = {
   id: "risultati",
   nome: "Risultati",
@@ -40,9 +45,13 @@ export const risultati: Modello = {
     ...testata({ ateneo: 9.19, spotted: 16.94 }),
     ...mezzeRighe(34.29, { icona: "calendario", campo: "quando" }, { icona: "puntina", campo: "dove" }, CORPO_TESTO),
     ...riga(1, 61.62, 22.7, "lente", "messaggio", CORPO_TESTO),
+    // Prima i due numeri, poi i riquadri: il 2 altrimenti copriva un
+    // pezzo del filo tratteggiato del primo.
+    ...ESITI.filter((e) => e.id.endsWith("-num")),
+    ...ESITI.filter((e) => !e.id.endsWith("-num")),
+    // Dopo gli esiti, cioe' sopra: il numero grande dietro al primo
+    // riquadro arriva fin qui e copriva il piede della scritta.
     ...etichetta("risultati-et", 93.42, "bersaglio", { fisso: "Risultati" }),
-    ...esito(1, 102.13, "esito1", CORPO_TESTO),
-    ...esito(2, 133.94, "esito2", CORPO_TESTO),
     // In questa pagina il marchio non c'e': solo i tre pallini, e a
     // destra invece che a sinistra. E' cosi' nel tuo file — l'ho tenuto
     // com'e' invece di uniformarlo, e l'incoerenza sta scritta in

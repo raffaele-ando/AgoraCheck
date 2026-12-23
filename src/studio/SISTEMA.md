@@ -193,6 +193,3 @@ Non sono errori da correggere di nascosto: sono cose da decidere.
 7. **L'arco sopra la testata** c'e' solo nei risultati. O e' un segno che
    distingue un genere di post, e allora va usato in modo regolare, o e'
    rimasto li' da una versione precedente.
-8. **Il bersaglio dei Risultati non e' l'emoji di Apple.** Calendario,
-   puntina, lente e graffetta lo sono; `bersaglio.png` viene dal PDF ed e'
-   un disegno piatto diverso. Va sostituito col PNG di Apple.

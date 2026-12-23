@@ -330,7 +330,7 @@ export function esito(n: number, y: number, campo: string, corpo: number): Eleme
   return [
     {
       id: `${campo}-num`, tipo: "testo", fisso: String(n),
-      riquadro: { x: 21.8, y: y - 11, larghezza: 20, altezza: 48 },
+      riquadro: { x: 22.6, y: y - 11, larghezza: 20, altezza: 48 },
       corpo: 24, peso: 700, colore: "#d9cdb8",
       famiglia: CARATTERE_TESTO, adatta: false, seCampo: campo,
     },
