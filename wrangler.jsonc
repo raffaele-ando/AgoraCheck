@@ -1,0 +1,18 @@
+{
+  // Come Cloudflare pubblica agora.theproject.world: la cartella dist, e basta.
+  // Senza questo file `wrangler deploy` (main) se lo inventava a ogni build e
+  // `wrangler versions upload` (gli altri rami) falliva.
+  // Il Worker di /id e /media e' un altro: vedi cloudflare/.
+  "$schema": "https://unpkg.com/wrangler/config-schema.json",
+  "name": "agoracheck",
+  "compatibility_date": "2026-12-17",
+  "observability": { "enabled": true },
+  "workers_dev": true,
+  // Niente indirizzi di anteprima pubblici: scriverebbero nel database vero.
+  "preview_urls": false,
+  "assets": {
+    "directory": "./dist",
+    // Un indirizzo interno come /dashboard risponde con la pagina del sito.
+    "not_found_handling": "single-page-application"
+  }
+}
