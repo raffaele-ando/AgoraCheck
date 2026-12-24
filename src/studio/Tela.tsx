@@ -331,7 +331,7 @@ export default function Tela({ modello, valori, variante, larghezza, indice = 0,
   const altezza = (larghezza / fmt.larghezza) * fmt.altezza;
 
   const v = modello.varianti?.find((x) => x.id === variante);
-  const elementi: Elemento[] = modello.elementi.map((el) => {
+  const elementi: Elemento[] = (modello.disponi?.(valori) ?? modello.elementi).map((el) => {
     const r = v?.ritocchi?.[el.id];
     // Il ritocco non puo' cambiare il TIPO dell'elemento: sovrascrive
     // soltanto le proprieta' dichiarate, quindi l'unione resta valida.

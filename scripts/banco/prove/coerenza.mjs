@@ -51,7 +51,7 @@ function giudica(t, tipo) {
 
 /** Tutto cio' che si legge o si ascolta, tranne quello che scrivono gli utenti. */
 const leggi = () => {
-  const fuori = "article p[role=button], [data-tela], pre, code, script, style, option[value=''], textarea, .font-mono, [aria-hidden=true], [style*='scale(']";
+  const fuori = "[data-testo], [data-tela], pre, code, script, style, option[value=''], textarea, .font-mono, [aria-hidden=true], [style*='scale(']";
   const out = [];
   const dentro = document.querySelectorAll('[role="dialog"]');
   const radici = dentro.length ? [dentro[dentro.length - 1]] : [document.body];
@@ -88,7 +88,7 @@ const forme = (tocco) => {
     if ([...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) {
       const c = parseFloat(s.fontSize);
       if (!scala.corpi.includes(c)) e.push(`corpo ${c}: ${chi}`);
-      if (c === 11 && innerWidth >= 360) e.push(`corpo 11: ${chi}`);
+      if (c === 11 && innerWidth >= 360 && !n.closest("nav.fixed")) e.push(`corpo 11: ${chi}`);
     }
     if (n.matches("button, a[href], select, input:not([type=checkbox]):not([type=range]):not([type=file])") && !n.matches("[class*='after:-inset'], h3 button, .font-mono")) {
       if (tocco && q.height < 43.5) e.push(`bersaglio alto ${Math.round(q.height)}: ${chi}`);

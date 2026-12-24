@@ -301,6 +301,12 @@ export interface Modello {
   campi: Campo[];
   elementi: Elemento[];
   /**
+   * Gli elementi quando dipendono da cio' che c'e' scritto. Serve dove un
+   * campo vuoto lascerebbe un riquadro vuoto: la riga sparisce e il suo posto
+   * va a quella dopo. Senza, valgono `elementi`.
+   */
+  disponi?: (valori: Valori) => Elemento[];
+  /**
    * Le varianti: stessa struttura, aspetto diverso. Ogni variante e' un
    * elenco di ritocchi agli elementi, per chiave.
    *

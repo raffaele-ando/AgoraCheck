@@ -22,6 +22,8 @@ export interface Domanda {
   title: string;
   consequence: string;
   note?: string;
+  /** Su cosa si sta agendo: le prime voci si vedono. */
+  preview?: string[];
   confirmLabel: string;
   /** Il testo per il `confirm` del browser, dove la finestra non c'e'. */
   classico: string;

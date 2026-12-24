@@ -15,8 +15,21 @@
  *   che mi hai mandato. Contarli a mano e' l'unico modo per far uscire un
  *   carosello con due schede numero 7.
  */
-import type { Modello } from "../tipi";
-import { CARATTERE_TESTO, CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma, riga, testata, MARCHIO_CHIARO } from "../marchio";
+import type { Modello, Valori } from "../tipi";
+import { CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma, righeSpotted, testata, MARCHIO_CHIARO } from "../marchio";
+
+const righe = righeSpotted(
+  [
+    { y: 24.09, altezza: 15.95, icona: "calendario", campo: "quando" },
+    { y: 45.59, altezza: 15.95, icona: "puntina", campo: "dove" },
+    // Il riquadro del messaggio arriva fino alla firma: e' lui a prendersi
+    // i 90 pixel che il formato 3:4 aggiunge, invece di lasciarli come
+    // buco in fondo. E' il campo che piu' spesso non ci sta.
+    { y: 67.09, altezza: 56.2, icona: "lente", campo: "messaggio" },
+  ],
+  3.04,
+);
+const elementi = (v: Valori) => [barraCarosello, ...testata({ ateneo: 1.59, spotted: 9.34 }), ...righe(v), ...firma()];
 
 export const spottedCarosello: Modello = {
   id: "spotted-carosello",
@@ -33,17 +46,8 @@ export const spottedCarosello: Modello = {
     { id: "messaggio", nome: "Messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Spotted" },
   ],
 
-  elementi: [
-    barraCarosello,
-    ...testata({ ateneo: 1.59, spotted: 9.34 }),
-    ...riga(1, 24.09, 15.95, "calendario", "quando", 3.04),
-    ...riga(2, 45.59, 15.95, "puntina", "dove", 3.04),
-    // Il riquadro del messaggio arriva fino alla firma: e' lui a prendersi
-    // i 90 pixel che il formato 3:4 aggiunge, invece di lasciarli come
-    // buco in fondo. E' il campo che piu' spesso non ci sta.
-    ...riga(3, 67.09, 56.2, "lente", "messaggio", 3.04),
-    ...firma(),
-  ],
+  elementi: elementi({}),
+  disponi: elementi,
 
   varianti: [
     { id: "crema", nome: "Crema" },

@@ -47,6 +47,22 @@ export const TIPI = {
   risultati_sondaggio: "Risultati sondaggio",
 } as const;
 
+/** Lo stato di un messaggio: la parola che si legge ovunque. */
+export const STATI = {
+  nuovo: "Nuovo",
+  scelto: "Scelto",
+  pubblicato: "Pubblicato",
+  archiviato: "Archiviato",
+} as const;
+/** Gli stessi, da elenco: sono le schede dei Messaggi. */
+export const SCHEDE_MESSAGGI = {
+  nuovo: "Nuovi",
+  scelto: "Scelti",
+  pubblicato: "Pubblicati",
+  archiviato: "Archiviati",
+  tutti: "Tutti",
+} as const;
+
 /** Chi non ha un nome. La persona e il dispositivo sono due cose diverse. */
 export const NON_IDENTIFICATO = "Non identificato";
 export const SENZA_NOME = "Senza nome";
@@ -89,6 +105,8 @@ export function nomeZona(z: string | null | undefined): string {
   const chiave = z.toUpperCase();
   return SIGLE[chiave] ?? formatArea(chiave, "");
 }
+/** L'ateneo in una riga: «Milano» per la citta' intera, «PoliMi» per la zona. */
+export const nomeAteneo = (a: string) => (a ? nomeZona(a) : "Senza ateneo");
 /** Tutte le zone, ognuna una volta, nell'ordine di `LOCATIONS`. */
 export const ZONE = Object.entries(LOCATIONS).flatMap(([citta, aree]) => [citta, ...aree.filter((a) => a !== citta)]);
 

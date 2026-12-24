@@ -11,9 +11,10 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
-import { ENTRA, ESCE } from "./pezzi/Finestra";
+import { createPortal } from "react-dom";
+import Finestra, { ENTRA, ESCE } from "./pezzi/Finestra";
+import { BORDATO } from "./pezzi/stili";
 import {
-  IcAltro,
   IcConfigurazione,
   IcMessaggi,
   IcModello,
@@ -40,8 +41,6 @@ export interface NextHeaderProps {
   onTab: (t: NextTab) => void;
   unreadCount: number;
   isSuperAdmin: boolean;
-  /** Cosa stai guardando adesso: va nel vuoto al centro della barra. */
-  stato?: React.ReactNode;
   email?: string | null;
   totalMessages: number | null;
   isDarkMode: boolean;
@@ -54,12 +53,25 @@ export interface NextHeaderProps {
  * Prima fila: i posti dove si lavora. Lo Studio era in fondo al menu
  * Impostazioni, fra cose che si toccano due volte l'anno, e chi lo cercava
  * non lo trovava: fare un post e' un lavoro, non un'impostazione.
+ *
+ * L'ordine e' quello del lavoro: si legge, si compone, e poi si guarda chi ha
+ * scritto e com'e' andata.
  */
 const SEZIONI = [
   { tab: "messages" as const, label: PAGINE.messages, Icon: IcMessaggi },
+  { tab: "studio" as const, label: PAGINE.studio, Icon: IcModello },
   { tab: "profiles" as const, label: PAGINE.profiles, Icon: IcProfilo },
   { tab: "analytics" as const, label: PAGINE.analytics, Icon: IcStatistiche },
-  { tab: "studio" as const, label: PAGINE.studio, Icon: IcModello },
+];
+
+const TASTI = [
+  { k: ["J", "K"], fa: "Messaggio dopo, messaggio prima" },
+  { k: ["S"], fa: "Scegli", solo: true },
+  { k: ["E"], fa: "Archivia" },
+  { k: ["P"], fa: "Segna pubblicato", solo: true },
+  { k: ["X"], fa: "Seleziona" },
+  { k: ["/"], fa: "Cerca" },
+  { k: ["Esc"], fa: "Torna indietro" },
 ];
 
 /** I tre strumenti dello Studio, nell'ordine in cui si usano di piu'. */
@@ -77,7 +89,6 @@ export default function NextHeader({
   onTab,
   unreadCount,
   isSuperAdmin,
-  stato,
   email,
   totalMessages,
   isDarkMode,
@@ -86,6 +97,7 @@ export default function NextHeader({
   logo,
 }: NextHeaderProps) {
   const [menu, setMenu] = useState<null | "account">(null);
+  const [tasti, setTasti] = useState(false);
   const testata = useRef<HTMLElement>(null);
   // Da tastiera un menu si apre, si percorre con le frecce e si lascia con
   // Esc, tornando al pulsante che l'ha aperto.
@@ -167,18 +179,6 @@ export default function NextHeader({
           )}
         </nav>
 
-        {/* Il centro dell'intestazione: misurato, erano 739 pixel vuoti su
-            1440, cioe' meta' della barra — la fascia piu' vista della
-            pagina, in alto, sempre a schermo, e non portava niente. Ci va
-            cio' che si guarda in continuazione mentre si smaltisce: quanti
-            ne restano e con che filtro. Prima stavano in fondo alla colonna
-            di destra, dove l'occhio non passa. */}
-        {stato && (
-          <div className="hidden lg:flex items-center gap-2 mx-6 min-w-0 text-[12px]">
-            {stato}
-          </div>
-        )}
-
         <div className="ml-auto flex items-center gap-2">
           {/* Porta dritta alle Impostazioni, e si chiama come loro: lo Studio e' in
               prima fila, e una tendina con una voce sola e' un clic in piu'.
@@ -248,6 +248,17 @@ export default function NextHeader({
                   >
                     Vai alla bacheca pubblica
                   </a>
+                  {/* Con la tastiera vera, e basta: su un telefono non servono. */}
+                  <button
+                    role="menuitem"
+                    onClick={() => {
+                      setMenu(null);
+                      setTasti(true);
+                    }}
+                    className="hidden pointer-fine:flex w-full items-center min-h-11 md:min-h-9 text-left px-3 py-2 rounded-lg text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:bg-gray-100 dark:hover:bg-gray-700"
+                  >
+                    Tasti rapidi
+                  </button>
                   {totalMessages !== null && (
                     <div className="px-3 py-2 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">
                       {quanti(totalMessages, "messaggio", "messaggi")} in tutto
@@ -268,6 +279,37 @@ export default function NextHeader({
           </div>
         </div>
       </div>
+      {createPortal(
+        <AnimatePresence>
+          {tasti && (
+            <div className="ac-next">
+              <Finestra
+                nome="Tasti rapidi"
+                onChiudi={() => setTasti(false)}
+                sfondo="fixed inset-0 z-[999] bg-gray-900/60 flex items-center justify-center p-4"
+                className="w-full max-w-sm bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700 shadow-xl p-6"
+              >
+                <h2 className="text-[19px] font-bold text-gray-900 dark:text-gray-100">Tasti rapidi</h2>
+                <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-400">Valgono nella pagina Messaggi.</p>
+                <dl className="mt-4 text-[13px] text-gray-900 dark:text-gray-100">
+                  {TASTI.filter((t) => isSuperAdmin || !t.solo).map(({ k, fa }) => (
+                    <div key={fa} className="flex items-center gap-3 py-2 border-b border-gray-200 dark:border-gray-700">
+                      <dt className="w-20 flex gap-1">
+                        {k.map((x) => (
+                          <kbd key={x} className="min-w-6 h-6 px-1 rounded border border-gray-300 dark:border-gray-600 text-[12px] flex items-center justify-center">{x}</kbd>
+                        ))}
+                      </dt>
+                      <dd>{fa}</dd>
+                    </div>
+                  ))}
+                </dl>
+                <button onClick={() => setTasti(false)} className={`${BORDATO} w-full mt-6`}>Chiudi</button>
+              </Finestra>
+            </div>
+          )}
+        </AnimatePresence>,
+        document.body,
+      )}
     </header>
   );
 }

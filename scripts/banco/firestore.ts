@@ -11,17 +11,17 @@
  *   ?vuoto     nessun messaggio, nessun profilo
  *   ?lento     ogni scrittura impiega un secondo e mezzo
  */
-import { MESSAGGI, PROFILI, VISITE } from "./dati";
+import { MESSAGGI, PROFILI, TESTI, USCITI, VISITE } from "./dati";
 const TOGLI = Symbol("togli");
 const con = (k: string) => typeof location !== "undefined" && location.search.includes(k);
 const M: Record<string, Map<string, any>> = { messages: new Map(), visits: new Map(), profiles: new Map() };
-if (!con("vuoto")) MESSAGGI.forEach((m: any) => M.messages.set(m.id, { ...m }));
+if (!con("vuoto")) [...MESSAGGI, ...USCITI].forEach((m: any) => M.messages.set(m.id, { ...m }));
 const base = new Date("2026-09-14T21:00:00").getTime();
-for (let i = 0; i < (con("vuoto") ? 0 : 59); i++) { const d = new Date(base - i * 5400_000); M.messages.set("x" + i, { id: "x" + i, lookingFor: `Messaggio di prova numero ${i + 1}`, city: i % 2 ? "MILANO" : "GENOVA", area: i % 2 ? "BOVISA" : "GENOVA", isArchived: false, isValidatedForCarousel: false, createdAt: { toDate: () => d, toMillis: () => d.getTime(), seconds: d.getTime() / 1000 }, deviceInfo: (MESSAGGI[i % 5] as any).deviceInfo }); }
+for (let i = 0; i < (con("vuoto") ? 0 : 59); i++) { const d = new Date(base - i * 5400_000); M.messages.set("x" + i, { id: "x" + i, lookingFor: TESTI[i % TESTI.length], ...(i % 4 === 3 ? {} : { when: ["lunedì", "ieri sera", "martedì mattina"][i % 3], where: ["Mensa", "Aula studio", "Fermata del tram"][(i * 2) % 3] }), ...(i % 9 === 8 ? {} : (i % 3 === 0 ? { city: "GENOVA", area: "UNIGE" } : { city: "MILANO", area: ["POLIMI", "BOCCONI", "POLIMI", "UNIMI"][i % 4] })), isArchived: false, isValidatedForCarousel: false, createdAt: { toDate: () => d, toMillis: () => d.getTime(), seconds: d.getTime() / 1000 }, deviceInfo: (MESSAGGI[i % 5] as any).deviceInfo }); }
 VISITE.forEach((v: any) => M.visits.set(v.id, v)); if (!con("vuoto")) Object.entries(PROFILI).forEach(([k, v]) => M.profiles.set(k, v));
 const col = (n: string) => (M[n] ??= new Map());
 const ds = (id: string, data: any, nome = "") => ({ id, ref: { __nome: nome, id }, exists: () => data !== undefined, data: () => data, get: (k: string) => data?.[k] });
-const passa = (d: any, f: any[] = []) => f.every(([k, op, v]) => (op === "==" ? d?.[k] === v : op === "!=" ? d?.[k] !== v : op === "in" ? v.includes(d?.[k]) : true));
+const passa = (d: any, f: any[] = []) => f.every(([k, op, v]) => (op === "==" ? d?.[k] === v : op === "!=" ? d?.[k] !== v : op === "in" ? v.includes(d?.[k]) : op === ">" ? d?.[k] !== undefined : true));
 const qs = (rif: any) => { const nome = rif.__nome; const r = [...col(nome)].filter(([, d]) => passa(d, rif.f)).map(([id, d]) => ds(id, d, nome)); if (nome === "messages") r.sort((a, b) => b.data().createdAt.toMillis() - a.data().createdAt.toMillis()); return { docs: r, size: r.length, empty: !r.length, forEach: (f: any) => r.forEach(f), docChanges: () => [], metadata: { fromCache: false } } as any; };
 const L = new Set<{ rif: any; cb: any }>();
 const uno = (rif: any) => { const d = col(rif.__nome).get(rif.id); if (d === undefined && rif.__nome === "config") return ds(rif.id, { tagline: "Scrivi il tuo spotted", admins: [] }, "config"); return ds(rif.id, d, rif.__nome); };

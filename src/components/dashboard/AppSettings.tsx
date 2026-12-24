@@ -529,7 +529,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
   );
   return (
     <div className="w-full max-w-[1200px] mx-auto py-8 text-left next:max-w-none next:py-0">
-      <h1 className="text-[26px] next:leading-8 font-black tracking-tight text-gray-900 dark:text-gray-100 next:mb-6">
+      <h1 className="text-[26px] next:leading-8 font-black tracking-tight text-gray-900 dark:text-gray-100 next:relative next:top-1.5 next:md:top-1 next:pointer-coarse:top-1.5 next:mb-6">
         {t("Impostazioni Dashboard", PAGINE.settings)}
       </h1>
       

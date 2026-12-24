@@ -11,7 +11,7 @@ export interface InCarosello {
   id: string;
   isFirstSlideOfCarousel?: boolean;
   carouselOrder?: number;
-  createdAt?: { seconds?: number };
+  createdAt?: { seconds?: number } | null;
 }
 
 export function confrontaSlide(a: InCarosello, b: InCarosello): number {

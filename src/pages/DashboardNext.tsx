@@ -19,10 +19,8 @@ import {
   orderBy,
   onSnapshot,
   Timestamp,
-  deleteDoc,
   doc,
   limit,
-  updateDoc,
   setDoc,
   arrayUnion,
   where,
@@ -34,15 +32,17 @@ import {
 import { signOut } from "firebase/auth";
 import { db, auth } from "../firebase";
 import { Logo } from "../components/ui/Logo";
-import MessageRow from "../components/dashboard/MessageRow";
-import MessagesToolbar from "../components/dashboard/MessagesToolbar";
-import MessagesRail from "../components/dashboard/MessagesRail";
+import Messaggi from "../components/dashboard/pagine/Messaggi";
+import type { ChiE } from "../components/dashboard/pagine/DettaglioMessaggio";
+import { statoDi } from "../flusso/messaggi";
+import { scriviRitocchi } from "../flusso/scrivi";
 import { confrontaSlide } from "../utils/ordineCarosello";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
+import LinkInstagram from "../components/dashboard/pezzi/LinkInstagram";
 import StatoVuoto from "../components/dashboard/pezzi/StatoVuoto";
 import SchedaProfilo from "../components/dashboard/SchedaProfilo";
-import { TitoloPagina } from "../components/dashboard/pezzi/Titoli";
-import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, nomeZona, numero, PAGINE, quanti, SENZA_NOME } from "../components/dashboard/pezzi/parole";
+import { TestataPagina } from "../components/dashboard/pezzi/Titoli";
+import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, SENZA_NOME } from "../components/dashboard/pezzi/parole";
 import NextHeader, { nelloStudio, SCHEDE_STUDIO, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
 import {
   IcApri,
@@ -56,7 +56,6 @@ import {
   IcSpunta,
   IcStatistiche,
 } from "../components/ui/AcIcons";
-import SelectionBar from "../components/dashboard/SelectionBar";
 import { lazy, Suspense } from "react";
 
 /**
@@ -79,11 +78,6 @@ const AppSettings = lazy(() => import("../components/dashboard/AppSettings"));
 // Lo Studio porta con se' la libreria di cattura: sta in un blocco suo,
 // cosi' chi non lo apre non la scarica.
 const StudioPanel = lazy(() => import("../components/dashboard/StudioPanel"));
-// Le utilità di configurazione restano statiche: sono poche righe e servono
-// subito, senza trascinare l'interfaccia delle impostazioni.
-import { loadLinkConfigFromDB, LinkWidgetConfig, DEFAULT_LINK_CONFIG } from "../data/settings";
-import { LinkWidgetCard } from "../components/dashboard/LinkWidgetCard";
-import { LOCATIONS } from "../data/locations";
 interface Message {
   id: string;
   lookingFor: string;
@@ -170,6 +164,55 @@ const MESSAGES_BASE_BUFFER = 120;
  * storico si fermano qui invece di scaricare la collezione senza limite.
  */
 const MESSAGES_HARD_CAP = 2500;
+
+/** Un documento del database come lo usa la pagina: coi dati tecnici letti e il suo profilo. */
+type MessaggioLetto = Message & { parsedAdvanced?: any; computedProfileId: string; computedProfileColor: string };
+function leggiMessaggio(doc: { id: string; data: () => any }): MessaggioLetto {
+  const data = doc.data();
+  let parsedAdv = null;
+  if (data.advancedInfo) {
+    try {
+      let decodedStr =
+        typeof data.advancedInfo === "string"
+          ? data.advancedInfo
+          : JSON.stringify(data.advancedInfo);
+      if (
+        typeof data.advancedInfo === "string" &&
+        !data.advancedInfo.startsWith("{")
+      ) {
+        try {
+          const base64Decoded = atob(data.advancedInfo);
+          decodedStr = decodeURIComponent(base64Decoded);
+        } catch (e) {
+          console.error(
+            "Error decoding base64 advancedInfo for message " + doc.id,
+            e,
+          );
+        }
+      }
+      parsedAdv = JSON.parse(decodedStr);
+    } catch (e: any) {
+      console.error(
+        `Failed to parse advancedInfo for message ${doc.id}: ${e.message}`,
+      );
+    }
+  }
+  let profileId = data.profileGroupId;
+  if (!profileId) {
+    profileId = computeDeviceProfileId(parsedAdv, data.deviceInfo, data.instagram);
+  }
+  const profileColor = computeDeviceProfileColor(profileId);
+  return {
+    id: doc.id,
+    ...data,
+    parsedAdvanced: parsedAdv,
+    computedProfileId: profileId,
+    computedProfileColor: profileColor,
+  };
+}
+
+/** `#messages/abc` e' la scheda dei Messaggi con un messaggio aperto. */
+const schedaDaIndirizzo = () => window.location.hash.replace(/^#/, "").split("/")[0];
 
 /** Segnaposto mostrato mentre il codice di una scheda viene scaricato. */
 function TabLoading() {
@@ -363,48 +406,6 @@ export default function DashboardNext() {
     [notify],
   );
 
-  /**
-   * Esegue N scritture rispettando il limite di 500 operazioni per batch
-   * imposto da Firestore, e restituisce l'esito reale invece di limitarsi a un
-   * console.error: le operazioni di massa possono riuscire solo in parte e
-   * l'operatore deve saperlo.
-   */
-  const commitOperations = useCallback(
-    async (ops: ((b: ReturnType<typeof writeBatch>) => void)[]) => {
-      const BATCH_LIMIT = 500;
-      let done = 0;
-      let failed = 0;
-      for (let i = 0; i < ops.length; i += BATCH_LIMIT) {
-        const chunk = ops.slice(i, i + BATCH_LIMIT);
-        const batchOp = writeBatch(db);
-        for (const apply of chunk) apply(batchOp);
-        try {
-          await batchOp.commit();
-          done += chunk.length;
-        } catch (e) {
-          console.error("Batch commit error:", e);
-          failed += chunk.length;
-        }
-      }
-      return { done, failed, total: ops.length };
-    },
-    [],
-  );
-
-  const reportBulkOutcome = useCallback(
-    (res: { done: number; failed: number; total: number }, label: string) => {
-      if (res.total === 0) return;
-      if (res.failed === 0) {
-        notify(`${res.done} ${label}`, "ok");
-      } else if (res.done === 0) {
-        notify(`Operazione non riuscita su ${res.failed} elementi`, "error");
-      } else {
-        notify(`${res.done} ${label}, ${res.failed} non riusciti`, "error");
-      }
-    },
-    [notify],
-  );
-
   useEffect(() => {
     let timeout = setTimeout(() => {
       if (loading || !profilesLoaded) {
@@ -414,26 +415,15 @@ export default function DashboardNext() {
     return () => clearTimeout(timeout);
   }, [loading, profilesLoaded]);
   const [messages, setMessages] = useState<Message[]>([]);
-  // Elenco zone DEDUPLICATO: due città possono avere una zona con lo stesso
-  // nome (es. "Centro"), il che produceva chiavi React duplicate e voci doppie
-  // nel menu, con un filtro che poi confondeva le due città.
-  const zoneOptions = useMemo(
-    () =>
-      Array.from(
-        new Set(
-          Object.entries(LOCATIONS).flatMap(([city, areas]) => [
-            city,
-            ...areas.filter((a) => a !== city),
-          ]),
-        ),
-      ),
-    [],
-  );
   const [fetchLimit, setFetchLimit] = useState(MESSAGES_BASE_BUFFER);
   // true quando il tetto è stato raggiunto: lo storico potrebbe essere parziale
   // e va detto all'operatore invece di mostrare conteggi falsamente completi.
   const [historyTruncated, setHistoryTruncated] = useState(false);
   const [carouselValidatedMessages, setCarouselValidatedMessages] = useState<any[]>([]);
+  /** Gia' usciti su Instagram, di qualunque eta'. */
+  const [pubblicati, setPubblicati] = useState<MessaggioLetto[]>([]);
+  /** Aperti da un collegamento, fuori da quelli letti. */
+  const [extra, setExtra] = useState<MessaggioLetto[]>([]);
   const [visits, setVisits] = useState<any[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   // Il numero di elementi per pagina è indipendente per ciascuna scheda:
@@ -442,13 +432,7 @@ export default function DashboardNext() {
     messages: 20,
     profiles: 20,
   });
-  // Ricerca libera sui messaggi (testo, @instagram, risoluzione, zona).
-  const [searchQuery, setSearchQuery] = useState("");
-  const [selectedMessages, setSelectedMessages] = useState<string[]>([]);
-  const [isSelectMode, setIsSelectMode] = useState(false);
   const [exportingMessage, setExportingMessage] = useState<Message | null>(null);
-  const [selectedProfiles, setSelectedProfiles] = useState<string[]>([]);
-  const [isProfileSelectMode, setIsProfileSelectMode] = useState(false);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [viewingMacroId, setViewingMacroId] = useState<string | null>(null);
   const [showMergeModal, setShowMergeModal] = useState<{
@@ -463,7 +447,6 @@ export default function DashboardNext() {
   const [profilePossibleAliasesInput, setProfilePossibleAliasesInput] = useState("");
   const [profileCustomInstagramsInput, setProfileCustomInstagramsInput] =
     useState("");
-  const [viewFilter, setViewFilter] = useState<"new" | "archived">("new");
   // Il tipo e' quello esportato dall'intestazione, non una copia scritta a
   // mano: la copia era gia' rimasta indietro di una scheda, e il compilatore
   // se n'e' accorto solo perche' ne ho aggiunta un'altra.
@@ -482,7 +465,7 @@ export default function DashboardNext() {
   const isSuperAdmin = auth.currentUser?.email === "andolinaraffaele70@gmail.com";
   const [schedaScelta, setActiveTab] = useState<NextTab>(() => {
     try {
-      const h = window.location.hash.replace(/^#/, "");
+      const h = schedaDaIndirizzo();
       return SCHEDE_VALIDE.includes(h as NextTab) ? (h as NextTab) : "messages";
     } catch {
       return "messages";
@@ -527,13 +510,13 @@ export default function DashboardNext() {
 
   useEffect(() => {
     try {
-      if (window.location.hash.replace(/^#/, "") !== attivaRef.current)
+      if (schedaDaIndirizzo() !== attivaRef.current)
         window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#${attivaRef.current}`);
     } catch {
       /* niente */
     }
     const ascolta = () => {
-      const h = window.location.hash.replace(/^#/, "") as NextTab;
+      const h = schedaDaIndirizzo() as NextTab;
       if (!SCHEDE_VALIDE.includes(h) || h === attivaRef.current) return;
       if (sospesiRef.current.size > 0) {
         // Il browser si e' gia' spostato: lo si rimette dov'era e si chiede.
@@ -583,60 +566,10 @@ export default function DashboardNext() {
       localStorage.setItem("theme", "light");
     }
   }, [isDarkMode]);
-  const [editingMessageId, setEditingMessageId] = useState<string | null>(null);
-  const [onlyPostsFilter, setOnlyPostsFilter] = useState(false);
-  const [selectedZoneFilter, setSelectedZoneFilter] = useState("");
-  const [focusedMessageId, setFocusedMessageId] = useState<string | null>(null);
-
-  // Un solo elenco dei filtri attivi: lo legge la colonna laterale e lo
-  // ripete la conferma di eliminazione, perche' "Tutti (86)" agisce sui
-  // messaggi FILTRATI e chi conferma deve sapere su quali.
-  const filtriAttivi = useMemo(
-    () =>
-      [
-        selectedZoneFilter ? `Zona: ${nomeZona(selectedZoneFilter)}` : null,
-        onlyPostsFilter ? "Solo spotted" : null,
-        searchQuery ? `Contiene «${searchQuery}»` : null,
-        viewFilter === "archived" ? "Archiviati" : null,
-      ].filter(Boolean) as string[],
-    [selectedZoneFilter, onlyPostsFilter, searchQuery, viewFilter],
-  );
-  const [resolutionInput, setResolutionInput] = useState("");
   const [macroModalTab, setMacroModalTab] = useState<
     "timeline" | "dettagli" | "identita" | "log"
   >("timeline");
   const editingProfileInitializedRef = useRef<string | null>(null);
-  const [locationInputCity, setLocationInputCity] = useState("");
-  const [locationInputArea, setLocationInputArea] = useState("");
-  const saveMessageLocation = async (msgId: string) => {
-    try {
-      await updateDoc(doc(db, "messages", msgId), {
-        city: locationInputCity.trim() || deleteField(),
-        area: locationInputArea.trim() || deleteField(),
-      });
-      setEditingMessageId(null);
-      notify("Zona salvata", "ok");
-    } catch (e: any) {
-      console.error(e);
-      notify("Non sono riuscito a salvare la zona. Riprova.", "error");
-    }
-  };
-  const saveMessageResolution = async (msgId: string) => {
-    try {
-      await updateDoc(doc(db, "messages", msgId), {
-        // deleteField() invece di null: svuotare il campo deve rimuoverlo dal
-        // documento, come già fa il salvataggio della zona. Con `null` i
-        // messaggi "senza risoluzione" restavano indistinguibili da quelli mai
-        // compilati e il campo sporcava ogni documento.
-        resolution: resolutionInput.trim() || deleteField(),
-      });
-      setEditingMessageId(null);
-      notify("Esito salvato", "ok");
-    } catch (e: any) {
-      console.error(e);
-      notify("Non sono riuscito a salvare l'esito. Riprova.", "error");
-    }
-  };
   useEffect(() => {
     if (editingProfileId) {
       if (
@@ -946,9 +879,6 @@ export default function DashboardNext() {
       console.error("Errore unione", e);
       notify("Non sono riuscito a unire i profili", "error");
     }
-  };
-  const parseAdvancedInfo = (msg: any) => {
-    return msg.parsedAdvanced || null;
   };
   const getDeviceProfileCacheRef = useRef(
     new Map<
@@ -1912,12 +1842,9 @@ export default function DashboardNext() {
 
   useEffect(() => {
     // 2.5 CAROUSEL APPROVED MESSAGES (background)
-    const qCarousel = query(collection(db, "messages"), where("isValidatedForCarousel", "==", true), limit(50));
+    const qCarousel = query(collection(db, "messages"), where("isValidatedForCarousel", "==", true), limit(200));
     const unsubscribeCarousel = onSnapshot(qCarousel, (snapshot) => {
-      const msgs: any[] = [];
-      snapshot.docs.forEach(doc => {
-        msgs.push({ id: doc.id, ...doc.data() });
-      });
+      const msgs = snapshot.docs.map(leggiMessaggio);
       msgs.sort(confrontaSlide);
       setCarouselValidatedMessages(msgs);
     }, (err) => {
@@ -1928,6 +1855,17 @@ export default function DashboardNext() {
   }, []);
 
   useEffect(() => {
+    // 2.6 I PUBBLICATI: chi ha l'accesso limitato non li vede.
+    if (!isSuperAdmin) return;
+    const q = query(collection(db, "messages"), where("publishedAt", ">", new Date(0)), orderBy("publishedAt", "desc"), limit(300));
+    return onSnapshot(
+      q,
+      (snap) => setPubblicati(snap.docs.map(leggiMessaggio)),
+      (e) => console.error("Pubblicati non letti:", e),
+    );
+  }, [isSuperAdmin]);
+
+  useEffect(() => {
     // 3. MESSAGES
     //
     // La sottoscrizione dipende SOLO da quanti documenti servono. In passato
@@ -1936,7 +1874,7 @@ export default function DashboardNext() {
     // cambiano la query. Ogni click su un filtro o su "pagina successiva"
     // distruggeva e ricreava l'onSnapshot, riscaricando e ri-parsificando
     // (base64 + JSON) migliaia di documenti.
-    setLoading(true);
+    // Chiedendone di piu' quelli gia' letti restano in vista.
     const q = query(
       collection(db, "messages"),
       orderBy("createdAt", "desc"),
@@ -1946,53 +1884,7 @@ export default function DashboardNext() {
     );
 
     const unsubscribeMessages = onSnapshot(q, (msgsSnap) => {
-      const msgs = msgsSnap.docs.map((doc) => {
-        const data = doc.data();
-        let parsedAdv = null;
-        if (data.advancedInfo) {
-          try {
-            let decodedStr =
-              typeof data.advancedInfo === "string"
-                ? data.advancedInfo
-                : JSON.stringify(data.advancedInfo);
-            if (
-              typeof data.advancedInfo === "string" &&
-              !data.advancedInfo.startsWith("{")
-            ) {
-              try {
-                const base64Decoded = atob(data.advancedInfo);
-                decodedStr = decodeURIComponent(base64Decoded);
-              } catch (e) {
-                console.error(
-                  "Error decoding base64 advancedInfo for message " + doc.id,
-                  e,
-                );
-              }
-            }
-            parsedAdv = JSON.parse(decodedStr);
-          } catch (e: any) {
-            console.error(
-              `Failed to parse advancedInfo for message ${doc.id}: ${e.message}`,
-            );
-          }
-        }
-        let profileId = data.profileGroupId;
-        if (!profileId) {
-          profileId = computeDeviceProfileId(parsedAdv, data.deviceInfo, data.instagram);
-        }
-        const profileColor = computeDeviceProfileColor(profileId);
-        return {
-          id: doc.id,
-          ...data,
-          parsedAdvanced: parsedAdv,
-          computedProfileId: profileId,
-          computedProfileColor: profileColor,
-        };
-      }) as (Message & {
-        parsedAdvanced?: any;
-        computedProfileId: string;
-        computedProfileColor: string;
-      })[];
+      const msgs = msgsSnap.docs.map(leggiMessaggio);
       setMessages(msgs);
       setHistoryTruncated(msgs.length >= fetchLimit);
       setLoading(false);
@@ -2038,25 +1930,9 @@ export default function DashboardNext() {
       });
     }
   }, [activeTab, visits.length]);
-  /* Reset pagination when any filter, the page size or the tab changes */
   useEffect(() => {
     setCurrentPage(1);
-  }, [
-    viewFilter,
-    pageSize,
-    activeTab,
-    searchQuery,
-    onlyPostsFilter,
-    selectedZoneFilter,
-  ]);
-  /* Handle selected messages sync */ useEffect(() => {
-    setSelectedMessages((prev) => {
-      if (prev.length === 0) return prev;
-      const validIds = new Set(messages.map((m) => m.id));
-      const next = prev.filter((id) => validIds.has(id));
-      return next.length === prev.length ? prev : next;
-    });
-  }, [messages]);
+  }, [pageSize, activeTab]);
   const processedSyncsRef = useRef<Set<string>>(new Set());
   const profilesRef = useRef(profiles);
   useEffect(() => {
@@ -2134,220 +2010,17 @@ export default function DashboardNext() {
     () => {
       signOut(auth);
     };
-  type ConfirmModalState =
-    | { isOpen: false; messageId: null; type: null }
-    | { isOpen: true; type: "delete" | "ungroup"; messageId: string }
-    | {
-        isOpen: true;
-        type: "delete-bulk" | "delete-profile-bulk";
-        messageId: null;
-      };
-  const [confirmModalState, setConfirmModalState] = useState<ConfirmModalState>(
-    { isOpen: false, messageId: null, type: null },
-  );
-  // Un doppio clic su «Elimina» non deve partire due volte.
-  const inCorsoRef = useRef(false);
-  const confirmAction = async () => {
-    if (!confirmModalState.isOpen || inCorsoRef.current) return;
-    inCorsoRef.current = true;
-    try {
-      if (confirmModalState.type === "delete") {
-        await deleteDoc(doc(db, "messages", confirmModalState.messageId));
-        notify("Messaggio eliminato", "ok");
-      } else if (confirmModalState.type === "ungroup") {
-        await updateDoc(doc(db, "messages", confirmModalState.messageId), {
-          profileGroupId: deleteField(),
-        });
-        notify("Messaggio rimosso dal gruppo", "ok");
-      } else if (confirmModalState.type === "delete-bulk") {
-        const ops = selectedMessages.map(
-          (id) => (b: ReturnType<typeof writeBatch>) =>
-            b.delete(doc(db, "messages", id)),
-        );
-        const res = await commitOperations(ops);
-        reportBulkOutcome(res, "messaggi eliminati");
-        setSelectedMessages([]);
-        setIsSelectMode(false);
-      } else if (confirmModalState.type === "delete-profile-bulk") {
-        // Prima si costruisce l'elenco COMPLETO delle operazioni, poi lo si
-        // spezza in blocchi da 500. In precedenza si spezzavano i macro-profili
-        // (500 macro per blocco), ma ciascuno contiene N profili PIÙ gli update
-        // di pulizia: un solo blocco poteva superare di molto il limite di 500
-        // operazioni imposto da Firestore e fallire per intero.
-        const pidsToDelete = new Set<string>();
-        for (const macroId of selectedProfiles) {
-          const macro = macroProfiles.find((m) => m.id === macroId);
-          if (macro) for (const pid of macro.profileIds) pidsToDelete.add(pid);
-        }
-        const ops: ((b: ReturnType<typeof writeBatch>) => void)[] = [];
-        for (const pid of pidsToDelete) {
-          ops.push((b) => b.delete(doc(db, "profiles", pid)));
-        }
-        // Pulizia dei riferimenti pendenti verso i profili eliminati. Si usa
-        // set(merge) e non update(): update su un documento già cancellato in
-        // un blocco precedente farebbe fallire l'intero blocco successivo.
-        Object.entries(profiles).forEach(([childPid, childProf]) => {
-          if (
-            childProf.linkedToProfileId &&
-            pidsToDelete.has(childProf.linkedToProfileId) &&
-            !pidsToDelete.has(childPid)
-          ) {
-            ops.push((b) =>
-              b.set(
-                doc(db, "profiles", childPid),
-                { linkedToProfileId: deleteField() },
-                { merge: true },
-              ),
-            );
-          }
-        });
-        const res = await commitOperations(ops);
-        reportBulkOutcome(res, "profili eliminati");
-        setSelectedProfiles([]);
-        setIsProfileSelectMode(false);
-      }
-    } catch (error: any) {
-      console.error(error);
-      notify(confirmModalState.type === "ungroup" ? "Non sono riuscito a rimuovere il messaggio dal gruppo. Riprova." : "Non sono riuscito a eliminare. Riprova.", "error");
-    } finally {
-      inCorsoRef.current = false;
-      setConfirmModalState({ isOpen: false, messageId: null, type: null });
-    }
+  /** Fuori dal carosello, dallo strumento coi tuoi sfondi. */
+  const togliDalCarosello = async (msgId: string) => {
+    const scrivi = (v: boolean) => scriviRitocchi([{ id: msgId, dati: { isValidatedForCarousel: v } }]);
+    if ((await scrivi(false)).falliti) return notify("Non sono riuscito a cambiare il carosello", "error");
+    notify("Rimosso dal carosello", "ok", {
+      label: "Annulla",
+      run: async () => {
+        if ((await scrivi(true)).falliti) notify("Non sono riuscito ad annullare", "error");
+      },
+    });
   };
-  const handleDeleteMessage = (messageId: string) => {
-    setConfirmModalState({ isOpen: true, messageId, type: "delete" });
-  };
-  /** Dentro o fuori dal carosello, con la risposta e la via del ritorno. */
-  const alternaCarosello = async (msgId: string, dentro: boolean) => {
-    const scrivi = (v: boolean) =>
-      updateDoc(doc(db, "messages", msgId), { isValidatedForCarousel: v });
-    try {
-      // Chi entra va in fondo, anche se in passato aveva un posto: quello
-      // ormai e' di un altro. Annullando un'uscita, invece, lo ritrova.
-      if (dentro)
-        await updateDoc(doc(db, "messages", msgId), {
-          isValidatedForCarousel: true,
-          isFirstSlideOfCarousel: false,
-          carouselOrder: deleteField(),
-        });
-      else await scrivi(false);
-      notify(dentro ? "Aggiunto al carosello" : "Rimosso dal carosello", "ok", {
-        label: "Annulla",
-        run: () => {
-          scrivi(!dentro).catch((e) => {
-            console.error(e);
-            notify("Non sono riuscito ad annullare", "error");
-          });
-        },
-      });
-    } catch (e) {
-      console.error(e);
-      notify("Non sono riuscito a cambiare il carosello", "error");
-    }
-  };
-  const toggleArchiveStatus = async (
-    messageId: string,
-    currentStatus: boolean,
-  ) => {
-    try {
-      await updateDoc(doc(db, "messages", messageId), {
-        isArchived: !currentStatus,
-      });
-      notify(
-        currentStatus ? "Ripristinato fra i nuovi" : "Archiviato",
-        "ok",
-        {
-          label: "Annulla",
-          run: () => {
-            updateDoc(doc(db, "messages", messageId), {
-              isArchived: currentStatus,
-            }).catch((e) => {
-              console.error(e);
-              notify("Non sono riuscito ad annullare", "error");
-            });
-          },
-        },
-      );
-    } catch (e) {
-      console.error(e);
-      notify(currentStatus ? "Non sono riuscito a ripristinare il messaggio. Riprova." : "Non sono riuscito ad archiviare il messaggio. Riprova.", "error");
-    }
-  };
-  const handleBulkArchive = async () => {
-    if (selectedMessages.length === 0) return;
-    /* Determiniamo in quale tab ci troviamo (new o archived) e invertirne lo stato per la selezione */
-    const targetStatus = viewFilter === "new";
-    const ops = selectedMessages.map(
-      (id) => (b: ReturnType<typeof writeBatch>) =>
-        b.update(doc(db, "messages", id), { isArchived: targetStatus }),
-    );
-    const touched = [...selectedMessages];
-    const res = await commitOperations(ops);
-    if (res.failed === 0 && res.done > 0) {
-      // Anche in blocco: si agisce e si puo' tornare indietro, invece di
-      // chiedere conferma prima per qualcosa che e' reversibile.
-      notify(
-        targetStatus
-          ? quanti(res.done, "messaggio archiviato", "messaggi archiviati")
-          : quanti(res.done, "messaggio ripristinato", "messaggi ripristinati"),
-        "ok",
-        {
-          label: "Annulla",
-          run: () => {
-            commitOperations(
-              touched.map((id) => (b: ReturnType<typeof writeBatch>) =>
-                b.update(doc(db, "messages", id), { isArchived: !targetStatus }),
-              ),
-            ).catch(() => notify("Non sono riuscito ad annullare", "error"));
-          },
-        },
-      );
-    } else {
-      reportBulkOutcome(res, targetStatus ? "messaggi archiviati" : "messaggi ripristinati");
-      // Non e' andata: la scelta resta, cosi' si riprova senza rifarla.
-      if (res.done === 0) return;
-    }
-    setIsSelectMode(false);
-    setSelectedMessages([]);
-  };
-  const toggleSelection = (id: string) => {
-    setSelectedMessages((prev) =>
-      prev.includes(id) ? prev.filter((x) => x !== id) : [...prev, id],
-    );
-  };
-
-  const [showGroupPrompt, setShowGroupPrompt] = useState(false);
-  const [groupNameInput, setGroupNameInput] = useState("");
-  const handleGroupDevices = () => {
-    if (selectedMessages.length < 2) {
-      notify("Seleziona almeno due messaggi", "info");
-      return;
-    }
-    setGroupNameInput("");
-    setShowGroupPrompt(true);
-  };
-  const confirmGroupDevices = async () => {
-    const newProfileGroupId =
-      groupNameInput.trim() ||
-      `MANUAL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
-    const ops = selectedMessages.map(
-      (id) => (b: ReturnType<typeof writeBatch>) =>
-        b.update(doc(db, "messages", id), { profileGroupId: newProfileGroupId }),
-    );
-    const res = await commitOperations(ops);
-    if (res.failed === 0) {
-      notify(`${quanti(res.done, "messaggio raggruppato", "messaggi raggruppati")} in «${newProfileGroupId}»`, "ok");
-    } else {
-      reportBulkOutcome(res, "messaggi raggruppati");
-    }
-    setSelectedMessages([]);
-    setIsSelectMode(false);
-    setShowGroupPrompt(false);
-  };
-  const handleUngroupDevice = (messageId: string) => {
-    setConfirmModalState({ isOpen: true, messageId, type: "ungroup" });
-  };
-
   const generateMacroLogReport = (macro: any) => {
     let report = `Perché sono uniti: ${macro.name}\n`;
     report += `Codice: ${macro.id}\n`;
@@ -2413,93 +2086,59 @@ export default function DashboardNext() {
     URL.revokeObjectURL(url);
   };
 
-  const filteredMessages = useMemo(() => {
-    const q = searchQuery.trim().toLowerCase();
-    return messages.filter((m) => {
-      // 1. Archive status filter
-      const matchesArchive = viewFilter === "archived" ? !!m.isArchived : !m.isArchived;
-      if (!matchesArchive) return false;
-
-      // 2. Only Spotted filter
-      if (onlyPostsFilter) {
-        // Senza quando ne' dove la riga e le statistiche lo chiamano
-        // «Ricerca»: il filtro diceva «spotted» e li mostrava lo stesso.
-        const spotted = (!m.type || m.type === "spotted") && (m.when || m.where);
-        if (!spotted) return false;
+  /*
+   * I messaggi della pagina Messaggi: i piu' recenti, piu' gli scelti e i
+   * pubblicati di qualunque eta' (che altrimenti sparirebbero con gli anni) e
+   * quello aperto da un collegamento.
+   */
+  const tuttiMessaggi = useMemo(() => {
+    const per = new Map<string, any>();
+    for (const m of [...extra, ...pubblicati, ...carouselValidatedMessages, ...messages]) per.set(m.id, m);
+    return [...per.values()];
+  }, [messages, carouselValidatedMessages, pubblicati, extra]);
+  const cercaMessaggio = useCallback(
+    async (id: string) => {
+      try {
+        const d = await getDoc(doc(db, "messages", id));
+        if (d.exists()) return setExtra((e) => [...e, leggiMessaggio(d)]);
+      } catch (e) {
+        console.error(e);
       }
-
-      // 3. Zone filter
-      if (selectedZoneFilter) {
-        const filterLower = selectedZoneFilter.trim().toLowerCase();
-        const matchCity = m.city && m.city.trim().toLowerCase() === filterLower;
-        const matchArea = m.area && m.area.trim().toLowerCase() === filterLower;
-        const matchWhere = m.where && m.where.trim().toLowerCase() === filterLower;
-
-        if (!matchCity && !matchArea && !matchWhere) {
-          return false;
-        }
-      }
-
-      // 4. Ricerca libera su testo, handle, risoluzione e luoghi.
-      if (q) {
-        const haystack = [
-          m.lookingFor,
-          m.instagram,
-          m.resolution,
-          m.city,
-          m.area,
-          m.where,
-          m.when,
-          ...(m.pollOptions || []),
-        ]
-          .filter(Boolean)
-          .join(" ")
-          .toLowerCase();
-        if (!haystack.includes(q)) return false;
-      }
-
-      return true;
-    });
-  }, [messages, viewFilter, onlyPostsFilter, selectedZoneFilter, searchQuery]);
-
-  const hasActiveFilters =
-    onlyPostsFilter || selectedZoneFilter !== "" || searchQuery.trim() !== "";
-  const clearAllFilters = useCallback(() => {
-    setOnlyPostsFilter(false);
-    setSelectedZoneFilter("");
-    setSearchQuery("");
-    setCurrentPage(1);
-  }, []);
-
-  // Contatori per i badge delle schede: quanti spotted sono ancora da leggere.
+      notify("Questo messaggio non c'è più.", "info");
+    },
+    [notify],
+  );
   const unreadCount = useMemo(
-    () => messages.reduce((n, m) => (m.isArchived ? n : n + 1), 0),
+    () => messages.reduce((n, m) => n + (statoDi(m) === "nuovo" ? 1 : 0), 0),
     [messages],
   );
+  /** Chi ha mandato un messaggio, per quanto se ne sa. */
+  const chiE = (msg: any): ChiE => {
+    const profilo = getDeviceProfile(msg);
+    const macro = profileToMacroMap.get(profilo);
+    const nome =
+      macro?.name && macro.name !== NON_IDENTIFICATO
+        ? macro.name
+        : profiles[profilo]?.name || (msg.profileGroupId ? "Gruppo manuale" : null);
+    return {
+      nome,
+      profilo,
+      instagram: isSuperAdmin
+        ? macro
+          ? macro.instagrams
+          : getProfileInstagrams(profilo).tags
+        : msg.instagram
+          ? [msg.instagram]
+          : [],
+      alias: profiles[profilo]?.possibleAliases ?? [],
+    };
+  };
+  const apriProfilo = (pid: string) => {
+    const macro = profileToMacroMap.get(pid);
+    if (macro) setViewingMacroId(macro.id);
+    else setEditingProfileId(pid);
+  };
 
-  // La selezione segue cio' che si vede: un filtro acceso dopo aver scelto
-  // nascondeva dei messaggi che «Elimina» avrebbe cancellato lo stesso.
-  useEffect(() => {
-    const visibili = new Set(filteredMessages.map((m) => m.id));
-    setSelectedMessages((prev) =>
-      prev.every((id) => visibili.has(id)) ? prev : prev.filter((id) => visibili.has(id)),
-    );
-  }, [filteredMessages]);
-  // Cambiando cio' che si cerca si riparte dalla prima pagina, e la riga
-  // aperta si chiude: era aperta in un elenco che non c'e' piu'.
-  useEffect(() => {
-    setCurrentPage(1);
-    setFocusedMessageId(null);
-  }, [searchQuery, onlyPostsFilter, selectedZoneFilter, viewFilter, pageSize]);
-
-  const totalPagesMsg = Math.ceil(filteredMessages.length / pageSize) || 1;
-  // La pagina corrente può eccedere il totale dopo un filtro più restrittivo:
-  // in quel caso si mostra l'ultima pagina utile invece di una lista vuota.
-  const safePageMsg = Math.min(currentPage, totalPagesMsg);
-  const paginatedMessages = filteredMessages.slice(
-    (safePageMsg - 1) * pageSize,
-    safePageMsg * pageSize,
-  );
   /*
    * Le proposte di unione, una volta sola.
    *
@@ -2545,47 +2184,8 @@ export default function DashboardNext() {
     (safePageProf - 1) * pageSize,
     safePageProf * pageSize,
   );
-  /**
-   * Selezione di massa.
-   *
-   * "Tutti" selezionava l'INTERO risultato filtrato nei Messaggi ma solo la
-   * pagina corrente nei Profili: chi vedeva 20 schede e premeva Tutti + Elimina
-   * poteva cancellare migliaia di documenti credendo di eliminarne venti.
-   * Ora il comportamento è uniforme e il comando che agisce su tutto dichiara
-   * esplicitamente quanti elementi coinvolge.
-   */
-  const selectCurrentPage = useCallback(() => {
-    if (activeTab === "messages") {
-      setSelectedMessages(paginatedMessages.map((m) => m.id));
-    } else {
-      setSelectedProfiles(paginatedProfiles.map((p) => p.id));
-    }
-  }, [activeTab, paginatedMessages, paginatedProfiles]);
-
-  const selectAllFiltered = useCallback(() => {
-    if (activeTab === "messages") {
-      setSelectedMessages(filteredMessages.map((m) => m.id));
-    } else {
-      setSelectedProfiles(macroProfiles.map((p) => p.id));
-    }
-  }, [activeTab, filteredMessages, macroProfiles]);
-
-  const clearSelection = useCallback(() => {
-    if (activeTab === "messages") setSelectedMessages([]);
-    else setSelectedProfiles([]);
-  }, [activeTab]);
-
-  const selectableTotal =
-    activeTab === "messages" ? filteredMessages.length : macroProfiles.length;
-
-  const isAnySelectMode =
-    (activeTab === "messages" && isSelectMode) ||
-    (activeTab === "profiles" && isProfileSelectMode);
-
   useEffect(() => {
     const isAnyModalOpen =
-      confirmModalState.isOpen ||
-      showGroupPrompt ||
       showMergeModal.isOpen ||
       !!editingProfileId ||
       !!viewingMacroId ||
@@ -2602,8 +2202,6 @@ export default function DashboardNext() {
       document.body.style.overflow = "";
     };
   }, [
-    confirmModalState.isOpen,
-    showGroupPrompt,
     showMergeModal.isOpen,
     editingProfileId,
     viewingMacroId,
@@ -2618,9 +2216,6 @@ export default function DashboardNext() {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
       if (exportingMessage) return setExportingMessage(null);
-      if (confirmModalState.isOpen)
-        return setConfirmModalState({ isOpen: false, messageId: null, type: null });
-      if (showGroupPrompt) return setShowGroupPrompt(false);
       if (showMergeModal.isOpen) {
         setShowMergeModal({ isOpen: false, sourceMacroId: null });
         setMergeSelectedProfiles([]);
@@ -2629,159 +2224,20 @@ export default function DashboardNext() {
       }
       if (editingProfileId) return setEditingProfileId(null);
       if (viewingMacroId) return setViewingMacroId(null);
-      // Fuori dai modali, Esc annulla la modalità selezione.
-      if (isSelectMode) {
-        setIsSelectMode(false);
-        setSelectedMessages([]);
-      }
-      if (isProfileSelectMode) {
-        setIsProfileSelectMode(false);
-        setSelectedProfiles([]);
-      }
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
     exportingMessage,
-    confirmModalState.isOpen,
-    showGroupPrompt,
     showMergeModal.isOpen,
     editingProfileId,
     viewingMacroId,
-    isSelectMode,
-    isProfileSelectMode,
   ]);
 
-  /**
-   * Le scorciatoie della lista. Smaltire la coda del mattino vuol dire
-   * ripetere leggi-decidi-archivia qualche decina di volte: farlo col mouse
-   * costa un viaggio fino al pulsante per ogni messaggio.
-   *
-   * J e K spostano il fuoco, E archivia, C mette nel carosello, S seleziona,
-   * Invio apre i dettagli tecnici. Il tasto non fa niente mentre si scrive in
-   * un campo o mentre una finestra e' aperta: la scorciatoia non deve
-   * rubare le lettere a chi sta digitando.
-   */
-  useEffect(() => {
-    if (activeTab !== "messages") return;
-    const modaleAperta =
-      confirmModalState.isOpen ||
-      showGroupPrompt ||
-      showMergeModal.isOpen ||
-      !!editingProfileId ||
-      !!viewingMacroId ||
-      !!exportingMessage ||
-      !!editingMessageId;
-    if (modaleAperta) return;
-
-    const onKeyDown = (e: KeyboardEvent) => {
-      const bersaglio = e.target as HTMLElement | null;
-      if (
-        bersaglio &&
-        (bersaglio.tagName === "INPUT" ||
-          bersaglio.tagName === "TEXTAREA" ||
-          bersaglio.tagName === "SELECT" ||
-          bersaglio.isContentEditable)
-      )
-        return;
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-
-      const lista = paginatedMessages;
-      if (lista.length === 0) return;
-      const indice = lista.findIndex((m) => m.id === focusedMessageId);
-      const corrente = indice >= 0 ? lista[indice] : null;
-
-      const vaiA = (nuovoIndice: number) => {
-        const msg = lista[Math.max(0, Math.min(lista.length - 1, nuovoIndice))];
-        if (!msg) return;
-        setFocusedMessageId(msg.id);
-        document
-          .getElementById(`ac-msg-${msg.id}`)
-          ?.scrollIntoView({ block: "nearest", behavior: "smooth" });
-      };
-
-      switch (e.key) {
-        case "j":
-        case "J":
-        case "ArrowDown":
-          e.preventDefault();
-          vaiA(indice < 0 ? 0 : indice + 1);
-          return;
-        case "k":
-        case "K":
-        case "ArrowUp":
-          e.preventDefault();
-          vaiA(indice < 0 ? 0 : indice - 1);
-          return;
-        case "e":
-        case "E":
-          if (!corrente) return;
-          e.preventDefault();
-          // Il fuoco scende prima di archiviare: la riga sparisce dalla lista
-          // e senza questo il fuoco resterebbe su un messaggio che non c'e'.
-          // Dall'ultima riga sale, perche' sotto non c'e' niente.
-          if (lista.length === 1) setFocusedMessageId(null);
-          else vaiA(indice === lista.length - 1 ? indice - 1 : indice + 1);
-          toggleArchiveStatus(corrente.id, !!corrente.isArchived);
-          return;
-        case "c":
-        case "C":
-          if (!corrente) return;
-          e.preventDefault();
-          alternaCarosello(corrente.id, !corrente.isValidatedForCarousel);
-          return;
-        case "s":
-        case "S":
-          if (!corrente) return;
-          e.preventDefault();
-          if (!isSelectMode) setIsSelectMode(true);
-          toggleSelection(corrente.id);
-          return;
-        case "Enter":
-          // Su un pulsante o un collegamento Invio e' SUO.
-          if (!corrente || bersaglio?.closest("a, button, summary, [role=button]")) return;
-          e.preventDefault();
-          {
-            const dettagli = document.getElementById(
-              `ac-msg-${corrente.id}`,
-            )?.querySelector("details");
-            if (dettagli) (dettagli as HTMLDetailsElement).open = !(dettagli as HTMLDetailsElement).open;
-          }
-          return;
-        default:
-          return;
-      }
-    };
-    window.addEventListener("keydown", onKeyDown);
-    return () => window.removeEventListener("keydown", onKeyDown);
-  }, [
-    activeTab,
-    paginatedMessages,
-    focusedMessageId,
-    isSelectMode,
-    confirmModalState.isOpen,
-    showGroupPrompt,
-    showMergeModal.isOpen,
-    editingProfileId,
-    viewingMacroId,
-    exportingMessage,
-    editingMessageId,
-  ]);
-
-  const paginaQui = activeTab === "messages" ? safePageMsg : safePageProf;
   const vaiAPagina = (n: number) => {
     setCurrentPage(n);
-    setFocusedMessageId(null);
     window.scrollTo(0, 0);
   };
-  /** Dalla casella di una riga: spuntarla E' entrare in selezione. */
-  const spuntaRiga = (id: string) => {
-    setIsSelectMode(true);
-    toggleSelection(id);
-  };
-
-  const pagineTotali = activeTab === "messages" ? totalPagesMsg : totalPagesProf;
-  const daSfogliare = activeTab === "messages" ? filteredMessages.length : macroProfiles.length;
   const classePagina =
     "h-11 md:h-9 px-2 sm:px-4 flex-1 sm:flex-none text-[13px] font-semibold rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed";
   /*
@@ -2790,7 +2246,7 @@ export default function DashboardNext() {
    * filtri. Compare finche' c'e' qualcosa da sfogliare: con 200 per pagina
    * le pagine diventano una, ma il modo di tornare a 20 deve restare.
    */
-  const paginazione = !loading && daSfogliare > 20 && (
+  const paginazione = !loading && macroProfiles.length > 20 && (
     <div className="mt-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
       <select
         value={pageSize}
@@ -2798,7 +2254,7 @@ export default function DashboardNext() {
           setPageSize(Number(e.target.value));
           setCurrentPage(1);
         }}
-        aria-label={activeTab === "messages" ? "Messaggi per pagina" : "Profili per pagina"}
+        aria-label="Profili per pagina"
         className="hidden sm:block h-9 px-3 rounded-lg text-[13px] font-semibold border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 outline-none"
       >
         {[20, 50, 100, 200].map((n) => (
@@ -2807,15 +2263,15 @@ export default function DashboardNext() {
           </option>
         ))}
       </select>
-      {pagineTotali > 1 && (
+      {totalPagesProf > 1 && (
         <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
-          <button onClick={() => vaiAPagina(paginaQui - 1)} disabled={paginaQui === 1} className={classePagina}>
+          <button onClick={() => vaiAPagina(safePageProf - 1)} disabled={safePageProf === 1} className={classePagina}>
             Pagina precedente
           </button>
           <span className="order-first sm:order-none w-full sm:w-auto py-2 text-center text-[13px] font-semibold tabular-nums text-gray-600 dark:text-gray-400">
-            Pagina {paginaQui} di {pagineTotali}
+            Pagina {safePageProf} di {totalPagesProf}
           </span>
-          <button onClick={() => vaiAPagina(paginaQui + 1)} disabled={paginaQui >= pagineTotali} className={classePagina}>
+          <button onClick={() => vaiAPagina(safePageProf + 1)} disabled={safePageProf >= totalPagesProf} className={classePagina}>
             Pagina successiva
           </button>
         </div>
@@ -2862,7 +2318,7 @@ export default function DashboardNext() {
                 questo titolo la pagina cominciava a meta' di un grafico e
                 niente diceva dove fossi. C'era su Messaggi e Profili e non
                 qui — un'incoerenza, non una scelta. */}
-            <TitoloPagina className="mb-6">{PAGINE.analytics}</TitoloPagina>
+            <TestataPagina titolo={PAGINE.analytics} />
           <Suspense fallback={<TabLoading />}>
             <Analytics
               messages={analyticsMessages}
@@ -2877,7 +2333,11 @@ export default function DashboardNext() {
             punto: si passa dall'uno all'altro senza riaprire un menu. */}
         {nelloStudio(activeTab) && (
           <>
-          <TitoloPagina className="mb-4">{PAGINE.studio}</TitoloPagina>
+          <TestataPagina titolo={PAGINE.studio}>
+            <div className="ml-auto">
+              <LinkInstagram zona={messages[0]} />
+            </div>
+          </TestataPagina>
           <nav aria-label="Strumenti dello Studio" className="mb-4 flex md:w-fit p-0.5 gap-0.5 rounded-lg bg-gray-100 dark:bg-gray-800">
             {SCHEDE_STUDIO.map(({ tab, label }) => (
               <button
@@ -2918,216 +2378,28 @@ export default function DashboardNext() {
             <CarouselTemplateConfig
               variant="next"
               validatedMessages={carouselValidatedMessages}
-              onUnvalidateMessage={(msgId) => alternaCarosello(msgId, false)}
+              onUnvalidateMessage={togliDalCarosello}
             />
           </Suspense>
         )}
+        {/* Resta montata: tornando dallo Studio si ritrova il punto in cui si era. */}
         <div className={activeTab === "messages" ? "block" : "hidden"}>
-          <>
-            {/* Il titolo sta su ogni schermo, come nelle altre schede: chi
-                arriva da un collegamento sa dov'e' senza cercare quale voce
-                del menu e' accesa. */}
-            <TitoloPagina className="mb-3 md:mb-4">{PAGINE.messages}</TitoloPagina>
-            <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_248px] 2xl:grid-cols-[minmax(0,1fr)_300px] gap-x-8 xl:gap-x-12 items-start">
-            <div className="min-w-0">
-            <MessagesToolbar
-              viewFilter={viewFilter}
-              onViewFilter={(v) => {
-                setViewFilter(v);
-                setSelectedMessages([]);
-              }}
-              unreadCount={unreadCount}
-              searchQuery={searchQuery}
-              onSearch={setSearchQuery}
-              onlyPostsFilter={onlyPostsFilter}
-              onOnlyPosts={() => setOnlyPostsFilter((v) => !v)}
-              zoneOptions={zoneOptions}
-              selectedZoneFilter={selectedZoneFilter}
-              onZone={setSelectedZoneFilter}
-              hasActiveFilters={hasActiveFilters}
-              onClearFilters={clearAllFilters}
-              resultCount={filteredMessages.length}
-              isSelectMode={isSelectMode}
-              onStartSelect={() => {
-                setIsSelectMode((v) => !v);
-                setSelectedMessages([]);
-              }}
-              isSuperAdmin={isSuperAdmin}
-              carouselCount={carouselValidatedMessages.length}
-              onOpenCarousel={() => cambiaScheda("carousel")}
-              linkWidget={
-                <LinkWidgetCard latestMessage={messages.find((m) => !m.isArchived)} />
-              }
-            />
-
-            {historyTruncated && (
-              <div className="mb-6 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[12px] font-medium">
-                Vedi i {numero(messages.length)} messaggi più recenti. Conteggi e
-                ricerca riguardano solo questi.
-              </div>
-            )}
-            {loading || !profilesLoaded ? (
-              <div className="flex flex-col gap-4">
-                {/* Lo scheletro ha la forma di cio' che arriva: righe.
-                    Era rimasto una griglia di sei SCHEDE su tre colonne, la
-                    forma del disegno precedente — quindi annunciava una cosa
-                    e ne consegnava un'altra, e al primo caricamento la pagina
-                    saltava esattamente come prima che lo scheletro ci fosse.
-                    L'animazione si ferma da sola con prefers-reduced-motion
-                    (regola in index.css sulla classe .ac-skeleton). */}
-                <div aria-hidden="true">
-                  {[0, 1, 2, 3, 4].map((i) => (
-                    <div
-                      key={i}
-                      className="flex gap-3 py-5 border-b border-gray-200 dark:border-gray-700"
-                    >
-                      <div className="ac-skeleton w-8 h-8 rounded-full shrink-0" />
-                      <div className="min-w-0 flex-1">
-                        <div className="ac-skeleton h-3 w-32 rounded-lg mb-3" />
-                        <div className="ac-skeleton h-4 rounded-lg mb-2" />
-                        <div className="ac-skeleton h-4 rounded-lg mb-3 w-[70%]" />
-                        <div className="flex gap-2">
-                          <div className="ac-skeleton h-5 w-20 rounded-lg" />
-                          <div className="ac-skeleton h-5 w-24 rounded-lg" />
-                          <div className="ac-skeleton h-5 w-16 rounded-lg" />
-                        </div>
-                      </div>
-                      <div className="hidden lg:flex gap-1 shrink-0">
-                        <div className="ac-skeleton h-8 w-24 rounded-lg" />
-                        <div className="ac-skeleton h-8 w-8 rounded-lg" />
-                        <div className="ac-skeleton h-8 w-8 rounded-lg" />
-                      </div>
-                    </div>
-                  ))}
-                </div>
-                <span className="sr-only" role="status">Caricamento dei messaggi in corso</span>
-                {(isStuckLoading || snapshotsError) && (
-                  <BloccoInCaricamento errore={snapshotsError} />
-                )}
-              </div>
-            ) : filteredMessages.length === 0 ? (
-              /* L'errore veniva mostrato SOLO nel ramo di caricamento: con
-                 loading già a false e lista vuota l'operatore leggeva
-                 "Nessun messaggio" mentre in realtà la connessione era
-                 fallita. */
-              snapshotsError ? (
-                <StatoVuoto
-                  scena="errore"
-                  titolo="Non riesco a leggere i messaggi"
-                  azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
-                >
-                  Ricarica la pagina. Se continua, esci e rientra.
-                </StatoVuoto>
-              ) : hasActiveFilters ? (
-                <StatoVuoto
-                  scena="risultati"
-                  titolo="Nessun risultato"
-                  azione={{ testo: "Rimuovi i filtri", onClick: clearAllFilters }}
-                >
-                  Nessun messaggio corrisponde ai filtri attivi.
-                </StatoVuoto>
-              ) : (
-                <StatoVuoto scena="messaggi" titolo={viewFilter === "archived" ? "Nessun messaggio archiviato" : "Nessun messaggio nuovo"}>
-                  {viewFilter === "archived" ? "Quelli che archivi finiscono qui." : "I prossimi compaiono qui da soli."}
-                </StatoVuoto>
-              )
-            ) : (
-              <div className="divide-y divide-gray-200 dark:divide-gray-700 border-y border-gray-200 dark:border-gray-700">
-                {/* La riga archiviata si chiude invece di sparire: prima la
-                    successiva saltava subito sotto il dito, e un secondo tocco
-                    archiviava quella. La chiave cambia con pagina e filtri:
-                    li' non esce un messaggio, cambia la lista, e venti righe
-                    che si chiudono insieme sarebbero solo rumore. */}
-                <AnimatePresence
-                  initial={false}
-                  key={[viewFilter, safePageMsg, pageSize, onlyPostsFilter, selectedZoneFilter, searchQuery].join("|")}
-                >
-                {paginatedMessages.map((msg) => {
-                  const profileId = getDeviceProfile(msg);
-                  const profileColor = getProfileColor(profileId);
-                  const isSelected = selectedMessages.includes(msg.id);
-                  const msgMacro = profileToMacroMap.get(profileId);
-                  const displayName = (() => {
-                    if (
-                      msgMacro?.name &&
-                      msgMacro.name !== NON_IDENTIFICATO
-                    ) {
-                      return msgMacro.name;
-                    }
-                    // Il prefisso "AUTO-" apparteneva a uno schema di id
-                    // precedente e non viene più generato: il test era sempre
-                    // falso, così OGNI profilo automatico senza nome veniva
-                    // etichettato "Profilo manuale", l'esatto contrario del vero.
-                    if (profiles[profileId]?.name) return profiles[profileId]!.name;
-                    if (msg.profileGroupId) return "Gruppo manuale";
-                    return NON_IDENTIFICATO;
-                  })();
-                  return (
-                    <motion.div
-                      key={msg.id}
-                      exit={{ height: 0, opacity: 0, overflow: "clip", pointerEvents: "none", transition: ESCE }}
-                    >
-                    <MessageRow
-                      msg={msg}
-                      isSelected={isSelected}
-                      isFocused={focusedMessageId === msg.id}
-                      isSelectMode={isSelectMode}
-                      onToggleAperta={() =>
-                        setFocusedMessageId((id) => (id === msg.id ? null : msg.id))
-                      }
-                      isSuperAdmin={isSuperAdmin}
-                      displayName={displayName}
-                      profileId={profileId}
-                      profileColor={profileColor}
-                      msgMacro={msgMacro}
-                      profiles={profiles}
-                      macroProfiles={macroProfiles}
-                      editingMessageId={editingMessageId}
-                      locationInputCity={locationInputCity}
-                      locationInputArea={locationInputArea}
-                      resolutionInput={resolutionInput}
-                      toggleSelection={spuntaRiga}
-                      setViewingMacroId={setViewingMacroId}
-                      setEditingProfileId={setEditingProfileId}
-                      setEditingMessageId={setEditingMessageId}
-                      setLocationInputCity={setLocationInputCity}
-                      setLocationInputArea={setLocationInputArea}
-                      setResolutionInput={setResolutionInput}
-                      saveMessageLocation={saveMessageLocation}
-                      saveMessageResolution={saveMessageResolution}
-                      handleUngroupDevice={handleUngroupDevice}
-                      handleDeleteMessage={handleDeleteMessage}
-                      toggleArchiveStatus={toggleArchiveStatus}
-                      setExportingMessage={setExportingMessage}
-                      toggleCarousel={(m) =>
-                        alternaCarosello(m.id, !m.isValidatedForCarousel)
-                      }
-                      getProfileInstagrams={getProfileInstagrams}
-                      parseAdvancedInfo={parseAdvancedInfo}
-                      getProfileInitials={getProfileInitials}
-                    />
-                    </motion.div>
-                  );
-                })}
-                </AnimatePresence>
-              </div>
-            )}
-            {activeTab === "messages" && paginazione}
-            </div>
-
-            <MessagesRail
-              unreadCount={unreadCount}
-              carouselCount={carouselValidatedMessages.length}
-              onOpenCarousel={() => cambiaScheda("carousel")}
-              activeFilters={filtriAttivi}
-              onClearFilters={clearAllFilters}
-              resultCount={filteredMessages.length}
-              totalLoaded={messages.length}
-            >
-              <LinkWidgetCard latestMessage={messages.find((m) => !m.isArchived)} />
-            </MessagesRail>
-            </div>
-          </>
+          <Messaggi
+            messaggi={tuttiMessaggi}
+            attiva={activeTab === "messages"}
+            completo={isSuperAdmin}
+            chiSono={auth.currentUser?.email ?? ""}
+            caricamento={(loading || !profilesLoaded) && !snapshotsError}
+            blocco={isStuckLoading ? <BloccoInCaricamento errore={null} /> : null}
+            errore={!!snapshotsError && messages.length === 0}
+            letti={historyTruncated && fetchLimit < MESSAGES_HARD_CAP ? messages.length : null}
+            onAltri={() => setFetchLimit((n) => Math.min(MESSAGES_HARD_CAP, n * 4))}
+            onCerca={cercaMessaggio}
+            chiE={chiE}
+            onProfilo={apriProfilo}
+            onStoria={(m) => setExportingMessage(m as any)}
+            onCarosello={() => cambiaScheda("carousel")}
+          />
         </div>
         <div className={`flex flex-col gap-6 w-full max-w-[1600px] mx-auto ${activeTab === "profiles" ? "flex" : "hidden"}`}>
 
@@ -3149,7 +2421,7 @@ export default function DashboardNext() {
                 </StatoVuoto>
               ) : (
                 <>
-                  <TitoloPagina className="-mb-2">{PAGINE.profiles}</TitoloPagina>
+                  <TestataPagina titolo={PAGINE.profiles} className="-mb-2" />
                   <StatoVuoto scena="profili" titolo="Nessun profilo">
                     Compaiono qui quando arrivano i messaggi.
                   </StatoVuoto>
@@ -3161,7 +2433,7 @@ export default function DashboardNext() {
                   "Da verificare", cioe' su un sottotitolo. Su telefono, dove
                   la navigazione sta in fondo, non c'era nulla che dicesse in
                   che sezione ci si trova. */}
-              <TitoloPagina className="-mb-2">{PAGINE.profiles}</TitoloPagina>
+              <TestataPagina titolo={PAGINE.profiles} className="-mb-2" />
               {proposte.decisioni > 0 && (
                 <div className="flex items-center gap-2 mb-1">
          <h2 className="shrink-0 text-[12px] font-semibold text-gray-600 dark:text-gray-300">
@@ -3187,44 +2459,17 @@ export default function DashboardNext() {
 
                 {paginatedProfiles.map((macro) => {
                   const profileColor = getProfileColor(macro.profileIds[0]);
-                  const isProfileSelected = selectedProfiles.includes(macro.id);
                   return (
                     <div
                       key={macro.id}
                       id={`ac-prof-${macro.id}`}
-                      className={`bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border shadow-sm relative overflow-hidden flex flex-col group transition-colors duration-150 ${isProfileSelected ? "border-indigo-500 ring-4 ring-indigo-500/20 shadow-lg shadow-indigo-100 dark:shadow-indigo-900/20" : isProfileSelectMode ? "border-gray-200 dark:border-gray-600 hover:border-indigo-400 cursor-pointer" : "border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md"}`}
-                      onClick={() => {
-                        if (isProfileSelectMode) {
-                          setSelectedProfiles((prev) =>
-                            prev.includes(macro.id)
-                              ? prev.filter((x) => x !== macro.id)
-                              : [...prev, macro.id],
-                          );
-                        } else {
-                          setViewingMacroId(macro.id);
-                        }
-                      }}
+                      className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md shadow-sm relative overflow-hidden flex flex-col group"
+                      onClick={() => setViewingMacroId(macro.id)}
                     >
 
 
-                      {/* Selection Mode Checkbox Overlay */}
-                      {isProfileSelectMode && (
-                        <div
-                          className={`absolute top-3 left-3 z-30 transition-all duration-150 ${isProfileSelected ? "scale-100 opacity-100" : "scale-75 opacity-0 group-hover:scale-100 group-hover:opacity-50"}`}
-                        >
-
-                          <div
-                            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center ${isProfileSelected ? "bg-indigo-500 border-indigo-500 text-su-accento shadow-md" : "border-gray-300 dark:border-gray-500 bg-white dark:bg-gray-800 backdrop-blur-sm"}`}
-                          >
-
-                            {isProfileSelected && (
-                              <IcSpunta className="w-4 h-4" />
-                            )}
-                          </div>
-                        </div>
-                      )}
                       <div
-                        className={`flex items-start gap-3 mb-4 relative z-20 transition-transform duration-150 ${isProfileSelectMode ? "translate-x-8" : "translate-x-0"}`}
+                        className="flex items-start gap-3 mb-4 relative z-20"
                       >
 
                         <div
@@ -3453,14 +2698,14 @@ export default function DashboardNext() {
           </div>
 
       </div>
-      {!isAnySelectMode && isSuperAdmin && (
+      {isSuperAdmin && (
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
           {(
             [
               ["messages", PAGINE.messages, IcMessaggi],
+              ["studio", PAGINE.studio, IcModello],
               ["profiles", PAGINE.profiles, IcProfilo],
               ["analytics", PAGINE.analytics, IcStatistiche],
-              ["studio", PAGINE.studio, IcModello],
               ["settings", PAGINE.settings, IcConfigurazione],
             ] as const
           ).map(([tab, label, Icon]) => {
@@ -3478,7 +2723,14 @@ export default function DashboardNext() {
                   : "text-gray-600 dark:text-gray-400"
               }`}
             >
-              <Icon className="w-5 h-5" />
+              <span className="relative">
+                <Icon className="w-5 h-5" />
+                {tab === "messages" && unreadCount > 0 && (
+                  <span className="absolute -top-1 left-3 min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-su-accento text-[11px] leading-4 font-semibold tabular-nums text-center">
+                    {unreadCount > 99 ? "99+" : unreadCount}
+                  </span>
+                )}
+              </span>
               <span
                 className="text-nota max-[359px]:text-[11px] max-[359px]:tracking-tight font-semibold"
               >
@@ -3495,149 +2747,6 @@ export default function DashboardNext() {
           sembrava tagliata a meta' invece che finita. Con un po' d'aria
           in piu' si vede che il contenuto e' finito. */}
       <div className="md:hidden h-24" />
-      {isAnySelectMode && (
-        <SelectionBar
-          count={
-            activeTab === "messages" ? selectedMessages.length : selectedProfiles.length
-          }
-          totalFiltered={selectableTotal}
-          filterSummary={
-            [
-              selectedZoneFilter ? `zona ${nomeZona(selectedZoneFilter)}` : null,
-              onlyPostsFilter ? "solo spotted" : null,
-              searchQuery ? `«${searchQuery}»` : null,
-            ]
-              .filter(Boolean)
-              .join(" · ") || null
-          }
-          isArchivedView={viewFilter === "archived"}
-          onSelectPage={selectCurrentPage}
-          onSelectAll={selectAllFiltered}
-          onClear={clearSelection}
-          onCancel={() => {
-            setIsSelectMode(false);
-            setIsProfileSelectMode(false);
-            setSelectedMessages([]);
-            setSelectedProfiles([]);
-          }}
-          onArchive={handleBulkArchive}
-          onGroup={activeTab === "messages" ? handleGroupDevices : undefined}
-          onDelete={() =>
-            setConfirmModalState({
-              isOpen: true,
-              messageId: null,
-              type:
-                activeTab === "messages" ? "delete-bulk" : "delete-profile-bulk",
-            })
-          }
-        />
-      )}
-      <AnimatePresence>
-      {confirmModalState.isOpen &&
-        (() => {
-          const chiudi = () =>
-            setConfirmModalState({
-              isOpen: false,
-              messageId: null,
-              type: null,
-            });
-          const testoDi = (id: string) =>
-            messages.find((m) => m.id === id)?.lookingFor || "Senza testo";
-          if (confirmModalState.type === "delete") {
-            return (
-              <ConfirmDialog
-                kind="distruttivo"
-                title="Eliminare questo messaggio?"
-                consequence="Non si può annullare."
-                preview={[testoDi(confirmModalState.messageId)]}
-                confirmLabel="Elimina"
-                onConfirm={confirmAction}
-                onCancel={chiudi}
-              />
-            );
-          }
-          if (confirmModalState.type === "delete-bulk") {
-            const n = selectedMessages.length;
-            return (
-              <ConfirmDialog
-                kind="distruttivo"
-                title={`Eliminare ${quanti(n, "messaggio", "messaggi")}?`}
-                consequence="Non si può annullare."
-                note={
-                  filtriAttivi.length > 0
-                    ? `Filtro attivo: ${filtriAttivi.join(" · ")}`
-                    : undefined
-                }
-                preview={selectedMessages.map(testoDi)}
-                confirmLabel={`Elimina ${n}`}
-                onConfirm={confirmAction}
-                onCancel={chiudi}
-              />
-            );
-          }
-          if (confirmModalState.type === "delete-profile-bulk") {
-            const n = selectedProfiles.length;
-            return (
-              <ConfirmDialog
-                kind="distruttivo"
-                title={`Eliminare ${quanti(n, "profilo", "profili")}?`}
-                consequence="I messaggi restano, ma senza profilo. Non si può annullare."
-                preview={selectedProfiles.map(
-                  (id) =>
-                    macroProfiles.find((m) => m.id === id)?.name || NON_IDENTIFICATO,
-                )}
-                confirmLabel={`Elimina ${n}`}
-                onConfirm={confirmAction}
-                onCancel={chiudi}
-              />
-            );
-          }
-          return (
-            <ConfirmDialog
-              kind="attenzione"
-              title="Rimuovere il messaggio dal gruppo?"
-              consequence="Torna al profilo del dispositivo da cui è arrivato."
-              confirmLabel="Rimuovi"
-              onConfirm={confirmAction}
-              onCancel={chiudi}
-            />
-          );
-        })()}
-      </AnimatePresence>
-      <AnimatePresence>
-      {showGroupPrompt && (
-        <ConfirmDialog
-          kind="neutro"
-          title={`Raggruppare ${quanti(selectedMessages.length, "messaggio", "messaggi")}?`}
-          consequence="Diventano di un solo profilo."
-          preview={selectedMessages.map(
-            (id) =>
-              messages.find((m) => m.id === id)?.lookingFor || "Senza testo",
-          )}
-          confirmLabel="Raggruppa"
-          invioConferma
-          onConfirm={confirmGroupDevices}
-          onCancel={() => setShowGroupPrompt(false)}
-        >
-          <label className="block">
-            <span className="block text-[12px] font-semibold text-gray-600 dark:text-gray-300 mb-2">
-              Nome del gruppo
-            </span>
-            <input
-              autoFocus
-              type="text"
-              value={groupNameInput}
-              onChange={(e) => setGroupNameInput(e.target.value)}
-              placeholder="Sconosciuta del treno"
-              className="w-full h-10 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 outline-none px-3 rounded-lg focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
-            />
-            <span className="block mt-2 text-[12px] text-gray-600 dark:text-gray-400">
-              Se lo lasci vuoto, ne scelgo uno io.
-            </span>
-          </label>
-        </ConfirmDialog>
-      )}
-      </AnimatePresence>
       <AnimatePresence>
       {showMergeModal.isOpen &&
         (() => {
@@ -3946,9 +3055,7 @@ export default function DashboardNext() {
           piu', cioe' subito dopo un'azione di massa — quando la notifica
           porta "Annulla". */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none ${
-          isAnySelectMode ? "bottom-32 md:bottom-20" : "bottom-20 md:bottom-4"
-        }`}
+        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none bottom-20`}
         role="status"
         aria-live="polite"
       >
@@ -3998,6 +3105,7 @@ export default function DashboardNext() {
           title={domanda.title}
           consequence={domanda.consequence}
           note={domanda.note}
+          preview={domanda.preview}
           confirmLabel={domanda.confirmLabel}
           onConfirm={() => domanda.rispondi(true)}
           onCancel={() => domanda.rispondi(false)}

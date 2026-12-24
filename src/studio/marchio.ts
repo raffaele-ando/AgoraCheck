@@ -289,6 +289,28 @@ export function riga(
 }
 
 /**
+ * Le tre righe di uno spotted. Molti messaggi non dicono quando o dove: la
+ * riga vuota sparisce, quelle sotto salgono e il messaggio prende il posto.
+ * Finche' il messaggio non c'e' si vedono tutte, cosi' si sa cosa si riempie.
+ */
+export function righeSpotted(
+  righe: { y: number; altezza: number; icona: string; campo: string }[],
+  corpo: number,
+): (v: Record<string, unknown>) => Elemento[] {
+  return (v) => {
+    const pieno = (campo: string) => String(v[campo] ?? "").trim() !== "";
+    const messaggio = righe[righe.length - 1];
+    const fondo = messaggio.y + messaggio.altezza;
+    const restano = pieno(messaggio.campo) ? righe.filter((r) => r === messaggio || pieno(r.campo)) : righe;
+    return restano.flatMap((r, i) => {
+      const y = righe[i].y;
+      // L'indice resta quello di origine: le varianti colorano per nome.
+      return riga(righe.indexOf(r) + 1, y, r === messaggio ? fondo - y : r.altezza, r.icona, r.campo, corpo);
+    });
+  };
+}
+
+/**
  * Due mezze righe affiancate, con l'icona SOPRA invece che a sinistra.
  *
  * E' cosi' nei post dei risultati: quando lo spazio si divide in due, la

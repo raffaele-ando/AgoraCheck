@@ -26,7 +26,7 @@ const dispositivo = (ua: string, risoluzione: string, citta: string) => ({
 export const MESSAGGI = [
   {
     id: "m1", lookingFor: "Ragazza con la felpa gialla che studiava in Biblioteca Centrale giovedì pomeriggio, ci siamo guardati per mezz'ora e non ho avuto il coraggio di dirti niente",
-    where: "Biblioteca Centrale", when: "giovedì pomeriggio", city: "MILANO", area: "CITTÀ STUDI",
+    where: "Biblioteca Centrale", when: "giovedì pomeriggio", city: "MILANO", area: "POLIMI",
     instagram: "marco.bnc", resolution: "Trovata, si sono scritti", createdAt: fa(2),
     isValidatedForCarousel: true, isArchived: false,
     deviceInfo: dispositivo(UA_IPHONE, "390x844", "Milano"),
@@ -40,7 +40,7 @@ export const MESSAGGI = [
   },
   {
     id: "m3", lookingFor: "Tipo alto con lo zaino Eastpak rosso alla fermata del 90, scendevi a Lambrate",
-    area: "LAMBRATE", city: "MILANO", when: "martedì", instagram: "luchi.p",
+    area: "BICOCCA", city: "MILANO", when: "martedì", instagram: "luchi.p",
     createdAt: fa(26), isValidatedForCarousel: true, isArchived: false,
     deviceInfo: dispositivo(UA_IPHONE, "393x852", "Milano"),
     advancedInfo: JSON.stringify({ ip: "93.44.21.7", isp: "Vodafone Italia", city: "Milano" }),
@@ -60,10 +60,37 @@ export const MESSAGGI = [
   },
   {
     id: "m6", lookingFor: "Ci siamo incrociati in coda al bar di Architettura, tu avevi un quaderno pieno di schizzi",
-    where: "Bar Architettura", city: "MILANO", area: "BOVISA", when: "lunedì mattina",
+    where: "Bar Architettura", city: "MILANO", area: "POLIMI", when: "lunedì mattina",
     createdAt: fa(72), isValidatedForCarousel: false, isArchived: true,
     deviceInfo: dispositivo(UA_IPHONE, "414x896", "Milano"),
   },
+];
+
+/** Due gia' usciti: uno raccontato, uno ancora da raccontare. */
+export const USCITI = [
+  {
+    id: "p1", lookingFor: "Ragazzo che leggeva Calvino sulla scalinata, mi hai prestato una penna blu e ce l'ho ancora io",
+    where: "Scalinata del Trifoglio", when: "mercoledì mattina", city: "MILANO", area: "POLIMI",
+    resolution: "Si sono trovati il giorno dopo", createdAt: fa(24 * 40), isArchived: true, isValidatedForCarousel: false,
+    publishedAt: fa(24 * 38), publishedAs: "carosello", deviceInfo: dispositivo(UA_IPHONE, "430x932", "Torino"),
+  },
+  {
+    id: "p2", lookingFor: "Cerco la ragazza del corso di statistica che ha riso alla mia battuta sulla varianza",
+    where: "Aula N03", when: "venerdì", city: "MILANO", area: "BOCCONI", createdAt: fa(24 * 12), isArchived: true,
+    isValidatedForCarousel: false, publishedAt: fa(24 * 10), publishedAs: "storia",
+    deviceInfo: dispositivo(UA_MAC, "1280x800", "Pavia"),
+  },
+];
+
+/** Testi per i messaggi di riempimento: come arrivano davvero, corti e lunghi. */
+export const TESTI = [
+  "Ragazza con i capelli ricci e il cappotto verde, hai fatto cadere il caffè e abbiamo riso tutti e due",
+  "Tu con la chitarra fuori dalla mensa. Suoni sempre alle due?",
+  "Cercavo un tavolo e me l'hai lasciato tu, grazie",
+  "Al laboratorio di chimica avevi il camice con una toppa di Topolino. Io ero al banco davanti, ti ho chiesto due volte la pipetta anche se ne avevo già una, spero si sia capito",
+  "Qualcuno ha trovato un portachiavi a forma di gatto?",
+  "Occhi chiari, zaino di tela, scendevi sempre alla mia fermata",
+  "Mi hai spiegato gli integrali in venti minuti meglio di un semestre intero",
 ];
 
 export const PROFILI: Record<string, any> = {

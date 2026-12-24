@@ -29,3 +29,13 @@ export const TitoloSezione = ({
     {children && <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-400">{children}</p>}
   </div>
 );
+
+/** La prima riga di ogni pagina: il titolo, alla stessa altezza ovunque, e accanto i suoi comandi. */
+export const TestataPagina = ({ titolo, children, className = "mb-4" }: { titolo: string; children?: React.ReactNode; className?: string }) => (
+  <div className={`shrink-0 flex flex-wrap items-center gap-x-8 gap-y-2 ${className}`}>
+    <div className="min-h-11 md:min-h-10 pointer-coarse:min-h-11 flex items-center">
+      <TitoloPagina>{titolo}</TitoloPagina>
+    </div>
+    {children}
+  </div>
+);

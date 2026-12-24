@@ -9,8 +9,23 @@
  * alla sua graffetta, invece di restare li' vuoto come nel file
  * originale.
  */
-import type { Modello } from "../tipi";
-import { CREMA, INCHIOSTRO, campoAteneo, firmaStoria, riga, testata, MARCHIO_CHIARO } from "../marchio";
+import type { Modello, Valori } from "../tipi";
+import { CREMA, INCHIOSTRO, campoAteneo, firmaStoria, riga, righeSpotted, testata, MARCHIO_CHIARO } from "../marchio";
+
+const righe = righeSpotted(
+  [
+    { y: 30.22, altezza: 16, icona: "calendario", campo: "quando" },
+    { y: 51.56, altezza: 16, icona: "puntina", campo: "dove" },
+    { y: 72.89, altezza: 53.33, icona: "lente", campo: "messaggio" },
+  ],
+  4.32,
+);
+const elementi = (v: Valori) => [
+  ...testata({ ateneo: 9.19, spotted: 16.94 }),
+  ...righe(v),
+  ...riga(4, 131.56, 13.33, "graffetta", "link", 4.32, true),
+  ...firmaStoria(),
+];
 
 export const spottedStoria: Modello = {
   id: "spotted-storia",
@@ -27,14 +42,8 @@ export const spottedStoria: Modello = {
     { id: "link", nome: "Link (facoltativo)", tipo: "testo", esempio: "agora.theproject.world", gruppo: "Spotted" },
   ],
 
-  elementi: [
-    ...testata({ ateneo: 9.19, spotted: 16.94 }),
-    ...riga(1, 30.22, 16.0, "calendario", "quando", 4.32),
-    ...riga(2, 51.56, 16.0, "puntina", "dove", 4.32),
-    ...riga(3, 72.89, 53.33, "lente", "messaggio", 4.32),
-    ...riga(4, 131.56, 13.33, "graffetta", "link", 4.32, true),
-    ...firmaStoria(),
-  ],
+  elementi: elementi({}),
+  disponi: elementi,
 
   varianti: [
     { id: "crema", nome: "Crema" },

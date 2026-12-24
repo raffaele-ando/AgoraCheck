@@ -214,3 +214,9 @@ export const IcInfo = (p: IconProps) => <Svg {...p}><circle cx="12" cy="12" r="8
 
 /** Il modello: la forma fissa su cui si versa il contenuto */
 export const IcModello = (p: IconProps) => <Svg {...p}><rect x="3.5" y="4" width="17" height="16" rx="2" /><path d="M3.5 9.5h17M9.5 9.5V20" /></Svg>;
+
+/** Scelto — il messaggio e' fra quelli da pubblicare */
+export const IcScelto = (p: IconProps) => <Svg {...p}><path d="M12 4l2.4 4.9 5.4.8-3.9 3.8.9 5.4-4.8-2.6-4.8 2.6.9-5.4L4.2 9.7l5.4-.8z" /></Svg>;
+
+/** Pubblicato — e' uscito su Instagram */
+export const IcPubblicato = (p: IconProps) => <Svg {...p}><path d="M20.5 3.5L10 14" /><path d="M20.5 3.5L14 20.5l-4-6.5-6.5-4z" /></Svg>;
