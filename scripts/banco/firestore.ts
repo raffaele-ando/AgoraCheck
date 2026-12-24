@@ -8,6 +8,7 @@
  *
  *   ?guasto    ogni scrittura viene rifiutata, come con permessi mancanti
  *   ?bloccato  il database non risponde mai
+ *   ?molti     ventitre' scelti per PoliMi: un carosello pieno e tre che aspettano
  *   ?vuoto     nessun messaggio, nessun profilo
  *   ?lento     ogni scrittura impiega un secondo e mezzo
  */
@@ -18,6 +19,7 @@ const M: Record<string, Map<string, any>> = { messages: new Map(), visits: new M
 if (!con("vuoto")) [...MESSAGGI, ...USCITI].forEach((m: any) => M.messages.set(m.id, { ...m }));
 const base = new Date("2026-09-14T21:00:00").getTime();
 for (let i = 0; i < (con("vuoto") ? 0 : 59); i++) { const d = new Date(base - i * 5400_000); M.messages.set("x" + i, { id: "x" + i, lookingFor: TESTI[i % TESTI.length], ...(i % 4 === 3 ? {} : { when: ["lunedì", "ieri sera", "martedì mattina"][i % 3], where: ["Mensa", "Aula studio", "Fermata del tram"][(i * 2) % 3] }), ...(i % 9 === 8 ? {} : (i % 3 === 0 ? { city: "GENOVA", area: "UNIGE" } : { city: "MILANO", area: ["POLIMI", "BOCCONI", "POLIMI", "UNIMI"][i % 4] })), isArchived: false, isValidatedForCarousel: false, createdAt: { toDate: () => d, toMillis: () => d.getTime(), seconds: d.getTime() / 1000 }, deviceInfo: (MESSAGGI[i % 5] as any).deviceInfo }); }
+if (con("molti")) { let n = 0; for (const [id, m] of M.messages) if (!m.isArchived && !m.type && (m.isValidatedForCarousel || n < 22)) { n++; M.messages.set(id, { ...m, city: "MILANO", area: "POLIMI", isValidatedForCarousel: true }); } }
 VISITE.forEach((v: any) => M.visits.set(v.id, v)); if (!con("vuoto")) Object.entries(PROFILI).forEach(([k, v]) => M.profiles.set(k, v));
 const col = (n: string) => (M[n] ??= new Map());
 const ds = (id: string, data: any, nome = "") => ({ id, ref: { __nome: nome, id }, exists: () => data !== undefined, data: () => data, get: (k: string) => data?.[k] });

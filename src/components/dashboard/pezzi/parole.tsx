@@ -31,11 +31,10 @@ export const PAGINE = {
   settings: "Impostazioni",
 } as const;
 
-/** I tre strumenti dentro lo Studio. */
+/** I due strumenti in archivio dentro lo Studio. */
 export const STRUMENTI_STUDIO = {
-  studio: "Post e storie",
-  carousel: "Carosello",
-  story_template: "Template storia",
+  carousel: "Carosello coi tuoi sfondi",
+  story_template: "Storie coi tuoi sfondi",
 } as const;
 
 /** I modelli di un messaggio, coi nomi del menu e non con la chiave. */

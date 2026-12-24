@@ -92,7 +92,7 @@ export function CampoSingolo({
             placeholder={campo.esempio}
             onChange={(e) => onCambia(campo.id, e.target.value)}
             rows={3}
-            className={`${CASELLA} resize-y leading-relaxed`}
+            className={`${CASELLA} [field-sizing:content] min-h-20 resize-y leading-relaxed`}
           />
         </label>
       );
@@ -185,6 +185,7 @@ export default function Maschera({
   onCambia,
   stretti = [],
   senzaTitoli = false,
+  unaColonna = false,
 }: {
   campi: Campo[];
   valori: Valori;
@@ -193,6 +194,8 @@ export default function Maschera({
   stretti?: string[];
   /** Senza i nomi dei gruppi: per i due o tre campi che stanno gia' in un blocco titolato. */
   senzaTitoli?: boolean;
+  /** In un pannello stretto due campi affiancati tagliano cio' che c'e' scritto. */
+  unaColonna?: boolean;
 }) {
   const gruppi: { nome: string; campi: Campo[] }[] = [];
   for (const c of campi) {
@@ -211,12 +214,12 @@ export default function Maschera({
           )}
           {/* Una data o un luogo non chiedono una riga intera: la larghezza
               del campo dice quanto ci si aspetta di scrivere. */}
-          <div className="grid gap-4 md:grid-cols-2">
+          <div className={`grid gap-4 ${unaColonna ? "" : "md:grid-cols-2"}`}>
             {g.campi.map((c) => (
               <div
                 key={c.id}
                 className={
-                  c.tipo === "paragrafo" || c.tipo === "immagine" || c.tipo === "interruttore" ? "md:col-span-2" : undefined
+                  unaColonna ? undefined : c.tipo === "paragrafo" || c.tipo === "immagine" || c.tipo === "interruttore" ? "md:col-span-2" : undefined
                 }
               >
                 <CampoSingolo campo={c} valori={valori} onCambia={onCambia} />

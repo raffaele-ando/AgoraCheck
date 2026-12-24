@@ -62,7 +62,10 @@ export default function DettaglioMessaggio(p: DettaglioProps) {
     archivia: { testo: "Archivia", Icona: IcArchivia, onClick: () => p.onPassa("archivia") },
     nuovo: { testo: "Rimetti fra i nuovi", Icona: IcMessaggi, onClick: () => p.onPassa("nuovo") },
     pubblica: { testo: "Segna pubblicato", Icona: IcPubblicato, onClick: () => p.onPassa("pubblica") },
-    carosello: { testo: "Apri nel carosello", Icona: IcCarosello, onClick: p.onCarosello },
+    carosello:
+      tipo === "sondaggio"
+        ? { testo: "Crea storia", Icona: IcStoria, onClick: p.onStoria }
+        : { testo: "Apri nel carosello", Icona: IcCarosello, onClick: p.onCarosello },
     storia: { testo: stato === "pubblicato" ? "Storia dei risultati" : "Crea storia", Icona: IcStoria, onClick: p.onStoria },
   } satisfies Record<string, Voce>;
 
@@ -76,14 +79,14 @@ export default function DettaglioMessaggio(p: DettaglioProps) {
     : stato === "nuovo"
       ? [azione.scegli, azione.archivia, azione.storia, azione.pubblica]
       : stato === "scelto"
-        ? [azione.carosello, azione.pubblica, azione.nuovo, azione.storia, azione.archivia]
+        ? [azione.carosello, azione.pubblica, azione.nuovo, ...(tipo === "sondaggio" ? [] : [azione.storia]), azione.archivia]
         : stato === "pubblicato"
-          ? m.resolution
+          ? m.resolution || tipo === "sondaggio"
             ? [azione.storia, azione.nuovo, azione.scegli, azione.archivia]
             : [azione.nuovo, azione.scegli, azione.archivia]
           : [azione.scegli, azione.nuovo, azione.pubblica, azione.storia];
   // Un pubblicato senza esito non ha un passo da fare qui: si scrive com'e' finita.
-  const piena = stato === "pubblicato" && !m.resolution ? null : ordine[0];
+  const piena = stato === "pubblicato" && !m.resolution && tipo !== "sondaggio" ? null : ordine[0];
   const accanto = ordine[piena ? 1 : 0];
   const altre: Voce[] = [
     ...ordine.slice(piena ? 2 : 1),

@@ -17,8 +17,7 @@ export default defineConfig({
       { find: /^firebase\/firestore$/, replacement: qui("scripts/banco/firestore.ts") },
       { find: /^firebase\/auth$/, replacement: qui("scripts/banco/auth.ts") },
       { find: /^firebase\/app$/, replacement: qui("scripts/banco/firebase.ts") },
-      { find: /^\.\.\/firebase$/, replacement: qui("scripts/banco/firebase.ts") },
-      { find: /^\.\.\/\.\.\/firebase$/, replacement: qui("scripts/banco/firebase.ts") },
+      { find: /^(\.\.\/)+firebase$/, replacement: qui("scripts/banco/firebase.ts") },
     ],
   },
   build: {

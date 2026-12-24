@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import {
-  archivia, ateneoDi, comEra, corrisponde, luogoDi, ordina, pubblica, rimettiFraINuovi, scegli, statoDi, tipoDi, TOGLI,
+  archivia, ateneoDi, caroselli, comEra, posizioni, corrisponde, luogoDi, ordina, pubblica, rimettiFraINuovi, scegli, statoDi, tipoDi, TOGLI,
   type MessaggioFlusso, type Ritocco,
 } from "../flusso/messaggi";
 
@@ -47,4 +47,16 @@ test("i pubblicati stanno in ordine di uscita", () => {
   const l = [{ id: "a", createdAt: { seconds: 9 }, publishedAt: { seconds: 1 } }, { id: "b", createdAt: { seconds: 1 }, publishedAt: { seconds: 9 } }];
   assert.deepEqual(ordina(l, "pubblicato").map((m) => m.id), ["b", "a"]);
   assert.deepEqual(ordina(l, "tutti").map((m) => m.id), ["a", "b"]);
+});
+
+test("un carosello per ateneo, in ordine, senza sondaggi", () => {
+  const m = (id: string, area: string, x: Partial<MessaggioFlusso> = {}): MessaggioFlusso => ({ id, area, when: "ieri", isValidatedForCarousel: true, ...x });
+  const l = [m("a", "POLIMI", { carouselOrder: 1 }), m("b", "POLIMI", { carouselOrder: 0, isFirstSlideOfCarousel: true }), m("c", "BOCCONI"), m("d", "POLIMI", { type: "sondaggio" }), { id: "e", area: "POLIMI" }];
+  const g = caroselli(l);
+  assert.deepEqual(g.map((x) => [x.ateneo, x.slide.map((s) => s.id).join("")]), [["POLIMI", "ba"], ["BOCCONI", "c"]]);
+  assert.deepEqual(posizioni(g[0].slide, ["a", "b"]), [
+    { id: "a", dati: { carouselOrder: 0, isFirstSlideOfCarousel: true } },
+    { id: "b", dati: { carouselOrder: 1, isFirstSlideOfCarousel: false } },
+  ]);
+  assert.equal(posizioni(g[0].slide, ["b", "a"]).length, 0);
 });

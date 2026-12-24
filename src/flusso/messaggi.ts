@@ -14,6 +14,7 @@
  * archiviati; e se la' lo si ripristina, qui torna fra i nuovi.
  */
 import { LOCATIONS } from "../data/locations";
+import { confrontaSlide } from "../utils/ordineCarosello";
 
 export type Stato = "nuovo" | "scelto" | "pubblicato" | "archiviato";
 export type Tipo = "spotted" | "ricerca" | "sondaggio";
@@ -42,6 +43,8 @@ export interface MessaggioFlusso {
   carouselOrder?: number;
   chosenAt?: any;
   chosenBy?: string;
+  /** Quando la sua immagine e' stata scaricata: esce dai conti quando il messaggio cambia stato. */
+  downloadedAt?: any;
   publishedAt?: any;
   publishedBy?: string;
   publishedAs?: Uscita;
@@ -81,7 +84,7 @@ export function luogoDi(ateneo: string): { city: string; area: string } {
 
 /* ── I passaggi ──────────────────────────────────────────────────────── */
 
-const SENZA_USCITA = { publishedAt: TOGLI, publishedBy: TOGLI, publishedAs: TOGLI };
+const SENZA_USCITA = { publishedAt: TOGLI, publishedBy: TOGLI, publishedAs: TOGLI, downloadedAt: TOGLI };
 const SENZA_SCELTA = { isValidatedForCarousel: false, isFirstSlideOfCarousel: false, chosenAt: TOGLI, chosenBy: TOGLI };
 
 /** Va in fondo alla fila: il posto che aveva un tempo ormai e' di un altro. */
@@ -107,7 +110,11 @@ export const pubblica = (chi: string, come: Uscita = "altro", quando: Date = new
   publishedAt: quando,
   publishedBy: chi,
   publishedAs: come,
+  downloadedAt: TOGLI,
 });
+
+/** L'immagine c'e': manca solo che vada online. */
+export const scaricato = (quando: Date = new Date()): Ritocco => ({ downloadedAt: quando });
 
 export type Passaggio = "scegli" | "archivia" | "nuovo" | "pubblica";
 export function ritoccoPer(p: Passaggio, chi: string, come?: Uscita): Ritocco {
@@ -119,12 +126,40 @@ export function ritoccoPer(p: Passaggio, chi: string, come?: Uscita): Ritocco {
 
 const DEL_FLUSSO = [
   "isArchived", "isValidatedForCarousel", "isFirstSlideOfCarousel", "carouselOrder",
-  "chosenAt", "chosenBy", "publishedAt", "publishedBy", "publishedAs",
+  "chosenAt", "chosenBy", "downloadedAt", "publishedAt", "publishedBy", "publishedAs",
 ] as const;
 
 /** Cio' che rimette un messaggio esattamente com'era: e' «Annulla». */
 export function comEra(m: MessaggioFlusso): Ritocco {
   return Object.fromEntries(DEL_FLUSSO.map((k) => [k, m[k] ?? TOGLI]));
+}
+
+/* ── I caroselli ─────────────────────────────────────────────────────── */
+
+/** Instagram ne accetta venti; le altre aspettano il post dopo. */
+export const MASSIMO_SLIDE = 20;
+
+/**
+ * I caroselli da pubblicare: gli scelti, divisi per ateneo e in ordine di
+ * uscita. I sondaggi no: quelli escono in una storia.
+ */
+export function caroselli<T extends MessaggioFlusso>(messaggi: T[]): { ateneo: string; slide: T[] }[] {
+  const per = new Map<string, T[]>();
+  for (const m of messaggi)
+    if (statoDi(m) === "scelto" && tipoDi(m) !== "sondaggio") per.set(ateneoDi(m), [...(per.get(ateneoDi(m)) ?? []), m]);
+  return [...per]
+    .map(([ateneo, slide]) => ({ ateneo, slide: slide.sort(confrontaSlide) }))
+    .sort((a, b) => b.slide.length - a.slide.length || a.ateneo.localeCompare(b.ateneo));
+}
+
+/** Le posizioni da scrivere per avere quest'ordine; la prima e' la copertina. */
+export function posizioni<T extends MessaggioFlusso>(slide: T[], ordine: string[]): { id: string; dati: Ritocco }[] {
+  const per = new Map(slide.map((m) => [m.id, m]));
+  return ordine.flatMap((id, i) => {
+    const m = per.get(id);
+    if (!m || (m.carouselOrder === i && !!m.isFirstSlideOfCarousel === (i === 0))) return [];
+    return [{ id, dati: { carouselOrder: i, isFirstSlideOfCarousel: i === 0 } }];
+  });
 }
 
 /* ── Cercare ─────────────────────────────────────────────────────────── */

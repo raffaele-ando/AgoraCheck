@@ -38,15 +38,16 @@ import { statoDi } from "../flusso/messaggi";
 import { scriviRitocchi } from "../flusso/scrivi";
 import { confrontaSlide } from "../utils/ordineCarosello";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
-import LinkInstagram from "../components/dashboard/pezzi/LinkInstagram";
 import StatoVuoto from "../components/dashboard/pezzi/StatoVuoto";
+import { SOLO_ICONA } from "../components/dashboard/pezzi/stili";
 import SchedaProfilo from "../components/dashboard/SchedaProfilo";
-import { TestataPagina } from "../components/dashboard/pezzi/Titoli";
-import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, SENZA_NOME } from "../components/dashboard/pezzi/parole";
-import NextHeader, { nelloStudio, SCHEDE_STUDIO, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
+import { TestataPagina, TitoloPagina } from "../components/dashboard/pezzi/Titoli";
+import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, SENZA_NOME, STRUMENTI_STUDIO } from "../components/dashboard/pezzi/parole";
+import NextHeader, { nelloStudio, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
 import {
   IcApri,
   IcChiudi,
+  IcFreccia,
   IcConfigurazione,
   IcIncerta,
   IcInstagram,
@@ -71,13 +72,12 @@ const Analytics = lazy(() =>
     default: m.AnalyticsNext,
   })),
 );
-const StoryExportBeta = lazy(() => import("../components/dashboard/StoryExport"));
 const StoryTemplateConfig = lazy(() => import("../components/dashboard/StoryTemplateConfig"));
 const CarouselTemplateConfig = lazy(() => import("../components/dashboard/CarouselTemplateConfig"));
 const AppSettings = lazy(() => import("../components/dashboard/AppSettings"));
 // Lo Studio porta con se' la libreria di cattura: sta in un blocco suo,
 // cosi' chi non lo apre non la scarica.
-const StudioPanel = lazy(() => import("../components/dashboard/StudioPanel"));
+const Studio = lazy(() => import("../components/dashboard/pagine/Studio"));
 interface Message {
   id: string;
   lookingFor: string;
@@ -432,7 +432,6 @@ export default function DashboardNext() {
     messages: 20,
     profiles: 20,
   });
-  const [exportingMessage, setExportingMessage] = useState<Message | null>(null);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
   const [viewingMacroId, setViewingMacroId] = useState<string | null>(null);
   const [showMergeModal, setShowMergeModal] = useState<{
@@ -500,13 +499,28 @@ export default function DashboardNext() {
     // Una scheda nuova si legge dall'inizio, non da dov'era l'altra.
     window.scrollTo(0, 0);
   }, []);
+  /** Il punto dentro lo Studio: `#studio/carosello/POLIMI`. */
+  const [doveStudio, setDoveStudio] = useState(() => (schedaDaIndirizzo() === "studio" ? window.location.hash.split("/").slice(1).join("/") : ""));
+  const vaiNelloStudio = useCallback((dove: string) => {
+    const qui = `#studio${dove ? `/${dove}` : ""}`;
+    if (window.location.hash !== qui) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${qui}`);
+    setDoveStudio(dove);
+    window.scrollTo(0, 0);
+  }, []);
   const cambiaScheda = useCallback(
     (t: NextTab) => {
+      // «Studio» dal menu, stando gia' dentro un lavoro, torna alla sua prima pagina.
+      if (t === "studio" && attivaRef.current === "studio") return vaiNelloStudio("");
       if (t !== attivaRef.current && sospesiRef.current.size > 0) setVersoScheda(t);
       else vaiAScheda(t);
     },
-    [vaiAScheda],
+    [vaiAScheda, vaiNelloStudio],
   );
+  const apriStudio = (dove: string) => {
+    vaiAScheda("studio");
+    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#studio/${dove}`);
+    setDoveStudio(dove);
+  };
 
   useEffect(() => {
     try {
@@ -517,6 +531,7 @@ export default function DashboardNext() {
     }
     const ascolta = () => {
       const h = schedaDaIndirizzo() as NextTab;
+      if (h === "studio") setDoveStudio(window.location.hash.split("/").slice(1).join("/"));
       if (!SCHEDE_VALIDE.includes(h) || h === attivaRef.current) return;
       if (sospesiRef.current.size > 0) {
         // Il browser si e' gia' spostato: lo si rimette dov'era e si chiede.
@@ -2188,10 +2203,7 @@ export default function DashboardNext() {
     const isAnyModalOpen =
       showMergeModal.isOpen ||
       !!editingProfileId ||
-      !!viewingMacroId ||
-      // Mancava: con l'anteprima di esportazione aperta la pagina sottostante
-      // continuava a scorrere.
-      !!exportingMessage;
+      !!viewingMacroId;
 
     if (isAnyModalOpen) {
       document.body.style.overflow = "hidden";
@@ -2205,7 +2217,6 @@ export default function DashboardNext() {
     showMergeModal.isOpen,
     editingProfileId,
     viewingMacroId,
-    exportingMessage,
   ]);
 
   /**
@@ -2215,7 +2226,6 @@ export default function DashboardNext() {
   useEffect(() => {
     const onKeyDown = (e: KeyboardEvent) => {
       if (e.key !== "Escape") return;
-      if (exportingMessage) return setExportingMessage(null);
       if (showMergeModal.isOpen) {
         setShowMergeModal({ isOpen: false, sourceMacroId: null });
         setMergeSelectedProfiles([]);
@@ -2228,7 +2238,6 @@ export default function DashboardNext() {
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
   }, [
-    exportingMessage,
     showMergeModal.isOpen,
     editingProfileId,
     viewingMacroId,
@@ -2329,32 +2338,13 @@ export default function DashboardNext() {
           </Suspense>
           </>
         )}
-        {/* I tre strumenti dello Studio, sempre in vista e nello stesso
-            punto: si passa dall'uno all'altro senza riaprire un menu. */}
-        {nelloStudio(activeTab) && (
-          <>
-          <TestataPagina titolo={PAGINE.studio}>
-            <div className="ml-auto">
-              <LinkInstagram zona={messages[0]} />
-            </div>
-          </TestataPagina>
-          <nav aria-label="Strumenti dello Studio" className="mb-4 flex md:w-fit p-0.5 gap-0.5 rounded-lg bg-gray-100 dark:bg-gray-800">
-            {SCHEDE_STUDIO.map(({ tab, label }) => (
-              <button
-                key={tab}
-                onClick={() => cambiaScheda(tab)}
-                aria-current={activeTab === tab ? "page" : undefined}
-                className={`flex-1 md:flex-none min-h-11 md:min-h-8 px-2 md:px-4 py-1 leading-tight rounded-md text-[13px] font-semibold transition-colors ${
-                  activeTab === tab
-                    ? "bg-white dark:bg-gray-700 shadow-sm text-gray-900 dark:text-gray-100"
-                    : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
-                }`}
-              >
-                {label}
-              </button>
-            ))}
-          </nav>
-          </>
+        {(activeTab === "carousel" || activeTab === "story_template") && (
+          <div className="mb-4 flex items-center gap-2">
+            <button type="button" onClick={() => cambiaScheda("studio")} aria-label="Torna allo Studio" title="Torna allo Studio" className={`${SOLO_ICONA} -ml-2`}>
+              <IcFreccia className="w-5 h-5 rotate-180" />
+            </button>
+            <TitoloPagina className="min-w-0">{STRUMENTI_STUDIO[activeTab]}</TitoloPagina>
+          </div>
         )}
         {activeTab === "story_template" && (
           <Suspense fallback={<TabLoading />}>
@@ -2364,7 +2354,19 @@ export default function DashboardNext() {
         {studioAperto && (
           <div className={activeTab === "studio" ? "block" : "hidden"}>
             <Suspense fallback={<TabLoading />}>
-              <StudioPanel />
+              <Studio
+                messaggi={tuttiMessaggi}
+                caricamento={(loading || !profilesLoaded) && !snapshotsError}
+                chiSono={auth.currentUser?.email ?? ""}
+                dove={doveStudio}
+                onVai={vaiNelloStudio}
+                onMessaggi={(id) => {
+                  cambiaScheda("messages");
+                  if (id) setTimeout(() => (window.location.hash = `messages/${encodeURIComponent(id)}`), 0);
+                }}
+                onStrumento={cambiaScheda}
+                onCerca={cercaMessaggio}
+              />
             </Suspense>
           </div>
         )}
@@ -2397,8 +2399,8 @@ export default function DashboardNext() {
             onCerca={cercaMessaggio}
             chiE={chiE}
             onProfilo={apriProfilo}
-            onStoria={(m) => setExportingMessage(m as any)}
-            onCarosello={() => cambiaScheda("carousel")}
+            onStoria={(m) => apriStudio(`${statoDi(m) === "pubblicato" ? "risultati" : "storia"}/${encodeURIComponent(m.id)}`)}
+            onCarosello={(a) => apriStudio(`carosello/${encodeURIComponent(a || "-")}`)}
           />
         </div>
         <div className={`flex flex-col gap-6 w-full max-w-[1600px] mx-auto ${activeTab === "profiles" ? "flex" : "hidden"}`}>
@@ -3037,16 +3039,6 @@ export default function DashboardNext() {
       )}
       </AnimatePresence>
 
-      <Suspense fallback={null}>
-        <AnimatePresence>
-          {exportingMessage && (
-            <StoryExportBeta
-              message={exportingMessage}
-              onClose={() => setExportingMessage(null)}
-            />
-          )}
-        </AnimatePresence>
-      </Suspense>
 
       {/* Notifiche non bloccanti (sostituiscono gli alert).
 

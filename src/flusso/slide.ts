@@ -8,7 +8,7 @@
 import type { Valori } from "../studio/tipi";
 import { ateneoDi, type MessaggioFlusso } from "./messaggi";
 
-export type ConSlide = MessaggioFlusso & { slideTesti?: Record<string, string> };
+export type ConSlide = MessaggioFlusso & { slideTesti?: Record<string, string | number> };
 
 export function valoriDi(m: ConSlide): Valori {
   const opzioni = Object.fromEntries((m.pollOptions ?? []).map((o, i) => [`opzione${i + 1}`, o]));

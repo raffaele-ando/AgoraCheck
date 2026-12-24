@@ -159,6 +159,20 @@ non negli altri).
 
 ---
 
+## 8. Cio' che manca non lascia un buco
+
+Molti messaggi non dicono quando o dove. La riga sparisce, quelle sotto
+salgono e il messaggio prende il posto (`righeSpotted`).
+
+## 9. Il sondaggio
+
+Non c'era nel file di Canva: e' fatto con le regole qui sopra. La domanda
+non ha un'icona, quindi prende l'80%; le risposte stanno a destra col
+numero nella colonna delle icone. Nei risultati torna il bersaglio, e la
+barra e' lunga quanto la percentuale: piena la piu' votata, chiara le altre.
+
+---
+
 ## Le incoerenze, dette
 
 Non sono errori da correggere di nascosto: sono cose da decidere.

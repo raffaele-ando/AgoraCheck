@@ -2,7 +2,7 @@
  * Un menu che si apre da un pulsante: per cio' che si usa di rado. Si percorre
  * con le frecce, si lascia con Esc, e il fuoco torna al pulsante.
  */
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ENTRA, ESCE } from "./Finestra";
 
@@ -13,6 +13,8 @@ export interface Voce {
   /** Distrugge: rossa, staccata dalle altre. */
   pericolo?: boolean;
 }
+
+const LARGO = 240;
 
 export default function Menu({
   nome,
@@ -31,6 +33,13 @@ export default function Menu({
   const [aperto, setAperto] = useState(false);
   const radice = useRef<HTMLDivElement>(null);
   const bottone = useRef<HTMLButtonElement>(null);
+  // Vicino al bordo si sposta quanto basta a stare dentro lo schermo.
+  const [rientro, setRientro] = useState(0);
+  useLayoutEffect(() => {
+    if (!aperto || !bottone.current) return;
+    const x = bottone.current.getBoundingClientRect().left;
+    setRientro(Math.min(0, document.documentElement.clientWidth - LARGO - 8 - x));
+  }, [aperto]);
   useEffect(() => {
     if (!aperto) return;
     const elenco = () => [...(radice.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
@@ -74,7 +83,8 @@ export default function Menu({
             initial={{ opacity: 0, scale: 0.96 }}
             animate={{ opacity: 1, scale: 1, transition: ENTRA }}
             exit={{ opacity: 0, scale: 0.96, pointerEvents: "none", transition: ESCE }}
-            className={`absolute left-0 z-[80] w-60 p-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl ${
+            style={{ left: rientro }}
+            className={`absolute z-[80] w-60 p-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl ${
               verso === "su" ? "bottom-full mb-2 origin-bottom-left" : "top-full mt-2 origin-top-left"
             }`}
           >

@@ -16,10 +16,11 @@ import { toPng } from "html-to-image";
 import { downloadDataUrl } from "../utils/download";
 import { FORMATI, type Modello } from "./tipi";
 
-export function nomeFile(modello: Modello, indice?: number): string {
-  const base = modello.id.replace(/[^a-z0-9]+/gi, "-").toLowerCase();
+/** `polimi-2026-09-18-03.png`: col numero a due cifre restano in ordine anche in galleria. */
+export function nomeFile(base: string, indice?: number): string {
+  const pulito = base.normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/gi, "-").replace(/^-|-$/g, "").toLowerCase() || "agora";
   const giorno = new Date().toISOString().slice(0, 10);
-  return indice === undefined ? `${base}-${giorno}.png` : `${base}-${giorno}-${indice + 1}.png`;
+  return `${pulito}-${giorno}${indice === undefined ? "" : `-${String(indice + 1).padStart(2, "0")}`}.png`;
 }
 
 /** Cattura un nodo gia' disegnato alla risoluzione nativa. */

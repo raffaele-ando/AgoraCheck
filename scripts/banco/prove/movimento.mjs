@@ -19,7 +19,7 @@ const casi = [
   ["analytics", "caricamento statistiche", async () => {}],
   ["analytics", "dettaglio statistica", async (p) => { await v(p, /^Messaggi\s*67/).click(); }],
   ["settings", "caricamento impostazioni", async () => {}],
-  ["studio", "scrivi nello Studio", async (p) => { await p.getByPlaceholder("30 maggio").first().pressSequentially("martedì", { delay: 30 }); }],
+  ["studio/nuovo/spotted-carosello", "scrivi nello Studio", async (p) => { await p.getByPlaceholder("30 maggio").first().pressSequentially("martedì", { delay: 30 }); }],
 ];
 const uno = async ([tab, nome, f]) => {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 } });

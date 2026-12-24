@@ -24,11 +24,14 @@ import { risultati } from "./risultati";
 import { invito } from "./invito";
 import { gruppo } from "./gruppo";
 import { divulgativo } from "./divulgativo";
+import { risultatiSondaggio, sondaggio } from "./sondaggio";
 
 export const MODELLI: Modello[] = [
   spottedCarosello,
   spottedStoria,
   risultati,
+  sondaggio,
+  risultatiSondaggio,
   invito,
   gruppo,
   divulgativo,

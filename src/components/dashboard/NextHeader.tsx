@@ -21,7 +21,7 @@ import {
   IcProfilo,
   IcStatistiche,
 } from "../ui/AcIcons";
-import { PAGINE, STRUMENTI_STUDIO, quanti } from "./pezzi/parole";
+import { PAGINE, quanti } from "./pezzi/parole";
 
 /** Le schede, per poterle validare quando arrivano dall'indirizzo. */
 export const SCHEDE_VALIDE = [
@@ -74,15 +74,8 @@ const TASTI = [
   { k: ["Esc"], fa: "Torna indietro" },
 ];
 
-/** I tre strumenti dello Studio, nell'ordine in cui si usano di piu'. */
-export const SCHEDE_STUDIO: { tab: NextTab; label: string }[] = [
-  { tab: "studio", label: STRUMENTI_STUDIO.studio },
-  { tab: "carousel", label: STRUMENTI_STUDIO.carousel },
-  { tab: "story_template", label: STRUMENTI_STUDIO.story_template },
-];
-
-/** Vero se la scheda sta dentro la voce «Studio». */
-export const nelloStudio = (t: NextTab) => SCHEDE_STUDIO.some((s) => s.tab === t);
+/** Vero se la scheda sta dentro la voce «Studio»: lui, e i due strumenti in archivio. */
+export const nelloStudio = (t: NextTab) => t === "studio" || t === "carousel" || t === "story_template";
 
 export default function NextHeader({
   activeTab,

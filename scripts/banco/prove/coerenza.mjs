@@ -107,13 +107,13 @@ const coda = [...SCHERMATE];
 const titoli = {};
 const giro = async () => {
   while (coda.length) {
-    const [scheda, nome, vai] = coda.shift();
+    const [scheda, nome, vai, q = ""] = coda.shift();
     const c = await b.newContext({ viewport: { width: LARGO, height: tocco && LARGO < 800 ? 844 : 900 }, hasTouch: tocco, isMobile: LARGO < 800, deviceScaleFactor: 1 });
     await c.addInitScript((t) => { localStorage.setItem("theme", t); localStorage.setItem("agora_theme", t); }, tema);
     const p = await c.newPage();
     p.setDefaultTimeout(5000);
     p.on("pageerror", (e) => segna(`errore in pagina: ${e.message.slice(0, 120)}`, nome));
-    await p.goto(`${U}#${scheda}`);
+    await p.goto(`${U}${q}#${scheda}`);
     await p.waitForTimeout(1300);
     if (!nome.includes("-")) {
       titoli[nome] = await p.evaluate(() => {
