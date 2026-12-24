@@ -5,6 +5,9 @@
  * il disegno precedente deve restare confrontabile e intatto.
  */
 import StatoVuoto from "./pezzi/StatoVuoto";
+import DettaglioStatistiche, { type TipoDettaglio } from "./pezzi/DettaglioStatistiche";
+import { TitoloSezione } from "./pezzi/Titoli";
+import { giorno, numero } from "./pezzi/parole";
 import { useStrumenti } from "./pezzi/strumenti";
 import { daSotto, useFinestra, VELO } from "./pezzi/Finestra";
 import React, { useMemo, useState, useEffect } from "react";
@@ -12,7 +15,6 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { db } from "../../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { computeProfileSlotColor } from "../../utils/profiling";
 import {
   AreaChart,
   Area,
@@ -21,26 +23,15 @@ import {
   CartesianGrid,
   Tooltip as RechartsTooltip,
   ResponsiveContainer,
-  BarChart,
-  Bar,
-  PieChart,
-  Pie,
-  Cell,
 } from "recharts";
-import { format, subDays, startOfDay, endOfDay } from "date-fns";
+import { subDays, startOfDay } from "date-fns";
 import {
   IcAttivita,
   IcChiudi,
   IcConfigurazione,
-  IcDispositivo,
   IcFreccia,
-  IcInstagram,
-  IcOra,
   IcProfilo,
   IcRete,
-  IcSchermo,
-  IcTecnico,
-  IcZona,
 } from "../ui/AcIcons";
 interface AnalyticsProps {
   messages: any[];
@@ -94,7 +85,7 @@ function Barre({ titolo, dati, onScegli }: { titolo: string; dati: { name: strin
   const max = Math.max(1, ...dati.map((d) => d.value));
   return (
     <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm">
-      <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-2">{titolo}</h3>
+      <h3 className="text-[15px] font-semibold text-gray-900 dark:text-gray-100 mb-2">{titolo}</h3>
       {dati.length === 0 ? (
         <StatoVuoto scena="eventi" compatto>Nessun dato</StatoVuoto>
       ) : (
@@ -148,6 +139,29 @@ function Indicatore({ etichetta, valore, ordine, onClick }: { etichetta: string;
   );
 }
 
+/** Un interruttore con accanto cosa succede adesso, non cosa succederebbe. */
+function Interruttore({ nome, spiega, acceso, fermo, onCambia }: { nome: string; spiega: string; acceso: boolean; fermo?: boolean; onCambia: () => void }) {
+  return (
+    <label className="px-4 sm:px-6 py-4 flex items-center justify-between gap-4 cursor-pointer">
+      <span className="min-w-0">
+        <span className="block text-[13px] font-semibold text-gray-900 dark:text-gray-100">{nome}</span>
+        <span className="block mt-1 text-[12px] text-gray-600 dark:text-gray-400">{spiega}</span>
+      </span>
+      <button
+        type="button"
+        role="switch"
+        aria-checked={acceso}
+        aria-label={nome}
+        disabled={fermo}
+        onClick={onCambia}
+        className={`relative after:absolute after:-inset-3 inline-flex h-6 w-11 shrink-0 rounded-full border-2 border-transparent transition-colors duration-150 disabled:opacity-50 disabled:cursor-not-allowed ${acceso ? "bg-indigo-600" : "bg-gray-400 dark:bg-gray-600"}`}
+      >
+        <span aria-hidden="true" className={`pointer-events-none h-5 w-5 rounded-full bg-white shadow-sm transition-transform duration-150 ${acceso ? "translate-x-5" : "translate-x-0"}`} />
+      </button>
+    </label>
+  );
+}
+
 /**
  * Il tema è applicato con la classe `dark-theme` sull'elemento radice, che
  * Recharts non può leggere: griglie, tick e tooltip erano codificati con colori
@@ -174,7 +188,7 @@ const useIsDarkTheme = () => {
 const DETAIL_PAGE_SIZE = 50;
 const getPlatform = (m: any) => {
   const ua = m.deviceInfo?.userAgent || "";
-  const platform = m.deviceInfo?.platform || "Sconosciuto";
+  const platform = m.deviceInfo?.platform || "";
   const adv = (m as any).parsedAdvanced;
   const platformLower = platform.toLowerCase();
   const uaLower = ua.toLowerCase();
@@ -199,7 +213,7 @@ const getBrowser = (m: any) => {
   const ua = m.deviceInfo?.userAgent || "";
   const isIg = ua.includes("Instagram");
   return isIg
-    ? "Instagram In-App"
+    ? "Instagram"
     : ua.includes("Chrome")
       ? "Chrome"
       : ua.includes("Safari") && !ua.includes("Chrome")
@@ -210,7 +224,7 @@ const getBrowser = (m: any) => {
 };
 type DetailView = {
   title: string;
-  type: "messages" | "profiles" | "macro" | "visits";
+  type: TipoDettaglio;
   data: any[];
 } | null;
 export const AnalyticsNext: React.FC<AnalyticsProps> = ({
@@ -287,8 +301,10 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       : "Da adesso il sito raccoglierà i dati da TUTTI i browser, non solo da quello interno di Instagram. Procedo?";
     const ok = await chiedi({
       kind: "attenzione",
-      title: "Cambiare cosa viene raccolto?",
-      consequence: testo.replace(" Procedo?", ""),
+      title: spegnendo ? "Contare solo chi arriva da Instagram?" : "Contare tutti i browser?",
+      consequence: spegnendo
+        ? "Le visite da Safari, Chrome e dagli altri browser non verranno più registrate, per nessuno."
+        : "Da adesso si registrano anche le visite che non arrivano da Instagram.",
       confirmLabel: spegnendo ? "Solo Instagram" : "Tutti i browser",
       classico: testo,
     });
@@ -383,7 +399,7 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       { length: 14 },
       (_, i) => {
         const d = startOfDay(subDays(new Date(), 13 - i));
-        return { _date: d, date: format(d, "dd/MM"), views: 0, actions: 0 };
+        return { _date: d, date: giorno(d), views: 0, actions: 0 };
       },
     );
 
@@ -469,112 +485,53 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
   );
   const detailHasMore = !!detailView && detailView.data.length > detailRows.length;
 
-  const kpis = [
-    {
-      label: "Totale Avvistamenti",
-      value: stats.totalViews,
-      bg: "bg-indigo-50 dark:bg-indigo-900/40 ",
-      text: "text-indigo-600 dark:text-indigo-400 ",
-      border:
-        "group-hover:border-indigo-200 dark:group-hover:border-indigo-800 ",
-      onClick: () =>
-        setDetailView({
-          title: "Messaggi in tutto",
-          type: "messages",
-          data: messages,
-        }),
-    },
-    {
-      label: "Spotted Effettuati",
-      value: stats.postMessages,
-      bg: "bg-emerald-50 dark:bg-emerald-900/40 ",
-      text: "text-emerald-600",
-      border: "group-hover:border-emerald-200",
-      onClick: () =>
-        setDetailView({
-          title: "Spotted",
-          type: "messages",
-          data: messages.filter((m) => (!m.type || m.type === "spotted") && (m.when || m.where)),
-        }),
-    },
-    {
-      label: "Sondaggi Creati",
-      value: stats.sondaggioMessages,
-      bg: "bg-purple-50 dark:bg-purple-900/40 ",
-      text: "text-purple-600",
-      border: "group-hover:border-purple-200",
-      onClick: () =>
-        setDetailView({
-          title: "Sondaggi",
-          type: "messages",
-          data: messages.filter((m) => m.type === "sondaggio"),
-        }),
-    },
-    {
-      label: "Ricerche Create",
-      value: stats.ricercaMessages,
-      bg: "bg-indigo-50 dark:bg-indigo-900/40 ",
-      text: "text-indigo-600",
-      border: "group-hover:border-indigo-200",
-      onClick: () =>
-        setDetailView({
-          title: "Ricerche",
-          type: "messages",
-          data: messages.filter((m) => m.type === "ricerca" || ((!m.type || m.type === "spotted") && !m.when && !m.where)),
-        }),
-    },
-    {
-      label: "Dispositivi Unici",
-      value: stats.uniqueDevices,
-      bg: "bg-amber-50 dark:bg-amber-900/40 ",
-      text: "text-amber-600",
-      border: "group-hover:border-amber-200",
-      onClick: () =>
-        setDetailView({
-          title: "Dispositivi Unici",
-          type: "profiles",
-          data: Object.entries(profiles).map(([id, doc]) => ({ id, ...doc })),
-        }),
-    },
-    {
-      label: "Identità Unificate",
-      value: stats.identifiedUsers,
-      bg: "bg-purple-50 dark:bg-purple-900/40 ",
-      text: "text-purple-600",
-      border: "group-hover:border-purple-200",
-      onClick: () =>
-        setDetailView({
-          title: "Identità Unificate",
-          type: "macro",
-          data: macroProfiles,
-        }),
-    },
-    {
-      label: "Totale Utenti (Entrati)",
-      value: stats.totalVisits,
-      bg: "bg-indigo-50 dark:bg-indigo-900/40 ",
-      text: "text-indigo-600 dark:text-indigo-400 ",
-      border: "group-hover:border-indigo-200 dark:group-hover:border-indigo-800 ",
-      onClick: () =>
-        setDetailView({
-          title: "Totale Utenti (Entrati)",
-          type: "visits",
-          data: Array.isArray(visits) ? visits : [],
-        }),
-    },
-    {
-      label: "Conversione spotted",
-      value: stats.conversionRate === null ? "—" : `${stats.conversionRate}%`,
-      bg: "bg-pink-50 dark:bg-pink-900/40 ",
-      text: "text-pink-600 dark:text-pink-400 ",
-      border: "group-hover:border-pink-200 dark:group-hover:border-pink-800 ",
-      onClick: () =>
-        setDetailView({
-          title: "Conversione spotted",
-          type: "visits",
-          data: (Array.isArray(visits) ? visits : []).filter((v: any) => v.hasSubmitted),
-        }),
-    },
+  /*
+   * Ogni numero ha un nome, e la finestra che apre porta lo stesso. Prima
+   * «Totale Avvistamenti» apriva «Messaggi in tutto», e «Totale Utenti
+   * (Entrati)» contava le visite, non le persone.
+   */
+  const apri = (title: string, type: TipoDettaglio, data: any[]) => () => setDetailView({ title, type, data });
+  const senzaDettagli = (m: any) => (!m.type || m.type === "spotted") && !m.when && !m.where;
+  const visiteSicure: any[] = Array.isArray(visits) ? visits : [];
+  const indicatori = {
+    messaggi: [
+      { nome: "Messaggi", valore: numero(stats.totalViews), apri: apri("Messaggi", "messages", messages) },
+      {
+        nome: "Spotted",
+        valore: numero(stats.postMessages),
+        apri: apri("Spotted", "messages", messages.filter((m) => (!m.type || m.type === "spotted") && (m.when || m.where))),
+      },
+      {
+        nome: "Sondaggi",
+        valore: numero(stats.sondaggioMessages),
+        apri: apri("Sondaggi", "messages", messages.filter((m) => m.type === "sondaggio")),
+      },
+      {
+        nome: "Ricerche",
+        valore: numero(stats.ricercaMessages),
+        apri: apri("Ricerche", "messages", messages.filter((m) => m.type === "ricerca" || senzaDettagli(m))),
+      },
+    ],
+    persone: [
+      { nome: "Profili", valore: numero(stats.identifiedUsers), apri: apri("Profili", "macro", macroProfiles) },
+      {
+        nome: "Dispositivi",
+        valore: numero(stats.uniqueDevices),
+        apri: apri("Dispositivi", "profiles", Object.entries(profiles).map(([id, doc]) => ({ id, ...doc }))),
+      },
+    ],
+    visite: [
+      { nome: "Visite", valore: numero(stats.totalVisits), apri: apri("Visite", "visits", visiteSicure) },
+      {
+        nome: "Conversione",
+        valore: stats.conversionRate === null ? "—" : `${stats.conversionRate.replace(".", ",")}%`,
+        apri: apri("Conversione", "visits", visiteSicure.filter((v) => v.hasSubmitted)),
+      },
+    ],
+  };
+  const messaggiDi = (r: any) => [
+    ...(r.profileIds ?? [r.id]).flatMap((pid: string) => messagesByProfileId.get(pid) ?? []),
+    ...(r.profileIds ? (messagesByGroupId.get(r.id) ?? []) : []),
   ];
   return (
     <div className="space-y-6 md:space-y-8 pb-8">
@@ -585,31 +542,24 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
       <div className="space-y-12">
         {/* SECTION 1: SPOTTED & MESSAGES */}
         <section className="space-y-6">
-          <div className="flex items-start gap-3 mb-6">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
-              <IcAttivita className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div>
-              <h2 className="text-[19px] font-bold text-gray-800 dark:text-gray-200">Avvistamenti & Spotted</h2>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">Quanti ne arrivano, di che tipo, e quanto traffico portano.</p>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-1">Esclusi quelli messi da parte.</p>
-            </div>
-          </div>
+          <TitoloSezione Icona={IcAttivita} titolo="Attività">
+            Nuovi e archiviati insieme, senza i profili esclusi dalle statistiche.
+          </TitoloSezione>
 
           <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 md:gap-6">
-            {kpis.filter(k => ["Totale Avvistamenti", "Spotted Effettuati", "Sondaggi Creati", "Ricerche Create"].includes(k.label)).map((kpi, i) => (
-              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
+            {indicatori.messaggi.map((k, i) => (
+              <Indicatore key={k.nome} etichetta={k.nome} valore={k.valore} ordine={i} onClick={k.apri} />
             ))}
           </div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 items-stretch">
             <div className="lg:col-span-2 bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col">
-              <div className="flex items-center justify-between mb-8">
-                <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-3">
-                  Andamento Traffico
+              <div className="flex items-center justify-between mb-6">
+                <h3 className="text-[15px] font-semibold text-gray-900 dark:text-gray-100 flex items-center gap-3">
+                  Andamento
                 </h3>
-                <span className="shrink-0 text-[12px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-600 dark:text-gray-400 px-3 max-[359px]:px-2 py-2 rounded-xl">
-                  Ultimi 14 Giorni
+                <span className="shrink-0 text-[12px] text-gray-600 dark:text-gray-400">
+                  Ultimi 14 giorni
                 </span>
               </div>
               <div className={`relative w-full ${stats.trafficData.some((d) => d.views || d.actions) ? "h-[200px] sm:h-[240px]" : ""}`}>
@@ -634,8 +584,8 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
                         <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tick, fontWeight: 600 }} dy={8} height={32} />
                         <YAxis allowDecimals={false} axisLine={false} tickLine={false} tick={{ fontSize: 12, fill: chartTheme.tick, fontWeight: 600 }} dx={-10} />
                         <RechartsTooltip contentStyle={chartTheme.tooltip} cursor={{ stroke: chartTheme.tick, strokeWidth: 1, strokeDasharray: "4 4" }} />
-                        <Area animationBegin={0} animationDuration={400} type="monotone" dataKey="views" name="Accessi Totali" stroke={colori[1]} strokeWidth={2} fillOpacity={1} fill="url(#colorViews)" />
-                        <Area animationBegin={0} animationDuration={400} type="monotone" dataKey="actions" name="Spotted" stroke={colori[0]} strokeWidth={2} fillOpacity={1} fill="url(#colorActions)" />
+                        <Area animationBegin={0} animationDuration={400} type="monotone" dataKey="views" name="Visite" stroke={colori[1]} strokeWidth={2} fillOpacity={1} fill="url(#colorViews)" />
+                        <Area animationBegin={0} animationDuration={400} type="monotone" dataKey="actions" name="Messaggi" stroke={colori[0]} strokeWidth={2} fillOpacity={1} fill="url(#colorActions)" />
                       </AreaChart>
                     </ResponsiveContainer>
                   </div>
@@ -644,14 +594,14 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
             </div>
 
             <Barre
-              titolo="Sistemi Operativi"
+              titolo="Sistema operativo"
               dati={stats.platformData}
-              onScegli={(nome) => setDetailView({ title: `Piattaforma: ${nome}`, type: "messages", data: messages.filter((m) => getPlatform(m) === nome) })}
+              onScegli={(nome) => setDetailView({ title: `Messaggi da ${nome}`, type: "messages", data: messages.filter((m) => getPlatform(m) === nome) })}
             />
             <Barre
-              titolo="Sorgente Accessi (Browser)"
+              titolo="Browser"
               dati={stats.browserData}
-              onScegli={(nome) => setDetailView({ title: `Sorgente: ${nome}`, type: "messages", data: messages.filter((m) => getBrowser(m) === nome) })}
+              onScegli={(nome) => setDetailView({ title: `Messaggi da ${nome}`, type: "messages", data: messages.filter((m) => getBrowser(m) === nome) })}
             />
           </div>
         </section>
@@ -659,19 +609,13 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
         {/* SECTION 2: USERS & IDENTITIES */}
         <section className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
-              <IcProfilo className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div>
-              <h2 className="text-[19px] font-bold text-gray-800 dark:text-gray-200">Dispositivi & Identità</h2>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">Quante persone diverse ci sono dietro i messaggi.</p>
-            </div>
-          </div>
+          <TitoloSezione Icona={IcProfilo} titolo="Persone">
+            Quante persone diverse ci sono dietro ai messaggi, e da quanti dispositivi scrivono.
+          </TitoloSezione>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-6">
-            {kpis.filter(k => ["Dispositivi Unici", "Identità Unificate"].includes(k.label)).map((kpi, i) => (
-              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
+            {indicatori.persone.map((k, i) => (
+              <Indicatore key={k.nome} etichetta={k.nome} valore={k.valore} ordine={i} onClick={k.apri} />
             ))}
           </div>
           </div>
@@ -680,24 +624,14 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
         {/* SECTION 3: VISITS & FORMS */}
         <section className="space-y-6">
           <div className="grid gap-6 lg:grid-cols-2 lg:items-start">
-          <div className="flex items-start gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
-              <IcRete className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div>
-              <h2 className="text-[19px] font-bold text-gray-800 dark:text-gray-200">Visite & Form</h2>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">Quanti arrivano sulla bacheca e quanti arrivano in fondo al modulo.</p>
-              {stats.conversionRate === null && (
-                <p className="text-[12px] text-gray-600 dark:text-gray-400 mt-1">
-                  Nessuna visita registrata: la percentuale non è calcolabile.
-                </p>
-              )}
-            </div>
-          </div>
+          <TitoloSezione Icona={IcRete} titolo="Visite">
+            Quanti aprono la bacheca, e quanti arrivano a mandare un messaggio.
+            {stats.conversionRate === null && " Nessuna visita registrata: la conversione non si può calcolare."}
+          </TitoloSezione>
 
           <div className="grid grid-cols-2 gap-3 sm:gap-4 md:gap-6">
-            {kpis.filter(k => ["Totale Utenti (Entrati)", "Conversione spotted"].includes(k.label)).map((kpi, i) => (
-              <Indicatore key={kpi.label} etichetta={kpi.label} valore={kpi.value.toLocaleString()} ordine={i} onClick={kpi.onClick} />
+            {indicatori.visite.map((k, i) => (
+              <Indicatore key={k.nome} etichetta={k.nome} valore={k.valore} ordine={i} onClick={k.apri} />
             ))}
           </div>
           </div>
@@ -705,24 +639,24 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4 md:gap-6 items-start">
             {/* Abandonment Rate UI */}
             <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
-              <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-2 flex items-center gap-3">
-                Abbandoni per Campo
+              <h3 className="text-[15px] font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-3">
+                Dove si fermano
               </h3>
               <div className="divide-y divide-gray-200 dark:divide-gray-700">
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">1. Quando?</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Quando</span>
                   <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.when}</span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">2. Dove?</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Dove</span>
                   <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.where}</span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">3. Chi cerchi?</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Messaggio</span>
                   <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.lookingFor}</span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Interrotto prima di scrivere</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Prima di scrivere</span>
                   <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.abandoned.none}</span>
                 </div>
               </div>
@@ -730,21 +664,21 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
 
             {/* Time spent UI */}
             <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col flex-1">
-              <h3 className="text-[15px] font-semibold text-gray-800 dark:text-gray-200 mb-2 flex items-center gap-3">
-                Tempo medio di compilazione
+              <h3 className="text-[15px] font-semibold text-gray-900 dark:text-gray-100 mb-2 flex items-center gap-3">
+                Tempo medio per campo
               </h3>
               <div className="divide-y divide-gray-200 dark:divide-gray-700">
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">1. Quando?</span>
-                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhen}s</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Quando</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhen.replace(".", ",")} s</span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">2. Dove?</span>
-                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhere}s</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Dove</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeWhere.replace(".", ",")} s</span>
                 </div>
                 <div className="flex justify-between items-center py-3">
-                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">3. Chi cerchi?</span>
-                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeLookingFor}s</span>
+                  <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">Messaggio</span>
+                  <span className="font-bold tabular-nums text-gray-900 dark:text-gray-100 text-[19px]">{stats.avgTimeLookingFor.replace(".", ",")} s</span>
                 </div>
               </div>
             </div>
@@ -758,772 +692,45 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
             <Dettaglio nome={detailView.title} onChiudi={() => setDetailView(null)}>
 
               {/* Header */}
-              <div className="flex items-center justify-between p-4 md:p-8 border-b border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 z-20 shrink-0">
-
-                <div className="flex flex-col gap-1">
-
-         <h2 className="text-[19px] md:text-[26px] font-black text-gray-900 dark:text-gray-100 tracking-tight flex items-center gap-3">
-
-                    {detailView.title}
-                    <span className="text-[12px] md:text-[13px] font-semibold bg-indigo-50 dark:bg-indigo-900/40 text-indigo-700 dark:text-indigo-300 px-3 py-1 rounded-full border border-indigo-100 dark:border-indigo-800 ">
-                      {detailView.data.length}
-                    </span>
-                  </h2>
-         <p className="text-[12px] text-gray-600 dark:text-gray-400 font-semibold ">
-                    Dettaglio statistica per la voce selezionata
-                  </p>
-                </div>
+              <div className="flex items-center justify-between gap-4 px-4 md:px-6 py-3 md:py-4 border-b border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 z-20 shrink-0">
+                <h2 className="min-w-0 text-[19px] leading-7 font-bold text-gray-900 dark:text-gray-100">
+                  {detailView.title}{" "}
+                  <span className="font-normal tabular-nums text-gray-600 dark:text-gray-400">{numero(detailView.data.length)}</span>
+                </h2>
                 <button
                   onClick={() => setDetailView(null)}
                   aria-label="Chiudi"
-                  className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-600 dark:text-gray-300 shrink-0 ml-4"
+                  className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 rounded-lg text-gray-600 dark:text-gray-300 shrink-0"
                 >
 
                   <IcChiudi className="w-5 h-5" />
                 </button>
               </div>
               {/* Content Body */}
-              <div className="p-0 flex-1 overflow-auto bg-gray-50 dark:bg-gray-800/50 relative pb-8 md:pb-0">
+              <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 md:p-6">
 
                 {detailView.data.length === 0 && (
                   <StatoVuoto scena="eventi" compatto>Nessun dato</StatoVuoto>
                 )}
-                {/* MESSAGES VIEW */}
-                {detailView.data.length > 0 && detailView.type === "messages" && (
-                  <div className="flex flex-col w-full">
-
-                    {/* Desktop Table View */}
-                    <div className="hidden lg:block p-8">
-
-                      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden shadow-sm">
-
-                        <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
-
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
-
-                            <tr>
-
-                              <th className="px-6 py-4">Data</th>
-                              <th className="px-6 py-4 w-1/3">Spotted</th>
-                              <th className="px-6 py-4">
-                                Informazioni Tecniche
-                              </th>
-                              <th className="px-6 py-4 text-center">
-                                Sistema
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-
-                            {detailRows.map((m) => (
-                              <tr
-                                key={m.id}
-                                className="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors"
-                              >
-
-                                <td className="px-6 py-4 font-bold text-gray-800 dark:text-gray-200 whitespace-nowrap">
-
-                                  {m.createdAt
-                                    ? format(
-                                        m.createdAt.toDate(),
-                                        "dd/MM/yy HH:mm",
-                                      )
-                                    : "-"}
-                                </td>
-                                <td className="px-6 py-4">
-
-                                  {m.lookingFor ? (
-                                    <div>
-
-                                      <div className="font-bold text-gray-800 dark:text-gray-200 mb-1 leading-relaxed">
-                                        "{m.lookingFor}"
-                                      </div>
-                                      <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 flex gap-3">
-
-                                        {m.where && (
-                                          <span className="flex items-center gap-1">
-                                            <IcZona className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
-                                            {m.where}
-                                          </span>
-                                        )}
-                                        {m.when && (
-                                          <span className="flex items-center gap-1">
-                                            <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
-                                            {m.when}
-                                          </span>
-                                        )}
-                                      </div>
-                                      {m.instagram && (
-                                        <div className="text-[12px] text-pink-600 font-semibold mt-2 pt-2 border-t border-gray-50 dark:border-gray-800 flex items-center gap-2">
-                                          <IcInstagram className="w-4 h-4" /> @
-                                          {m.instagram}
-                                        </div>
-                                      )}
-                                    </div>
-                                  ) : (
-                                    <span className="text-gray-600 dark:text-gray-400 italic font-medium">
-                                      Solo visualizzazione (Nessun messaggio)
-                                    </span>
-                                  )}
-                                </td>
-                                <td className="px-6 py-4 min-w-[200px]">
-
-                                  <div className="flex flex-col gap-2">
-
-                                    {m.deviceInfo?.location && (
-                                      <div className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-lg flex items-center gap-2 w-max font-semibold">
-
-                                        <IcZona className="w-4 h-4" />
-                                        {m.deviceInfo.location.city},{" "}
-                                        {m.deviceInfo.location.country}
-                                      </div>
-                                    )}
-                                    {(() => {
-                                      const adv = m.parsedAdvanced;
-                                      const ip = adv?.network?.ip || adv?.n?.ip;
-                                      if (!ip) return null;
-                                      return (
-                                        <div className="text-nota font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg w-max font-semibold flex items-center gap-2">
-                                          <IcDispositivo className="w-4 h-4" />
-                                          IP: {ip}
-                                        </div>
-                                      );
-                                    })()}
-                                  </div>
-                                </td>
-                                <td className="px-6 py-4">
-
-                                  <div className="flex flex-col items-center gap-2">
-
-                                    <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold w-24 text-center">
-                                      {getPlatform(m)}
-                                    </span>
-                                    <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-1 rounded-lg font-semibold w-24 text-center">
-                                      {getBrowser(m)}
-                                    </span>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    {/* Mobile Cards View */}
-                    <div className="lg:hidden flex flex-col p-4 gap-4">
-
-                      {detailRows.map((m) => (
-                        <div
-                          key={m.id}
-                          className="flex flex-col p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-sm gap-4"
-                        >
-
-                          <div className="flex flex-wrap items-center gap-2 border-b border-gray-100 dark:border-gray-700 pb-4">
-
-                            <span className="mr-auto whitespace-nowrap text-[13px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-
-                              <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
-                              {m.createdAt
-                                ? format(
-                                    m.createdAt.toDate(),
-                                    "dd/MM/yyyy HH:mm",
-                                  )
-                                : "-"}
-                            </span>
-                            <div className="flex gap-2">
-
-               <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-2 py-1 rounded-lg font-semibold whitespace-nowrap">
-                                {getPlatform(m)}
-                              </span>
-               <span className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-2 py-1 rounded-lg font-semibold whitespace-nowrap">
-                                {getBrowser(m)}
-                              </span>
-                            </div>
-                          </div>
-                          <div className="bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700 ">
-
-                            {m.lookingFor ? (
-                              <div className="flex flex-col">
-
-                                <div className="font-bold text-gray-900 dark:text-gray-100 text-[13px] leading-relaxed mb-3">
-                                  "{m.lookingFor}"
-                                </div>
-                                <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 flex flex-wrap gap-x-4 gap-y-2">
-
-                                  {m.where && (
-                                    <span className="flex items-center gap-2">
-                                      <IcZona className="w-4 h-4" />
-                                      {m.where}
-                                    </span>
-                                  )}
-                                  {m.when && (
-                                    <span className="flex items-center gap-2">
-                                      <IcOra className="w-4 h-4" /> {m.when}
-                                    </span>
-                                  )}
-                                </div>
-                                {m.instagram && (
-                                  <div className="text-nota bg-pink-50 dark:bg-pink-900/40 text-pink-700 dark:text-pink-300 border border-pink-100 dark:border-pink-800 px-3 py-2 rounded-xl font-semibold mt-4 self-start flex items-center gap-2">
-                                    <IcInstagram className="w-4 h-4" /> @
-                                    {m.instagram}
-                                  </div>
-                                )}
-                              </div>
-                            ) : (
-                              <div className="text-[12px] text-gray-600 dark:text-gray-400 italic font-semibold text-center py-2">
-                                Visita senza account o messaggio
-                              </div>
-                            )}
-                          </div>
-                          {(m.deviceInfo?.location ||
-                            (() => {
-                              const adv = m.parsedAdvanced;
-                              return adv?.network?.ip || adv?.n?.ip;
-                            })()) && (
-                            <div className="flex flex-wrap gap-2">
-
-                              {m.deviceInfo?.location && (
-                                <div className="text-nota bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
-
-                                  <IcZona className="w-4 h-4" />
-                                  {m.deviceInfo.location.city},{" "}
-                                  {m.deviceInfo.location.country}
-                                </div>
-                              )}
-                              {(() => {
-                                const adv = m.parsedAdvanced;
-                                const ip = adv?.network?.ip || adv?.n?.ip;
-                                if (!ip) return null;
-                                return (
-                                  <div className="text-nota font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 border border-amber-100 dark:border-amber-800 px-3 py-2 rounded-lg flex items-center gap-2 font-semibold">
-                                    <IcDispositivo className="w-4 h-4" /> IP: {ip}
-                                  </div>
-                                );
-                              })()}
-                            </div>
-                          )}
-                        </div>
-                      ))}
-                    </div>
-                  </div>
-                )}
-                {/* PROFILES VIEW */}
-                {detailView.data.length > 0 && detailView.type === "profiles" && (
-                  <div className="flex flex-col w-full">
-
-                    <div className="hidden lg:block p-8">
-
-                      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden shadow-sm">
-
-                        <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
-
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
-
-                            <tr>
-
-                              <th className="px-6 py-4">
-                                Identità Profilo
-                              </th>
-                              <th className="px-6 py-4 text-center">
-                                Frequenza
-                              </th>
-                              <th className="px-6 py-4 w-1/2">
-                                Cronologia Spotted Recenti
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-
-                            {detailRows.map((p) => {
-                              const userMessages =
-                                messagesByProfileId.get(p.id) ?? [];
-                              const searchMessages = userMessages.filter(
-                                (m) => m.lookingFor,
-                              );
-                              return (
-                                <tr
-                                  key={p.id}
-                                  className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                                >
-
-                                  <td className="px-6 py-4">
-
-                                    <div className="flex items-center gap-4">
-
-                                      <div
-                                        className="w-10 h-10 rounded-full flex flex-col items-center justify-center text-white font-bold shrink-0"
-                                        style={{
-                                          backgroundColor: computeProfileSlotColor((p as { profileIds?: string[] }).profileIds?.[0] ?? p.id),
-                                        }}
-                                      >
-
-                                        <IcProfilo className="w-5 h-5" />
-                                      </div>
-                                      <div>
-
-                                        <div className="font-bold text-gray-900 dark:text-gray-100 text-[15px]">
-                                          {p.name || "Senza Nome"}
-                                        </div>
-                                        <div className="text-nota font-mono font-semibold text-gray-600 dark:text-gray-400 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-2 py-1 rounded-lg mt-2 inline-block">
-                                          {p.id}
-                                        </div>
-                                      </div>
-                                    </div>
-                                  </td>
-                                  <td className="px-6 py-4 text-center">
-
-                                    <span className="text-[13px] font-bold px-3 py-1 rounded-lg bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600">
-
-                                      {userMessages.length} accessi
-                                      registrati
-                                    </span>
-                                  </td>
-                                  <td className="px-6 py-4">
-
-                                    {searchMessages.length > 0 ? (
-                                      <div className="space-y-3 w-full">
-
-                                        {searchMessages
-                                          .slice(0, 3)
-                                          .map((sm) => (
-                                            <div
-                                              key={sm.id}
-                                              className="text-[12px] bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 p-3 rounded-xl border border-gray-200 dark:border-gray-600 font-semibold shadow-sm"
-                                            >
-                                              "{sm.lookingFor}"
-                                            </div>
-                                          ))}
-                                        {searchMessages.length > 3 && (
-                     <div className="text-nota font-semibold text-indigo-600 dark:text-indigo-400 px-2 pt-2 text-center w-full block">
-                                            +{searchMessages.length - 3} spotted
-                                            nascosti
-                                          </div>
-                                        )}
-                                      </div>
-                                    ) : (
-                                      <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-3 py-2 rounded-lg border border-gray-100 dark:border-gray-700 block w-max">
-                                        Nessuno spotted pubblicato
-                                      </span>
-                                    )}
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div className="lg:hidden flex flex-col p-4 gap-4">
-
-                      {detailRows.map((p) => {
-                        const userMessages =
-                          messagesByProfileId.get(p.id) ?? [];
-                        const searchMessages = userMessages.filter(
-                          (m) => m.lookingFor,
-                        );
-                        return (
-                          <div
-                            key={p.id}
-                            className="flex flex-col p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-sm gap-4"
-                          >
-
-                            <div className="flex items-center gap-4 pb-4 border-b border-gray-50 dark:border-gray-800">
-
-                              <div
-                                className="w-10 h-10 rounded-full flex items-center justify-center text-white font-bold shrink-0"
-                                style={{
-                                  backgroundColor: computeProfileSlotColor((p as { profileIds?: string[] }).profileIds?.[0] ?? p.id),
-                                }}
-                              >
-
-                                <IcProfilo className="w-5 h-5" />
-                              </div>
-                              <div className="min-w-0 flex-1">
-
-                                <div className="font-bold text-gray-900 dark:text-gray-100 text-[15px] truncate">
-                                  {p.name || "Senza Nome"}
-                                </div>
-                                <div className="text-nota font-semibold font-mono bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 text-gray-600 dark:text-gray-400 rounded-lg px-3 py-1 mt-2 truncate inline-block">
-                                  {p.id}
-                                </div>
-                              </div>
-                            </div>
-                            <div className="flex flex-col bg-gray-50 dark:bg-gray-900/60 p-4 rounded-xl border border-gray-100 dark:border-gray-700 gap-3 text-center">
-
-                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
-                                Accessi Registrati
-                              </span>
-                              <span className="text-[26px] font-black text-indigo-600 dark:text-indigo-400 block">
-                                {userMessages.length}
-                              </span>
-                            </div>
-                            <div className="flex flex-col gap-3 pt-2">
-
-                              <span className="text-nota font-semibold text-indigo-500 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 py-2 rounded-lg w-max border border-indigo-100 dark:border-indigo-800 ">
-                                Ultimi Spotted
-                              </span>
-                              {searchMessages.length > 0 ? (
-                                <div className="space-y-2 mt-1">
-
-                                  {searchMessages.slice(0, 3).map((sm) => (
-                                    <div
-                                      key={sm.id}
-                                      className="text-nota bg-white dark:bg-gray-800 text-gray-800 dark:text-gray-200 p-4 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm font-semibold leading-relaxed"
-                                    >
-                                      "{sm.lookingFor}"
-                                    </div>
-                                  ))}
-                                  {searchMessages.length > 3 && (
-                                    <div className="text-nota text-indigo-600 dark:text-indigo-400 font-semibold text-center py-2">
-                                      +{searchMessages.length - 3} spotted
-                                      nascosti
-                                    </div>
-                                  )}
-                                </div>
-                              ) : (
-                                <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 p-3 rounded-xl border border-gray-100 dark:border-gray-700 text-center block">
-                                  Nessun messaggio spot
-                                </span>
-                              )}
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                {/* MACRO PROFILES VIEW */}
-                {detailView.data.length > 0 && detailView.type === "macro" && (
-                  <div className="flex flex-col w-full">
-
-                    <div className="hidden lg:block p-8">
-
-                      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden shadow-sm">
-
-                        <table className="w-full text-left text-[13px] text-gray-600 dark:text-gray-400 border-collapse">
-
-             <thead className="bg-gray-50 dark:bg-gray-800/50 text-gray-700 dark:text-gray-300 font-semibold text-[12px] border-b border-gray-200 dark:border-gray-600 ">
-
-                            <tr>
-
-                              <th className="px-6 py-4">
-                                Macro Profilo Condiviso
-                              </th>
-                              <th className="px-6 py-4 w-1/2">
-                                Profili Correlati e IP
-                              </th>
-                              <th className="px-6 py-4 text-right">
-                                Ultima Acquisizione
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-
-                            {detailRows.map((m) => {
-                              const relatedMsgs = [
-                                ...(m.profileIds ?? []).flatMap(
-                                  (pid: string) => messagesByProfileId.get(pid) ?? [],
-                                ),
-                                ...(messagesByGroupId.get(m.id) ?? []),
-                              ];
-                              let mostRecentMsg: any = null;
-                              const ips = new Set<string>();
-                              relatedMsgs.forEach((msg) => {
-                                if (
-                                  msg.createdAt &&
-                                  (!mostRecentMsg?.createdAt ||
-                                    msg.createdAt.toMillis() >
-                                      mostRecentMsg.createdAt.toMillis())
-                                ) {
-                                  mostRecentMsg = msg;
-                                }
-                                const adv = msg.parsedAdvanced || null;
-                                const ip = adv
-                                  ? adv.network?.ip || adv.n?.ip
-                                  : null;
-                                if (ip) ips.add(ip);
-                              });
-                              const uniqueIPs = Array.from(ips);
-                              return (
-                                <tr
-                                  key={m.id}
-                                  className="hover:bg-gray-50 dark:hover:bg-gray-800/50 transition-colors"
-                                >
-
-                                  <td className="px-6 py-4">
-
-                                    <div className="font-bold text-gray-900 dark:text-gray-100 text-[15px] mb-2 flex items-center gap-2">
-
-                                      {m.name || "Profilo Senza Nome"}
-                                    </div>
-                                    {m.profileIds.length > 1 && (
-                   <div className="text-nota font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-1 rounded-lg inline-block border border-purple-100 dark:border-purple-800 ">
-                                        Unione di {m.profileIds.length} Profili
-                                        Base
-                                      </div>
-                                    )}
-                                  </td>
-                                  <td className="px-6 py-4">
-
-                                    <div className="flex flex-col gap-3">
-
-                                      <div className="flex flex-wrap gap-2">
-
-                                        {m.profileIds.map((pid: string) => (
-                                          <span
-                                            key={pid}
-                                            className="text-nota font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm text-gray-600 dark:text-gray-400 flex items-center gap-2"
-                                          >
-
-                                            <IcDispositivo className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
-                                            {pid.substring(0, 12)}...
-                                          </span>
-                                        ))}
-                                      </div>
-                                      {uniqueIPs.length > 0 && (
-                                        <div className="flex flex-wrap gap-2 mt-1">
-
-                                          {uniqueIPs.map((ip) => (
-                                            <span
-                                              key={ip}
-                                              className="text-nota font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-1 sm:py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-2"
-                                            >
-
-                                              <IcRete className="w-4 h-4 text-amber-500" />
-                                              {ip}
-                                            </span>
-                                          ))}
-                                        </div>
-                                      )}
-                                    </div>
-                                  </td>
-                                  <td className="px-6 py-4 text-right">
-
-                                    <span className="text-nota font-semibold text-gray-800 dark:text-gray-200 bg-gray-100 dark:bg-gray-700 border border-gray-200 dark:border-gray-600 px-3 py-2 rounded-xl whitespace-nowrap">
-                                      {mostRecentMsg?.createdAt
-                                        ? format(
-                                            mostRecentMsg.createdAt.toDate(),
-                                            "dd/MM/yyyy HH:mm",
-                                          )
-                                        : "Sconosciuto"}
-                                    </span>
-                                  </td>
-                                </tr>
-                              );
-                            })}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div className="lg:hidden flex flex-col p-4 gap-4">
-
-                      {detailRows.map((m) => {
-                        const relatedMsgs = [
-                          ...(m.profileIds ?? []).flatMap(
-                            (pid: string) => messagesByProfileId.get(pid) ?? [],
-                          ),
-                          ...(messagesByGroupId.get(m.id) ?? []),
-                        ];
-                        let mostRecentMsg: any = null;
-                        const ips = new Set<string>();
-                        relatedMsgs.forEach((msg) => {
-                          if (
-                            msg.createdAt &&
-                            (!mostRecentMsg?.createdAt ||
-                              msg.createdAt.toMillis() >
-                                mostRecentMsg.createdAt.toMillis())
-                          ) {
-                            mostRecentMsg = msg;
-                          }
-                          const adv = msg.parsedAdvanced || null;
-                          const ip = adv ? adv.network?.ip || adv.n?.ip : null;
-                          if (ip) ips.add(ip);
-                        });
-                        const uniqueIPs = Array.from(ips);
-                        return (
-                          <div
-                            key={m.id}
-                            className="flex flex-col p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-sm gap-4"
-                          >
-
-                            <div className="flex flex-col border-b border-gray-50 dark:border-gray-800 pb-4">
-
-                              <div className="font-bold text-gray-900 dark:text-gray-100 text-[19px]">
-                                {m.name || "Profilo Senza Nome"}
-                              </div>
-                              {m.profileIds.length > 1 && (
-                                <div className="text-nota font-semibold text-purple-700 dark:text-purple-300 bg-purple-50 dark:bg-purple-900/40 px-3 py-2 rounded-lg inline-block w-max border border-purple-100 dark:border-purple-800 mt-3 ">
-                                  Condivide {m.profileIds.length} Profili
-                                </div>
-                              )}
-                            </div>
-                            <div className="bg-gray-50 dark:bg-gray-800/50 p-4 flex flex-col gap-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
-
-                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 flex items-center gap-2">
-                                <IcTecnico className="w-4 h-4" /> Dispositivi
-                                Collegati
-                              </span>
-                              <div className="flex flex-wrap gap-2">
-
-                                {m.profileIds.map((pid: string) => (
-                                  <span
-                                    key={pid}
-                                    className="text-nota font-semibold font-mono bg-white dark:bg-gray-800 px-3 py-2 rounded-xl border border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300 shadow-sm flex items-center gap-1"
-                                  >
-
-                                    {pid.substring(0, 10)}...
-                                  </span>
-                                ))}
-                              </div>
-                              {uniqueIPs.length > 0 && (
-                                <>
-
-                                  <span className="text-nota font-semibold text-amber-600 flex items-center gap-2 mt-2">
-                                    <IcRete className="w-4 h-4" /> IP
-                                    Tracciati
-                                  </span>
-                                  <div className="flex flex-wrap gap-2">
-
-                                    {uniqueIPs.map((ip) => (
-                                      <span
-                                        key={ip}
-                                        className="text-nota font-semibold font-mono bg-amber-50 dark:bg-amber-900/40 text-amber-700 dark:text-amber-300 px-3 py-2 rounded-xl border border-amber-100 dark:border-amber-800 shadow-sm flex items-center gap-1"
-                                      >
-
-                                        {ip}
-                                      </span>
-                                    ))}
-                                  </div>
-                                </>
-                              )}
-                            </div>
-                            <div className="flex items-center justify-between pt-2">
-
-                              <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
-                                Ultima acquisizione
-                              </span>
-                              <span className="text-[12px] font-semibold text-gray-800 dark:text-gray-200 bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 shadow-sm px-3 py-2 rounded-xl flex items-center gap-2 whitespace-nowrap">
-
-                                <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400 " />
-                                {mostRecentMsg?.createdAt
-                                  ? format(
-                                      mostRecentMsg.createdAt.toDate(),
-                                      "dd/MM/yyyy HH:mm",
-                                    )
-                                  : "-"}
-                              </span>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-
-                {/* VISITS VIEW */}
-                {detailView.type === "visits" && (
-                  <div className="flex flex-col w-full">
-                    <div className="hidden lg:block p-8">
-                      <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 overflow-hidden shadow-sm">
-                        <table className="min-w-full text-left border-collapse">
-                          <thead>
-                            <tr className="bg-gray-50 dark:bg-gray-900 border-b border-gray-100 dark:border-gray-700">
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-                                Date / Time
-                              </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-                                Status
-                              </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-                                Timings
-                              </th>
-               <th className="px-6 py-4 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-                                Platform / Browser
-                              </th>
-                            </tr>
-                          </thead>
-                          <tbody className="divide-y divide-gray-100 dark:divide-gray-700">
-                            {detailRows.map((v) => (
-                              <tr key={v.id} className="hover:bg-gray-50 dark:hover:bg-gray-700/40 transition-colors">
-                                <td className="px-6 py-4">
-                                  <div className="flex items-center gap-2">
-                                    <IcOra className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                    <span className="text-[13px] font-bold text-gray-800 dark:text-gray-200">
-                                      {v.createdAt ? format(v.createdAt.toDate ? v.createdAt.toDate() : new Date(v.createdAt), "dd/MM/yyyy HH:mm") : "-"}
-                                    </span>
-                                  </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                  {v.hasSubmitted ? (
-                                    <span className="px-2 py-1 text-[12px] font-semibold bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 rounded-lg">Completato</span>
-                                  ) : (
-                                    <div className="flex flex-col gap-1">
-                                      <span className="px-2 py-1 text-[12px] font-semibold bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg inline-block w-fit">Abbandonato</span>
-                                      {v.exitField && v.exitField !== 'none' && <span className="text-[12px] text-gray-600 dark:text-gray-400">dopo {v.exitField.replace('fieldTime', '')}</span>}
-                                    </div>
-                                  )}
-                                </td>
-                                <td className="px-6 py-4">
-                                  <div className="flex gap-2">
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">W: {v.fieldTimeWhen || 0}s</span>
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">D: {v.fieldTimeWhere || 0}s</span>
-                                    <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">C: {v.fieldTimeLookingFor || 0}s</span>
-                                  </div>
-                                </td>
-                                <td className="px-6 py-4">
-                                  <div className="flex flex-col">
-                                    <span className="text-[13px] font-medium text-gray-900 dark:text-gray-100 space-x-1 flex items-center">
-                                      {v.platform === "iOS" && <IcSchermo className="inline w-4 h-4 text-gray-600 dark:text-gray-400"/>}
-                                      {v.platform === "Android" && <IcSchermo className="inline w-4 h-4 text-emerald-500"/>}
-                                      {(v.platform === "Mac OS" || v.platform === "Windows") && <IcDispositivo className="inline w-4 h-4 text-indigo-500"/>}
-                                      <span>{v.platform || "-"}</span>
-                                    </span>
-                                    <span className="text-[12px] text-gray-600 dark:text-gray-400">{v.browser || "-"}</span>
-                                  </div>
-                                </td>
-                              </tr>
-                            ))}
-                          </tbody>
-                        </table>
-                      </div>
-                    </div>
-                    <div className="lg:hidden flex flex-col p-4 gap-4">
-                      {detailRows.map((v) => (
-                        <div key={v.id} className="flex flex-col p-4 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-600 shadow-sm gap-4">
-                          <div className="flex justify-between items-center bg-gray-50 dark:bg-gray-900 p-3 rounded-xl border border-gray-100 dark:border-gray-700">
-                            <span className="text-[12px] font-semibold text-gray-600 flex items-center gap-2 dark:text-gray-400">
-                              <IcOra className="w-4 h-4" />
-                              {v.createdAt ? format(v.createdAt.toDate ? v.createdAt.toDate() : new Date(v.createdAt), "dd/MM/yyyy HH:mm") : "-"}
-                            </span>
-                            {v.hasSubmitted ? (
-                              <span className="px-2 py-1 text-[12px] font-semibold bg-emerald-100 dark:bg-emerald-900 text-emerald-700 dark:text-emerald-300 rounded-lg">Completato</span>
-                            ) : (
-                              <span className="px-2 py-1 text-[12px] font-semibold bg-red-100 dark:bg-red-900 text-red-700 dark:text-red-300 rounded-lg">Abbandonato</span>
-                            )}
-                          </div>
-                          <div>
-                            <span className="text-[12px] font-semibold text-gray-600 mb-1 block dark:text-gray-400">Timings (s)</span>
-                            <div className="flex gap-2">
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">When: {v.fieldTimeWhen || 0}</span>
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">Where: {v.fieldTimeWhere || 0}</span>
-                              <span className="text-[12px] font-mono bg-gray-100 dark:bg-gray-800 px-2 py-1 rounded-lg">Who: {v.fieldTimeLookingFor || 0}</span>
-                            </div>
-                          </div>
-                        </div>
-                      ))}
-                    </div>
-                  </div>
+                {detailView.data.length > 0 && (
+                  <DettaglioStatistiche
+                    tipo={detailView.type}
+                    righe={detailRows}
+                    messaggiDi={messaggiDi}
+                    sistema={getPlatform}
+                    browser={getBrowser}
+                  />
                 )}
                 {detailHasMore && (
                   <div className="flex flex-col items-center gap-2 py-8">
-                    <span className="text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-                      {detailRows.length} di {detailView.data.length}
+                    <span className="text-[12px] tabular-nums text-gray-600 dark:text-gray-400">
+                      {numero(detailRows.length)} di {numero(detailView.data.length)}
                     </span>
                     <button
                       onClick={() =>
                         setDetailVisible((v) => v + DETAIL_PAGE_SIZE)
                       }
-                      className="px-6 py-3 rounded-xl bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-bold shadow-sm transition-colors"
+                      className="min-h-11 md:min-h-9 px-4 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 text-[13px] font-semibold"
                     >
                       Mostra altri {Math.min(
                         DETAIL_PAGE_SIZE,
@@ -1542,74 +749,24 @@ export const AnalyticsNext: React.FC<AnalyticsProps> = ({
           Stavano al secondo e terzo posto della pagina, SOPRA i numeri,
           cioe' nel punto piu' visto, per due comandi che si toccano una
           volta l'anno. Ora stanno in fondo, dopo i dati. */}
-      <div className="pt-4 border-t border-gray-200 dark:border-gray-700">
-      <div className="flex flex-col gap-4">
-        <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
-              <IcConfigurazione className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div>
-              <h3 className="text-[13px] font-bold text-gray-800 dark:text-gray-200">Tracciamento Accessi</h3>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">Modalità per raccogliere analytics degli utenti.</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between sm:justify-start gap-3">
-            {/* Un'etichetta sola. Con due, una per lato, non si capisce
-                quale sia lo stato e quale la destinazione: l'interruttore
-                diceva "Solo Instagram [ ] Tutti i browser" e per leggerlo
-                bisognava indovinare da che parte fosse acceso. */}
-            <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">
-              {trackAllBrowsers ? "Tutti i browser" : "Solo Instagram"}
-            </span>
-            <button 
-              type="button" 
-              role="switch" 
-              aria-checked={trackAllBrowsers}
-              disabled={loadingSettings}
-              onClick={toggleTrackAllBrowsers}
-              className={`relative after:absolute after:-inset-3 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 disabled:opacity-50 disabled:cursor-not-allowed ${trackAllBrowsers ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`}
-            >
-              <span className="sr-only">Raccogli da tutti i browser</span>
-              <span aria-hidden="true" className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-150 ease-in-out ${trackAllBrowsers ? 'translate-x-5 dark:bg-gray-900' : 'translate-x-0 dark:bg-gray-400'}`}></span>
-            </button>
-
-          </div>
+      <section className="space-y-4">
+        <TitoloSezione Icona={IcConfigurazione} titolo="Cosa si conta" />
+        <div className="bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm divide-y divide-gray-200 dark:divide-gray-700">
+          <Interruttore
+            nome="Tutti i browser"
+            spiega={trackAllBrowsers ? "Si registrano le visite da qualsiasi browser." : "Si registrano solo le visite che arrivano da Instagram."}
+            acceso={trackAllBrowsers}
+            fermo={loadingSettings}
+            onCambia={toggleTrackAllBrowsers}
+          />
+          <Interruttore
+            nome="Anche questo dispositivo"
+            spiega={isAdminTrackingIgnored ? "Le tue visite da qui non si contano." : "Le tue visite da qui si contano come quelle degli altri."}
+            acceso={!isAdminTrackingIgnored}
+            onCambia={toggleAdminTracking}
+          />
         </div>
-
-        <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-indigo-50 dark:bg-indigo-900/40 border border-indigo-100 dark:border-indigo-800 flex items-center justify-center shrink-0">
-              <IcConfigurazione className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-            </div>
-            <div>
-              <h3 className="text-[13px] font-bold text-gray-800 dark:text-gray-200">Modalità Admin (Il tuo dispositivo)</h3>
-              <p className="text-[12px] text-gray-600 dark:text-gray-400">Se attiva, il tuo dispositivo viene escluso dalle statistiche.</p>
-            </div>
-          </div>
-          <div className="flex items-center justify-between sm:justify-start gap-3">
-            <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-200">
-              {isAdminTrackingIgnored
-                ? "Il tuo dispositivo è escluso"
-                : "Il tuo dispositivo viene contato"}
-            </span>
-            <button 
-              type="button" 
-              role="switch" 
-              aria-checked={isAdminTrackingIgnored}
-              onClick={toggleAdminTracking}
-              className={`relative after:absolute after:-inset-3 inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-150 ease-in-out focus:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2 ${isAdminTrackingIgnored ? 'bg-indigo-600' : 'bg-gray-200 dark:bg-gray-700'}`}
-            >
-              <span className="sr-only">Ignora Admin</span>
-              <span aria-hidden="true" className={`pointer-events-none inline-block h-5 w-5 transform rounded-full bg-white shadow ring-0 transition duration-150 ease-in-out ${isAdminTrackingIgnored ? 'translate-x-5 dark:bg-gray-900' : 'translate-x-0 dark:bg-gray-400'}`}></span>
-            </button>
-
-          </div>
-        </div>
-      </div>
-
-      {/* Analytics Sections */}
-      </div>
+      </section>
     </div>
   );
 };

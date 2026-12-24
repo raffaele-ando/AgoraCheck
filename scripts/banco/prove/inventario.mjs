@@ -16,15 +16,15 @@ const SEL = 'button, a[href], input:not([type=file]), select, textarea, summary,
 const PASSI = {
   "": async () => {},
   riga: async (p) => { await p.locator("article").first().locator("p").click(); await p.waitForTimeout(300); },
-  tecnici: async (p) => { await PASSI.riga(p); await p.locator("article").first().getByText("Dettagli tecnici").click(); await p.waitForTimeout(300); },
+  tecnici: async (p) => { await PASSI.riga(p); await p.locator("article").first().getByText("Dati tecnici").click(); await p.waitForTimeout(300); },
   profilo: async (p) => { await p.locator("h3", { hasText: "Sara M." }).click(); await p.waitForTimeout(400); },
-  identita: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /Identità/ }).first().click(); },
-  log: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /Log Ragg/ }).first().click(); },
-  dispositivi: async (p) => { await p.getByText("Profili Dispositivo/Manuali").last().click(); await p.waitForTimeout(300); await p.locator("details[open] details summary").first().click().catch(() => {}); },
-  messaggiStat: async (p) => { await p.getByRole("button", { name: /Totale Avvistamenti/ }).click(); await p.waitForTimeout(500); },
-  dispositiviStat: async (p) => { await p.getByRole("button", { name: /Dispositivi Unici/ }).click(); await p.waitForTimeout(500); },
-  identitaStat: async (p) => { await p.getByRole("button", { name: /Identità Unificate/ }).click(); await p.waitForTimeout(500); },
-  visiteStat: async (p) => { await p.getByRole("button", { name: /Totale Utenti/ }).click(); await p.waitForTimeout(500); },
+  identita: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /^Dispositivi/ }).first().click(); },
+  log: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /Perché sono/ }).first().click(); },
+  dispositivi: async (p) => { await p.locator("summary", { hasText: /dispositiv/ }).last().click(); await p.waitForTimeout(300); await p.locator("details[open] details summary").first().click().catch(() => {}); },
+  messaggiStat: async (p) => { await p.getByRole("button", { name: /^Messaggi\s*65/ }).click(); await p.waitForTimeout(500); },
+  dispositiviStat: async (p) => { await p.getByRole("button", { name: /^Dispositivi\s*\d/ }).click(); await p.waitForTimeout(500); },
+  identitaStat: async (p) => { await p.getByRole("button", { name: /^Profili\s*\d/ }).click(); await p.waitForTimeout(500); },
+  visiteStat: async (p) => { await p.getByRole("button", { name: /^Visite\s*\d/ }).click(); await p.waitForTimeout(500); },
 };
 const apri = async () => {
   const c = await b.newContext({ ...opz, permissions: ["clipboard-read", "clipboard-write"] });

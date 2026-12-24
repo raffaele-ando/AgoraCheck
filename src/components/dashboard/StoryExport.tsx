@@ -1,3 +1,4 @@
+import { TIPI, nomeZona, useParole } from "./pezzi/parole";
 import { useStrumenti } from "./pezzi/strumenti";
 import { ENTRA, ESCE, useFinestra, VELO } from "./pezzi/Finestra";
 import React, { useState, useRef, useEffect } from "react";
@@ -96,6 +97,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
   }, []);
 
   const { avvisa } = useStrumenti();
+  const t = useParole();
   const handleExport = async () => {
     if (!captureRef.current) return;
     // Senza sfondo si esporta lo stesso, col fondo neutro: e' quello che
@@ -117,7 +119,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
       avvisa(ok ? "Immagine scaricata" : "Il browser ha bloccato il download. Riprova.", ok ? "ok" : "error");
     } catch (err) {
       console.error("Error exporting image", err);
-      avvisa("Errore durante l'esportazione. Se l'immagine di sfondo viene da un dominio esterno, ricaricala dalla sezione Template.", "error");
+      avvisa(t("Errore durante l'esportazione. Se l'immagine di sfondo viene da un dominio esterno, ricaricala dalla sezione Template.", "Non sono riuscito a creare l'immagine. Ricarica lo sfondo in Studio, «Template storia», e riprova."), "error");
     } finally {
       setIsExporting(false);
     }
@@ -128,7 +130,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
   return (
     <motion.div
       {...VELO}
-      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[2000] flex items-center justify-center p-4"
+      className="fixed inset-0 bg-black/60 backdrop-blur-sm z-[2000] flex items-center justify-center p-4 next:max-sm:items-end next:max-sm:p-0"
       onMouseDown={(e) => {
         if (e.target === e.currentTarget && !isExporting) onClose();
       }}
@@ -137,20 +139,20 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
         ref={finestra}
         role="dialog"
         aria-modal="true"
-        aria-label="Esporta storia"
+        aria-label={t("Esporta storia", "Scarica storia")}
         initial={{ opacity: 0, scale: 0.96 }}
         animate={{ opacity: 1, scale: 1, transition: ENTRA }}
         exit={{ opacity: 0, scale: 0.96, transition: ESCE }}
-        className="outline-none bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
+        className="outline-none bg-white dark:bg-gray-900 next:dark:bg-gray-800 w-full max-w-sm rounded-2xl next:max-sm:max-w-none next:max-sm:rounded-b-none shadow-2xl overflow-hidden flex flex-col max-h-[90vh]"
       >
         <div className="p-4 border-b border-gray-200 dark:border-gray-800 flex justify-between items-center bg-white dark:bg-gray-900 next:dark:bg-gray-800 next:dark:border-gray-700 shrink-0">
           <h2 className="text-[19px] font-bold text-gray-900 dark:text-white">
-            Esporta Storia
+            {t("Esporta Storia", "Scarica storia")}
           </h2>
           <button
             onClick={onClose}
             aria-label="Chiudi"
-            className="p-2 next:w-11 next:h-11 next:md:w-9 next:md:h-9 next:p-0 next:flex next:items-center next:justify-center next:rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-500 dark:text-gray-400"
+            className="p-2 next:bg-gray-100 next:dark:bg-gray-700 next:w-11 next:h-11 next:md:w-9 next:md:h-9 next:p-0 next:flex next:items-center next:justify-center next:rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 rounded-full transition-colors text-gray-500 dark:text-gray-400"
           >
             <IcChiudi className="w-5 h-5" />
           </button>
@@ -161,7 +163,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
             <div className="space-y-3">
               <div>
                 <label className="block text-[12px] font-semibold text-gray-600 mb-1 dark:text-gray-400">
-                  Stile Esportazione
+                  {t("Stile Esportazione", "Modello")}
                 </label>
                 <select 
                   value={selectedMode} 
@@ -171,28 +173,33 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                   <option value="spotted">Spotted</option>
                   <option value="ricerca">Ricerca</option>
                   <option value="sondaggio">Sondaggio</option>
-                  <option value="risultati">Risultati Spotted</option>
-                  <option value="risultati_sondaggio">Risultati Sondaggio</option>
+                  <option value="risultati">{t("Risultati Spotted", TIPI.risultati)}</option>
+                  <option value="risultati_sondaggio">{t("Risultati Sondaggio", TIPI.risultati_sondaggio)}</option>
                 </select>
                 {/* L'avviso sullo sfondo mancante era una postilla in 10px
                     rossi accanto a un'etichetta. E' la cosa piu' importante
                     della finestra: decide come viene l'immagine. */}
                 {isDBReady && templateSource && templateSource !== selectedTarget && (
                   <p className="mt-2 text-[12px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
-                    Template «{templateSource}»: nessuno per «{selectedTarget}».
+                    {t(
+                      `Template «${templateSource}»: nessuno per «${selectedTarget}».`,
+                      `${nomeZona(selectedTarget)} non ha uno sfondo suo: uso quello di «${nomeZona(templateSource)}».`,
+                    )}
                   </p>
                 )}
                 {isDBReady && !templateSource && (
                   <p className="mt-2 text-[12px] text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950 border border-amber-200 dark:border-amber-800 rounded-lg px-3 py-2">
-                    Nessun template per «{selectedTarget}»: l'immagine userà il
-                    fondo neutro.
+                    {t(
+                      `Nessun template per «${selectedTarget}»: l'immagine userà il fondo neutro.`,
+                      `Nessuno sfondo${selectedTarget === "DEFAULT" ? "" : ` per ${nomeZona(selectedTarget)}`}: l'immagine esce su fondo bianco.`,
+                    )}
                   </p>
                 )}
               </div>
               
               <div className="grid grid-cols-2 gap-2 mt-2">
                 <div className="col-span-2">
-                  <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Cosa/Chi" : selectedMode === "ricerca" ? "Testo Ricerca" : selectedMode === "risultati" ? "Testo Spotted" : "Domanda"}</label>
+                  <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? t("Cosa/Chi", "Messaggio") : selectedMode === "ricerca" ? t("Testo Ricerca", "Messaggio") : selectedMode === "risultati" ? t("Testo Spotted", "Messaggio") : "Domanda"}</label>
                   <textarea 
                     value={chiText} 
                     onChange={e => setChiText(e.target.value)} 
@@ -203,11 +210,11 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                 {selectedMode !== "ricerca" && (
                   <>
                     <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Quando" : selectedMode === "risultati" ? "Esito (Trovato/a)" : selectedMode === "risultati_sondaggio" ? "Esito Opzione 1" : "Opzione 1"}</label>
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Quando" : selectedMode === "risultati" ? t("Esito (Trovato/a)", "Esito") : selectedMode === "risultati_sondaggio" ? t("Esito Opzione 1", "Esito 1") : "Opzione 1"}</label>
                       <input type="text" value={quandoText} onChange={e => setQuandoText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                     </div>
                     <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Dove" : selectedMode === "risultati" ? "Extra / Dettagli" : selectedMode === "risultati_sondaggio" ? "Esito Opzione 2" : "Opzione 2"}</label>
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "spotted" ? "Dove" : selectedMode === "risultati" ? t("Extra / Dettagli", "Dettagli") : selectedMode === "risultati_sondaggio" ? t("Esito Opzione 2", "Esito 2") : "Opzione 2"}</label>
                       <input type="text" value={doveText} onChange={e => setDoveText(e.target.value)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                     </div>
                   </>
@@ -217,12 +224,12 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
               {(selectedMode === "sondaggio" || selectedMode === "risultati_sondaggio") && (
                 <div className="grid grid-cols-2 gap-2 mt-2">
                   <div>
-                    <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? "Esito Opz 3" : "Opzione 3"}</label>
-                    <input type="text" value={box4Text} onChange={e => setBox4Text(e.target.value)} placeholder="Opz 3..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
+                    <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? t("Esito Opz 3", "Esito 3") : "Opzione 3"}</label>
+                    <input type="text" value={box4Text} onChange={e => setBox4Text(e.target.value)} placeholder={t("Opz 3...", undefined)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                   </div>
                   <div>
-                    <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? "Esito Opz 4" : "Opzione 4"}</label>
-                    <input type="text" value={box5Text} onChange={e => setBox5Text(e.target.value)} placeholder="Opz 4..." className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
+                    <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{selectedMode === "risultati_sondaggio" ? t("Esito Opz 4", "Esito 4") : "Opzione 4"}</label>
+                    <input type="text" value={box5Text} onChange={e => setBox5Text(e.target.value)} placeholder={t("Opz 4...", undefined)} className="w-full px-2 py-1 bg-gray-50 dark:bg-gray-800 rounded next:px-3 next:border next:rounded-lg next:bg-white next:dark:bg-gray-900 text-[13px] text-gray-900 dark:text-white"/>
                   </div>
                 </div>
               )}
@@ -273,7 +280,7 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
                   <div className="absolute inset-0 flex flex-col items-center justify-center text-gray-400 p-4 text-center bg-gray-50 dark:bg-gray-800/50 next:top-auto next:p-0 next:pb-4 next:bg-transparent next:dark:bg-transparent next:text-[#5c5348]">
                     <IcImmagine className="w-12 h-12 mb-2 opacity-30 next:hidden" />
                                         <span className="text-[13px] font-medium mb-2 next:hidden">Nessun template configurato</span>
-                    <span className="text-[12px] px-4 text-center">Impostane uno nella sezione Template Storia.</span>
+                    <span className="text-[12px] px-4 text-center">{t("Impostane uno nella sezione Template Storia.", "Nessuno sfondo")}</span>
                   </div>
                 )}
              </div>
@@ -288,9 +295,9 @@ export default function StoryExportBeta({ message, onClose }: StoryExportBetaPro
             className="w-full py-4 next:py-0 next:h-11 next:rounded-lg next:text-[13px] bg-indigo-700 hover:bg-indigo-800 next:bg-indigo-600 next:hover:bg-indigo-700 text-su-accento font-semibold rounded-xl transition-all flex items-center justify-center gap-2 disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isExporting ? (
-              <>Esportazione in corso... <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /></>
+              <>{t("Esportazione in corso...", "Creo l'immagine…")} <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /></>
             ) : (
-              <><IcScarica className="w-5 h-5 next:w-4 next:h-4" /> Scarica Immagine Pronta</>
+              <><IcScarica className="w-5 h-5 next:w-4 next:h-4" /> {t("Scarica Immagine Pronta", "Scarica")}</>
             )}
           </button>
         </div>

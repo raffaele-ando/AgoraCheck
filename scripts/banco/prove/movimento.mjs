@@ -11,13 +11,13 @@ const v = (p, name) => p.getByRole("button", { name }).filter({ visible: true })
 const casi = [
   ["messages", "passaggio del mouse su 5 righe", async (p) => { for (let i = 0; i < 5; i++) { await A(p, i).hover(); await p.waitForTimeout(80); } }],
   ["messages", "apri e richiudi una riga", async (p) => { await A(p, 2).locator("p").click(); await p.waitForTimeout(400); await A(p, 2).locator("p").click(); }],
-  ["messages", "menu configurazione", async (p) => { await v(p, /Configurazione/).click(); }],
+  ["messages", "menu configurazione", async (p) => { await v(p, /Impostazioni/).click(); }],
   ["messages", "archivia e avviso", async (p) => { await A(p, 0).getByRole("button", { name: "Archivia", exact: true }).click(); }],
   ["messages", "selezione: entra la barra", async (p) => { await v(p, "Seleziona").click(); }],
   ["profiles", "apri scheda profilo", async (p) => { await p.locator("h3", { hasText: "Sara M." }).click(); }],
-  ["profiles", "finestra accorpa", async (p) => { await v(p, "Accorpa").click(); }],
+  ["profiles", "finestra accorpa", async (p) => { await v(p, "Unisci…").click(); }],
   ["analytics", "caricamento statistiche", async () => {}],
-  ["analytics", "dettaglio statistica", async (p) => { await v(p, /Totale Avvistamenti/).click(); }],
+  ["analytics", "dettaglio statistica", async (p) => { await v(p, /^Messaggi\s*65/).click(); }],
   ["settings", "caricamento impostazioni", async () => {}],
   ["studio", "scrivi nello Studio", async (p) => { await p.getByPlaceholder("30 maggio").first().pressSequentially("martedì", { delay: 30 }); }],
 ];

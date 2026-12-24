@@ -49,7 +49,7 @@ export default function MessagesRail({
           {unreadCount}
         </div>
         <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mt-1">
-          {unreadCount === 1 ? "messaggio da leggere" : "messaggi da leggere"}
+          {unreadCount === 1 ? "messaggio nuovo" : "messaggi nuovi"}
         </div>
       </div>
 
@@ -77,7 +77,7 @@ export default function MessagesRail({
           </div>
           {oltre && (
             <div className="mt-2 text-[12px] text-amber-700 dark:text-amber-300">
-              {carouselCount - carouselMax} in più del limite: scegli quali pubblicare
+              {carouselCount - carouselMax} oltre le {carouselMax} di Instagram
             </div>
           )}
         </button>
@@ -102,11 +102,11 @@ export default function MessagesRail({
             ))}
           </ul>
           <div className="text-[12px] text-gray-600 dark:text-gray-400 tabular-nums mb-2">
-            {resultCount} di {totalLoaded} caricati
+            {resultCount} di {totalLoaded}
           </div>
           <button
             onClick={onClearFilters}
-            className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
+            className="min-h-11 md:min-h-9 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
           >
             Rimuovi i filtri
           </button>
@@ -114,17 +114,17 @@ export default function MessagesRail({
       )}
       <details className="border-t border-gray-200 dark:border-gray-700 pt-2 group">
         <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 min-h-11 md:min-h-8 flex items-center justify-between">
-          Da tastiera
+          Tasti rapidi
           <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
         </summary>
         <dl className="mt-3 text-[12px] text-gray-600 dark:text-gray-400 space-y-2">
           {[
-            ["J K", "scorri i messaggi"],
-            ["E", "archivia"],
-            ["C", "metti nel carosello"],
+            ["J K", "messaggio dopo, prima"],
+            ["E", "archivia o ripristina"],
+            ["C", "aggiungi al carosello"],
             ["S", "seleziona"],
-            ["Invio", "apri i dettagli tecnici"],
-            ["Esc", "chiude e annulla la selezione"],
+            ["Invio", "apri il messaggio"],
+            ["Esc", "chiudi"],
           ].map(([tasto, cosa]) => (
             <div key={tasto} className="flex items-baseline gap-2">
               <dt className="shrink-0">
@@ -145,7 +145,7 @@ export default function MessagesRail({
       {children && (
         <details className="border-t border-gray-200 dark:border-gray-700 pt-2 group">
           <summary className="cursor-pointer list-none text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-800 dark:hover:text-gray-200 min-h-11 md:min-h-8 flex items-center justify-between">
-            Widget Link di Instagram
+            Link Instagram
             <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
           </summary>
           <div className="mt-3">{children}</div>

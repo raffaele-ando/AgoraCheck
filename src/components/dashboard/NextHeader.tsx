@@ -20,6 +20,7 @@ import {
   IcProfilo,
   IcStatistiche,
 } from "../ui/AcIcons";
+import { PAGINE, STRUMENTI_STUDIO, quanti } from "./pezzi/parole";
 
 /** Le schede, per poterle validare quando arrivano dall'indirizzo. */
 export const SCHEDE_VALIDE = [
@@ -51,21 +52,21 @@ export interface NextHeaderProps {
 
 /**
  * Prima fila: i posti dove si lavora. Lo Studio era in fondo al menu
- * Configurazione, fra cose che si toccano due volte l'anno, e chi lo cercava
+ * Impostazioni, fra cose che si toccano due volte l'anno, e chi lo cercava
  * non lo trovava: fare un post e' un lavoro, non un'impostazione.
  */
 const SEZIONI = [
-  { tab: "messages" as const, label: "Messaggi", Icon: IcMessaggi },
-  { tab: "profiles" as const, label: "Profili", Icon: IcProfilo },
-  { tab: "analytics" as const, label: "Statistiche", Icon: IcStatistiche },
-  { tab: "studio" as const, label: "Studio", Icon: IcModello },
+  { tab: "messages" as const, label: PAGINE.messages, Icon: IcMessaggi },
+  { tab: "profiles" as const, label: PAGINE.profiles, Icon: IcProfilo },
+  { tab: "analytics" as const, label: PAGINE.analytics, Icon: IcStatistiche },
+  { tab: "studio" as const, label: PAGINE.studio, Icon: IcModello },
 ];
 
 /** I tre strumenti dello Studio, nell'ordine in cui si usano di piu'. */
 export const SCHEDE_STUDIO: { tab: NextTab; label: string }[] = [
-  { tab: "studio", label: "Studio — post e storie" },
-  { tab: "carousel", label: "Carosello Instagram" },
-  { tab: "story_template", label: "Template storia" },
+  { tab: "studio", label: STRUMENTI_STUDIO.studio },
+  { tab: "carousel", label: STRUMENTI_STUDIO.carousel },
+  { tab: "story_template", label: STRUMENTI_STUDIO.story_template },
 ];
 
 /** Vero se la scheda sta dentro la voce «Studio». */
@@ -179,7 +180,7 @@ export default function NextHeader({
         )}
 
         <div className="ml-auto flex items-center gap-2">
-          {/* Configurazione porta dritta alle Impostazioni: lo Studio e' in
+          {/* Porta dritta alle Impostazioni, e si chiama come loro: lo Studio e' in
               prima fila, e una tendina con una voce sola e' un clic in piu'.
               Sul telefono sta nella barra in fondo. */}
           {isSuperAdmin && (
@@ -193,7 +194,7 @@ export default function NextHeader({
               }`}
             >
               <IcConfigurazione className="w-4 h-4" />
-              Configurazione
+              {PAGINE.settings}
             </button>
           )}
 
@@ -225,7 +226,7 @@ export default function NextHeader({
                       {email}
                     </div>
                     {isSuperAdmin && (
-           <span className="mt-1 inline-block text-nota font-semibold tracking-wider text-indigo-700 dark:text-indigo-300 bg-indigo-50 dark:bg-indigo-900/40 px-2 py-1 rounded">
+           <span className="mt-1 block text-[12px] font-semibold text-gray-900 dark:text-gray-100">
                         Super admin
                       </span>
                     )}
@@ -236,7 +237,7 @@ export default function NextHeader({
                     </span>
                     <button
                       onClick={onToggleTheme}
-                      className="ml-auto h-11 md:h-7 px-3 rounded-lg text-[12px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
+                      className="ml-auto h-11 md:h-9 px-3 rounded-lg text-[13px] font-semibold bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-200"
                     >
                       {isDarkMode ? "Scuro" : "Chiaro"}
                     </button>
@@ -249,7 +250,7 @@ export default function NextHeader({
                   </a>
                   {totalMessages !== null && (
                     <div className="px-3 py-2 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">
-                      {totalMessages.toLocaleString("it-IT")} messaggi in totale
+                      {quanti(totalMessages, "messaggio", "messaggi")} in tutto
                     </div>
                   )}
                   <div className="mt-2 pt-2 border-t border-gray-100 dark:border-gray-700">

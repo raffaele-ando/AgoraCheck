@@ -155,7 +155,7 @@ function Posizione({
       <button
         onClick={onTogli}
         aria-label={`Rimuovi lo sfondo ${n + 1}`}
-        title="Rimuovi"
+        title="Rimuovi lo sfondo"
         className="absolute -top-2 -right-2 after:absolute after:-inset-2 w-7 h-7 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:text-red-700 dark:hover:text-red-400 flex items-center justify-center shadow-sm"
       >
         <IcChiudi className="w-3.5 h-3.5" />
@@ -215,7 +215,7 @@ function Riga({
     >
       <div
         onClick={onSeleziona}
-        className={`relative h-full rounded-xl px-0 sm:px-2 flex items-center gap-1 sm:gap-2 cursor-pointer ${
+        className={`relative h-full rounded-xl px-0 max-[359px]:pl-2 sm:px-2 flex items-center gap-1 sm:gap-2 cursor-pointer ${
           trascino
             ? "bg-white dark:bg-gray-700 shadow-xl"
             : scelta
@@ -229,7 +229,7 @@ function Riga({
           aria-label="Trascina per spostare"
           title="Trascina per spostare"
           tabIndex={-1}
-          className={`shrink-0 self-stretch w-6 sm:w-8 flex items-center justify-center touch-none rounded-lg text-gray-600 dark:text-gray-400 ${
+          className={`shrink-0 self-stretch w-6 max-[359px]:hidden sm:w-8 flex items-center justify-center touch-none rounded-lg text-gray-600 dark:text-gray-400 ${
             trascino ? "cursor-grabbing" : "cursor-grab"
           }`}
         >
@@ -261,15 +261,17 @@ function Riga({
 
           <div className="shrink-0 flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
             {i === 0 ? (
-              <span className="px-3 h-7 mr-1 rounded-full bg-indigo-600 text-su-accento text-nota font-semibold inline-flex items-center">
-                Cover
+              <span className="px-3 h-6 mr-1 rounded-full bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-nota font-semibold inline-flex items-center">
+                Copertina
               </span>
             ) : (
               <button
                 onClick={() => onSposta(0)}
-                className="h-11 sm:h-9 px-2 sm:px-3 mr-1 rounded-lg border border-gray-200 bg-white dark:bg-gray-800 text-[13px] font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:w-[60px] max-[359px]:text-[12px] leading-tight"
+                aria-label="Usa come copertina"
+                className="h-11 sm:h-9 px-2 sm:px-3 mr-1 rounded-lg border border-gray-200 bg-white dark:bg-gray-800 text-[13px] font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap max-[359px]:whitespace-normal max-[359px]:w-[68px] max-[359px]:text-[12px] leading-tight"
               >
-                Imposta Cover
+                <span className="max-sm:hidden">Usa come copertina</span>
+                <span className="sm:hidden">In copertina</span>
               </button>
             )}
             <button onClick={() => onSposta(i - 1)} disabled={i === 0} aria-label="Sposta su" title="Sposta su" className={tasto}>
@@ -280,8 +282,8 @@ function Riga({
             </button>
             <button
               onClick={onRimuovi}
-              aria-label="Rimuovi dal Carosello"
-              title="Rimuovi dal Carosello"
+              aria-label="Rimuovi dal carosello"
+              title="Rimuovi dal carosello"
               className={`${tasto} max-sm:absolute max-sm:top-1 max-sm:right-0 sm:ml-3 hover:text-red-700 dark:hover:text-red-400`}
             >
               <IcElimina className="w-4 h-4" />

@@ -13,6 +13,7 @@
  */
 import { useState } from "react";
 import { IcApri, IcCarosello, IcCerca, IcChiudi, IcFiltro, IcSelezione } from "../ui/AcIcons";
+import { nomeZona } from "./pezzi/parole";
 
 export interface MessagesToolbarProps {
   viewFilter: "new" | "archived";
@@ -142,7 +143,7 @@ export default function MessagesToolbar({
             una parola. L'etichetta resta per chi legge con la voce. */}
         <button
           onClick={onStartSelect}
-          aria-label="Scegli piu' messaggi"
+          aria-label="Seleziona messaggi"
           aria-pressed={isSelectMode}
           className={`sm:hidden w-11 h-11 rounded-lg border flex items-center justify-center shrink-0 ${acceso(isSelectMode)}`}
         >
@@ -174,7 +175,7 @@ export default function MessagesToolbar({
           <option value="">Tutte le zone</option>
           {zoneOptions.map((z) => (
             <option key={z} value={z}>
-              {z}
+              {nomeZona(z)}
             </option>
           ))}
         </select>
@@ -200,14 +201,14 @@ export default function MessagesToolbar({
         {(hasActiveFilters || searchQuery) && (
           <button
             onClick={onClearFilters}
-            aria-label={`${resultCount} risultati, rimuovi filtri`}
+            aria-label={`${resultCount} risultati, rimuovi i filtri`}
             className="shrink-0 min-h-11 flex items-center gap-2 text-[12px] text-gray-600 dark:text-gray-400"
           >
             <span className="text-[15px] sm:text-[19px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
               {resultCount}
             </span>
-            risultati
-            <span className="hidden sm:inline font-semibold text-indigo-700 dark:text-indigo-400">Rimuovi filtri</span>
+            {resultCount === 1 ? "risultato" : "risultati"}
+            <span className="hidden sm:inline font-semibold text-indigo-700 dark:text-indigo-400">Rimuovi i filtri</span>
             <IcChiudi className="w-4 h-4 text-indigo-700 dark:text-indigo-400" />
           </button>
         )}
@@ -219,7 +220,7 @@ export default function MessagesToolbar({
           <span className="text-[15px] sm:text-[19px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
             {unreadCount}
           </span>
-          <span className="text-[12px] text-gray-600 dark:text-gray-400">da leggere</span>
+          <span className="text-[12px] text-gray-600 dark:text-gray-400">{unreadCount === 1 ? "nuovo" : "nuovi"}</span>
         </div>
 
         {isSuperAdmin && (
@@ -228,12 +229,12 @@ export default function MessagesToolbar({
             className="shrink-0 min-h-11 flex items-center gap-2 group"
             title={
               oltreIlLimite
-                ? `Hai ${carouselCount} messaggi validati ma il post ne porta ${carouselMax}: apri l'editor per scegliere quali`
-                : "Apri l'editor del carosello"
+                ? `${carouselCount} slide, ma Instagram ne accetta ${carouselMax}: apri il carosello per scegliere`
+                : "Apri il carosello"
             }
           >
             <IcCarosello
-              className={`w-4 h-4 max-[359px]:hidden ${oltreIlLimite ? "text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-400"}`}
+              className={`w-4 h-4 ${oltreIlLimite ? "text-amber-600 dark:text-amber-400" : "text-gray-600 dark:text-gray-400"}`}
             />
             <span
               className={`text-[13px] font-bold tabular-nums ${
@@ -245,12 +246,12 @@ export default function MessagesToolbar({
               {Math.min(carouselCount, carouselMax)}
               <span className="text-gray-600 dark:text-gray-400">/{carouselMax}</span>
             </span>
-            <span className="text-[12px] text-gray-600 dark:text-gray-400 group-hover:text-indigo-700 dark:group-hover:text-indigo-300">
-              carosello
+            <span className={`text-[12px] text-gray-600 dark:text-gray-400 group-hover:text-indigo-700 dark:group-hover:text-indigo-300 max-[359px]:sr-only ${hasActiveFilters || searchQuery ? "max-sm:sr-only" : ""}`}>
+              nel carosello
             </span>
             {oltreIlLimite && (
               <span className="text-nota font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 px-2 py-1 rounded-lg">
-                +{carouselCount - carouselMax} da scegliere
+                +{carouselCount - carouselMax}
               </span>
             )}
           </button>
@@ -261,7 +262,7 @@ export default function MessagesToolbar({
           aria-expanded={linkAperto}
           className="shrink-0 min-h-11 flex items-center gap-1 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400"
         >
-          Link in bio
+          Link Instagram
           <IcApri className={`w-4 h-4 transition-transform ${linkAperto ? "rotate-180" : ""}`} />
         </button>
       </div>

@@ -132,7 +132,7 @@ export default function ConfirmDialog({
           {children && <div className="mt-4">{children}</div>}
         </div>
 
-        <div className="flex flex-wrap gap-2 px-6 py-4 bg-gray-50 dark:bg-gray-900/60 border-t border-gray-200 dark:border-gray-700">
+        <div className="flex flex-wrap gap-2 px-6 py-4 border-t border-gray-200 dark:border-gray-700">
           <button
             data-fuoco={kind === "distruttivo" ? "" : undefined}
             onClick={onCancel}

@@ -1,5 +1,4 @@
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { parseUserAgent } from "../utils/userAgent";
 import {
   computeDeviceProfileId,
   computeProfileSlotColor,
@@ -27,7 +26,6 @@ import {
   setDoc,
   arrayUnion,
   where,
-  startAfter,
   writeBatch,
   getDocs,
   getDoc,
@@ -35,8 +33,6 @@ import {
 } from "firebase/firestore";
 import { signOut } from "firebase/auth";
 import { db, auth } from "../firebase";
-import { format } from "date-fns";
-import { it } from "date-fns/locale";
 import { Logo } from "../components/ui/Logo";
 import MessageRow from "../components/dashboard/MessageRow";
 import MessagesToolbar from "../components/dashboard/MessagesToolbar";
@@ -44,41 +40,23 @@ import MessagesRail from "../components/dashboard/MessagesRail";
 import { confrontaSlide } from "../utils/ordineCarosello";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
 import StatoVuoto from "../components/dashboard/pezzi/StatoVuoto";
+import SchedaProfilo from "../components/dashboard/SchedaProfilo";
+import { TitoloPagina } from "../components/dashboard/pezzi/Titoli";
+import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, nomeZona, numero, PAGINE, quanti, SENZA_NOME } from "../components/dashboard/pezzi/parole";
 import NextHeader, { nelloStudio, SCHEDE_STUDIO, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
 import {
-  IcAlias,
-  IcAltro,
   IcApri,
-  IcArchivia,
-  IcAttivita,
-  IcCarosello,
   IcChiudi,
-  IcCitta,
   IcConfigurazione,
-  IcCopia,
-  IcDispositivo,
-  IcDocumento,
-  IcDove,
-  IcElimina,
   IcIncerta,
   IcInstagram,
   IcMessaggi,
   IcModello,
-  IcOra,
   IcProfilo,
-  IcQuando,
-  IcRete,
-  IcScarica,
   IcSpunta,
   IcStatistiche,
-  IcStoria,
-  IcTecnico,
-  IcTrovata,
-  IcZona,
 } from "../components/ui/AcIcons";
-import { formatArea, formatCity } from "../data/locations";
 import SelectionBar from "../components/dashboard/SelectionBar";
-import { Link } from "react-router-dom";
 import { lazy, Suspense } from "react";
 
 /**
@@ -232,35 +210,30 @@ function BloccoInCaricamento({ errore }: { errore: string | null }) {
       {errore ? (
         <>
           <p className="text-[13px] font-semibold text-red-700 dark:text-red-400">
-            Il database ha rifiutato la richiesta
+            Non riesco a leggere i dati
           </p>
           <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-300">
-            Non è un problema di rete: la risposta è arrivata, ed è un
-            errore. Di solito vuol dire che l'accesso è scaduto.
-          </p>
-          <p className="mt-2 font-mono text-[12px] text-gray-600 dark:text-gray-400 break-words">
-            {errore}
+            Di solito vuol dire che l'accesso è scaduto: esci, rientra e
+            riprova.
           </p>
         </>
       ) : offline ? (
         <>
           <p className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
-            Questo computer risulta scollegato
+            Sei senza connessione
           </p>
           <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-300">
-            La dashboard riparte da sola appena torna la rete: non serve
-            ricaricare.
+            La dashboard riparte da sola appena torna la rete.
           </p>
         </>
       ) : (
         <>
           <p className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">
-            I dati non stanno arrivando
+            I dati non arrivano
           </p>
           <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-300">
-            La rete c'è e l'accesso è valido, ma il database non risponde.
-            Capita quando la copia locale dei dati si incastra, o quando un
-            blocco-pubblicita' ferma le richieste verso Google.
+            La rete c'è, ma il database non risponde. Prova a ricaricare; se
+            usi un blocco della pubblicità, spegnilo su questa pagina.
           </p>
         </>
       )}
@@ -291,13 +264,27 @@ function BloccoInCaricamento({ errore }: { errore: string | null }) {
             }}
             className="h-9 px-4 rounded-lg bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 text-gray-700 dark:text-gray-200 text-[13px] font-semibold hover:bg-gray-100 dark:hover:bg-gray-800 transition-colors"
           >
-            Svuota la copia locale e ricarica
+            Svuota la memoria e ricarica
           </button>
         )}
       </div>
     </div>
   );
 }
+
+const TASTO_SCHEDA =
+  "min-h-11 md:min-h-9 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-[13px] font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap";
+
+/** Un titoletto e le sue pastiglie, nelle schede dei profili. */
+const Gruppetto = ({ Icona, titolo, children }: { Icona: React.ComponentType<{ className?: string }>; titolo: string; children: React.ReactNode }) => (
+  <div>
+    <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
+      <Icona className="w-4 h-4" />
+      {titolo}
+    </div>
+    <div className="flex flex-wrap gap-2">{children}</div>
+  </div>
+);
 
 export default function DashboardNext() {
   // Il flag IGNORE_ANALYTICS ha un'unica fonte di verità nella scheda
@@ -492,7 +479,8 @@ export default function DashboardNext() {
    * scheda dentro la stessa pagina, non una pagina diversa, e cosi' non
    * si mescola ai parametri che la dashboard gia' usa.
    */
-  const [activeTab, setActiveTab] = useState<NextTab>(() => {
+  const isSuperAdmin = auth.currentUser?.email === "andolinaraffaele70@gmail.com";
+  const [schedaScelta, setActiveTab] = useState<NextTab>(() => {
     try {
       const h = window.location.hash.replace(/^#/, "");
       return SCHEDE_VALIDE.includes(h as NextTab) ? (h as NextTab) : "messages";
@@ -500,6 +488,10 @@ export default function DashboardNext() {
       return "messages";
     }
   });
+
+  // Le altre schede non compaiono nel menu di chi ha l'accesso limitato, ma
+  // scrivendo #settings nell'indirizzo si aprivano lo stesso.
+  const activeTab: NextTab = isSuperAdmin ? schedaScelta : "messages";
 
   /** La scheda in cui si vuole andare, ferma finche' non si decide delle modifiche. */
   const [versoScheda, setVersoScheda] = useState<NextTab | null>(null);
@@ -581,7 +573,6 @@ export default function DashboardNext() {
     () => localStorage.getItem("theme") === "dark",
   );
   
-  const isSuperAdmin = auth.currentUser?.email === "andolinaraffaele70@gmail.com";
   
   useEffect(() => {
     if (isDarkMode) {
@@ -603,15 +594,14 @@ export default function DashboardNext() {
   const filtriAttivi = useMemo(
     () =>
       [
-        selectedZoneFilter ? `Zona: ${selectedZoneFilter}` : null,
+        selectedZoneFilter ? `Zona: ${nomeZona(selectedZoneFilter)}` : null,
         onlyPostsFilter ? "Solo spotted" : null,
-        searchQuery ? `Ricerca: «${searchQuery}»` : null,
+        searchQuery ? `Contiene «${searchQuery}»` : null,
         viewFilter === "archived" ? "Archiviati" : null,
       ].filter(Boolean) as string[],
     [selectedZoneFilter, onlyPostsFilter, searchQuery, viewFilter],
   );
   const [resolutionInput, setResolutionInput] = useState("");
-  const [configMenuOpen, setConfigMenuOpen] = useState(false);
   const [macroModalTab, setMacroModalTab] = useState<
     "timeline" | "dettagli" | "identita" | "log"
   >("timeline");
@@ -628,7 +618,7 @@ export default function DashboardNext() {
       notify("Zona salvata", "ok");
     } catch (e: any) {
       console.error(e);
-      notify("Errore durante il salvataggio della zona: " + e.message, "error");
+      notify("Non sono riuscito a salvare la zona. Riprova.", "error");
     }
   };
   const saveMessageResolution = async (msgId: string) => {
@@ -641,10 +631,10 @@ export default function DashboardNext() {
         resolution: resolutionInput.trim() || deleteField(),
       });
       setEditingMessageId(null);
-      notify("Risoluzione salvata", "ok");
+      notify("Esito salvato", "ok");
     } catch (e: any) {
       console.error(e);
-      notify("Errore salvataggio risoluzione: " + e.message, "error");
+      notify("Non sono riuscito a salvare l'esito. Riprova.", "error");
     }
   };
   useEffect(() => {
@@ -763,10 +753,10 @@ export default function DashboardNext() {
           },
         };
         console.error("Firestore Error: ", JSON.stringify(errInfo));
-        notify("Errore nel salvataggio del profilo", "error");
+        notify("Non sono riuscito a salvare il profilo. Riprova.", "error");
       } else {
         console.error(err);
-        notify("Errore nel salvataggio del profilo", "error");
+        notify("Non sono riuscito a salvare il profilo. Riprova.", "error");
       }
     }
   };
@@ -803,7 +793,7 @@ export default function DashboardNext() {
         { excludeFromAutoGrouping: true, linkedToProfileId: deleteField() },
         { merge: true },
       );
-      notify("Profilo scollegato", "ok", annullaLegami([pid]));
+      notify("Dispositivo scollegato", "ok", annullaLegami([pid]));
     } catch (err: any) {
       if (err.message?.includes("Missing or insufficient permissions")) {
         const errInfo = {
@@ -818,7 +808,7 @@ export default function DashboardNext() {
         console.error("Firestore Error: ", JSON.stringify(errInfo));
       }
       console.error("Errore nello scollegamento", err);
-      notify("Non sono riuscito a scollegare il profilo", "error");
+      notify("Non sono riuscito a scollegare il dispositivo", "error");
     }
   };
   const handleRiabilitaAutoGroup = async (pid: string) => {
@@ -828,7 +818,7 @@ export default function DashboardNext() {
         { excludeFromAutoGrouping: false },
         { merge: true },
       );
-      notify("Il profilo torna a raggrupparsi da solo", "ok");
+      notify("Il dispositivo torna a raggrupparsi da solo", "ok");
     } catch (err: any) {
       console.error("Errore nel riabilitare auto-group", err);
       notify("Non sono riuscito a salvare la scelta", "error");
@@ -841,7 +831,7 @@ export default function DashboardNext() {
         { ignoredFromAnalytics: !currentStatus },
         { merge: true },
       );
-      notify(currentStatus ? "Rientra nelle statistiche" : "Escluso dalle statistiche", "ok");
+      notify(currentStatus ? "Riammesso nelle statistiche" : "Escluso dalle statistiche", "ok");
     } catch (err: any) {
       console.error("Errore nel toggle ignore analytics", err);
       notify("Non sono riuscito a salvare la scelta", "error");
@@ -858,7 +848,7 @@ export default function DashboardNext() {
     }
     try {
       await batch.commit();
-      notify(newStatus ? "Escluso dalle statistiche" : "Rientra nelle statistiche", "ok");
+      notify(newStatus ? "Escluso dalle statistiche" : "Riammesso nelle statistiche", "ok");
     } catch (err) {
       console.error("Errore nel toggle ignore analytics per macro", err);
       notify("Non sono riuscito a salvare la scelta", "error");
@@ -1417,12 +1407,12 @@ export default function DashboardNext() {
           const confidence = CONF.IG_TAG * ownership;
           const label =
             ownership >= 0.999
-              ? "Stesso tag Instagram (" + tag + ")"
-              : "Stesso tag Instagram (" +
+              ? "Stesso tag Instagram, @" + tag
+              : "Stesso tag Instagram, @" +
                 tag +
-                ", uso " +
+                ", nel " +
                 Math.round(ownership * 100) +
-                "%)";
+                "% dei suoi messaggi";
           addSignal(
             distinct[i],
             distinct[j],
@@ -1458,7 +1448,7 @@ export default function DashboardNext() {
             pids[i],
             pids[j],
             "token:" + tok,
-            "Token di dispositivo condiviso (…" + tok.slice(-6) + ")",
+            "Stesso codice di dispositivo, …" + tok.slice(-6),
             CONF.TOKEN_UNION,
             { linking: true, deviceLevel: false },
           );
@@ -1474,7 +1464,7 @@ export default function DashboardNext() {
             pids[i],
             pids[j],
             "clientmark",
-            "Stesso token di sessione (clientMark)",
+            "Stessa sessione del browser",
             CONF.CLIENT_MARK,
             { linking: true, deviceLevel: true },
           );
@@ -1517,17 +1507,17 @@ export default function DashboardNext() {
       }
     };
 
-    addCorroborating(hwGroups, "hw_android", () => "Seed hardware identico (Android/Desktop)", CONF.HW_ANDROID);
-    addCorroborating(hwGroupsiOS, "hw_ios", () => "Seed hardware identico (iOS)", CONF.HW_IOS);
-    addCorroborating(igTailIdGroups, "ig_tail", () => "Stesso identificativo di coda Instagram", CONF.IG_TAIL);
-    addCorroborating(ipGroups, "ip_public", (ip) => "Stesso IP pubblico (" + ip + ")", CONF.IP_PUBLIC);
+    addCorroborating(hwGroups, "hw_android", () => "Stessa impronta hardware, Android o computer", CONF.HW_ANDROID);
+    addCorroborating(hwGroupsiOS, "hw_ios", () => "Stessa impronta hardware, iOS", CONF.HW_IOS);
+    addCorroborating(igTailIdGroups, "ig_tail", () => "Stesso identificativo dell'app di Instagram", CONF.IG_TAIL);
+    addCorroborating(ipGroups, "ip_public", (ip) => "Stesso indirizzo IP, " + ip, CONF.IP_PUBLIC);
 
     // Merge manuale — prova a livello di PERSONA: l'operatore ha già deciso,
     // quindi nessun vincolo negativo può annullarla.
     for (const n of nodes) {
       const prof = profiles[n];
       if (prof?.linkedToProfileId && adj.has(prof.linkedToProfileId)) {
-        addSignal(n, prof.linkedToProfileId, "manual", "Merge manuale", CONF.MANUAL, {
+        addSignal(n, prof.linkedToProfileId, "manual", "Uniti a mano", CONF.MANUAL, {
           linking: true,
           deviceLevel: false,
         });
@@ -1627,13 +1617,10 @@ export default function DashboardNext() {
         const names = comp
           .map((p) => profiles[p]?.name)
           .filter(Boolean) as string[];
-        let name = "Profilo";
+        let name = NON_IDENTIFICATO;
         if (names.length > 0) {
           name = Array.from(new Set(names)).join(" & ");
-        } else {
-          name = "Sconosciuto";
         }
-        if (comp.length > 1 && names.length === 0) name = "Profilo Aggregato";
         const possibleAliases = new Set<string>();
         comp.forEach((p) => {
           (profiles[p]?.possibleAliases || []).forEach((s) => possibleAliases.add(s));
@@ -1653,8 +1640,8 @@ export default function DashboardNext() {
         const lastIp = mostRecentMsg
           ? mostRecentMsg.parsedAdvanced?.network?.ip ||
             mostRecentMsg.parsedAdvanced?.n?.ip ||
-            "Sconosciuto"
-          : "Sconosciuto";
+            ""
+          : "";
         const linkReasons: Record<string, string[]> = {};
         comp.forEach(p1 => {
           comp.forEach(p2 => {
@@ -1829,7 +1816,7 @@ export default function DashboardNext() {
           adv.s?.audioSample ||
           adv.s?.a ||
           "";
-        const mathSampleFlag = adv.software?.mathSample?.pi ? "Supportato" : "";
+        const mathSampleFlag = adv.software?.mathSample?.pi ? "disponibile" : "";
         const extraSensors =
           adv.hardware?.extraSensors || adv.h?.extraSensors || "";
         const rectsId =
@@ -1838,11 +1825,11 @@ export default function DashboardNext() {
         if (gpu) hardwareSignals.add(`GPU: ${gpu}`);
         if (screen) hardwareSignals.add(`Schermo: ${screen}`);
         if (cpu) hardwareSignals.add(`CPU: ${cpu} core`);
-        if (mem) hardwareSignals.add(`RAM: ${mem}GB`);
-        if (canvas) hardwareSignals.add(`Canvas ID: ${canvas}`);
-        if (audio) hardwareSignals.add(`Audio ID: ${audio}`);
-        if (mathSampleFlag) hardwareSignals.add(`Math Fp: ${mathSampleFlag}`);
-        if (rectsId) hardwareSignals.add(`Rects ID: ${rectsId}`);
+        if (mem) hardwareSignals.add(`RAM: ${mem} GB`);
+        if (canvas) hardwareSignals.add(`Impronta canvas: ${canvas}`);
+        if (audio) hardwareSignals.add(`Impronta audio: ${audio}`);
+        if (mathSampleFlag) hardwareSignals.add(`Impronta di calcolo: ${mathSampleFlag}`);
+        if (rectsId) hardwareSignals.add(`Impronta dei riquadri: ${rectsId}`);
         if (extraSensors)
           hardwareSignals.add(`Sensori: ${extraSensors}`);
         const sessionTime =
@@ -1855,14 +1842,14 @@ export default function DashboardNext() {
         const automationSignal = adv.software?.automationSignal || adv.s?.automationSignal;
         if (automationSignal) automationSignals.add(automationSignal);
         const incognito = adv.software?.incognito || adv.s?.incognito;
-        if (incognito) automationSignals.add(`Incognito: ${incognito}`);
+        if (incognito) automationSignals.add(`Navigazione privata: ${incognito}`);
         const perms = adv.software?.permissions || adv.s?.permissions;
         if (perms)
           permissionsList.add(
-            `Geo: ${perms.geolocation}, Camera: ${perms.camera}, Mic: ${perms.microphone}`,
+            `Posizione: ${perms.geolocation}, camera: ${perms.camera}, microfono: ${perms.microphone}`,
           );
         const storage = adv.software?.storage || adv.s?.storage;
-        if (storage) storageInfo.add(`Storage: ${storage}`);
+        if (storage) storageInfo.add(`Archiviazione: ${storage}`);
         const tt = adv.behavior?.cmk || adv.b?.cmk || adv.b?.clientMark;
         if (tt) clientMarks.add(tt);
       }
@@ -1916,7 +1903,7 @@ export default function DashboardNext() {
       console.error("Firestore profiles error:", error);
       // In precedenza il messaggio veniva concatenato a ogni errore, crescendo
       // senza limite ad ogni tentativo di riconnessione.
-      setSnapshotsError("Profili: " + error.message);
+      setSnapshotsError("Non riesco a leggere i profili. Ricarica; se continua, esci e rientra.");
       setProfilesLoaded(true);
     });
 
@@ -2012,7 +1999,7 @@ export default function DashboardNext() {
       setSnapshotsError(null);
     }, (error) => {
       console.error("Firestore messages error:", error);
-      setSnapshotsError("Messaggi: " + error.message);
+      setSnapshotsError("Non riesco a leggere i messaggi. Ricarica; se continua, esci e rientra.");
       setLoading(false);
     });
 
@@ -2221,7 +2208,7 @@ export default function DashboardNext() {
       }
     } catch (error: any) {
       console.error(error);
-      notify("Errore durante l'operazione: " + (error?.message || ""), "error");
+      notify(confirmModalState.type === "ungroup" ? "Non sono riuscito a rimuovere il messaggio dal gruppo. Riprova." : "Non sono riuscito a eliminare. Riprova.", "error");
     } finally {
       inCorsoRef.current = false;
       setConfirmModalState({ isOpen: false, messageId: null, type: null });
@@ -2244,7 +2231,7 @@ export default function DashboardNext() {
           carouselOrder: deleteField(),
         });
       else await scrivi(false);
-      notify(dentro ? "Aggiunto al carosello" : "Tolto dal carosello", "ok", {
+      notify(dentro ? "Aggiunto al carosello" : "Rimosso dal carosello", "ok", {
         label: "Annulla",
         run: () => {
           scrivi(!dentro).catch((e) => {
@@ -2267,7 +2254,7 @@ export default function DashboardNext() {
         isArchived: !currentStatus,
       });
       notify(
-        currentStatus ? "Rimesso fra i nuovi" : "Archiviato",
+        currentStatus ? "Ripristinato fra i nuovi" : "Archiviato",
         "ok",
         {
           label: "Annulla",
@@ -2283,7 +2270,7 @@ export default function DashboardNext() {
       );
     } catch (e) {
       console.error(e);
-      notify("Errore durante l'operazione", "error");
+      notify(currentStatus ? "Non sono riuscito a ripristinare il messaggio. Riprova." : "Non sono riuscito ad archiviare il messaggio. Riprova.", "error");
     }
   };
   const handleBulkArchive = async () => {
@@ -2300,7 +2287,9 @@ export default function DashboardNext() {
       // Anche in blocco: si agisce e si puo' tornare indietro, invece di
       // chiedere conferma prima per qualcosa che e' reversibile.
       notify(
-        `${res.done} ${targetStatus ? "messaggi archiviati" : "messaggi ripristinati"}`,
+        targetStatus
+          ? quanti(res.done, "messaggio archiviato", "messaggi archiviati")
+          : quanti(res.done, "messaggio ripristinato", "messaggi ripristinati"),
         "ok",
         {
           label: "Annulla",
@@ -2331,7 +2320,7 @@ export default function DashboardNext() {
   const [groupNameInput, setGroupNameInput] = useState("");
   const handleGroupDevices = () => {
     if (selectedMessages.length < 2) {
-      notify("Seleziona almeno 2 messaggi per raggrupparli", "info");
+      notify("Seleziona almeno due messaggi", "info");
       return;
     }
     setGroupNameInput("");
@@ -2347,7 +2336,7 @@ export default function DashboardNext() {
     );
     const res = await commitOperations(ops);
     if (res.failed === 0) {
-      notify(`${res.done} messaggi raggruppati in "${newProfileGroupId}"`, "ok");
+      notify(`${quanti(res.done, "messaggio raggruppato", "messaggi raggruppati")} in «${newProfileGroupId}»`, "ok");
     } else {
       reportBulkOutcome(res, "messaggi raggruppati");
     }
@@ -2360,28 +2349,24 @@ export default function DashboardNext() {
   };
 
   const generateMacroLogReport = (macro: any) => {
-    let report = `Report Profili Collegati (Macro ID: ${macro.id})\n`;
-    report += `Generato il: ${new Date().toLocaleString()}\n`;
-    report += `Numero Dispositivi: ${macro.profileIds.length}\n\n`;
+    let report = `Perché sono uniti: ${macro.name}\n`;
+    report += `Codice: ${macro.id}\n`;
+    report += `Creato il ${dataPiena(new Date())}\n`;
+    report += `${quanti(macro.profileIds.length, "dispositivo", "dispositivi")}\n\n`;
 
-    report += `--- REGOLE DI MATCH ATTIVATE ---\n`;
-    const edgeKeys = Object.keys(macro.linkReasons || {});
-    if (edgeKeys.length === 0) {
-      report += `Nessun match esplicito salvato (profilo singolo o generato in fallback).\n`;
-    } else {
-      for (const [edgeKey, reasons] of Object.entries(macro.linkReasons || {})) {
-        const [pid1, pid2] = edgeKey.split("|");
-        const prof1 = profiles[pid1]?.name || pid1;
-        const prof2 = profiles[pid2]?.name || pid2;
-        report += `Relazione: ${prof1} <-> ${prof2}\n`;
-        (reasons as string[]).forEach((r) => {
-          report += `  - ${r}\n`;
-        });
-        report += `\n`;
-      }
+    report += `--- MOTIVI ---\n`;
+    const coppie = Object.entries(macro.linkReasons || {});
+    if (coppie.length === 0) report += `Nessun dato\n`;
+    for (const [edgeKey, reasons] of coppie) {
+      const [pid1, pid2] = edgeKey.split("|");
+      report += `${profiles[pid1]?.name || pid1} e ${profiles[pid2]?.name || pid2}\n`;
+      (reasons as string[]).forEach((r) => {
+        report += `  - ${r}\n`;
+      });
+      report += `\n`;
     }
 
-    report += `\n--- DATI HARDWARE GREZZI ---\n`;
+    report += `\n--- DATI DEI DISPOSITIVI ---\n`;
     macro.profileIds.forEach((pid: string) => {
       const fp = (macro.compFootprints as any)?.[pid];
       const pname = profiles[pid]?.name || pid;
@@ -2398,7 +2383,7 @@ export default function DashboardNext() {
         report += `  UserAgent:   ${fp.userAgent || "-"}\n`;
         report += `  SEED EXACT:  ${fp.seed}\n`;
       } else {
-        report += `  (Impronta non calcolata / vecchi dati)\n`;
+        report += `  Nessun dato\n`;
       }
       report += `\n`;
     });
@@ -2409,10 +2394,10 @@ export default function DashboardNext() {
   const handleCopyMacroLog = async (macro: any) => {
     try {
       await navigator.clipboard.writeText(generateMacroLogReport(macro));
-      notify("Log copiato negli appunti", "ok");
+      notify("Copiato", "ok");
     } catch (err) {
       console.error("Failed to copy log", err);
-      notify("Errore durante la copia del log", "error");
+      notify("Il browser non mi lascia copiare. Usa «Scarica».", "error");
     }
   };
 
@@ -2813,7 +2798,7 @@ export default function DashboardNext() {
           setPageSize(Number(e.target.value));
           setCurrentPage(1);
         }}
-        aria-label={activeTab === "messages" ? "Quanti messaggi per pagina" : "Quanti profili per pagina"}
+        aria-label={activeTab === "messages" ? "Messaggi per pagina" : "Profili per pagina"}
         className="hidden sm:block h-9 px-3 rounded-lg text-[13px] font-semibold border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 outline-none"
       >
         {[20, 50, 100, 200].map((n) => (
@@ -2825,13 +2810,13 @@ export default function DashboardNext() {
       {pagineTotali > 1 && (
         <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
           <button onClick={() => vaiAPagina(paginaQui - 1)} disabled={paginaQui === 1} className={classePagina}>
-            Pagina Precedente
+            Pagina precedente
           </button>
           <span className="order-first sm:order-none w-full sm:w-auto py-2 text-center text-[13px] font-semibold tabular-nums text-gray-600 dark:text-gray-400">
             Pagina {paginaQui} di {pagineTotali}
           </span>
           <button onClick={() => vaiAPagina(paginaQui + 1)} disabled={paginaQui >= pagineTotali} className={classePagina}>
-            Prossima Pagina
+            Pagina successiva
           </button>
         </div>
       )}
@@ -2839,6 +2824,7 @@ export default function DashboardNext() {
   );
 
   return (
+    <DashboardNuova>
     <FornitoreStrumenti value={strumenti}>
     <MotionConfig reducedMotion="user">
     <div
@@ -2876,9 +2862,7 @@ export default function DashboardNext() {
                 questo titolo la pagina cominciava a meta' di un grafico e
                 niente diceva dove fossi. C'era su Messaggi e Profili e non
                 qui — un'incoerenza, non una scelta. */}
-            <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 mb-6">
-              Statistiche
-            </h1>
+            <TitoloPagina className="mb-6">{PAGINE.analytics}</TitoloPagina>
           <Suspense fallback={<TabLoading />}>
             <Analytics
               messages={analyticsMessages}
@@ -2892,7 +2876,9 @@ export default function DashboardNext() {
         {/* I tre strumenti dello Studio, sempre in vista e nello stesso
             punto: si passa dall'uno all'altro senza riaprire un menu. */}
         {nelloStudio(activeTab) && (
-          <nav aria-label="Studio" className="mb-6 flex md:w-fit p-0.5 gap-0.5 rounded-lg bg-gray-100 dark:bg-gray-800">
+          <>
+          <TitoloPagina className="mb-4">{PAGINE.studio}</TitoloPagina>
+          <nav aria-label="Strumenti dello Studio" className="mb-4 flex md:w-fit p-0.5 gap-0.5 rounded-lg bg-gray-100 dark:bg-gray-800">
             {SCHEDE_STUDIO.map(({ tab, label }) => (
               <button
                 key={tab}
@@ -2908,6 +2894,7 @@ export default function DashboardNext() {
               </button>
             ))}
           </nav>
+          </>
         )}
         {activeTab === "story_template" && (
           <Suspense fallback={<TabLoading />}>
@@ -2940,9 +2927,7 @@ export default function DashboardNext() {
             {/* Il titolo sta su ogni schermo, come nelle altre schede: chi
                 arriva da un collegamento sa dov'e' senza cercare quale voce
                 del menu e' accesa. */}
-            <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 mb-2 md:mb-4">
-              Messaggi
-            </h1>
+            <TitoloPagina className="mb-3 md:mb-4">{PAGINE.messages}</TitoloPagina>
             <div className="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_248px] 2xl:grid-cols-[minmax(0,1fr)_300px] gap-x-8 xl:gap-x-12 items-start">
             <div className="min-w-0">
             <MessagesToolbar
@@ -2977,9 +2962,8 @@ export default function DashboardNext() {
 
             {historyTruncated && (
               <div className="mb-6 px-4 py-3 rounded-xl bg-amber-50 dark:bg-amber-900/20 border border-amber-200 dark:border-amber-800 text-amber-800 dark:text-amber-200 text-[12px] font-medium">
-                Sono caricati i {messages.length} messaggi più recenti: i
-                conteggi e la ricerca riguardano solo questi. Restringi il
-                periodo o usa i filtri per analizzare lo storico più vecchio.
+                Vedi i {numero(messages.length)} messaggi più recenti. Conteggi e
+                ricerca riguardano solo questi.
               </div>
             )}
             {loading || !profilesLoaded ? (
@@ -3029,23 +3013,22 @@ export default function DashboardNext() {
               snapshotsError ? (
                 <StatoVuoto
                   scena="errore"
-                  titolo="Impossibile caricare i dati"
+                  titolo="Non riesco a leggere i messaggi"
                   azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
                 >
-                  <span className="text-red-600 dark:text-red-400">{snapshotsError}</span>
+                  Ricarica la pagina. Se continua, esci e rientra.
                 </StatoVuoto>
               ) : hasActiveFilters ? (
                 <StatoVuoto
                   scena="risultati"
-                  titolo="Nessun risultato per i filtri attivi"
+                  titolo="Nessun risultato"
                   azione={{ testo: "Rimuovi i filtri", onClick: clearAllFilters }}
                 >
-                  Ci sono {messages.length} messaggi caricati, ma nessuno
-                  corrisponde alla ricerca.
+                  Nessun messaggio corrisponde ai filtri attivi.
                 </StatoVuoto>
               ) : (
-                <StatoVuoto scena="messaggi" titolo="Nessun messaggio">
-                  I messaggi in questa sezione appariranno qui.
+                <StatoVuoto scena="messaggi" titolo={viewFilter === "archived" ? "Nessun messaggio archiviato" : "Nessun messaggio nuovo"}>
+                  {viewFilter === "archived" ? "Quelli che archivi finiscono qui." : "I prossimi compaiono qui da soli."}
                 </StatoVuoto>
               )
             ) : (
@@ -3067,9 +3050,7 @@ export default function DashboardNext() {
                   const displayName = (() => {
                     if (
                       msgMacro?.name &&
-                      msgMacro.name !== "Sconosciuto" &&
-                      msgMacro.name !== "Profilo" &&
-                      msgMacro.name !== "Profilo Aggregato"
+                      msgMacro.name !== NON_IDENTIFICATO
                     ) {
                       return msgMacro.name;
                     }
@@ -3079,9 +3060,7 @@ export default function DashboardNext() {
                     // etichettato "Profilo manuale", l'esatto contrario del vero.
                     if (profiles[profileId]?.name) return profiles[profileId]!.name;
                     if (msg.profileGroupId) return "Gruppo manuale";
-                    return getProfileIdConfidence(profileId) === "legacy"
-                      ? "Non identificato (storico)"
-                      : "Non identificato";
+                    return NON_IDENTIFICATO;
                   })();
                   return (
                     <motion.div
@@ -3163,18 +3142,16 @@ export default function DashboardNext() {
               snapshotsError ? (
                 <StatoVuoto
                   scena="errore"
-                  titolo="Impossibile caricare i profili"
+                  titolo="Non riesco a leggere i profili"
                   azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
                 >
-                  <span className="text-red-600 dark:text-red-400">{snapshotsError}</span>
+                  Ricarica la pagina. Se continua, esci e rientra.
                 </StatoVuoto>
               ) : (
                 <>
-                  <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 -mb-2">
-                    Profili
-                  </h1>
-                  <StatoVuoto scena="profili" titolo="Nessun profilo identificato">
-                    I profili analizzati dal tracker appariranno qui.
+                  <TitoloPagina className="-mb-2">{PAGINE.profiles}</TitoloPagina>
+                  <StatoVuoto scena="profili" titolo="Nessun profilo">
+                    Compaiono qui quando arrivano i messaggi.
                   </StatoVuoto>
                 </>
               )
@@ -3184,9 +3161,7 @@ export default function DashboardNext() {
                   "Da verificare", cioe' su un sottotitolo. Su telefono, dove
                   la navigazione sta in fondo, non c'era nulla che dicesse in
                   che sezione ci si trova. */}
-              <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100 -mb-2">
-                Profili
-              </h1>
+              <TitoloPagina className="-mb-2">{PAGINE.profiles}</TitoloPagina>
               {proposte.decisioni > 0 && (
                 <div className="flex items-center gap-2 mb-1">
          <h2 className="shrink-0 text-[12px] font-semibold text-gray-600 dark:text-gray-300">
@@ -3196,7 +3171,7 @@ export default function DashboardNext() {
                     {proposte.decisioni}
                   </span>
                   <span className="text-[12px] text-gray-600 dark:text-gray-400">
-                    il sistema propone un'unione: decidi tu
+                    forse sono la stessa persona
                   </span>
                 </div>
               )}
@@ -3272,13 +3247,9 @@ export default function DashboardNext() {
                               {macro.name}
                             </button>
                           </h3>
-                          <div className="text-[12px] text-gray-600 dark:text-gray-400 font-medium mt-1">
-
-                            {macro.msgCount === 0
-                              ? "nessun messaggio"
-                              : macro.msgCount === 1
-                                ? "1 messaggio"
-                                : `${macro.msgCount} messaggi`}
+                          <div className="mt-1 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">
+                            {macro.msgCount === 0 ? "Nessun messaggio" : quanti(macro.msgCount, "messaggio", "messaggi")}
+                            {macro.mostRecentMsg?.createdAt && ` · ultimo ${dataBreve(macro.mostRecentMsg.createdAt)}`}
                           </div>
                           {/* Un profilo ricostruito da un seed hardware (dati
                               storici, prima dei token) può aggregare persone
@@ -3287,7 +3258,7 @@ export default function DashboardNext() {
                           {macro.isLegacyIdentity && (
                             <div
                               className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-nota font-semibold"
-                              title="Identità dedotta da dati storici senza token: potrebbe raggruppare persone diverse con lo stesso modello di dispositivo."
+                              title="Ricostruito da dati vecchi: potrebbe unire persone diverse con lo stesso modello di telefono."
                             >
                               <IcIncerta className="w-4 h-4" /> Identità incerta
                             </div>
@@ -3374,305 +3345,101 @@ export default function DashboardNext() {
                         </div>
                       )}
 
-                      {/* I fatti tecnici in una riga, e solo quelli che
-                          esistono davvero.
-
-                          Prima erano tre riquadri grandi in griglia — ultima
-                          attivita', tempo speso, ultimo indirizzo IP — che
-                          occupavano meta' scheda e che, per la maggior parte
-                          dei profili, contenevano "N/A", "N/A" e
-                          "Sconosciuto": tre cornici per dire tre volte che non
-                          si sa. Ed erano anche il motivo per cui le schede
-                          avevano altezze diversissime e la griglia restava
-                          piena di buchi. */}
-                      {(() => {
-                        const fatti: string[] = [];
-                        if (macro.mostRecentMsg?.createdAt)
-                          fatti.push(
-                            "ultima volta " +
-                              format(
-                                macro.mostRecentMsg.createdAt.toDate(),
-                                "d MMM HH:mm",
-                                { locale: it },
-                              ),
-                          );
-                        if (macro.totalTime > 0)
-                          fatti.push(
-                            macro.totalTime > 60
-                              ? `${Math.floor(macro.totalTime / 60)}m ${macro.totalTime % 60}s sul sito`
-                              : `${macro.totalTime}s sul sito`,
-                          );
-                        if (macro.lastIp && macro.lastIp !== "Sconosciuto")
-                          fatti.push(macro.lastIp);
-                        if (fatti.length === 0)
-                          return (
-                            <div className="mb-4 text-[12px] text-gray-600 dark:text-gray-400">
-                              Nessun dato tecnico su questo profilo
-                            </div>
-                          );
-                        return (
-                          <div className="mb-4 flex flex-wrap items-center gap-x-3 gap-y-1 text-[12px] text-gray-600 dark:text-gray-400">
-                            {fatti.map((f, i) => (
-                              <span key={i} className="flex items-center gap-2">
-                                {i > 0 && (
-                                  <span className="text-gray-300 dark:text-gray-400">·</span>
-                                )}
-                                <span className={i === 2 ? "font-mono" : ""}>{f}</span>
-                              </span>
-                            ))}
-                          </div>
-                        );
-                      })()}
-                      <div className="space-y-4 pt-4 border-t border-gray-100 dark:border-gray-700 flex-1 flex flex-col justify-between">
+                      <div className="space-y-4">
 
                         {/* I possibili alias: la sezione compare solo se ce
                             n'e' almeno uno. Prima c'era sempre, con scritto
                             "Nessuno" in corsivo: un'intestazione, uno spazio e
                             una riga per dire che non c'e' niente da vedere,
                             su ogni scheda. */}
-                        <div className={macro.possibleAliases.length > 0 ? "" : "hidden"}>
-
-                          <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
-                            <IcIncerta className="w-4 h-4" /> Possibili alias
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-
-                            {macro.possibleAliases.length > 0 ? (
-                              macro.possibleAliases.map((s) => (
-                                <span
-                                  key={s}
-                                  className="px-2 py-1 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-nota font-semibold"
-                                >
-                                  {s}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-nota text-gray-600 dark:text-gray-400 italic">
-                                Nessuno
+                        {macro.possibleAliases.length > 0 && (
+                          <Gruppetto Icona={IcIncerta} titolo="Possibili alias">
+                            {macro.possibleAliases.map((s) => (
+                              <span
+                                key={s}
+                                className="h-7 inline-flex items-center px-2 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-nota font-semibold"
+                              >
+                                {s}
                               </span>
-                            )}
-                          </div>
-                        </div>
-                        {/* Instagrams */}
-                        <div>
-
-                          <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2 flex items-center gap-2">
-                            <IcInstagram className="w-4 h-4" /> Instagram
-                            associati
-                          </div>
-                          <div className="flex flex-wrap gap-2">
-
-                            {macro.instagrams.length > 0 ? (
-                              macro.instagrams.map((i) => (
-                                <span
-                                  key={i}
-                                  className="px-2 py-1 bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 rounded-lg text-nota font-semibold"
-                                >
-                                  @{i}
-                                </span>
-                              ))
-                            ) : (
-                              <span className="text-nota text-gray-600 dark:text-gray-400 italic">
-                                Nessuno
+                            ))}
+                          </Gruppetto>
+                        )}
+                        {macro.instagrams.length > 0 && (
+                          <Gruppetto Icona={IcInstagram} titolo="Instagram">
+                            {macro.instagrams.map((i) => (
+                              <span
+                                key={i}
+                                className="h-7 inline-flex items-center px-2 bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 rounded-lg text-nota font-semibold"
+                              >
+                                @{i}
                               </span>
-                            )}
-                          </div>
-                        </div>
-                        {/* Sotto-profili se ci sono, + pulsanti scollega (collapsible for mobile) */}
-                        <div
-                          className="mt-2 text-[13px]"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-
-                          <details className="group">
-
-                            <summary className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-700 dark:hover:text-gray-300 cursor-pointer list-none flex items-center justify-between gap-2 min-h-11 md:min-h-9 px-2 -mx-2 rounded-lg hover:bg-gray-50 dark:hover:bg-gray-700/50 transition-colors">
-
-                              <span>
-                                Profili Dispositivo/Manuali (
-                                {macro.profileIds.length})
-                              </span>
-                                <IcApri className="w-4 h-4 ml-auto text-gray-600 dark:text-gray-400 group-open:rotate-180 transition-transform" />
+                            ))}
+                          </Gruppetto>
+                        )}
+                        <div className="text-[13px]" onClick={(e) => e.stopPropagation()}>
+                          <details className="group border-t border-gray-200 dark:border-gray-700">
+                            <summary className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 cursor-pointer list-none flex items-center justify-between gap-2 min-h-11">
+                              {quanti(macro.profileIds.length, "dispositivo", "dispositivi")}
+                              <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
                             </summary>
-                            <div className="mt-1 max-h-60 overflow-y-auto">
-
+                            <ul className="mb-3">
                               {macro.profileIds.map((pid: string) => {
-                                const isIso =
-                                  profiles[pid]?.excludeFromAutoGrouping;
-                                const profileMsgs = messages.filter(
-                                  (m) =>
-                                    getDeviceProfile(m) === pid &&
-                                    m.lookingFor &&
-                                    !m.isArchived,
-                                );
+                                const escluso = !!profiles[pid]?.ignoredFromAnalytics;
+                                const isolato = profiles[pid]?.excludeFromAutoGrouping || profiles[pid]?.linkedToProfileId;
+                                const suoi = messages.filter((m) => getDeviceProfile(m) === pid && m.lookingFor && !m.isArchived);
+                                const tasto =
+                                  "min-h-11 md:min-h-9 text-[12px] font-semibold text-gray-700 dark:text-gray-300 hover:underline underline-offset-2";
                                 return (
-                                  <div
-                                    key={pid}
-                                    className="py-3 border-t border-gray-200 dark:border-gray-700"
-                                  >
-                                  <details className="group/sub">
-
-                                    <summary className="flex items-center gap-2 cursor-pointer list-none">
-
-                                      <div className="break-words whitespace-pre-wrap flex-1 flex flex-col min-w-0 flex-row items-center gap-2">
-
-                                        <svg
-                                          className="w-4 h-4 text-gray-600 dark:text-gray-400 group-open/sub:rotate-90 transition-transform shrink-0"
-                                          fill="none"
-                                          viewBox="0 0 24 24"
-                                          stroke="currentColor"
-                                        >
-                                          <path
-                                            strokeLinecap="round"
-                                            strokeLinejoin="round"
-                                            strokeWidth={2}
-                                            d="M9 5l7 7-7 7"
-                                          />
-                                        </svg>
-                                        <div className="flex flex-col min-w-0">
-
-                                          <span className="font-semibold text-gray-800 dark:text-gray-200 text-[12px] break-words whitespace-pre-wrap">
-                                            {profiles[pid]?.name ||
-                                              "Profilo senza nome"}
-                                          </span>
-                                          <span className="text-nota font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap">
-                                            {pid.slice(0, 12)}...
-                                          </span>
-                                        </div>
-                                      </div>
-                                    </summary>
-                                    <div className="mt-2">
-
-                                      <div className="flex overflow-x-auto gap-2 pb-1 pt-1 hide-scrollbar snap-x">
-
-                                        {profileMsgs.length > 0 ? (
-                                          profileMsgs.map((msg) => (
-                                            <div
-                                              key={msg.id}
-                                              className="w-[14rem] sm:w-[16rem] bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-lg p-3 shadow-sm shrink-0 snap-start flex flex-col justify-between"
-                                            >
-
-                                              <div className="text-nota font-semibold text-gray-800 dark:text-gray-200 mb-2 break-words">
-                                                "{msg.lookingFor}"
-                                              </div>
-                                              <div className="text-nota text-gray-600 dark:text-gray-400 space-y-1">
-
-                                                {msg.when && (
-                                                  <div>
-                                                    <span className="font-bold text-gray-700 dark:text-gray-300 ">
-                                                      Quando:
-                                                    </span>
-                                                    <span className="break-words whitespace-pre-wrap block">
-                                                      {msg.when}
-                                                    </span>
-                                                  </div>
-                                                )}
-                                                {msg.where && (
-                                                  <div>
-                                                    <span className="font-bold text-gray-700 dark:text-gray-300 ">
-                                                      Dove:
-                                                    </span>
-                                                    <span className="break-words whitespace-pre-wrap block">
-                                                      {msg.where}
-                                                    </span>
-                                                  </div>
-                                                )}
-                                              </div>
-                                            </div>
-                                          ))
-                                        ) : (
-                                          <div className="text-nota text-gray-600 dark:text-gray-400 italic py-2">
-                                            Nessuno spotted attivo.
-                                          </div>
-                                        )}
-                                      </div>
+                                  <li key={pid} className="py-3 border-t border-gray-200 dark:border-gray-700">
+                                    <div className="font-semibold text-gray-900 dark:text-gray-100 break-words">
+                                      {profiles[pid]?.name || SENZA_NOME}
                                     </div>
-                                  </details>
-                                        <div className="flex flex-wrap items-center gap-2 mt-2">
-
-                                          <button
-                                            onClick={(e) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              setEditingProfileId(pid);
-                                            }}
-                                            className="bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
-                                            title="Modifica Identità Dati..."
-                                          >
-                                            Modifica
+                                    <div className="mt-1 text-[12px] font-mono break-all text-gray-600 dark:text-gray-400">{pid}</div>
+                                    {suoi.length > 0 && (
+                                      <ul className="mt-2 space-y-1 text-[12px] text-gray-600 dark:text-gray-400">
+                                        {suoi.slice(0, 3).map((m) => (
+                                          <li key={m.id} className="line-clamp-2 break-words">«{m.lookingFor}»</li>
+                                        ))}
+                                        {suoi.length > 3 && <li>e {quanti(suoi.length - 3, "altro", "altri")}</li>}
+                                      </ul>
+                                    )}
+                                    <div className="mt-1 flex flex-wrap items-center gap-x-4">
+                                      <button onClick={() => setEditingProfileId(pid)} className={tasto}>
+                                        Modifica
+                                      </button>
+                                      {macro.profileIds.length > 1 && (
+                                        <>
+                                          <button onClick={() => handleToggleIgnoreAnalytics(pid, profiles[pid]?.ignoredFromAnalytics)} className={tasto}>
+                                            {escluso ? "Riammetti nelle statistiche" : "Escludi dalle statistiche"}
                                           </button>
-                                          {macro.profileIds.length > 1 && (
-                                          <button
-                                            onClick={(e) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              handleToggleIgnoreAnalytics(pid, profiles[pid]?.ignoredFromAnalytics);
-                                            }}
-                                            className={`${profiles[pid]?.ignoredFromAnalytics ? "bg-amber-50 dark:bg-amber-900/40 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"} border font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors`}
-                                            title="Escludi o Includi questo profilo dalle statistiche"
-                                          >
-                                            {profiles[pid]?.ignoredFromAnalytics ? "Ignorato (Stats)" : "Ignora (Stats)"}
-                                          </button>
-                                          )}
-                                          {macro.profileIds.length > 1 ? (
-                                          <button
-                                            onClick={(e) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              handleScollega(pid);
-                                            }}
-                                            className="bg-red-50 dark:bg-red-900/40 hover:bg-red-100 dark:hover:bg-red-900/60 text-red-600 dark:text-red-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
-                                            title="Scollega da questo mega-profilo"
-                                          >
+                                          <button onClick={() => handleScollega(pid)} className={`${tasto} !text-red-700 dark:!text-red-400`}>
                                             Scollega
                                           </button>
-                                        ) : isIso ||
-                                          profiles[pid]
-                                            ?.linkedToProfileId ? (
-                                          <button
-                                            onClick={(e) => {
-                                              e.preventDefault();
-                                              e.stopPropagation();
-                                              handleRiabilitaAutoGroup(pid);
-                                            }}
-                                            className="bg-emerald-50 dark:bg-emerald-900/40 hover:bg-emerald-100 dark:hover:bg-emerald-900/60 text-emerald-600 dark:text-emerald-400 font-semibold px-2 min-h-11 md:min-h-7 rounded-lg text-nota transition-colors"
-                                            title="Riabilita Auto-Join"
-                                          >
-                                            Reset Join
-                                          </button>
-                                        ) : null}
-                                      </div>
-                                  </div>
+                                        </>
+                                      )}
+                                      {macro.profileIds.length === 1 && isolato && (
+                                        <button onClick={() => handleRiabilitaAutoGroup(pid)} className={tasto}>
+                                          Raggruppa in automatico
+                                        </button>
+                                      )}
+                                    </div>
+                                  </li>
                                 );
                               })}
-                            </div>
+                            </ul>
                           </details>
-                          <div className="mt-2 flex items-center gap-2">
-
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    handleToggleMacroIgnoreAnalytics(macro.id);
-                                  }}
-                                  className={`${macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics) ? "bg-amber-50 dark:bg-amber-900/40 border-amber-200 dark:border-amber-700 text-amber-700 dark:text-amber-300" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 text-gray-700 dark:text-gray-300"} border font-semibold text-[13px] whitespace-nowrap flex items-center justify-center gap-1 px-3 min-h-11 md:min-h-9 rounded-lg`}
-                                  title="Escludi o Includi questo intero mega-profilo dalle statistiche"
-                                >
-                                  {macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics) ? "Ignorato (Stats)" : "Ignora (Stats)"}
-                                </button>
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setShowMergeModal({
-                                      isOpen: true,
-                                      sourceMacroId: macro.id,
-                                    });
-                                  }}
-                                  className="border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 font-semibold text-[13px] whitespace-nowrap flex items-center justify-center gap-1 px-3 min-h-11 md:min-h-9 rounded-lg"
-                                >
-                                  Accorpa
-                                </button>
+                          <div className="flex flex-wrap items-center gap-2">
+                            <button
+                              onClick={() => setShowMergeModal({ isOpen: true, sourceMacroId: macro.id })}
+                              className={TASTO_SCHEDA}
+                            >
+                              Unisci…
+                            </button>
+                            <button onClick={() => handleToggleMacroIgnoreAnalytics(macro.id)} className={TASTO_SCHEDA}>
+                              {macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics)
+                                ? "Riammetti nelle statistiche"
+                                : "Escludi dalle statistiche"}
+                            </button>
                           </div>
                         </div>
                       </div>
@@ -3690,11 +3457,11 @@ export default function DashboardNext() {
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
           {(
             [
-              ["messages", "Messaggi", IcMessaggi],
-              ["profiles", "Profili", IcProfilo],
-              ["analytics", "Statistiche", IcStatistiche],
-              ["studio", "Studio", IcModello],
-              ["settings", "Config.", IcConfigurazione],
+              ["messages", PAGINE.messages, IcMessaggi],
+              ["profiles", PAGINE.profiles, IcProfilo],
+              ["analytics", PAGINE.analytics, IcStatistiche],
+              ["studio", PAGINE.studio, IcModello],
+              ["settings", PAGINE.settings, IcConfigurazione],
             ] as const
           ).map(([tab, label, Icon]) => {
             const qui = activeTab === tab || (tab === "studio" && nelloStudio(activeTab));
@@ -3703,7 +3470,9 @@ export default function DashboardNext() {
               key={tab}
               onClick={() => cambiaScheda(tab)}
               aria-current={qui ? "page" : undefined}
-              className={`flex-1 min-w-0 py-2 flex flex-col items-center gap-1 ${
+              // Larghe quanto la parola, non tutte uguali: «Impostazioni» e
+              // «Studio» non chiedono lo stesso posto.
+              className={`grow py-2 flex flex-col items-center gap-1 ${
                 qui
                   ? "text-indigo-700 dark:text-indigo-400"
                   : "text-gray-600 dark:text-gray-400"
@@ -3711,7 +3480,7 @@ export default function DashboardNext() {
             >
               <Icon className="w-5 h-5" />
               <span
-                className="text-nota font-semibold"
+                className="text-nota max-[359px]:text-[11px] max-[359px]:tracking-tight font-semibold"
               >
                 {label}
               </span>
@@ -3734,7 +3503,7 @@ export default function DashboardNext() {
           totalFiltered={selectableTotal}
           filterSummary={
             [
-              selectedZoneFilter ? `zona ${selectedZoneFilter}` : null,
+              selectedZoneFilter ? `zona ${nomeZona(selectedZoneFilter)}` : null,
               onlyPostsFilter ? "solo spotted" : null,
               searchQuery ? `«${searchQuery}»` : null,
             ]
@@ -3773,15 +3542,15 @@ export default function DashboardNext() {
               type: null,
             });
           const testoDi = (id: string) =>
-            messages.find((m) => m.id === id)?.lookingFor || "(senza testo)";
+            messages.find((m) => m.id === id)?.lookingFor || "Senza testo";
           if (confirmModalState.type === "delete") {
             return (
               <ConfirmDialog
                 kind="distruttivo"
                 title="Eliminare questo messaggio?"
-                consequence="L'azione è irreversibile."
+                consequence="Non si può annullare."
                 preview={[testoDi(confirmModalState.messageId)]}
-                confirmLabel="Elimina il messaggio"
+                confirmLabel="Elimina"
                 onConfirm={confirmAction}
                 onCancel={chiudi}
               />
@@ -3792,15 +3561,15 @@ export default function DashboardNext() {
             return (
               <ConfirmDialog
                 kind="distruttivo"
-                title={`Eliminare ${n} ${n === 1 ? "messaggio" : "messaggi"}?`}
-                consequence="L'azione è irreversibile."
+                title={`Eliminare ${quanti(n, "messaggio", "messaggi")}?`}
+                consequence="Non si può annullare."
                 note={
                   filtriAttivi.length > 0
                     ? `Filtro attivo: ${filtriAttivi.join(" · ")}`
                     : undefined
                 }
                 preview={selectedMessages.map(testoDi)}
-                confirmLabel={`Elimina ${n} ${n === 1 ? "messaggio" : "messaggi"}`}
+                confirmLabel={`Elimina ${n}`}
                 onConfirm={confirmAction}
                 onCancel={chiudi}
               />
@@ -3811,13 +3580,13 @@ export default function DashboardNext() {
             return (
               <ConfirmDialog
                 kind="distruttivo"
-                title={`Eliminare ${n} ${n === 1 ? "profilo" : "profili"}?`}
-                consequence="L'azione è irreversibile e disconnetterà i messaggi collegati."
+                title={`Eliminare ${quanti(n, "profilo", "profili")}?`}
+                consequence="I messaggi restano, ma senza profilo. Non si può annullare."
                 preview={selectedProfiles.map(
                   (id) =>
-                    macroProfiles.find((m) => m.id === id)?.name || "Senza nome",
+                    macroProfiles.find((m) => m.id === id)?.name || NON_IDENTIFICATO,
                 )}
-                confirmLabel={`Elimina ${n} ${n === 1 ? "profilo" : "profili"}`}
+                confirmLabel={`Elimina ${n}`}
                 onConfirm={confirmAction}
                 onCancel={chiudi}
               />
@@ -3826,9 +3595,9 @@ export default function DashboardNext() {
           return (
             <ConfirmDialog
               kind="attenzione"
-              title="Togliere il messaggio dal gruppo?"
-              consequence="Verrà nuovamente tracciato separatamente."
-              confirmLabel="Togli dal gruppo"
+              title="Rimuovere il messaggio dal gruppo?"
+              consequence="Torna al profilo del dispositivo da cui è arrivato."
+              confirmLabel="Rimuovi"
               onConfirm={confirmAction}
               onCancel={chiudi}
             />
@@ -3839,11 +3608,11 @@ export default function DashboardNext() {
       {showGroupPrompt && (
         <ConfirmDialog
           kind="neutro"
-          title={`Raggruppare ${selectedMessages.length} ${selectedMessages.length === 1 ? "messaggio" : "messaggi"}?`}
-          consequence="I messaggi verranno attribuiti a un unico profilo."
+          title={`Raggruppare ${quanti(selectedMessages.length, "messaggio", "messaggi")}?`}
+          consequence="Diventano di un solo profilo."
           preview={selectedMessages.map(
             (id) =>
-              messages.find((m) => m.id === id)?.lookingFor || "(senza testo)",
+              messages.find((m) => m.id === id)?.lookingFor || "Senza testo",
           )}
           confirmLabel="Raggruppa"
           invioConferma
@@ -3852,18 +3621,18 @@ export default function DashboardNext() {
         >
           <label className="block">
             <span className="block text-[12px] font-semibold text-gray-600 dark:text-gray-300 mb-2">
-              Identificativo del gruppo
+              Nome del gruppo
             </span>
             <input
               autoFocus
               type="text"
               value={groupNameInput}
               onChange={(e) => setGroupNameInput(e.target.value)}
-              placeholder="Es. Sconosciuta del treno"
+              placeholder="Sconosciuta del treno"
               className="w-full h-10 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 outline-none px-3 rounded-lg focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
             />
             <span className="block mt-2 text-[12px] text-gray-600 dark:text-gray-400">
-              Lascia vuoto per un identificativo casuale.
+              Se lo lasci vuoto, ne scelgo uno io.
             </span>
           </label>
         </ConfirmDialog>
@@ -3882,28 +3651,29 @@ export default function DashboardNext() {
           };
           return (
         <Finestra
-          nome="Unire altri profili"
+          nome="Unisci altri profili"
           onChiudi={chiudiUnione}
-          sfondo="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-center justify-center p-4 z-[999]"
-          className="bg-white dark:bg-gray-800 rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
+          sfondo="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-[999]"
+          className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative max-h-[80vh] flex flex-col"
         >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
-              Unire altri profili in «{nomeProfiloDestinazione}»?
+              Unisci altri profili a «{nomeProfiloDestinazione}»
             </h2>
             <p className="text-[13px] leading-relaxed text-gray-600 dark:text-gray-300 mt-2 mb-4">
-              I profili che selezioni vengono assorbiti in
-              «{nomeProfiloDestinazione}», che resta il gruppo principale.
+              Quelli che scegli diventano dispositivi di questo profilo, che
+              tiene il suo nome.
             </p>
             <div className="mb-4">
 
               <input
                 type="text"
                 data-fuoco
-                placeholder="Cerca per nome profilo..."
+                aria-label="Cerca un profilo"
+                placeholder="Cerca per nome…"
                 value={mergeSearchQuery}
                 onChange={(e) => setMergeSearchQuery(e.target.value)}
-                className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 outline-none p-3 rounded-xl focus:border-indigo-500 transition-colors font-semibold text-gray-900 dark:text-gray-100 "
+                className="w-full bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-600 outline-none px-3 rounded-lg focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
               />
             </div>
             <div className="flex-1 overflow-y-auto mb-6 space-y-2 hide-scrollbar">
@@ -3922,7 +3692,7 @@ export default function DashboardNext() {
                 if (filtered.length === 0) {
                   return (
                     <div className="text-center py-8 text-gray-600 dark:text-gray-400 font-medium">
-                      Nessun profilo trovato.
+                      Nessun profilo
                     </div>
                   );
                 }
@@ -3932,23 +3702,23 @@ export default function DashboardNext() {
                 return (
                   <>
 
-                    <div className="flex items-center gap-2 mb-3">
+                    <div className="flex items-center gap-4 mb-1">
 
                       <button
                         onClick={() =>
                           setMergeSelectedProfiles(filtered.map((x) => x.id))
                         }
-            className="min-h-11 md:min-h-0 text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="min-h-11 md:min-h-9 px-1 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline"
                       >
 
-                        Seleziona Tutti
+                        Tutti
                       </button>
                       <button
                         onClick={() => setMergeSelectedProfiles([])}
-            className="min-h-11 md:min-h-0 text-nota font-semibold hover:bg-gray-200 dark:hover:bg-gray-600 bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 px-3 py-2 rounded-lg transition-all"
+            className="min-h-11 md:min-h-9 px-1 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline"
                       >
 
-                        Deseleziona
+                        Nessuno
                       </button>
                     </div>
                     {truncated.map((macro) => {
@@ -3965,11 +3735,11 @@ export default function DashboardNext() {
                                 : [...prev, macro.id],
                             );
                           }}
-                          className={`w-full text-left p-4 rounded-xl transition-all group flex items-center gap-3 shadow-sm border ${isSelected ? "bg-indigo-50 dark:bg-indigo-900/40 border-indigo-500 ring-2 ring-indigo-500/20" : "bg-gray-50 dark:bg-gray-800/50 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 border-gray-200 dark:border-gray-600 hover:border-indigo-200 dark:hover:border-indigo-800 "}`}
+                          className={`w-full text-left p-3 rounded-xl transition-colors group flex items-center gap-3 border ${isSelected ? "bg-indigo-50 dark:bg-indigo-900/40 border-indigo-600" : "bg-white dark:bg-gray-800 border-gray-200 dark:border-gray-600 hover:bg-gray-50 dark:hover:bg-gray-700"}`}
                         >
 
                           <div
-                            className={`w-5 h-5 rounded-lg border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-indigo-500 border-indigo-500 text-su-accento" : "border-gray-400 bg-white dark:bg-gray-800 group-hover:border-indigo-400"}`}
+                            className={`w-5 h-5 rounded-md border flex items-center justify-center shrink-0 transition-colors ${isSelected ? "bg-indigo-500 border-indigo-500 text-su-accento" : "border-gray-400 bg-white dark:bg-gray-800 group-hover:border-indigo-400"}`}
                           >
 
                             {isSelected && (
@@ -3991,11 +3761,9 @@ export default function DashboardNext() {
                             <h4 className="font-bold text-gray-900 dark:text-gray-100 break-words whitespace-pre-wrap">
                               {macro.name}
                             </h4>
-              <div className="text-nota text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap font-semibold mt-1">
+              <div className="text-[12px] text-gray-600 dark:text-gray-400 mt-1">
 
-                              {macro.profileIds.length} dispositivi
-                              <span className="mx-1 opacity-50">•</span>
-                              {macro.msgCount} msg
+                              {quanti(macro.profileIds.length, "dispositivo", "dispositivi")} · {quanti(macro.msgCount, "messaggio", "messaggi")}
                             </div>
                           </div>
                         </button>
@@ -4004,8 +3772,7 @@ export default function DashboardNext() {
                     {hasMore && (
            <div className="text-center py-3 text-[12px] font-semibold text-gray-600 dark:text-gray-400 mt-2 border-t py-4">
 
-                        + {filtered.length - maxResults} altri profili... usa la
-                        ricerca
+                        E altri {filtered.length - maxResults}: cercali per nome
                       </div>
                     )}
                   </>
@@ -4033,7 +3800,7 @@ export default function DashboardNext() {
 
                 {mergeSelectedProfiles.length === 0
                   ? "Scegli almeno un profilo"
-                  : `Unisci ${mergeSelectedProfiles.length} ${mergeSelectedProfiles.length === 1 ? "profilo" : "profili"} in «${nomeProfiloDestinazione}»`}
+                  : `Unisci ${quanti(mergeSelectedProfiles.length, "profilo", "profili")}`}
               </button>
             </div>
           </Finestra>
@@ -4043,19 +3810,18 @@ export default function DashboardNext() {
       <AnimatePresence>
       {editingProfileId && (
         <Finestra
-          nome="Gestione Profilo Singolo"
+          nome="Modifica dispositivo"
           onChiudi={() => setEditingProfileId(null)}
           sfondo="fixed inset-0 bg-gray-900/60 backdrop-blur-[2px] flex items-end sm:items-center justify-center p-0 sm:p-4 z-[1100]"
           className="bg-white dark:bg-gray-800 rounded-t-2xl sm:rounded-2xl p-6 max-w-lg w-full shadow-xl border border-gray-200 dark:border-gray-700 relative"
         >
 
             <h2 className="text-[19px] leading-tight font-bold text-gray-900 dark:text-gray-50">
-              Gestione Profilo Singolo
+              Modifica dispositivo
             </h2>
             <p className="mt-2 mb-6 text-[13px] leading-relaxed text-gray-600 dark:text-gray-300">
-              Quello che scrivi qui sostituisce il codice del dispositivo in
-              ogni messaggio che gli appartiene: è l'unico modo per
-              riconoscerlo a colpo d'occhio nella lista.
+              Il nome compare accanto a tutti i messaggi mandati da questo
+              dispositivo.
             </p>
             <form
               className="space-y-4"
@@ -4068,43 +3834,41 @@ export default function DashboardNext() {
               <div>
 
                 <label className="block text-[12px] font-semibold text-gray-600 dark:text-gray-300 mb-2">
-                  Nome Identificativo
+                  Nome
                 </label>
                 <input
                   type="text"
                   value={profileNameInput}
                   onChange={(e) => setProfileNameInput(e.target.value)}
                   autoFocus
-                  placeholder="Es. Il ragazzo coi capelli ricci"
+                  placeholder="Ragazzo coi capelli ricci"
                   className="w-full h-10 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
                 />
                 <span className="block mt-2 text-[12px] text-gray-600 dark:text-gray-400">
-                  Codice del dispositivo, se ti serve per una segnalazione:{" "}
+                  Codice:{" "}
                   <span className="font-mono">{editingProfileId}</span>
                 </span>
               </div>
               <div>
 
                 <label className="block text-[12px] font-semibold text-gray-600 dark:text-gray-300 mb-2">
-                  Possibili Alias (Separati da virgola)
+                  Possibili alias
                 </label>
                 <input
                   type="text"
                   value={profilePossibleAliasesInput}
                   onChange={(e) => setProfilePossibleAliasesInput(e.target.value)}
-                  placeholder="Es. Mario Rossi, Luigi Bianchi"
+                  placeholder="Mario Rossi, Luigi Bianchi"
                   className="w-full h-10 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
                 />
                 <span className="block mt-2 text-[12px] text-gray-600 dark:text-gray-400">
-                  Separati da virgola. Compaiono nella riga come «possibili
-                  alias», col punto esclamativo: servono a ricordarti che non
-                  sono confermati.
+                  Separati da virgola. Sono nomi non ancora confermati.
                 </span>
               </div>
               <div>
 
                 <label className="block text-[12px] font-semibold text-gray-600 dark:text-gray-300 mb-2">
-                  Tag Instagram Custom (Separati da virgola)
+                  Instagram
                 </label>
                 <input
                   type="text"
@@ -4112,15 +3876,15 @@ export default function DashboardNext() {
                   onChange={(e) =>
                     setProfileCustomInstagramsInput(e.target.value)
                   }
-                  placeholder="Es. mario.rossi, luigi99"
+                  placeholder="mario.rossi, luigi99"
                   className="w-full h-10 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg outline-none focus:border-indigo-600 transition-colors text-[13px] text-gray-900 dark:text-gray-100"
                 />
                 <span className="block mt-2 text-[12px] text-gray-600 dark:text-gray-400">
-                  Separati da virgola, senza @. Si affiancano a quelli che la
-                  persona ha scritto da sé.
+                  Separati da virgola, senza @. Si aggiungono a quelli scritti
+                  dalla persona.
                 </span>
               </div>
-              <div className="pt-4 flex gap-3 flex-col-reverse sm:flex-row">
+              <div className="pt-4 flex gap-3">
 
                 <button
                   type="button"
@@ -4135,7 +3899,7 @@ export default function DashboardNext() {
                   className="flex-1 h-11 md:h-9 bg-indigo-600 text-su-accento font-semibold text-[13px] rounded-lg hover:bg-indigo-700 transition-colors"
                 >
 
-                  Salva Profilo
+                  Salva
                 </button>
               </div>
             </form>
@@ -4144,749 +3908,23 @@ export default function DashboardNext() {
       </AnimatePresence>
       <AnimatePresence>
       {viewingMacroId && viewingMacro && viewingMacroStats && (
-        <Finestra
-          nome={viewingMacro.name}
+        <SchedaProfilo
+          macro={viewingMacro}
+          dati={viewingMacroStats}
+          profili={profiles}
+          vista={macroModalTab}
+          onVista={setMacroModalTab}
+          colore={getProfileColor}
+          iniziali={getProfileInitials}
+          dispositivoDelMessaggio={getDeviceProfile}
+          onModifica={(pid) => {
+            setEditingProfileId(pid);
+            setViewingMacroId(null);
+          }}
+          onCopia={() => handleCopyMacroLog(viewingMacro)}
+          onScarica={() => handleDownloadMacroLog(viewingMacro)}
           onChiudi={() => setViewingMacroId(null)}
-          sfondo="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex justify-end z-[1000]"
-          className="bg-white dark:bg-gray-800 w-full max-w-3xl h-full shadow-2xl relative flex flex-col overflow-hidden border-l border-gray-200 dark:border-gray-700"
-          lato
-        >
-
-            <div className="p-4 sm:p-6 md:px-6 md:py-4 border-b border-gray-100 dark:border-gray-700 flex items-center justify-between shrink-0">
-
-              <div className="flex items-center gap-3 sm:gap-4">
-
-                <div
-                  className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[15px]"
-                  style={{
-                    backgroundColor: getProfileColor(
-                      viewingMacro.profileIds[0],
-                    ),
-                  }}
-                >
-                  {getProfileInitials(viewingMacro.name) ?? <IcProfilo className="w-5 h-5" />}
-                </div>
-                <div>
-
-                  <h2 className="text-[19px] sm:text-[26px] font-bold tracking-tight text-gray-900 dark:text-gray-100 leading-tight">
-
-                    {viewingMacro.name}
-                  </h2>
-                  <div className="text-[12px] sm:text-[13px] font-medium text-gray-600 dark:text-gray-400 mt-1 sm:mt-1">
-
-                    {viewingMacro.profileIds.length}{" "}
-                    {viewingMacro.profileIds.length === 1
-                      ? "dispositivo"
-                      : "dispositivi"}{" "}
-                    ·{" "}
-                    {viewingMacroStats.messages.length === 1
-                      ? "1 messaggio"
-                      : `${viewingMacroStats.messages.length} messaggi`}
-                  </div>
-                </div>
-              </div>
-              <button
-                onClick={() => setViewingMacroId(null)}
-                className="w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg transition-colors"
-                title="Chiudi"
-                aria-label="Chiudi finestra"
-              >
-
-                <IcChiudi className="w-5 h-5 sm:w-6 sm:h-6" />
-              </button>
-            </div>
-            <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
-
-              {/* Sidebar/Top Navbar for Modal */}
-              <div className="md:w-56 lg:w-64 shrink-0 bg-gray-50 dark:bg-gray-800/50 border-b md:border-b-0 md:border-r border-gray-100 dark:border-gray-700 p-3 md:p-4 flex flex-row md:flex-col gap-2 md:gap-2 overflow-x-auto md:overflow-y-auto hide-scrollbar"
-                // Una scheda mezza nascosta si porta in vista da sola.
-                onClick={(e) =>
-                  (e.target as HTMLElement)
-                    .closest("button")
-                    ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })
-                }
-              >
-
-                <button
-                  onClick={() => setMacroModalTab("timeline")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "timeline" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
-                >
-
-                  <IcAttivita className="hidden md:block w-4 h-4 shrink-0" /> Timeline
-                </button>
-                <button
-                  onClick={() => setMacroModalTab("identita")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "identita" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
-                >
-
-                  <IcProfilo className="hidden md:block w-4 h-4 shrink-0" /> Identità (
-                  {viewingMacro.profileIds.length})
-                </button>
-                <button
-                  onClick={() => setMacroModalTab("dettagli")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "dettagli" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
-                >
-
-                  <IcTecnico className="hidden md:block w-4 h-4 shrink-0" /> Info Tecniche
-                </button>
-                <button
-                  onClick={() => setMacroModalTab("log")}
-                  className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 max-[359px]:px-2 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left ${macroModalTab === "log" ? "bg-indigo-600 text-su-accento" : "text-gray-600 dark:text-gray-400 hover:bg-gray-200 dark:hover:bg-gray-600 hover:text-gray-700 dark:hover:text-gray-300 "}`}
-                >
-
-                  <IcDocumento className="hidden md:block w-4 h-4 shrink-0" /> Log Raggruppamento
-                </button>
-              </div>
-              <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-3 sm:p-4 md:p-6 relative">
-
-                {macroModalTab === "timeline" && (
-                  <div className="max-w-3xl mx-auto flex flex-col h-full animate-in fade-in slide-in-from-bottom-4 duration-150">
-
-                    <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row sm:items-center justify-between gap-3 sm:gap-4 border-b border-gray-200 dark:border-gray-600 pb-3 sm:pb-4">
-
-                      <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-
-                        <IcAttivita className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400 " />
-                        Timeline Accessi & Messaggi
-                      </h4>
-           <div className="text-nota sm:text-[12px] font-semibold text-indigo-600 dark:text-indigo-400 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 shadow-sm self-start sm:self-auto ">
-
-                        {viewingMacroStats.messages.length} Eventi
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-
-                      {viewingMacroStats.messages.length === 0 ? (
-                        <StatoVuoto scena="eventi" compatto>Nessun evento registrato</StatoVuoto>
-                      ) : (
-                        viewingMacroStats.messages.map((msg, idx) => {
-                          const parsedUA = msg.deviceInfo?.userAgent ? parseUserAgent(msg.deviceInfo.userAgent) : null;
-                          const hasMessage = !!msg.lookingFor;
-                          const adv = msg.parsedAdvanced || null;
-                          const prima = viewingMacroStats.messages[idx - 1];
-                          const uguale =
-                            !!prima &&
-                            prima.deviceInfo?.userAgent === msg.deviceInfo?.userAgent &&
-                            prima.deviceInfo?.location?.city === msg.deviceInfo?.location?.city;
-                          const ip = adv ? adv.network?.ip || adv.n?.ip : null;
-                          const fp = adv
-                            ? adv.software?.canvasSample ||
-                              adv.s?.canvasSample ||
-                              adv.s?.c
-                            : null;
-                          return (
-                            <div key={msg.id} className="relative pl-6 pb-2">
-
-                              {/* Il dispositivo si dice quando cambia, non a ogni
-                                  riga: cinque pastiglie uguali per ventisei
-                                  eventi coprivano i messaggi. */}
-                              {/* Timeline line */}
-                              {idx !==
-                                viewingMacroStats.messages.length - 1 && (
-                                <div className="absolute left-2.5 top-8 bottom-[-16px] w-[2px] bg-gray-200 dark:bg-gray-700 rounded-lg"></div>
-                              )}
-                              {/* Timeline dot */}
-                              <div
-                                className={`absolute left-[7px] sm:left-[5px] top-[14px] w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full border-2 border-white dark:border-gray-900 shadow-sm ${hasMessage ? "bg-indigo-500" : "bg-gray-400"}`}
-                              ></div>
-                              <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 rounded-xl sm:rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm transition-all hover:shadow-md">
-
-                                <div className="flex flex-wrap items-center gap-2 sm:gap-2 mb-2 sm:mb-3">
-
-                 <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700 flex items-center gap-1">
-
-                                    <IcOra className="w-4 h-4" />
-                                    {msg.createdAt
-                                      ? format(
-                                          msg.createdAt.toDate(),
-                                          "dd/MM/yyyy HH:mm",
-                                        )
-                                      : "Data sconosciuta"}
-                                  </div>
-                                  {parsedUA && !uguale && (
-                                    <>
-                                      <div className={`text-nota font-semibold px-2 py-1 rounded-lg flex items-center gap-1 border ${parsedUA.browser === 'Instagram In-App' ? 'text-pink-700 dark:text-pink-300 bg-pink-50 dark:bg-pink-900/60 border-pink-200 dark:border-pink-700' : 'text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 border-gray-200 dark:border-gray-600'}`}>
-                                        {parsedUA.browser === 'Instagram In-App' ? <IcInstagram className="w-4 h-4" /> : <IcDispositivo className="w-4 h-4" />} {parsedUA.browser} {parsedUA.instagram?.version ? `v${parsedUA.instagram.version}` : ''}
-                                      </div>
-                                      <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
-                                        {parsedUA.os}
-                                      </div>
-                                      <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600">
-                                        {parsedUA.device}
-                                      </div>
-                                      {parsedUA.instagram?.build && (
-                                        <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700">
-                                          Build: {parsedUA.instagram.build}
-                                        </div>
-                                      )}
-                                    </>
-                                  )}
-                                  {msg.deviceInfo?.location && !uguale && (
-                                    <div className="text-nota font-semibold text-gray-700 dark:text-gray-300 bg-gray-100 dark:bg-gray-700 px-2 py-1 rounded-lg flex items-center gap-1 border border-gray-200 dark:border-gray-600">
-
-                                      <IcZona className="w-4 h-4" />
-                                      {msg.deviceInfo.location.city ||
-                                        "Città ignota"}
-                                      ,{" "}
-                                      {msg.deviceInfo.location.country ||
-                                        "Nazione ignota"}
-                                    </div>
-                                  )}
-                                </div>
-                                {hasMessage ? (
-                                  <div>
-
-                                    <div className="text-[12px] sm:text-[13px] font-medium text-gray-900 dark:text-gray-100 border-l-2 border-indigo-400 pl-2 sm:pl-3 break-words leading-relaxed mb-2 sm:mb-3">
-
-                                      "{msg.lookingFor}"
-                                    </div>
-                                    {(msg.city || msg.area || msg.where || msg.when) && (
-                                      <div className="flex flex-wrap gap-2 sm:gap-2 text-nota text-gray-700 dark:text-gray-300 mt-2 pl-2 sm:pl-3">
-
-                                        {msg.city && (
-                                          <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcCitta className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                            <span className="font-bold">
-                                              Città:
-                                            </span>
-                                            {formatCity(msg.city)}
-                                          </span>
-                                        )}
-                                        {msg.area && (
-                                          <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcZona className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                            <span className="font-bold">
-                                              Zona:
-                                            </span>
-                                            {formatArea(msg.area, msg.city || "")}
-                                          </span>
-                                        )}
-                                        {msg.where && (
-                                          <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcDove className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                            <span className="font-bold">
-                                              Dove:
-                                            </span>
-                                            {msg.where}
-                                          </span>
-                                        )}
-                                        {msg.when && (
-                                          <span className="bg-white dark:bg-gray-800 px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 shadow-sm flex items-center gap-1">
-                                            <IcQuando className="w-4 h-4 text-gray-600 dark:text-gray-400" />
-                                            <span className="font-bold">
-                                              Quando:
-                                            </span>
-                                            {msg.when}
-                                          </span>
-                                        )}
-                                      </div>
-                                    )}
-                                    {msg.resolution ? (
-                                      <div className="text-nota text-emerald-800 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-900/40 px-3 py-3 rounded-lg border border-emerald-200 dark:border-emerald-800 mt-3 font-medium whitespace-pre-wrap flex items-start gap-2">
-
-                                        <IcSpunta className="w-4 h-4 shrink-0 mt-0.5" />
-                                        <div>
-
-                     <span className="font-semibold text-nota block mb-1">
-                                            Risoluzione Inserita
-                                          </span>
-                                          {msg.resolution}
-                                        </div>
-                                      </div>
-                                    ) : msg.instagram ? (
-                                      <div className="text-nota text-purple-800 dark:text-purple-300 bg-purple-100/50 dark:bg-purple-900/40 px-3 py-3 rounded-lg border border-purple-200 dark:border-purple-800 mt-3 font-medium flex items-start gap-2 shadow-inner">
-
-                                        <IcInstagram className="w-4 h-4 text-purple-500 shrink-0 mt-1" />
-                                        <div>
-
-                     <span className="font-semibold text-nota block mb-1 text-purple-600 dark:text-purple-400">
-                                            Tag Instagram Originale
-                                          </span>
-                                          @{msg.instagram}
-                                        </div>
-                                      </div>
-                                    ) : null}
-                                  </div>
-                                ) : (
-                                  <div className="text-[13px] italic text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
-
-                                    Nessun messaggio inviato (Solo
-                                    visita/Tracciamento)
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                          );
-                        })
-                      )}
-                    </div>
-                  </div>
-                )}
-                {macroModalTab === "log" && (
-                  <div className="max-w-4xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-150">
-                    <div className="mb-4 sm:mb-6 border-b border-gray-200 dark:border-gray-600 pb-3 sm:pb-4 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4">
-                      <div>
-                        <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-                          <IcDocumento className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400" /> Report di Analisi Gruppo
-                        </h4>
-                        <p className="text-[12px] sm:text-[13px] text-gray-600 dark:text-gray-400 mt-2">
-                          Analisi sulle metriche hardware ed edges del grafo che ha determinato il raggruppamento di questi dispositivi come singola persona.
-                        </p>
-                      </div>
-                      <div className="flex gap-2 w-full sm:w-auto">
-                        <button
-                          onClick={() => handleCopyMacroLog(viewingMacro)}
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-11 md:min-h-9 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-gray-700 dark:text-gray-300 border border-gray-200 dark:border-gray-600 rounded-lg text-[13px] font-semibold transition-all"
-                        >
-                          <IcCopia className="w-4 h-4" /> Copia
-                        </button>
-                        <button
-                          onClick={() => handleDownloadMacroLog(viewingMacro)}
-                          className="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 min-h-11 md:min-h-9 bg-indigo-600 hover:bg-indigo-700 text-su-accento border border-transparent rounded-lg text-[13px] font-semibold transition-all"
-                        >
-                          <IcScarica className="w-4 h-4" /> Scarica
-                        </button>
-                      </div>
-                    </div>
-
-                    <div className="space-y-6">
-                      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
-            <h5 className="font-bold text-[13px] mb-4 text-emerald-600 flex items-center gap-2"><IcSpunta className="w-4 h-4"/> Regole di Match Attivate</h5>
-                        {Object.entries(viewingMacro.linkReasons || {}).map(([edgeKey, reasons]) => {
-                          const [pid1, pid2] = edgeKey.split("|");
-                          const prof1 = profiles[pid1]?.name || pid1;
-                          const prof2 = profiles[pid2]?.name || pid2;
-                          return (
-                            <div key={edgeKey} className="mb-4 last:mb-0 p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">
-                              <div className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 mb-2">Relazione Rilevata: <span className="text-indigo-600 dark:text-indigo-400">{prof1}</span> <span className="mx-1 text-gray-600 dark:text-gray-400">↔</span> <span className="text-indigo-600 dark:text-indigo-400">{prof2}</span></div>
-                              <ul className="space-y-2 ml-1">
-                                {(reasons as string[]).map((r: string, i: number) => (
-                                  <li key={i} className="text-[12px] flex items-center gap-2"><div className="w-1.5 h-1.5 rounded-full bg-emerald-500"></div>{r}</li>
-                                ))}
-                              </ul>
-                            </div>
-                          );
-                        })}
-                        {Object.keys(viewingMacro.linkReasons || {}).length === 0 && (
-                          <div className="text-[12px] text-gray-600 italic">Nessun match esplicito salvato (profilo singolo o generato in fallback)</div>
-                        )}
-                      </div>
-
-                      <div className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-xl border border-gray-200 dark:border-gray-600 shadow-sm">
-            <h5 className="font-bold text-[13px] mb-4 text-indigo-600 flex items-center gap-2"><IcDispositivo className="w-4 h-4"/> Dati Hardware Grezzi per Dispositivo</h5>
-                        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                          {viewingMacro.profileIds.map((pid: string) => {
-                            const fp = (viewingMacro.compFootprints as any)?.[pid];
-                            const pname = profiles[pid]?.name || pid;
-                            return (
-                              <div key={pid} className="p-3 bg-gray-50 dark:bg-gray-900/50 rounded-xl border border-gray-100 dark:border-gray-700">
-                                <div className="text-[12px] font-semibold text-indigo-700 dark:text-indigo-400 mb-2 truncate">{pname}</div>
-                                {fp ? (
-                                  <div className="space-y-2 text-nota font-mono text-gray-600 dark:text-gray-400">
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">clientMark:</span>
-                                      <span className="break-all">{fp.clientMark || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Canvas:</span>
-                                      <span className="break-all">{fp.canvas || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Audio:</span>
-                                      <span className="break-all">{fp.audio || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">GPU:</span>
-                                      <span className="break-all">{fp.gpu || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Screen:</span>
-                                      <span className="break-all">{fp.screen || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Cores:</span>
-                                      <span className="break-all">{fp.cores || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Rects:</span>
-                                      <span className="break-all">{fp.rects || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">Math:</span>
-                                      <span className="break-all">{fp.math || "-"}</span>
-                                    </div>
-                                    <div className="flex bg-white dark:bg-gray-800 p-2 rounded-lg border border-gray-200 dark:border-gray-600">
-                                      <span className="w-20 font-bold shrink-0">UserAgent:</span>
-                                      <span className="break-all">{fp.userAgent || "-"}</span>
-                                    </div>
-                                    <div className="mt-2 text-indigo-500 font-bold p-2 bg-indigo-50 dark:bg-indigo-900/30 rounded-lg inline-block w-full break-all">
-                                      SEED: {fp.seed}
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="text-nota text-gray-600 italic">Impronta non calcolata / vecchi dati.</div>
-                                )}
-                              </div>
-                            );
-                          })}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-                {macroModalTab === "identita" && (
-                  <div className="max-w-3xl mx-auto space-y-6 animate-in fade-in slide-in-from-bottom-4 duration-150">
-
-                    <div className="mb-4 sm:mb-6 flex flex-col sm:flex-row justify-between items-start sm:items-center gap-3 sm:gap-4 border-b border-gray-200 dark:border-gray-600 pb-3 sm:pb-4">
-
-                      <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-
-                        <IcProfilo className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500" /> Identità
-                        Separate
-                      </h4>
-           <div className="text-nota font-semibold text-indigo-600 bg-indigo-50 dark:bg-indigo-900/40 px-3 sm:px-3 py-1 sm:py-2 rounded-full border border-indigo-100 dark:border-indigo-800 text-center">
-
-                        Formato da {viewingMacro.profileIds.length}{" "}
-                        dispositivi
-                      </div>
-                    </div>
-                    <div className="grid grid-cols-1 gap-4">
-
-                      {viewingMacro.profileIds.map((pid: string) => {
-                        const profileMsgs = viewingMacroStats.messages.filter(
-                          (m) => getDeviceProfile(m) === pid && m.lookingFor,
-                        );
-                        return (
-                          <div
-                            key={pid}
-                            className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 rounded-xl overflow-hidden shadow-sm flex flex-col hover:border-indigo-300 dark:hover:border-indigo-700 transition-colors duration-150 group"
-                          >
-
-                            <div className="p-4 sm:p-6 flex flex-col">
-
-                              <div className="flex flex-wrap sm:flex-nowrap items-center justify-between gap-3 mb-3 sm:mb-4">
-
-                                <div className="flex items-center gap-3 sm:gap-3 min-w-0">
-
-                                  <div
-                                    className="w-10 h-10 sm:w-12 sm:h-12 rounded-full flex items-center justify-center shrink-0 text-white font-bold text-[13px] shadow-inner"
-                                    style={{
-                                      backgroundColor: getProfileColor(pid),
-                                    }}
-                                  >
-
-                                    <IcProfilo className="w-4 h-4 sm:w-5 sm:h-5" />
-                                  </div>
-                                  <div className="flex flex-col min-w-0">
-
-                                    <span className="font-bold text-gray-900 dark:text-gray-100 text-[13px] sm:text-[15px] break-words whitespace-pre-wrap">
-                                      {profiles[pid]?.name ||
-                                        "Profilo senza nome"}
-                                    </span>
-                                    <span className="text-nota font-mono text-gray-600 dark:text-gray-400 break-words whitespace-pre-wrap mt-1 bg-gray-50 dark:bg-gray-800/50 px-2 py-1 rounded-lg border border-gray-100 dark:border-gray-700 self-start">
-                                      {pid}
-                                    </span>
-                                  </div>
-                                </div>
-                                <button
-                                  onClick={(e) => {
-                                    e.preventDefault();
-                                    e.stopPropagation();
-                                    setEditingProfileId(pid);
-                                    setViewingMacroId(null);
-                                  }}
-                                  className="bg-indigo-50 dark:bg-indigo-900/40 hover:bg-indigo-100 dark:hover:bg-indigo-900/60 text-indigo-600 dark:text-indigo-400 font-semibold px-3 min-h-11 md:min-h-9 border border-indigo-200 dark:border-indigo-800 rounded-lg text-[13px] transition-colors shrink-0"
-                                >
-
-                                  Modifica Profilo Singolo
-                                </button>
-                              </div>
-                              <div className="w-full">
-
-                                {profileMsgs.length > 0 ? (
-                                  <div>
-
-                                    <h5 className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-1">
-                                      {profileMsgs.length} Spotted inviati
-                                    </h5>
-                                    <div className="divide-y divide-gray-200 dark:divide-gray-700">
-
-                                      {profileMsgs.map((msg) => (
-                                        <div
-                                          key={msg.id}
-                                          className="py-3 flex items-baseline justify-between gap-4"
-                                        >
-
-                                          <div className="min-w-0 text-[13px] text-gray-900 dark:text-gray-100 break-words leading-snug">
-                                            "{msg.lookingFor}"
-                                          </div>
-                                          <div className="shrink-0 tabular-nums text-nota text-gray-600 dark:text-gray-400 ">
-                                            {msg.createdAt
-                                              ? format(
-                                                  msg.createdAt.toDate(),
-                                                  "dd/MM",
-                                                )
-                                              : "N/A"}
-                                          </div>
-                                        </div>
-                                      ))}
-                                    </div>
-                                  </div>
-                                ) : (
-                                  <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 border border-gray-100 dark:border-gray-700 border-dashed flex flex-col items-center justify-center text-center">
-
-                                    <IcAttivita className="w-6 h-6 text-gray-300 mb-2" />
-                                    <span className="text-nota font-semibold text-gray-600 dark:text-gray-400 ">
-                                      Nessuno Spotted Inviato
-                                    </span>
-                                  </div>
-                                )}
-                              </div>
-                            </div>
-                            <div className="p-3 bg-gray-50 dark:bg-gray-800/50 border-t border-gray-100 dark:border-gray-700 sm:hidden">
-
-                              <button
-                                onClick={(e) => {
-                                  e.preventDefault();
-                                  e.stopPropagation();
-                                  setEditingProfileId(pid);
-                                  setViewingMacroId(null);
-                                }}
-                                className="w-full bg-white dark:bg-gray-800 hover:bg-indigo-50 dark:hover:bg-indigo-900/40 text-indigo-600 dark:text-indigo-400 font-semibold px-4 py-2 border border-gray-200 dark:border-gray-600 rounded-xl text-[12px] transition-colors shadow-sm flex items-center justify-center gap-2"
-                              >
-
-                                Modifica Identità
-                              </button>
-                            </div>
-                          </div>
-                        );
-                      })}
-                    </div>
-                  </div>
-                )}
-                {macroModalTab === "dettagli" && (
-                  <div className="max-w-3xl mx-auto animate-in fade-in slide-in-from-bottom-4 duration-150">
-
-                    <div className="mb-4 sm:mb-6 border-b border-gray-200 dark:border-gray-600 pb-3 sm:pb-4">
-
-                      <h4 className="text-[15px] sm:text-[15px] font-semibold text-gray-800 dark:text-gray-200 flex items-center gap-2">
-
-                        <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-500 dark:text-indigo-400" />
-                        Informazioni di Rete e Dispositivo
-                      </h4>
-                    </div>
-                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 mb-4 sm:mb-6">
-
-                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 flex items-center gap-3 sm:gap-4">
-
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0 border border-gray-200 dark:border-gray-600 ">
-
-                          <IcOra className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400 " />
-                        </div>
-                        <div>
-
-                          <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-1 sm:mb-1">
-                            Primo Avvistamento
-                          </div>
-                          <div className="text-[12px] sm:text-[13px] font-semibold text-indigo-900 dark:text-indigo-300">
-                            {viewingMacroStats.oldest
-                              ? format(
-                                  viewingMacroStats.oldest,
-                                  "dd/MM/yyyy HH:mm",
-                                )
-                              : "-"}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="bg-white dark:bg-gray-800 p-3 sm:p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600 flex items-center gap-3 sm:gap-4">
-
-                        <div className="w-10 h-10 sm:w-12 sm:h-12 bg-gray-100 dark:bg-gray-700 rounded-full flex items-center justify-center shrink-0 border border-gray-200 dark:border-gray-600 ">
-
-                          <IcAttivita className="w-4 h-4 sm:w-5 sm:h-5 text-indigo-600 dark:text-indigo-400 " />
-                        </div>
-                        <div>
-
-                          <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-1">
-                            Ultimo Avvistamento
-                          </div>
-                          <div className="text-[13px] font-bold text-indigo-900 dark:text-indigo-300">
-                            {viewingMacroStats.newest
-                              ? format(
-                                  viewingMacroStats.newest,
-                                  "dd/MM/yyyy HH:mm",
-                                )
-                              : "-"}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                    <div className="space-y-4 sm:space-y-6">
-
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
-
-                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
-                          <IcDispositivo className="w-4 h-4 sm:w-5 sm:h-5" /> Segnali
-                          Hardware e dispositivi (
-                          {viewingMacroStats.hardwareSignals.length})
-                        </h4>
-                        {viewingMacroStats.hardwareSignals.length > 0 ? (
-                          <div className="flex flex-col gap-3">
-
-                            {viewingMacroStats.hardwareSignals.map(
-                              (fp) => {
-                                let parsed = null;
-                                if (fp.startsWith("Browser/Device: ")) {
-                                  const raw = fp.replace("Browser/Device: ", "");
-                                  parsed = parseUserAgent(raw);
-                                  return (
-                                    <div key={fp} className="bg-gray-100 dark:bg-gray-700 p-3 rounded-xl border border-gray-200 dark:border-gray-600 space-y-2">
-                                      {parsed ? (
-                                        <>
-                                          <div className="flex flex-wrap gap-2 text-nota font-semibold">
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
-                                              {parsed.browser} {parsed.instagram?.version ? `v${parsed.instagram.version}` : ''}
-                                            </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
-                                              {parsed.os}
-                                            </div>
-                                            <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
-                                              Device: {parsed.device}
-                                            </div>
-                                            {parsed.instagram?.build && (
-                                              <div className="px-2 py-1 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 rounded-lg border border-gray-200 dark:border-gray-600">
-                                                Build: {parsed.instagram.build}
-                                              </div>
-                                            )}
-                                          </div>
-                                          <div className="text-nota font-mono text-gray-700 dark:text-gray-300 bg-white dark:bg-gray-800/50 p-2 rounded-lg border border-gray-200 dark:border-gray-600 break-words whitespace-pre-wrap leading-relaxed">
-                                            {raw}
-                                          </div>
-                                        </>
-                                      ) : (
-                                        <div className="text-nota font-mono text-gray-700 dark:text-gray-300 break-words whitespace-pre-wrap max-w-full">
-                                          {fp}
-                                        </div>
-                                      )}
-                                    </div>
-                                  );
-                                }
-                                return (
-                                  <span
-                                    key={fp}
-                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600 break-words whitespace-pre-wrap max-w-full inline-block"
-                                  >
-
-                                    {fp}
-                                  </span>
-                                );
-                              }
-                            )}
-                          </div>
-                        ) : (
-                          <div className="text-[13px] font-medium text-gray-600 dark:text-gray-400 bg-gray-50 dark:bg-gray-800/50 px-4 py-3 rounded-xl border border-gray-100 dark:border-gray-700 ">
-                            Nessun segnale hardware...
-                          </div>
-                        )}
-                      </div>
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
-
-                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
-                          <IcRete className="w-4 h-4 sm:w-5 sm:h-5" /> Rete & IP (
-                          {viewingMacroStats.ipAddresses.length +
-                            viewingMacroStats.netHints.length}
-                          )
-                        </h4>
-                        <div className="space-y-4">
-                          {viewingMacroStats.ipAddresses.length + viewingMacroStats.netHints.length === 0 && (
-                            <div className="text-[13px] text-gray-600 dark:text-gray-400">Nessun dato</div>
-                          )}
-                          {viewingMacroStats.ipAddresses.length > 0 && (
-                            <div>
-
-                              <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-2">
-                                INDIRIZZI DI RETE
-                              </div>
-                              <div className="flex flex-wrap gap-3">
-
-                                {viewingMacroStats.ipAddresses.map((ip) => (
-                                  <span
-                                    key={ip}
-                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
-                                  >
-
-                                    {ip}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                          {viewingMacroStats.netHints.length > 0 && (
-                            <div>
-
-                              <div className="text-nota font-semibold text-gray-600 dark:text-gray-400 mb-2">
-                                ALTRI SUGGERIMENTI DI RETE
-                              </div>
-                              <div className="flex flex-wrap gap-3">
-
-                                {viewingMacroStats.netHints.map((ip) => (
-                                  <span
-                                    key={ip}
-                                    className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
-                                  >
-
-                                    {ip}
-                                  </span>
-                                ))}
-                              </div>
-                            </div>
-                          )}
-                        </div>
-                      </div>
-                      <div className="bg-white dark:bg-gray-800 p-4 md:p-6 rounded-xl border border-gray-200 dark:border-gray-600">
-
-                        <h4 className="text-[13px] font-semibold text-gray-800 dark:text-gray-200 mb-3 sm:mb-4 flex items-center gap-2">
-                          <IcTecnico className="w-4 h-4 sm:w-5 sm:h-5" /> Configurazione Dispositivo
-                        </h4>
-                        <div className="flex flex-wrap gap-3">
-
-                          {viewingMacroStats.automationSignals.length + viewingMacroStats.permissionsList.length + viewingMacroStats.storageInfo.length === 0 && (
-                            <div className="text-[13px] text-gray-600 dark:text-gray-400">Nessun dato</div>
-                          )}
-                          {viewingMacroStats.automationSignals.map((bot) => (
-                            <span
-                              key={bot}
-                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
-                            >
-
-                              {bot}
-                            </span>
-                          ))}
-                          {viewingMacroStats.permissionsList.map((p) => (
-                            <span
-                              key={p}
-                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
-                            >
-
-                              {p}
-                            </span>
-                          ))}
-                          {viewingMacroStats.storageInfo.map((s) => (
-                            <span
-                              key={s}
-                              className="bg-gray-100 dark:bg-gray-700 text-gray-700 dark:text-gray-300 font-mono text-nota font-semibold px-2 py-1 rounded-lg border border-gray-200 dark:border-gray-600"
-                            >
-
-                              {s}
-                            </span>
-                          ))}
-                        </div>
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-            </div>
-          </Finestra>
+        />
       )}
       </AnimatePresence>
 
@@ -4989,7 +4027,7 @@ export default function DashboardNext() {
             if (esiti.every(Boolean)) {
               sospesiRef.current.clear();
               vaiAScheda(versoScheda);
-            } else notify("Non sono riuscito a salvare tutto: controlla gli errori", "error");
+            } else notify("Non ho salvato tutto: guarda gli errori nella pagina", "error");
           }}
           onCancel={() => setVersoScheda(null)}
         />
@@ -4998,5 +4036,6 @@ export default function DashboardNext() {
     </div>
     </MotionConfig>
     </FornitoreStrumenti>
+    </DashboardNuova>
   );
 }

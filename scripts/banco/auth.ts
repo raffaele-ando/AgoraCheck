@@ -1,7 +1,8 @@
 /* Finto firebase/auth: sempre collegati, come super amministratore. */
 export const UTENTE = {
   uid: "banco",
-  email: "andolinaraffaele70@gmail.com",
+  // `?limitato`: entra come chi ha solo l'accesso ai messaggi.
+  email: new URLSearchParams(location.search).has("limitato") ? "ospite@example.com" : "andolinaraffaele70@gmail.com",
   displayName: "Raffaele A.",
 };
 export const getAuth = () => ({ currentUser: UTENTE });

@@ -55,12 +55,12 @@ export const divulgativo: Modello = {
     campoAteneo,
     {
       id: "occhiello", nome: "Occhiello", tipo: "testo",
-      predefinito: "LO SAPEVI?", gruppo: "Il post",
+      predefinito: "LO SAPEVI?", gruppo: "Post",
     },
-    { id: "titolo", nome: "Titolo", tipo: "paragrafo", esempio: "La biblioteca del Leonardo resta aperta fino alle 23", gruppo: "Il post" },
-    { id: "testo", nome: "Il testo", tipo: "paragrafo", esempio: "Dal lunedì al venerdì, anche in sessione.", gruppo: "Il post" },
-    { id: "foto", nome: "Immagine (facoltativa)", tipo: "immagine", gruppo: "Il post" },
-    { id: "fonte", nome: "Fonte (facoltativa)", tipo: "testo", esempio: "polimi.it", gruppo: "Coda" },
+    { id: "titolo", nome: "Titolo", tipo: "paragrafo", esempio: "La biblioteca del Leonardo resta aperta fino alle 23", gruppo: "Post" },
+    { id: "testo", nome: "Testo", tipo: "paragrafo", esempio: "Dal lunedì al venerdì, anche in sessione.", gruppo: "Post" },
+    { id: "foto", nome: "Immagine (facoltativa)", tipo: "immagine", gruppo: "Post" },
+    { id: "fonte", nome: "Fonte (facoltativa)", tipo: "testo", esempio: "polimi.it", gruppo: "Post" },
   ],
 
   elementi: [

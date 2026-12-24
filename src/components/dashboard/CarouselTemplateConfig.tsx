@@ -1,3 +1,4 @@
+import { nomeZona, quanti, useParole } from "./pezzi/parole";
 import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
@@ -187,6 +188,7 @@ export default function CarouselTemplateConfig({
 
   const [config, setConfig] = useState<CarouselConfig>(DEFAULT_CAROUSEL_CONFIG);
   const { avvisa, chiedi } = useStrumenti();
+  const t = useParole();
   const [previewScale, setPreviewScale] = useState(0.25);
   const [activeTab, setActiveTab] = useState<keyof CarouselConfig>("cerco");
   const [isDBReady, setIsDBReady] = useState(false);
@@ -359,7 +361,7 @@ export default function CarouselTemplateConfig({
       setTimeout(() => setSavedStatus(false), 1500);
     } catch (e) {
       console.warn("Error setting first slide:", e);
-      avvisa("Errore nell'impostare la prima slide.", "error");
+      avvisa(t("Errore nell'impostare la prima slide.", "Non sono riuscito a cambiare la copertina. Riprova."), "error");
     }
   };
 
@@ -391,7 +393,7 @@ export default function CarouselTemplateConfig({
     try {
       await batch.commit();
       avvisa(
-        posizione === 0 ? "È la nuova cover" : `Spostato in posizione ${posizione + 1}`,
+        posizione === 0 ? "È la nuova copertina" : `Spostato in posizione ${posizione + 1}`,
         "ok",
         {
           label: "Annulla",
@@ -469,7 +471,7 @@ export default function CarouselTemplateConfig({
               setTimeout(() => setSavedStatus(false), 1500);
             } catch (err) {
               console.warn("Could not save image to Firestore", err);
-              avvisa("Errore durante il salvataggio. L'immagine è troppo grande.", "error");
+              avvisa(t("Errore durante il salvataggio. L'immagine è troppo grande.", "Non sono riuscito a salvare lo sfondo. Prova con un'immagine più leggera."), "error");
             }
           }
         };
@@ -485,7 +487,7 @@ export default function CarouselTemplateConfig({
     const si = await chiedi({
       kind: "attenzione",
       title: "Rimuovere lo sfondo?",
-      consequence: testo,
+      consequence: `La slide ${index + 1} resta senza sfondo.`,
       confirmLabel: "Rimuovi",
       classico: testo,
     });
@@ -525,10 +527,15 @@ export default function CarouselTemplateConfig({
     const testo = `Inizierai lo scaricamento sequenziale di ${countToExport} immagini per il carosello. Se richiesto dal browser, acconsenti al download di file multipli.`;
     const si = await chiedi({
       kind: "neutro",
-      title: `Esportare ${countToExport} immagini?`,
-      consequence: testo,
-      note: warning.trim() || undefined,
-      confirmLabel: `Esporta ${countToExport}`,
+      title: `Scaricare ${quanti(countToExport, "slide", "slide")}?`,
+      consequence:
+        countToExport === 1
+          ? "Arriva un'immagine."
+          : `Arrivano ${countToExport} immagini, una dopo l'altra. Se il browser chiede di scaricare più file, consenti.`,
+      note: missingBg.length
+        ? `Senza sfondo, su fondo bianco: slide ${missingBg.join(", ")}.`
+        : undefined,
+      confirmLabel: `Scarica ${countToExport}`,
       classico: testo + warning,
     });
     if (!si) return;
@@ -537,7 +544,7 @@ export default function CarouselTemplateConfig({
       isOpen: true,
       currentStep: 0,
       totalSteps: countToExport,
-      statusText: "Inizializzazione esportatore carosello..."
+      statusText: t("Inizializzazione esportatore carosello...", "")
     });
 
     try {
@@ -549,7 +556,7 @@ export default function CarouselTemplateConfig({
         setExportProgress(prev => ({
           ...prev,
           currentStep: i + 1,
-          statusText: `Generazione Post ${i + 1} di ${countToExport}...`
+          statusText: t(`Generazione Post ${i + 1} di ${countToExport}...`, "")
         }));
 
         // Render this combination in our hidden capture zone
@@ -584,7 +591,7 @@ export default function CarouselTemplateConfig({
 
       setExportProgress(prev => ({
         ...prev,
-        statusText: "Tutte le immagini sono state generate con successo!"
+        statusText: t("Tutte le immagini sono state generate con successo!", "Fatto")
       }));
       setTimeout(() => {
         setExportProgress(prev => ({ ...prev, isOpen: false }));
@@ -592,7 +599,7 @@ export default function CarouselTemplateConfig({
 
     } catch (err) {
       console.warn("Batch Export failed", err);
-      avvisa("Esportazione interrotta per un errore. Riprova.", "error");
+      avvisa(t("Esportazione interrotta per un errore. Riprova.", "Il download si è interrotto. Riprova."), "error");
       setExportProgress(prev => ({ ...prev, isOpen: false }));
     } finally {
       setActiveExportMessage(null);
@@ -610,7 +617,7 @@ export default function CarouselTemplateConfig({
       // della terza slide mostrava il testo della prima.
       const firstMsg =
         (variant === "next" && localValidatedMessages[selectedSlideIndex]) || localValidatedMessages[0];
-      if (field === "cerco") return firstMsg.lookingFor || "Cerco esempio...";
+      if (field === "cerco") return firstMsg.lookingFor || t("Cerco esempio...", "Messaggio");
       if (field === "quando") return firstMsg.when || "Oggi pomeriggio alle 16";
       if (field === "dove") return firstMsg.where || "In biblioteca centrale";
     }
@@ -638,9 +645,9 @@ export default function CarouselTemplateConfig({
                 <IcBrillante className="w-8 h-8 text-indigo-500 animate-pulse" />
               </div>
               <div>
-                <h3 className="text-[19px] font-bold text-gray-900 dark:text-white">Generatore Carosello</h3>
+                <h3 className="text-[19px] font-bold text-gray-900 dark:text-white">{t("Generatore Carosello", "Creo il carosello")}</h3>
                 <p className="text-[13px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
-                  Post {exportProgress.currentStep} di {exportProgress.totalSteps}
+                  {t("Post", "Slide")} {exportProgress.currentStep} di {exportProgress.totalSteps}
                 </p>
                 <p className="text-[12px] text-gray-500 dark:text-gray-400 mt-3">{exportProgress.statusText}</p>
               </div>
@@ -653,7 +660,7 @@ export default function CarouselTemplateConfig({
                 ></div>
               </div>
               <div className="text-nota text-gray-400 dark:text-gray-500">
-                Non chiudere la finestra e consenti i download multipli se richiesto.
+                {t("Non chiudere la finestra e consenti i download multipli se richiesto.", "Non chiudere la pagina.")}
               </div>
             </motion.div>
           </div>
@@ -710,22 +717,18 @@ export default function CarouselTemplateConfig({
           e i due comandi. Al posto di un riquadro da 260 pixel che spiegava
           lo strumento a chi lo apre ogni settimana. */}
       {variant === "next" && (
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        <div className="mb-6 flex flex-col gap-3 sm:gap-4 sm:flex-row sm:items-center sm:justify-between min-h-9">
           <div className="min-w-0">
-            <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">
-              Carosello
-            </h1>
-            <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-300">
+            <p className="text-[13px] text-gray-600 dark:text-gray-300">
               <span className="font-semibold tabular-nums">
                 {localValidatedMessages.length}
               </span>{" "}
-              {localValidatedMessages.length === 1 ? "slide" : "slide"} pronte
-              {targetZone ? ` per ${targetZone}` : " su tutte le zone"}
+              slide {localValidatedMessages.length === 1 ? "pronta" : "pronte"}
+              {targetZone ? ` per ${nomeZona(targetZone)}` : ""}
               {localValidatedMessages.length > 20 && (
                 <span className="text-amber-700 dark:text-amber-400">
                   {" "}
-                  · {localValidatedMessages.length - 20} restano fuori: il post
-                  ne porta 20
+                  · {localValidatedMessages.length - 20 === 1 ? "1 resta" : `${localValidatedMessages.length - 20} restano`} fuori: Instagram ne accetta 20
                 </span>
               )}
             </p>
@@ -734,6 +737,7 @@ export default function CarouselTemplateConfig({
             <select
               value={targetZone}
               onChange={(e) => setTargetZone(e.target.value)}
+              aria-label="Filtra per zona"
               className="grow sm:grow-0 min-w-0 h-9 px-3 bg-white dark:bg-gray-900 border border-gray-300 dark:border-gray-600 rounded-lg text-[13px] font-semibold text-gray-900 dark:text-gray-100 outline-none focus:border-indigo-600"
             >
               <option value="">Tutte le zone</option>
@@ -741,7 +745,7 @@ export default function CarouselTemplateConfig({
                 .flatMap(([city, areas]) => [city, ...areas.filter((a) => a !== city)])
                 .map((zone) => (
                   <option key={zone} value={zone}>
-                    {zone}
+                    {nomeZona(zone)}
                   </option>
                 ))}
             </select>
@@ -752,8 +756,8 @@ export default function CarouselTemplateConfig({
             >
               <IcScarica className="w-4 h-4" />
               {localValidatedMessages.length > 20
-                ? `Esporta 20 di ${localValidatedMessages.length}`
-                : `Esporta ${localValidatedMessages.length}`}
+                ? `Scarica 20 di ${localValidatedMessages.length}`
+                : `Scarica ${localValidatedMessages.length || ""}`}
             </button>
           </div>
         </div>
@@ -847,8 +851,8 @@ export default function CarouselTemplateConfig({
             <div className="bg-white dark:bg-[#09090b] next:dark:bg-gray-800 border border-gray-200 dark:border-gray-800 rounded-2xl overflow-hidden flex flex-col shadow-sm">
               <div className="px-6 py-6 next:py-4 next:max-md:px-4 bg-gray-50 dark:bg-gray-900/50 next:bg-transparent next:dark:bg-transparent border-b border-gray-200 dark:border-gray-800 flex items-center justify-between">
                 <div className="flex items-center gap-2">
-                  <IcSchermo className="w-4 h-4 text-gray-400" />
-                  <span className="text-[12px] font-semibold text-gray-500 dark:text-gray-400">Layout Preview {selectedSlideIndex + 1}</span>
+                  <IcSchermo className="w-4 h-4 text-gray-400 next:hidden" />
+                  <span className="text-[12px] font-semibold text-gray-500 dark:text-gray-400 next:text-[15px] next:text-gray-900 next:dark:text-gray-100">{t("Layout Preview", "Anteprima, slide")} {selectedSlideIndex + 1}</span>
                 </div>
                 <AnimatePresence>
                   {savedStatus && (
@@ -856,7 +860,7 @@ export default function CarouselTemplateConfig({
                       initial={{ opacity: 0, scale: 0.8 }}
                       animate={{ opacity: 1, scale: 1 }}
                       exit={{ opacity: 0 }}
-                      className="text-nota bg-emerald-100 dark:bg-emerald-500/20 font-semibold text-emerald-700 dark:text-emerald-400 px-3 py-1 rounded-lg"
+                      className="text-nota bg-emerald-100 dark:bg-emerald-500/20 next:bg-transparent next:dark:bg-transparent font-semibold text-emerald-700 dark:text-emerald-400 px-3 py-1 next:p-0 rounded-lg"
                     >
                       Salvato
                     </motion.span>
@@ -906,7 +910,7 @@ export default function CarouselTemplateConfig({
                             config={config.cerco} 
                             showBorders={true} 
                             isActive={activeTab === "cerco"}
-                            label="Cerco"
+                            label={t("Cerco", "Messaggio")}
                           />
                           <CarouselAutoScalingText 
                             text={previewTextForField("quando") || ""} 
@@ -927,7 +931,7 @@ export default function CarouselTemplateConfig({
                       {!activeSlideImage && (
                         <div className="hidden next:flex absolute inset-x-0 top-0 flex-col items-center text-center pt-3 text-[#5c5348]">
                           <Disegno scena="sfondo" className="w-[72px] h-[53px] next:max-[359px]:w-[56px] next:max-[359px]:h-[41px]" />
-                          <span className="text-[12px] font-semibold mt-1">Sfondo Assente</span>
+                          <span className="text-[12px] font-medium mt-1">Nessuno sfondo</span>
                         </div>
                       )}
                       {!activeSlideImage && (
@@ -950,9 +954,9 @@ export default function CarouselTemplateConfig({
                     <button
                       key={tab}
                       onClick={() => setActiveTab(tab)}
-                      className={`flex-1 text-[12px] font-semibold py-3 rounded-xl transition-all capitalize tracking-wide next:tracking-normal next:text-[13px] next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200' }`}
+                      className={`flex-1 text-[12px] font-semibold py-3 rounded-xl transition-all capitalize next:normal-case tracking-wide next:tracking-normal next:text-[13px] next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${ activeTab === tab ? 'bg-white dark:bg-gray-700 shadow-sm text-indigo-600 dark:text-indigo-400 next:text-gray-900 next:dark:text-gray-100' : 'text-gray-500 hover:text-gray-900 dark:hover:text-gray-200' }`}
                     >
-                      {tab === "cerco" ? "Cerco (Testo)" : tab}
+                      {tab === "cerco" ? t("Cerco (Testo)", "Messaggio") : t(tab as string, tab === "quando" ? "Quando" : "Dove")}
                     </button>
                   ))}
                 </div>
@@ -966,7 +970,7 @@ export default function CarouselTemplateConfig({
                     <div className="grid grid-cols-2 gap-6">
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Asse X</label>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">{t("Asse X", "Da sinistra")}</label>
                           <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.left}%</span>
                         </div>
                         <input
@@ -979,7 +983,7 @@ export default function CarouselTemplateConfig({
                       </div>
                       <div>
                         <div className="flex items-center justify-between mb-2">
-                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">Asse Y</label>
+                          <label className="text-nota font-semibold text-gray-500 dark:text-gray-400">{t("Asse Y", "Dall'alto")}</label>
                           <span className="text-nota font-mono font-semibold text-indigo-600 next:font-sans next:tabular-nums next:text-gray-600 next:dark:text-gray-300 dark:text-indigo-400">{activeBox.top}%</span>
                         </div>
                         <input
@@ -1033,7 +1037,7 @@ export default function CarouselTemplateConfig({
                   {/* Typography & Color */}
                   <div className="grid grid-cols-2 gap-6 next:items-end">
                     <div>
-                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Dimensione Base Font (px)</label>
+                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Dimensione Base Font (px)", "Corpo massimo")}</label>
                       <input
                         type="number"
                         min="16" max="250"
@@ -1043,7 +1047,7 @@ export default function CarouselTemplateConfig({
                       />
                     </div>
                     <div>
-                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Colore Testo</label>
+                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Colore Testo", "Colore")}</label>
                       <div className="flex items-center gap-2 bg-gray-50 dark:bg-gray-800/50 border border-gray-200 dark:border-gray-700 rounded-xl p-2 pl-3 next:p-0 next:pl-3 next:pr-1 next:h-11 next:md:h-9 next:rounded-lg next:overflow-hidden next:bg-white next:dark:bg-gray-900 next:border-[#9c8d78] next:dark:border-[#7d6e60]">
                         <span className="text-[12px] font-mono font-semibold next:font-sans next:font-normal next:tabular-nums next:text-[13px] text-gray-600 dark:text-gray-300 flex-1">{activeBox.color.toUpperCase()}</span>
                         <input
@@ -1060,7 +1064,7 @@ export default function CarouselTemplateConfig({
                   {/* Alignments (Buttons instead of selects for better UX) */}
                   <div className="grid grid-cols-2 gap-6">
                      <div>
-                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Allineamento Testo</label>
+                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Allineamento Testo", "Allineamento")}</label>
                         <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 next:dark:bg-gray-900 rounded-xl next:p-0.5 next:rounded-lg">
                           <button
                             aria-label="A sinistra" 
@@ -1070,7 +1074,7 @@ export default function CarouselTemplateConfig({
                                 justifyContent: "flex-start",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "left" || !activeBox.textAlign ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "left" || !activeBox.textAlign ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaSinistra className="w-4 h-4" />
                           </button>
@@ -1082,7 +1086,7 @@ export default function CarouselTemplateConfig({
                                 justifyContent: "center",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaCentro className="w-4 h-4" />
                           </button>
@@ -1094,33 +1098,33 @@ export default function CarouselTemplateConfig({
                                 justifyContent: "flex-end",
                               });
                             }}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "right" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.textAlign === "right" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcAllineaDestra className="w-4 h-4" />
                           </button>
                         </div>
                      </div>
                      <div>
-                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">Posizione Verticale</label>
+                        <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Posizione Verticale", "Posizione verticale")}</label>
                         <div className="flex items-center p-1 bg-gray-100 dark:bg-gray-800/60 next:dark:bg-gray-900 rounded-xl next:p-0.5 next:rounded-lg">
                           <button
                             aria-label="In alto" 
                             onClick={() => handleConfigChange({ alignItems: "flex-start" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-start" || !activeBox.alignItems ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-start" || !activeBox.alignItems ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcSuAlBordo className="w-4 h-4" />
                           </button>
                           <button
                             aria-label="Al centro" 
                             onClick={() => handleConfigChange({ alignItems: "center" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "center" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcMeno className="w-4 h-4" />
                           </button>
                           <button
                             aria-label="In basso" 
                             onClick={() => handleConfigChange({ alignItems: "flex-end" })}
-                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-end" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
+                            className={`flex-1 py-2 flex justify-center rounded-lg transition-all next:items-center next:min-h-11 next:md:min-h-8 next:py-0 next:rounded-md ${activeBox.alignItems === "flex-end" ? "bg-white dark:bg-gray-700 shadow-sm text-indigo-600 next:text-gray-900 next:dark:text-gray-100" : "text-gray-500 hover:text-gray-800 dark:hover:text-gray-300"}`}
                           >
                             <IcGiuAlBordo className="w-4 h-4" />
                           </button>
@@ -1138,7 +1142,7 @@ export default function CarouselTemplateConfig({
           <div className="flex-1 w-full space-y-8 min-w-0 next:space-y-6">
             
             {/* INSTRUCTIONS */}
-            <div className="bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/40 p-6 next:p-4 next:gap-3 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-6 relative overflow-hidden next:flex-row">
+            <div className="next:hidden bg-indigo-50/50 dark:bg-indigo-900/10 border border-indigo-100 dark:border-indigo-900/40 p-6 rounded-2xl flex flex-col sm:flex-row items-start sm:items-center gap-6 relative overflow-hidden">
               <div className="w-12 h-12 next:w-10 next:h-10 bg-white dark:bg-indigo-900/50 rounded-xl flex items-center justify-center shrink-0 shadow-sm next:shadow-none border border-indigo-100 dark:border-indigo-800">
                 <IcModello className="w-6 h-6 next:w-5 next:h-5 text-indigo-600 dark:text-indigo-400" />
               </div>
@@ -1151,23 +1155,23 @@ export default function CarouselTemplateConfig({
               <div className="bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl shadow-sm p-4 sm:p-6">
                 <div className="flex items-start justify-between gap-3 mb-4">
                   <div>
-                    <h2 className="text-[19px] font-bold text-gray-900 dark:text-gray-100">Messaggi Assegnati</h2>
+                    <h2 className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Ordine delle slide</h2>
                     <p className="text-[13px] text-gray-600 dark:text-gray-400 mt-1">
-                      Sposta i messaggi nell'ordine che vuoi: gli sfondi restano al loro posto.
+                      Sposti i messaggi; gli sfondi restano al loro posto, perché portano il numero.
                     </p>
                   </div>
-                  <span className="shrink-0 px-3 leading-7 rounded-lg bg-gray-100 dark:bg-gray-700 text-[12px] font-semibold tabular-nums whitespace-nowrap text-gray-700 dark:text-gray-300">
-                    {carouselBgs.filter(Boolean).length}/{Math.min(20, Math.max(1, localValidatedMessages.length))} Inseriti
+                  <span className="shrink-0 leading-6 text-[12px] tabular-nums whitespace-nowrap text-gray-600 dark:text-gray-400">
+                    {quanti(carouselBgs.filter(Boolean).length, "sfondo", "sfondi")} su {Math.min(20, Math.max(1, localValidatedMessages.length))}
                   </span>
                 </div>
                 {localValidatedMessages.length === 0 && (
                   <div className="mb-6 py-8 flex flex-col items-center text-center">
                     <Disegno scena="messaggi" />
-                    <p className="mt-4 text-[15px] font-bold text-gray-900 dark:text-gray-100">
-                      Nessun post convalidato{targetZone ? ` per ${targetZone}` : ""}
-                    </p>
+                    <h3 className="mt-4 text-[15px] font-bold text-gray-900 dark:text-gray-100">
+                      Nessuna slide{targetZone ? ` per ${nomeZona(targetZone)}` : ""}
+                    </h3>
                     <p className="mt-1 max-w-sm text-[13px] text-gray-600 dark:text-gray-400">
-                      Per popolare il carosello, vai nella scheda "Messaggi" e clicca su "Aggiungi al carosello".
+                      In «Messaggi», apri un messaggio e premi «Aggiungi al carosello».
                     </p>
                   </div>
                 )}
@@ -1191,8 +1195,7 @@ export default function CarouselTemplateConfig({
                 />
                 {localValidatedMessages.length > 20 && (
                   <p className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-[13px] text-gray-600 dark:text-gray-400">
-                    I primi 20 messaggi verranno esportati. Attualmente ne hai convalidati{" "}
-                    <b className="text-gray-900 dark:text-gray-100">{localValidatedMessages.length}</b>.
+                    Escono le prime 20. Le altre restano in fondo, pronte per il prossimo post.
                   </p>
                 )}
                 {!mostraTutteLeCaselle && localValidatedMessages.length < 20 && (
@@ -1200,7 +1203,7 @@ export default function CarouselTemplateConfig({
                     onClick={() => setMostraTutteLeCaselle(true)}
                     className="mt-2 min-h-11 md:min-h-9 text-[13px] font-semibold text-indigo-700 dark:text-indigo-300 hover:underline"
                   >
-                    Mostra tutte le 20 caselle
+                    Mostra tutte le 20 posizioni
                   </button>
                 )}
               </div>

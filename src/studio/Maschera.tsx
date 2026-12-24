@@ -45,7 +45,7 @@ function CampoImmagine({
           <button
             type="button"
             onClick={() => onCambia("")}
-            aria-label={`Togli ${campo.nome.toLowerCase()}`}
+            aria-label={`Rimuovi ${campo.nome.replace(/ \(.*/, "").toLowerCase()}`}
             className="absolute top-2 right-2 w-11 h-11 md:w-9 md:h-9 rounded-lg bg-white/90 dark:bg-gray-900/90 border border-gray-200 dark:border-gray-600 flex items-center justify-center text-gray-700 dark:text-gray-200"
           >
             <IcChiudi className="w-4 h-4" />
@@ -137,7 +137,7 @@ export function CampoSingolo({
               l'occhio deve fare avanti e indietro per sapere dove si e'. */}
           <span className={`${ETICHETTA} flex items-center justify-between`}>
             <span>{campo.nome}</span>
-            <span className="tabular-nums text-indigo-600 dark:text-indigo-400">{String(v ?? campo.predefinito ?? 0)}</span>
+            <span className="tabular-nums font-normal text-gray-600 dark:text-gray-400">{String(v ?? campo.predefinito ?? 0)}</span>
           </span>
           <input
             type="range"
@@ -154,7 +154,7 @@ export function CampoSingolo({
     case "interruttore":
       return (
         <label className="flex items-center justify-between gap-3 min-h-11 md:min-h-9 cursor-pointer">
-          <span className="text-[13px] font-bold text-gray-700 dark:text-gray-300">{campo.nome}</span>
+          <span className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">{campo.nome}</span>
           <input
             type="checkbox"
             checked={Boolean(v)}

@@ -17,8 +17,8 @@ export const invito: Modello = {
 
   campi: [
     campoAteneo,
-    { id: "domanda", nome: "La domanda", tipo: "paragrafo", predefinito: "Hai visto qualcuno e\nvuoi sapere chi è?", gruppo: "Testo" },
-    { id: "invito", nome: "L'invito", tipo: "testo", predefinito: "Inviaci il tuo spotted!", gruppo: "Testo" },
+    { id: "domanda", nome: "Domanda", tipo: "paragrafo", predefinito: "Hai visto qualcuno e\nvuoi sapere chi è?", gruppo: "Testo" },
+    { id: "invito", nome: "Invito", tipo: "testo", predefinito: "Inviaci il tuo spotted!", gruppo: "Testo" },
   ],
 
   elementi: [

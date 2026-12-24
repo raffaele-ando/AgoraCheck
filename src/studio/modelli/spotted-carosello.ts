@@ -21,16 +21,16 @@ import { CARATTERE_TESTO, CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma,
 export const spottedCarosello: Modello = {
   id: "spotted-carosello",
   nome: "Spotted — carosello",
-  descrizione: "Uno spotted per scheda: quando, dove, e il messaggio. La barra si numera da sola.",
+  descrizione: "Uno spotted per slide: quando, dove e il messaggio. La barra si numera da sola.",
   formato: "post",
   fondo: CREMA,
   multiplo: true,
 
   campi: [
     campoAteneo,
-    { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Lo spotted" },
-    { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Lo spotted" },
-    { id: "messaggio", nome: "Il messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Lo spotted" },
+    { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Spotted" },
+    { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Spotted" },
+    { id: "messaggio", nome: "Messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Spotted" },
   ],
 
   elementi: [

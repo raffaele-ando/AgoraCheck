@@ -162,7 +162,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       // An ANONYMOUS session (created by the public board for rate limiting) is
       // not a login. Previously it was treated as "signed in", so the guard ran
       // the admin check against the anonymous uid, found nothing, and rendered
-      // "Accesso Negato" without ever offering the Google button.
+      // "Accesso negato" without ever offering the Google button.
       if (currentUser && currentUser.isAnonymous) {
         setUser(null);
         setIsAdmin(null);
@@ -272,7 +272,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       console.error("Login popup error:", error);
       if (error.code === "auth/unauthorized-domain") {
         alert(
-          "ERRORE: Il dominio da cui stai accedendo non è autorizzato in Firebase. Aggiungilo nella console Firebase (Authentication -> Settings -> Authorized domains).",
+          "Il dominio da cui stai accedendo non è autorizzato in Firebase. Aggiungilo nella console Firebase (Authentication, Settings, Authorized domains).",
         );
       } else if (
         error.code === "auth/cancelled-popup-request" ||
@@ -307,11 +307,11 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           }
           console.error("Redirect sign-in failed:", redirectErr);
           alert(
-            "Il login con Google non è riuscito: il browser ha bloccato sia il popup sia il reindirizzamento. Prova a disattivare il blocco popup o ad usare un'altra finestra del browser.",
+            "Il browser ha bloccato l'accesso con Google. Togli il blocco dei popup, o prova con un altro browser.",
           );
         }
       } else {
-        alert(`Errore durante il login: ${error.message || "Errore sconosciuto"}`);
+        alert("Accesso non riuscito. Riprova; se continua, usa un altro browser.");
       }
     } finally {
       setIsLoggingIn(false);
@@ -364,7 +364,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           to="/"
           className="absolute top-8 left-8 text-sm font-medium hover:underline text-[var(--ag-muted)] hover:text-[var(--ag-text)]"
         >
-          &larr; Torna alla Home
+          &larr; Torna alla bacheca
         </Link>
         {/*
           Era un <motion.div> per una sola dissolvenza in entrata. Costava
@@ -375,15 +375,15 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         */}
         <div className="ag-fade-in bg-[var(--ag-surface)] p-8 rounded-3xl shadow-xl max-w-md w-full text-center border border-[var(--ag-border)]">
           <Logo className="mb-8 w-48 h-16 mx-auto" />
-          <h2 className="text-2xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso Riservato</h2>
+          <h2 className="text-2xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso riservato</h2>
           <p className="text-[var(--ag-muted)] mb-8">
-            Accedi con l'account amministratore per visualizzare i messaggi.
+            Accedi con il tuo account amministratore.
           </p>
 
           {window.self !== window.top && (
             <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/40 border border-yellow-200 dark:border-yellow-800 rounded-xl text-yellow-800 dark:text-yellow-200 text-sm">
-              <p className="font-semibold mb-2">Problemi di Accesso?</p>
-              <p className="mb-3">Il login con Google potrebbe non funzionare all'interno di questa anteprima (iframe). Per accedere correttamente, apri l'app in una nuova scheda.</p>
+              <p className="font-semibold mb-2">Non riesci ad accedere?</p>
+              <p className="mb-3">Qui dentro l'accesso con Google può non funzionare. Apri la pagina in una nuova scheda.</p>
               <a 
                 href={window.location.href} 
                 target="_blank" 
@@ -447,16 +447,15 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           to="/"
           className="absolute top-8 left-8 text-sm font-medium hover:underline text-[var(--ag-muted)] hover:text-[var(--ag-text)]"
         >
-          &larr; Torna alla Home
+          &larr; Torna alla bacheca
         </Link>
         <div className="bg-[var(--ag-surface)] p-8 rounded-3xl shadow-xl max-w-md w-full text-center border border-[var(--ag-border)]">
           <div className="w-16 h-16 bg-red-100 dark:bg-red-900/40 rounded-full flex items-center justify-center mx-auto mb-4 border dark:border-red-800">
             <IcBloccato className="w-8 h-8 text-red-500" />
           </div>
-          <h2 className="text-xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso Negato</h2>
+          <h2 className="text-xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso negato</h2>
           <p className="text-[var(--ag-muted)] mb-2">
-            L'account corrente non è autorizzato o non dispone dei permessi
-            necessari per visualizzare la bacheca.
+            Questo account non ha i permessi per la dashboard.
           </p>
           {user?.email && (
             <p className="text-xs font-mono text-[var(--ag-muted)] mb-6 break-all">
@@ -477,7 +476,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
               onClick={handleLogout}
               className="text-sm font-medium text-[var(--ag-muted)] hover:text-[var(--ag-text)] transition-colors"
             >
-              Disconnetti
+              Esci
             </button>
           </div>
         </div>

@@ -95,7 +95,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
         {/* Titolo e comandi sulla stessa riga, e un po' d'aria sotto:
             prima del passaggio a Sezione il margine stava sul titolo, e
             senza non si staccava piu' dalla descrizione. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mb-3">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mb-3 next:min-h-9 next:mb-2">
           {titolo}
           {azioni}
         </div>

@@ -27,9 +27,9 @@ export const risultati: Modello = {
 
   campi: [
     campoAteneo,
-    { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Lo spotted" },
-    { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Lo spotted" },
-    { id: "messaggio", nome: "Il messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Lo spotted" },
+    { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Spotted" },
+    { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Spotted" },
+    { id: "messaggio", nome: "Messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Spotted" },
     { id: "esito1", nome: "Primo esito", tipo: "paragrafo", esempio: "Si sono trovati!", gruppo: "Risultati" },
     { id: "esito2", nome: "Secondo esito (facoltativo)", tipo: "paragrafo", gruppo: "Risultati" },
   ],

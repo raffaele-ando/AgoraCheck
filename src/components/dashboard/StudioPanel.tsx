@@ -40,8 +40,10 @@ import { IcAggiungi, IcAttesa, IcElimina, IcScarica, IcSelezione } from "../ui/A
 /* I mattoni del sistema, scritti una volta sola invece che a ogni riga. */
 const SCHEDA =
   "bg-white dark:bg-gray-800 rounded-2xl border border-gray-100 dark:border-gray-700 shadow-sm";
+/* Uguale alle etichette dei campi: «Variante» e «Ateneo» stanno sulla stessa
+   riga, ed erano una di 13 e una di 12. */
 const TITOLETTO =
-  "text-[13px] font-semibold text-gray-600 dark:text-gray-400";
+  "text-[12px] font-semibold text-gray-700 dark:text-gray-300";
 const BOTTONE_PIENO =
   "min-h-11 md:min-h-9 px-4 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold disabled:opacity-50 disabled:cursor-not-allowed";
 const BOTTONE_VUOTO =
@@ -218,7 +220,7 @@ export default function StudioPanel() {
     const tolta = schede[i];
     if (!etichettaScheda(modello, tolta)) return;
     const id = modello.id;
-    avvisa(`Scheda ${i + 1} tolta`, "ok", {
+    avvisa(`Slide ${i + 1} rimossa`, "ok", {
       label: "Annulla",
       run: () => {
         const rimetti = (s: Valori[]) => [...s.slice(0, i), tolta, ...s.slice(i)];
@@ -239,7 +241,7 @@ export default function StudioPanel() {
     for (const i of indici) {
       const nodo = nodi.current[i];
       if (!nodo) continue;
-      setLavoro(tutte ? `Scheda ${i + 1} di ${indici.length}…` : "Preparo il file…");
+      setLavoro(tutte ? `Slide ${i + 1} di ${indici.length}…` : "Creo l'immagine…");
       try {
         const png = await catturaSicura(nodo, modello);
         scarica(png, nomeFile(modello, modello.multiplo ? i : undefined));
@@ -248,7 +250,7 @@ export default function StudioPanel() {
         // Il messaggio stava DENTRO al pulsante, che restava spento per
         // sempre: per riprovare bisognava ricaricare la pagina.
         setLavoro("");
-        avvisa("Non sono riuscito a creare il file. Riprova.", "error");
+        avvisa("Non sono riuscito a creare l'immagine. Riprova.", "error");
         return;
       }
     }
@@ -291,12 +293,11 @@ export default function StudioPanel() {
     <div className="w-full text-left">
 
       <div>
-        {/* Titolo di pagina come in Carosello e in Impostazioni: 26 nero,
-            una riga sotto che dice cosa fa senza ripetere il titolo. */}
-        <div className="mb-6 flex flex-col gap-4 sm:flex-row sm:items-end sm:justify-between">
+        {/* La stessa riga di Carosello e Template storia: cosa fa, senza
+            ripetere il nome che sta gia' nella linguetta. */}
+        <div className="mb-6 flex items-center min-h-9">
           <div className="min-w-0">
-            <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">Studio</h1>
-            <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-300">{modello.descrizione}</p>
+            <p className="text-[13px] text-gray-600 dark:text-gray-300">{modello.descrizione}</p>
           </div>
         </div>
 
@@ -337,7 +338,7 @@ export default function StudioPanel() {
                   <select
                     value={modello.id}
                     onChange={(e) => cambiaModello(e.target.value)}
-                    className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-semibold text-gray-900 dark:text-gray-100"
+                    className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] text-gray-900 dark:text-gray-100"
                   >
                     {MODELLI.map((m) => (
                       <option key={m.id} value={m.id}>{m.nome}</option>
@@ -350,7 +351,7 @@ export default function StudioPanel() {
                     <select
                       value={variante}
                       onChange={(e) => setVariante(e.target.value)}
-                      className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] font-semibold text-gray-900 dark:text-gray-100"
+                      className="w-full min-h-[44px] px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-700/40 text-[13px] text-gray-900 dark:text-gray-100"
                     >
                       {modello.varianti.map((v) => (
                         <option key={v.id} value={v.id}>{v.nome}</option>
@@ -421,8 +422,8 @@ export default function StudioPanel() {
               {modello.multiplo && (
                 <div className="mb-4 pb-4 border-b border-gray-100 dark:border-gray-700">
                   <div className="flex items-center justify-between gap-3">
-                  <h2 className={TITOLETTO}>
-                    {schede.length === 1 ? "1 scheda" : `${schede.length} schede`}
+                  <h2 className="text-[15px] font-bold tabular-nums text-gray-900 dark:text-gray-100">
+                    {schede.length} slide
                   </h2>
                   <button
                     onClick={aggiungiScheda}
@@ -430,7 +431,7 @@ export default function StudioPanel() {
                     className="disabled:opacity-60 disabled:cursor-not-allowed shrink-0 min-h-11 md:min-h-9 px-3 rounded-lg border border-dashed border-gray-300 dark:border-gray-600 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:border-indigo-400 hover:text-indigo-600 flex items-center justify-center gap-2 transition-colors"
                   >
                     <IcAggiungi className="w-4 h-4" />
-                    {schede.length >= MASSIMO_SCHEDE ? "Venti schede: il massimo di Instagram" : "Aggiungi una scheda"}
+                    {schede.length >= MASSIMO_SCHEDE ? "20 slide, il massimo di Instagram" : "Aggiungi slide"}
                   </button>
                   </div>
                   {schede.length > 1 && (
@@ -450,13 +451,13 @@ export default function StudioPanel() {
                           >
                             <span className="tabular-nums font-bold shrink-0 w-5">{i + 1}</span>
                             <span className={`truncate ${et ? "font-semibold" : "text-gray-600 dark:text-gray-400"}`}>
-                              {et || "vuota"}
+                              {et || "Vuota"}
                             </span>
                           </button>
                           {schede.length > 1 && (
                             <button
                               onClick={() => togliScheda(i)}
-                              aria-label={`Togli la scheda ${i + 1}`}
+                              aria-label={`Rimuovi la slide ${i + 1}`}
                               className="shrink-0 w-11 h-11 md:w-9 md:h-9 rounded-lg flex items-center justify-center text-gray-400 hover:text-red-600 hover:bg-red-50 dark:hover:bg-red-900/30 transition-colors"
                             >
                               <IcElimina className="w-4 h-4" />
@@ -494,7 +495,7 @@ export default function StudioPanel() {
                 </button>
                 {modello.multiplo && schede.length > 1 && (
                   <button onClick={() => esporta(true)} disabled={!!lavoro} className={`${BOTTONE_VUOTO} w-full`}>
-                    Tutte ({schede.length})
+                    Scarica tutte
                   </button>
                 )}
                 <span className="text-nota tabular-nums text-gray-600 dark:text-gray-400">
@@ -513,7 +514,7 @@ export default function StudioPanel() {
                 </button>
                 {modello.multiplo && schede.length > 1 && (
                   <button onClick={() => esporta(true)} disabled={!!lavoro} className={BOTTONE_VUOTO}>
-                    Tutte ({schede.length})
+                    Scarica tutte
                   </button>
                 )}
               </div>
@@ -526,7 +527,7 @@ export default function StudioPanel() {
                   className="relative after:absolute after:-inset-y-3.5 after:inset-x-0 flex items-center gap-2 font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 transition-colors"
                 >
                   <IcSelezione className="w-4 h-4" />
-                  {riquadri ? "Nascondi i riquadri" : "Mostra i riquadri"}
+                  {riquadri ? "Nascondi riquadri" : "Mostra riquadri"}
                 </button>
               </div>
             </div>

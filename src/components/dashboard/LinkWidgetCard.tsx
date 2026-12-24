@@ -1,10 +1,12 @@
 import { useCopia } from "./pezzi/strumenti";
+import { useParole } from "./pezzi/parole";
 import React, { useState, useEffect } from "react";
 import { IcCopia, IcSpunta, IcLink } from "../ui/AcIcons";
 import { LinkWidgetConfig, loadLinkConfigFromDB, DEFAULT_LINK_CONFIG } from "../../data/settings";
 import { LOCATIONS, CITIES, formatCity, formatArea } from "../../data/locations";
 
 export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
+  const t = useParole();
   const [config, setConfig] = useState<LinkWidgetConfig>(DEFAULT_LINK_CONFIG);
   const [copiedDomain, setCopiedDomain] = useState(false);
   const [copiedLabel, setCopiedLabel] = useState(false);
@@ -76,7 +78,7 @@ export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
 
   return (
     <div className="flex-1 w-full bg-white dark:bg-gray-900 border border-gray-200 dark:border-gray-800 rounded-2xl p-6 shadow-sm next:p-4 next:rounded-xl next:dark:bg-gray-800 next:dark:border-gray-700 flex flex-col justify-between gap-4">
-      <div className="flex items-start justify-between mb-2">
+      <div className="flex items-start justify-between mb-2 next:hidden">
       <div className="flex items-center gap-3">
          <div className="w-10 h-10 rounded-full bg-indigo-50 dark:bg-indigo-900/40 flex items-center justify-center shrink-0">
            <IcLink className="h-5 w-5 text-indigo-500 dark:text-indigo-400" />
@@ -140,9 +142,9 @@ export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
             <button
               onClick={() => copyToClipboard(config.tagline, 'label')}
               className={`flex items-center justify-center gap-2 px-3 py-2 min-w-0 flex-1 rounded-xl transition-all next:min-h-11 next:md:min-h-9 next:py-0 next:rounded-lg next:basis-full text-[12px] font-semibold border ${copiedLabel ? "bg-emerald-500 border-emerald-500 text-su-accento" : "bg-white hover:bg-gray-50 dark:bg-gray-800 dark:hover:bg-gray-750 border-gray-200 dark:border-gray-700 text-gray-700 dark:text-gray-300"}`}
-              title="Copia Sticker Label"
+              title={t("Copia Sticker Label", "Copia l'etichetta")}
             >
-              <span className="truncate min-w-0">"{config.tagline || 'Label'}"</span>
+              <span className="truncate min-w-0">{t(`"${config.tagline || "Label"}"`, `«${config.tagline || "Etichetta"}»`)}</span>
               {copiedLabel ? <IcSpunta className="w-4 h-4 shrink-0" /> : <IcCopia className="w-4 h-4 shrink-0 text-gray-400" />}
             </button>
         </div>

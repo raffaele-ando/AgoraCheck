@@ -42,28 +42,29 @@ export default function SelectionBar({
           {count}
         </span>
         <span className="max-[359px]:sr-only text-[13px] font-semibold text-gray-600 dark:text-gray-300">
-          selezionati
+          {count === 1 ? "selezionato" : "selezionati"}
         </span>
 
         {/* Solo se c'e' davvero un filtro: «di 64 filtrati» lo diceva sempre. */}
         {filterSummary && (
           <span className="hidden sm:inline text-[12px] text-gray-600 dark:text-gray-400 border-l border-gray-200 dark:border-gray-600 pl-3">
-            di {totalFiltered} filtrati ·{" "}
+            di {totalFiltered} ·{" "}
             <span className="font-semibold text-gray-600 dark:text-gray-300">{filterSummary}</span>
           </span>
         )}
 
         <button onClick={onSelectPage} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
-          Pagina
+          <span className="max-sm:sr-only">Questa </span>
+          <span className="max-sm:first-letter:uppercase inline-block">pagina</span>
         </button>
         <button onClick={onSelectAll} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-indigo-700 dark:text-indigo-400 hover:underline">
-          Tutti e {totalFiltered}
+          Tutti ({totalFiltered})
         </button>
         <button onClick={onClear} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
           Nessuno
         </button>
         <button onClick={onCancel} className="min-h-11 md:min-h-0 text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:underline">
-          Annulla
+          Esci
         </button>
 
         <div className="w-full sm:w-auto sm:ml-auto flex items-center gap-2 [&>button]:flex-1 sm:[&>button]:flex-none [&>button]:whitespace-nowrap [&>button]:px-2 sm:[&>button]:px-4">
@@ -80,7 +81,7 @@ export default function SelectionBar({
               disabled={count < 2}
               className="h-11 md:h-9 px-4 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-[13px] font-semibold text-gray-700 dark:text-gray-300 disabled:opacity-40"
             >
-              Raggruppa…
+              Raggruppa
             </button>
           )}
           <div className="hidden sm:block w-px h-6 bg-gray-200 dark:bg-gray-600 mx-1" />
@@ -89,7 +90,7 @@ export default function SelectionBar({
             disabled={count === 0}
             className="h-11 md:h-9 px-4 rounded-lg border border-red-200 dark:border-red-800 text-red-700 dark:text-red-400 bg-white dark:bg-gray-800 text-[13px] font-semibold hover:bg-red-50 dark:hover:bg-red-900/30 disabled:opacity-40"
           >
-            Elimina {count || ""}…
+            Elimina {count || ""}
           </button>
         </div>
       </div>

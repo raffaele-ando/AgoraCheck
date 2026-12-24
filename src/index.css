@@ -580,6 +580,11 @@ html, body {
     font-weight: 400;
   }
 }
+/* Dentro un campo il testo e' normale: il grassetto e' dell'etichetta. Meta' dei
+   campi gia' compilati era in grassetto e meta' no. */
+.ac-next :is(select, input).font-bold {
+  font-weight: 400;
+}
 /* Un segnaposto lungo finisce coi puntini, non a meta' di una lettera. */
 .ac-next input:placeholder-shown {
   text-overflow: ellipsis;
