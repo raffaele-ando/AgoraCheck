@@ -17,14 +17,8 @@ const PASSI = {
   "": async () => {},
   riga: async (p) => { await p.locator("[data-riga]").first().click(); await p.waitForTimeout(300); },
   tecnici: async (p) => { await PASSI.riga(p); await p.getByText("Dati tecnici").click(); await p.waitForTimeout(300); },
-  profilo: async (p) => { await p.locator("h3", { hasText: "Sara M." }).click(); await p.waitForTimeout(400); },
-  identita: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /^Dispositivi/ }).first().click(); },
-  log: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: /Perché sono/ }).first().click(); },
-  dispositivi: async (p) => { await p.locator("summary", { hasText: /dispositiv/ }).last().click(); await p.waitForTimeout(300); await p.locator("details[open] details summary").first().click().catch(() => {}); },
-  messaggiStat: async (p) => { await p.getByRole("button", { name: /^Messaggi\s*67/ }).click(); await p.waitForTimeout(500); },
-  dispositiviStat: async (p) => { await p.getByRole("button", { name: /^Dispositivi\s*\d/ }).click(); await p.waitForTimeout(500); },
-  identitaStat: async (p) => { await p.getByRole("button", { name: /^Profili\s*\d/ }).click(); await p.waitForTimeout(500); },
-  visiteStat: async (p) => { await p.getByRole("button", { name: /^Visite\s*\d/ }).click(); await p.waitForTimeout(500); },
+  profilo: async (p) => { await p.getByRole("button", { name: /^Tutti/ }).filter({ visible: true }).click(); await p.waitForTimeout(200); await p.locator("[data-persona]", { hasText: "Sara M." }).click(); await p.waitForTimeout(500); },
+  dispositivi: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: "Dispositivi", exact: true }).filter({ visible: true }).click(); },
 };
 const apri = async () => {
   const c = await b.newContext({ ...opz, permissions: ["clipboard-read", "clipboard-write"] });
@@ -44,7 +38,7 @@ const elenco = (p) =>
       if (top && !top.contains(e)) return;
       const r = e.getBoundingClientRect();
       const s = getComputedStyle(e);
-      if (e.closest("svg") || !e.checkVisibility({ contentVisibilityAuto: true })) return;
+      if (e.closest("svg, [inert]") || !e.checkVisibility({ contentVisibilityAuto: true })) return;
       if (!r.width || !r.height || s.visibility === "hidden" || s.pointerEvents === "none" || +s.opacity === 0 || e.disabled) return;
       const nome = (e.getAttribute("aria-label") || e.closest("label")?.innerText || e.innerText || e.placeholder || e.title || e.type || "?").trim().replace(/\s+/g, " ").slice(0, 44);
       const k = `${e.tagName.toLowerCase()}${e.type ? ":" + e.type : ""} ${nome.replace(/\d+/g, "N")}`;

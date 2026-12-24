@@ -1,5 +1,5 @@
 import { useNonSalvato } from "./pezzi/strumenti";
-import { PAGINE, nomeZona, useParole } from "./pezzi/parole";
+import { nomeZona, useParole } from "./pezzi/parole";
 import React, { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../../firebase";
@@ -394,7 +394,9 @@ function EventWidgetSettings() {
   );
 }
 
-export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSuperAdmin?: boolean; mockMode?: boolean }) {
+export type SezioneImpostazioni = "link" | "loghi" | "whatsapp" | "eventi" | "accessi";
+
+export default function AppSettings({ isSuperAdmin, mockMode = false, solo }: { isSuperAdmin?: boolean; mockMode?: boolean; solo?: SezioneImpostazioni | "nessuna" }) {
   const t = useParole();
   const [linkConfig, setLinkConfig] = useState<LinkWidgetConfig>(DEFAULT_LINK_CONFIG);
   const [savedLinkConfig, setSavedLinkConfig] = useState<LinkWidgetConfig>(DEFAULT_LINK_CONFIG);
@@ -527,14 +529,7 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
       </button>
     </div>
   );
-  return (
-    <div className="w-full max-w-[1200px] mx-auto py-8 text-left next:max-w-none next:py-0">
-      <h1 className="text-[26px] next:leading-8 font-black tracking-tight text-gray-900 dark:text-gray-100 next:relative next:top-1.5 next:md:top-1 next:pointer-coarse:top-1.5 next:mb-6">
-        {t("Impostazioni Dashboard", PAGINE.settings)}
-      </h1>
-      
-      <div className="columns-1 lg:columns-2 gap-6 [&>*]:mb-6 next:max-md:[&>*]:mb-3 [&>*]:break-inside-avoid">
-        {/* Link config */}
+  const sezioneLink = (
         <Sezione
           id="link"
           apertaAllInizio
@@ -585,18 +580,8 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
             </div>
           </div>
         </Sezione>
-
-        {/* Logo Config */}
-        <LogoSettings />
-
-        {/* WhatsApp Config */}
-        <WhatsappSettings />
-
-        {/* Event Widget Config */}
-        <EventWidgetSettings />
-
-        {/* Admins Config */}
-        {isSuperAdmin ? (
+  );
+  const sezioneAccessi = isSuperAdmin ? (
           <Sezione
             id="accessi"
             bordo="border-amber-100 dark:border-amber-900/30 next:border-gray-100 next:dark:border-gray-700"
@@ -680,7 +665,48 @@ export default function AppSettings({ isSuperAdmin, mockMode = false }: { isSupe
               {t("Non hai i permessi di Super Admin. Solo il Super Admin può aggiungere o rimuovere altri amministratori.", "Solo un super admin può dare o togliere l'accesso.")}
             </p>
           </div>
-        )}
+        );
+  // La dashboard nuova ne mostra una per volta, e tiene montate le altre: cio'
+  // che non e' ancora salvato non si perde passando di la'.
+  if (solo)
+    return (
+      <>
+        {(
+          [
+            ["link", sezioneLink],
+            ["loghi", <LogoSettings />],
+            ["whatsapp", <WhatsappSettings />],
+            ["eventi", <EventWidgetSettings />],
+            ["accessi", sezioneAccessi],
+          ] as const
+        ).map(([id, sezione]) => (
+          <div key={id} className={solo === id ? "" : "hidden"}>
+            {sezione}
+          </div>
+        ))}
+      </>
+    );
+  return (
+    <div className="w-full max-w-[1200px] mx-auto py-8 text-left">
+      <h1 className="text-[26px] font-black tracking-tight text-gray-900 dark:text-gray-100">
+        Impostazioni Dashboard
+      </h1>
+      
+      <div className="columns-1 lg:columns-2 gap-6 [&>*]:mb-6 [&>*]:break-inside-avoid">
+        {/* Link config */}
+        {sezioneLink}
+
+        {/* Logo Config */}
+        <LogoSettings />
+
+        {/* WhatsApp Config */}
+        <WhatsappSettings />
+
+        {/* Event Widget Config */}
+        <EventWidgetSettings />
+
+        {/* Admins Config */}
+        {sezioneAccessi}
       </div>
     </div>
   );

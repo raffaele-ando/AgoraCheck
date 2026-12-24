@@ -38,19 +38,15 @@ import { statoDi } from "../flusso/messaggi";
 import { scriviRitocchi } from "../flusso/scrivi";
 import { confrontaSlide } from "../utils/ordineCarosello";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
-import StatoVuoto from "../components/dashboard/pezzi/StatoVuoto";
 import { SOLO_ICONA } from "../components/dashboard/pezzi/stili";
-import SchedaProfilo from "../components/dashboard/SchedaProfilo";
-import { TestataPagina, TitoloPagina } from "../components/dashboard/pezzi/Titoli";
-import { DashboardNuova, dataBreve, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, SENZA_NOME, STRUMENTI_STUDIO } from "../components/dashboard/pezzi/parole";
+import Profili from "../components/dashboard/pagine/Profili";
+import { TitoloPagina } from "../components/dashboard/pezzi/Titoli";
+import { DashboardNuova, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, STRUMENTI_STUDIO } from "../components/dashboard/pezzi/parole";
 import NextHeader, { nelloStudio, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
 import {
-  IcApri,
   IcChiudi,
   IcFreccia,
   IcConfigurazione,
-  IcIncerta,
-  IcInstagram,
   IcMessaggi,
   IcModello,
   IcProfilo,
@@ -67,14 +63,10 @@ import { lazy, Suspense } from "react";
  * cioè l'uso normale — li scaricava comunque. Ora ciascuno diventa un file a
  * parte, richiesto al primo utilizzo.
  */
-const Analytics = lazy(() =>
-  import("../components/dashboard/AnalyticsNext").then((m) => ({
-    default: m.AnalyticsNext,
-  })),
-);
+const Statistiche = lazy(() => import("../components/dashboard/pagine/Statistiche"));
 const StoryTemplateConfig = lazy(() => import("../components/dashboard/StoryTemplateConfig"));
 const CarouselTemplateConfig = lazy(() => import("../components/dashboard/CarouselTemplateConfig"));
-const AppSettings = lazy(() => import("../components/dashboard/AppSettings"));
+const Impostazioni = lazy(() => import("../components/dashboard/pagine/Impostazioni"));
 // Lo Studio porta con se' la libreria di cattura: sta in un blocco suo,
 // cosi' chi non lo apre non la scarica.
 const Studio = lazy(() => import("../components/dashboard/pagine/Studio"));
@@ -125,33 +117,6 @@ interface ProfileRecord {
    */
   dismissedMatches?: string[];
 }
-/**
- * Iniziali da mostrare dentro il cerchio colorato del profilo.
- *
- * Il colore da solo non basta a distinguere i profili: è un hash, quindi due
- * profili possono avere tinte quasi identiche, e chi ha una ridotta percezione
- * dei colori perde del tutto l'informazione. Le iniziali restano leggibili in
- * ogni caso; l'icona generica resta come ripiego per i profili senza nome.
- */
-const getProfileInitials = (name?: string): string | null => {
-  const clean = (name || "").trim();
-  if (
-    !clean ||
-    clean === "Sconosciuto" ||
-    clean === "Profilo" ||
-    clean === "Profilo Aggregato" ||
-    clean.startsWith("Non identificato")
-  ) {
-    return null;
-  }
-  return clean
-    .split(/\s+/)
-    .slice(0, 2)
-    .map((w) => w[0])
-    .join("")
-    .toUpperCase();
-};
-
 // Delegato all'implementazione condivisa in utils/profiling: la copia locale
 // duplicava la stessa funzione, con il rischio che le due divergessero e che
 // lo stesso profilo apparisse di colori diversi in schede diverse.
@@ -315,20 +280,6 @@ function BloccoInCaricamento({ errore }: { errore: string | null }) {
   );
 }
 
-const TASTO_SCHEDA =
-  "min-h-11 md:min-h-9 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-[13px] font-semibold text-gray-700 dark:text-gray-300 whitespace-nowrap";
-
-/** Un titoletto e le sue pastiglie, nelle schede dei profili. */
-const Gruppetto = ({ Icona, titolo, children }: { Icona: React.ComponentType<{ className?: string }>; titolo: string; children: React.ReactNode }) => (
-  <div>
-    <div className="mb-2 flex items-center gap-2 text-[12px] font-semibold text-gray-600 dark:text-gray-400">
-      <Icona className="w-4 h-4" />
-      {titolo}
-    </div>
-    <div className="flex flex-wrap gap-2">{children}</div>
-  </div>
-);
-
 export default function DashboardNext() {
   // Il flag IGNORE_ANALYTICS ha un'unica fonte di verità nella scheda
   // Analytics, che lo mostra e lo modifica. Qui esisteva una seconda copia in
@@ -424,15 +375,10 @@ export default function DashboardNext() {
   const [pubblicati, setPubblicati] = useState<MessaggioLetto[]>([]);
   /** Aperti da un collegamento, fuori da quelli letti. */
   const [extra, setExtra] = useState<MessaggioLetto[]>([]);
-  const [visits, setVisits] = useState<any[]>([]);
-  const [currentPage, setCurrentPage] = useState(1);
-  // Il numero di elementi per pagina è indipendente per ciascuna scheda:
-  // cambiarlo nei Messaggi non deve riconfigurare anche i Profili.
-  const [pageSizeByTab, setPageSizeByTab] = useState<Record<string, number>>({
-    messages: 20,
-    profiles: 20,
-  });
+  /** `null` finche' non sono arrivate: zero visite e' un'altra cosa. */
+  const [visits, setVisits] = useState<any[] | null>(null);
   const [editingProfileId, setEditingProfileId] = useState<string | null>(null);
+  /** La persona aperta nei Profili: solo per lei si calcolano i dati tecnici. */
   const [viewingMacroId, setViewingMacroId] = useState<string | null>(null);
   const [showMergeModal, setShowMergeModal] = useState<{
     isOpen: boolean;
@@ -495,7 +441,6 @@ export default function DashboardNext() {
       }
     }
     setActiveTab(t);
-    setCurrentPage(1);
     // Una scheda nuova si legge dall'inizio, non da dov'era l'altra.
     window.scrollTo(0, 0);
   }, []);
@@ -511,11 +456,22 @@ export default function DashboardNext() {
     (t: NextTab) => {
       // «Studio» dal menu, stando gia' dentro un lavoro, torna alla sua prima pagina.
       if (t === "studio" && attivaRef.current === "studio") return vaiNelloStudio("");
+      if (t === "settings" && attivaRef.current === "settings" && window.location.hash.includes("/")) {
+        window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#settings`);
+        window.dispatchEvent(new PopStateEvent("popstate"));
+        return;
+      }
       if (t !== attivaRef.current && sospesiRef.current.size > 0) setVersoScheda(t);
       else vaiAScheda(t);
     },
     [vaiAScheda, vaiNelloStudio],
   );
+  /** Una persona o un messaggio preciso: `#profiles/<id>`, `#messages/<id>`. Indietro torna qui. */
+  const vaiA = (t: "profiles" | "messages" | "settings", id: string) => {
+    window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#${t}/${encodeURIComponent(id)}`);
+    vaiAScheda(t, false);
+    window.dispatchEvent(new PopStateEvent("popstate"));
+  };
   const apriStudio = (dove: string) => {
     vaiAScheda("studio");
     window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#studio/${dove}`);
@@ -560,13 +516,6 @@ export default function DashboardNext() {
   useEffect(() => {
     if (activeTab === "studio") setStudioAperto(true);
   }, [activeTab]);
-  const pageSize = pageSizeByTab[activeTab] ?? 20;
-  const setPageSize = useCallback(
-    (size: number) => {
-      setPageSizeByTab((prev) => ({ ...prev, [activeTab]: size }));
-    },
-    [activeTab],
-  );
   const [isDarkMode, setIsDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark",
   );
@@ -581,9 +530,6 @@ export default function DashboardNext() {
       localStorage.setItem("theme", "light");
     }
   }, [isDarkMode]);
-  const [macroModalTab, setMacroModalTab] = useState<
-    "timeline" | "dettagli" | "identita" | "log"
-  >("timeline");
   const editingProfileInitializedRef = useRef<string | null>(null);
   useEffect(() => {
     if (editingProfileId) {
@@ -828,7 +774,7 @@ export default function DashboardNext() {
           );
         }
         await batch.commit();
-        notify(`«${target.name}» unito a «${source.name}»`, "ok", annullaLegami(target.profileIds));
+        notify("Uniti in un profilo solo", "ok", annullaLegami(target.profileIds));
       } catch (e) {
         console.error("Errore unione suggerita", e);
         notify("Non sono riuscito a unire i due profili", "error");
@@ -839,7 +785,6 @@ export default function DashboardNext() {
   const handleDismissSuggestion = async (
     sourceMacroId: string,
     dismissKey: string,
-    targetName: string,
   ) => {
       const source = macroProfiles.find((m) => m.id === sourceMacroId);
       if (!source) return;
@@ -849,7 +794,7 @@ export default function DashboardNext() {
           { dismissedMatches: arrayUnion(dismissKey) },
           { merge: true },
         );
-        notify(`«${targetName}» non verrà più proposto`, "ok");
+        notify("Restano due persone: non te lo richiedo", "ok");
       } catch (e) {
         console.error("Errore rifiuto suggerimento", e);
         notify("Non sono riuscito a salvare la scelta", "error");
@@ -1699,20 +1644,13 @@ export default function DashboardNext() {
     [messages, ignoredProfileIds, getDeviceProfile],
   );
 
-  const analyticsProfiles = useMemo(
-    () =>
-      Object.fromEntries(
-        Object.entries(profiles).filter(([pid]) => !ignoredProfileIds.has(pid)),
-      ),
-    [profiles, ignoredProfileIds],
-  );
-
-  const analyticsMacroProfiles = useMemo(
-    () =>
-      macroProfiles.filter(
-        (m) => !m.profileIds.some((pid) => ignoredProfileIds.has(pid)),
-      ),
-    [macroProfiles, ignoredProfileIds],
+  /** Piu' dispositivi della stessa persona contano una volta. */
+  const personaDi = useCallback(
+    (m: Message) => {
+      const pid = getDeviceProfile(m);
+      return profileToMacroMap.get(pid)?.id ?? pid;
+    },
+    [getDeviceProfile, profileToMacroMap],
   );
 
   const viewingMacro = useMemo(() => {
@@ -1818,14 +1756,16 @@ export default function DashboardNext() {
       storageInfo: Array.from(storageInfo),
     };
   }, [viewingMacro, messages, getDeviceProfile]);
-  const getProfileColorCacheRef = useRef(new Map<string, string>());
-  const getProfileColor = (profileId: string) => {
-    const cached = getProfileColorCacheRef.current.get(profileId);
-    if (cached) return cached;
-    const result = computeDeviceProfileColor(profileId);
-    getProfileColorCacheRef.current.set(profileId, result);
-    return result;
-  };
+  // Chi amministra non e' un visitatore: finche' non sceglie altro nelle
+  // Impostazioni, le sue visite da questo dispositivo non si contano.
+  useEffect(() => {
+    try {
+      if (localStorage.getItem("IGNORE_ANALYTICS") === null) localStorage.setItem("IGNORE_ANALYTICS", "true");
+    } catch {
+      /* archiviazione bloccata */
+    }
+  }, []);
+
   useEffect(() => {
     // 1. STATS
     getDoc(doc(db, "stats", "totali")).then((statsDoc) => {
@@ -1926,14 +1866,14 @@ export default function DashboardNext() {
       ? MESSAGES_HARD_CAP
       : Math.min(
           MESSAGES_HARD_CAP,
-          Math.max(MESSAGES_BASE_BUFFER, pageSize * currentPage * 3),
+          MESSAGES_BASE_BUFFER,
         );
     setFetchLimit((prev) => (needed > prev ? needed : prev));
-  }, [activeTab, viewingMacroId, pageSize, currentPage]);
+  }, [activeTab, viewingMacroId]);
 
   useEffect(() => {
     // 4. VISITS (Only when analytics is requested)
-    if (activeTab === "analytics" && visits.length === 0) {
+    if (activeTab === "analytics" && visits === null) {
       getDocs(collection(db, "analytics_visits")).then((visitsSnap) => {
         const v: any[] = [];
         visitsSnap.docs.forEach((doc) => {
@@ -1942,12 +1882,11 @@ export default function DashboardNext() {
         setVisits(v);
       }).catch(error => {
         console.error("Firestore visits error:", error);
+        setVisits([]);
+        notify("Non riesco a leggere le visite. Ricarica la pagina.", "error");
       });
     }
-  }, [activeTab, visits.length]);
-  useEffect(() => {
-    setCurrentPage(1);
-  }, [pageSize, activeTab]);
+  }, [activeTab, visits]);
   const processedSyncsRef = useRef<Set<string>>(new Set());
   const profilesRef = useRef(profiles);
   useEffect(() => {
@@ -2148,62 +2087,32 @@ export default function DashboardNext() {
       alias: profiles[profilo]?.possibleAliases ?? [],
     };
   };
-  const apriProfilo = (pid: string) => {
-    const macro = profileToMacroMap.get(pid);
-    if (macro) setViewingMacroId(macro.id);
-    else setEditingProfileId(pid);
-  };
+  const apriProfilo = (pid: string) => vaiA("profiles", profileToMacroMap.get(pid)?.id ?? pid);
 
   /*
-   * Le proposte di unione, una volta sola.
-   *
-   * «A potrebbe essere B» stava sulla scheda di A e su quella di B: quattro
-   * riquadri per due decisioni, e il contatore diceva tre. Ora la decisione
-   * sta sul profilo con piu' messaggi, che e' quello che resta; l'altro ha un
-   * rimando. Vale solo se la proposta c'e' da tutti e due i lati: se uno ha
-   * gia' risposto «non e' lei», la risposta e' data.
+   * Le coppie che forse sono una persona sola, ognuna una volta. «A potrebbe
+   * essere B» arriva da tutti e due i lati: vale solo se c'e' da entrambi — chi
+   * ha gia' risposto «non lo sono» ha deciso — e resta chi ha piu' messaggi.
    */
-  const proposte = useMemo(() => {
+  const coppie = useMemo(() => {
     const posto = new Map(macroProfiles.map((m, i) => [m.id, i]));
-    const mie = new Map<string, (typeof macroProfiles)[number]["suggestions"]>();
-    const altrove = new Map<string, { id: string; name: string }[]>();
-    let decisioni = 0;
-    macroProfiles.forEach((m, i) => {
-      for (const sug of m.suggestions) {
-        const j = posto.get(sug.macroId);
-        const altro = j === undefined ? undefined : macroProfiles[j];
-        if (!altro || !altro.suggestions.some((x) => x.macroId === m.id)) continue;
-        const qui = m.msgCount !== altro.msgCount ? m.msgCount > altro.msgCount : i < j!;
-        if (qui) {
-          mie.set(m.id, [...(mie.get(m.id) ?? []), sug]);
-          decisioni++;
-        } else altrove.set(m.id, [...(altrove.get(m.id) ?? []), { id: altro.id, name: altro.name }]);
-      }
-    });
-    return { mie, altrove, decisioni };
+    return macroProfiles
+      .flatMap((m, i) =>
+        m.suggestions.flatMap((proposta) => {
+          const j = posto.get(proposta.macroId);
+          const altro = j === undefined ? undefined : macroProfiles[j];
+          if (!altro || !altro.suggestions.some((x) => x.macroId === m.id)) return [];
+          const qui = m.msgCount !== altro.msgCount ? m.msgCount > altro.msgCount : i < j!;
+          return qui ? [{ a: m, b: altro, proposta }] : [];
+        }),
+      )
+      .sort((x, y) => y.proposta.confidence - x.proposta.confidence);
   }, [macroProfiles]);
-  /** Porta alla scheda che chiede la decisione, anche se e' in un'altra pagina. */
-  const vaiAProposta = (id: string) => {
-    const i = macroProfiles.findIndex((m) => m.id === id);
-    if (i < 0) return;
-    setCurrentPage(Math.floor(i / pageSize) + 1);
-    setTimeout(() => {
-      const el = document.getElementById(`ac-prof-${id}`);
-      el?.scrollIntoView({ block: "center", behavior: "smooth" });
-      el?.querySelector<HTMLElement>("[data-proposta]")?.focus({ preventScroll: true });
-    }, 60);
-  };
-  const totalPagesProf = Math.ceil(macroProfiles.length / pageSize) || 1;
-  const safePageProf = Math.min(currentPage, totalPagesProf);
-  const paginatedProfiles = macroProfiles.slice(
-    (safePageProf - 1) * pageSize,
-    safePageProf * pageSize,
-  );
+
   useEffect(() => {
     const isAnyModalOpen =
       showMergeModal.isOpen ||
-      !!editingProfileId ||
-      !!viewingMacroId;
+      !!editingProfileId;
 
     if (isAnyModalOpen) {
       document.body.style.overflow = "hidden";
@@ -2233,7 +2142,6 @@ export default function DashboardNext() {
         return;
       }
       if (editingProfileId) return setEditingProfileId(null);
-      if (viewingMacroId) return setViewingMacroId(null);
     };
     window.addEventListener("keydown", onKeyDown);
     return () => window.removeEventListener("keydown", onKeyDown);
@@ -2242,51 +2150,6 @@ export default function DashboardNext() {
     editingProfileId,
     viewingMacroId,
   ]);
-
-  const vaiAPagina = (n: number) => {
-    setCurrentPage(n);
-    window.scrollTo(0, 0);
-  };
-  const classePagina =
-    "h-11 md:h-9 px-2 sm:px-4 flex-1 sm:flex-none text-[13px] font-semibold rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-300 disabled:opacity-40 disabled:cursor-not-allowed";
-  /*
-   * Il piede della lista: sta dentro la sua colonna, non al centro della
-   * finestra, e porta anche «per pagina», che riguarda le pagine e non i
-   * filtri. Compare finche' c'e' qualcosa da sfogliare: con 200 per pagina
-   * le pagine diventano una, ma il modo di tornare a 20 deve restare.
-   */
-  const paginazione = !loading && macroProfiles.length > 20 && (
-    <div className="mt-6 flex flex-wrap items-center justify-between gap-2 sm:gap-4">
-      <select
-        value={pageSize}
-        onChange={(e) => {
-          setPageSize(Number(e.target.value));
-          setCurrentPage(1);
-        }}
-        aria-label="Profili per pagina"
-        className="hidden sm:block h-9 px-3 rounded-lg text-[13px] font-semibold border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 text-gray-600 dark:text-gray-300 outline-none"
-      >
-        {[20, 50, 100, 200].map((n) => (
-          <option key={n} value={n}>
-            {n} per pagina
-          </option>
-        ))}
-      </select>
-      {totalPagesProf > 1 && (
-        <div className="flex flex-wrap items-center gap-2 sm:gap-4 w-full sm:w-auto">
-          <button onClick={() => vaiAPagina(safePageProf - 1)} disabled={safePageProf === 1} className={classePagina}>
-            Pagina precedente
-          </button>
-          <span className="order-first sm:order-none w-full sm:w-auto py-2 text-center text-[13px] font-semibold tabular-nums text-gray-600 dark:text-gray-400">
-            Pagina {safePageProf} di {totalPagesProf}
-          </span>
-          <button onClick={() => vaiAPagina(safePageProf + 1)} disabled={safePageProf >= totalPagesProf} className={classePagina}>
-            Pagina successiva
-          </button>
-        </div>
-      )}
-    </div>
-  );
 
   return (
     <DashboardNuova>
@@ -2322,21 +2185,15 @@ export default function DashboardNext() {
           logo={<Logo className="h-6 w-[80px] [&_img]:object-left" />}
         />
         {activeTab === "analytics" && (
-          <>
-            {/* Sul telefono la navigazione sta in fondo, piccola: senza
-                questo titolo la pagina cominciava a meta' di un grafico e
-                niente diceva dove fossi. C'era su Messaggi e Profili e non
-                qui — un'incoerenza, non una scelta. */}
-            <TestataPagina titolo={PAGINE.analytics} />
           <Suspense fallback={<TabLoading />}>
-            <Analytics
-              messages={analyticsMessages}
-              profiles={analyticsProfiles}
-              macroProfiles={analyticsMacroProfiles}
-              visits={visits}
+            <Statistiche
+              messaggi={analyticsMessages}
+              visite={visits}
+              personaDi={personaDi}
+              caricamento={(loading || !profilesLoaded || visits === null) && !snapshotsError}
+              onImpostazioni={() => vaiA("settings", "conteggi")}
             />
           </Suspense>
-          </>
         )}
         {(activeTab === "carousel" || activeTab === "story_template") && (
           <div className="mb-4 flex items-center gap-2">
@@ -2360,10 +2217,7 @@ export default function DashboardNext() {
                 chiSono={auth.currentUser?.email ?? ""}
                 dove={doveStudio}
                 onVai={vaiNelloStudio}
-                onMessaggi={(id) => {
-                  cambiaScheda("messages");
-                  if (id) setTimeout(() => (window.location.hash = `messages/${encodeURIComponent(id)}`), 0);
-                }}
+                onMessaggi={(id) => (id ? vaiA("messages", id) : cambiaScheda("messages"))}
                 onStrumento={cambiaScheda}
                 onCerca={cercaMessaggio}
               />
@@ -2372,7 +2226,7 @@ export default function DashboardNext() {
         )}
         {activeTab === "settings" && (
           <Suspense fallback={<TabLoading />}>
-            <AppSettings isSuperAdmin={isSuperAdmin} />
+            <Impostazioni isSuperAdmin={isSuperAdmin} />
           </Suspense>
         )}
         {activeTab === "carousel" && (
@@ -2403,302 +2257,35 @@ export default function DashboardNext() {
             onCarosello={(a) => apriStudio(`carosello/${encodeURIComponent(a || "-")}`)}
           />
         </div>
-        <div className={`flex flex-col gap-6 w-full max-w-[1600px] mx-auto ${activeTab === "profiles" ? "flex" : "hidden"}`}>
-
-            {loading || !profilesLoaded ? (
-              <div className="flex flex-col items-center justify-center py-16 gap-4">
-                <div className="w-8 h-8 border-2 border-indigo-600 border-t-transparent rounded-full animate-spin"></div>
-                {(isStuckLoading || snapshotsError) && (
-                  <BloccoInCaricamento errore={snapshotsError} />
-                )}
-              </div>
-            ) : macroProfiles.length === 0 ? (
-              snapshotsError ? (
-                <StatoVuoto
-                  scena="errore"
-                  titolo="Non riesco a leggere i profili"
-                  azione={{ testo: "Ricarica", onClick: () => window.location.reload() }}
-                >
-                  Ricarica la pagina. Se continua, esci e rientra.
-                </StatoVuoto>
-              ) : (
-                <>
-                  <TestataPagina titolo={PAGINE.profiles} className="-mb-2" />
-                  <StatoVuoto scena="profili" titolo="Nessun profilo">
-                    Compaiono qui quando arrivano i messaggi.
-                  </StatoVuoto>
-                </>
-              )
-            ) : (
-              <>
-              {/* La schermata non aveva un titolo: si apriva direttamente su
-                  "Da verificare", cioe' su un sottotitolo. Su telefono, dove
-                  la navigazione sta in fondo, non c'era nulla che dicesse in
-                  che sezione ci si trova. */}
-              <TestataPagina titolo={PAGINE.profiles} className="-mb-2" />
-              {proposte.decisioni > 0 && (
-                <div className="flex items-center gap-2 mb-1">
-         <h2 className="shrink-0 text-[12px] font-semibold text-gray-600 dark:text-gray-300">
-                    Da verificare
-                  </h2>
-                  <span className="tabular-nums text-nota font-semibold bg-indigo-600 text-su-accento shrink-0 min-w-5 h-5 px-1 inline-flex items-center justify-center rounded-full">
-                    {proposte.decisioni}
-                  </span>
-                  <span className="text-[12px] text-gray-600 dark:text-gray-400">
-                    forse sono la stessa persona
-                  </span>
-                </div>
-              )}
-              {/* Colonne invece di griglia.
-                  Le schede profilo hanno altezze molto diverse — chi ha due
-                  suggerimenti e' alto il doppio di chi non ne ha — e in una
-                  griglia a righe ogni riga si allinea alla piu' alta: sotto
-                  le schede corte restava un buco alto centinaia di pixel.
-                  Con le colonne ognuna scorre per conto suo e il buco non
-                  esiste. L'ordine resta leggibile perche' non c'e' un ordine
-                  di priorita' fra i profili: si guardano tutti. */}
-              <div className="columns-1 md:columns-2 lg:columns-3 gap-6 [&>*]:mb-6 [&>*]:break-inside-avoid">
-
-                {paginatedProfiles.map((macro) => {
-                  const profileColor = getProfileColor(macro.profileIds[0]);
-                  return (
-                    <div
-                      key={macro.id}
-                      id={`ac-prof-${macro.id}`}
-                      className="bg-white dark:bg-gray-800 p-4 sm:p-6 rounded-2xl border border-gray-200 dark:border-gray-600 hover:border-gray-300 dark:hover:border-gray-500 hover:shadow-md shadow-sm relative overflow-hidden flex flex-col group"
-                      onClick={() => setViewingMacroId(macro.id)}
-                    >
-
-
-                      <div
-                        className="flex items-start gap-3 mb-4 relative z-20"
-                      >
-
-                        <div
-                          className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[13px]"
-                          style={{ backgroundColor: profileColor }}
-                          aria-hidden="true"
-                        >
-                          {getProfileInitials(macro.name) ?? (
-                            <IcProfilo className="w-5 h-5" />
-                          )}
-                        </div>
-                        <div className="min-w-0 flex-1">
-
-                          <h3
-                            className="font-bold text-gray-900 dark:text-gray-100 text-[19px] break-words whitespace-pre-wrap relative z-20"
-                            title={macro.name}
-                          >
-
-                            <button type="button" className="text-left rounded-md">
-                              {macro.name}
-                            </button>
-                          </h3>
-                          <div className="mt-1 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">
-                            {macro.msgCount === 0 ? "Nessun messaggio" : quanti(macro.msgCount, "messaggio", "messaggi")}
-                            {macro.mostRecentMsg?.createdAt && ` · ultimo ${dataBreve(macro.mostRecentMsg.createdAt)}`}
-                          </div>
-                          {/* Un profilo ricostruito da un seed hardware (dati
-                              storici, prima dei token) può aggregare persone
-                              diverse con lo stesso modello di telefono: va
-                              detto, non presentato come identità certa. */}
-                          {macro.isLegacyIdentity && (
-                            <div
-                              className="mt-2 inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-amber-50 dark:bg-amber-900/30 border border-amber-200 dark:border-amber-800 text-amber-700 dark:text-amber-300 text-nota font-semibold"
-                              title="Ricostruito da dati vecchi: potrebbe unire persone diverse con lo stesso modello di telefono."
-                            >
-                              <IcIncerta className="w-4 h-4" /> Identità incerta
-                            </div>
-                          )}
-                        </div>
-                      </div>
-
-                      {/* Suggerimenti di unione: segnali deboli (hardware, IP,
-                          install id) che NON uniscono da soli, proposti
-                          all'operatore invece di essere applicati in silenzio. */}
-                      {proposte.altrove.has(macro.id) && (
-                        <p className="mb-4 text-[12px] leading-snug text-gray-600 dark:text-gray-400">
-                          Potrebbe essere la stessa persona di{" "}
-                          {proposte.altrove.get(macro.id)!.map((a, i) => (
-                            <span key={a.id}>
-                              {i > 0 && ", "}
-                              <button
-                                onClick={(e) => {
-                                  e.stopPropagation();
-                                  vaiAProposta(a.id);
-                                }}
-                                className="relative after:absolute after:-inset-3.5 font-semibold text-indigo-700 dark:text-indigo-300 underline underline-offset-2"
-                              >
-                                {a.name}
-                              </button>
-                            </span>
-                          ))}
-                        </p>
-                      )}
-                      {proposte.mie.has(macro.id) && (
-                        <div
-                          className="mb-4 space-y-2"
-                          onClick={(e) => e.stopPropagation()}
-                        >
-                          {proposte.mie.get(macro.id)!.slice(0, 3).map((sug) => {
-                            const other = macroProfiles.find((x) => x.id === sug.macroId);
-                            if (!other) return null;
-                            return (
-                              <div
-                                key={sug.macroId}
-                                className="p-3 rounded-xl bg-indigo-50/70 dark:bg-indigo-900/25 border border-indigo-200 dark:border-indigo-800"
-                              >
-                                <div className="flex items-start justify-between gap-2 text-[12px] text-gray-800 dark:text-gray-200 leading-snug">
-                                  <span className="min-w-0 text-pretty">
-                                    Potrebbe essere la stessa persona di{" "}
-                                    <strong className="font-bold">{other.name}</strong>
-                                  </span>
-                                  <span className="shrink-0 text-nota font-semibold text-indigo-700 dark:text-indigo-300 bg-white dark:bg-gray-900 border border-indigo-200 dark:border-indigo-800 px-2 rounded-full align-middle leading-5 inline-block">
-                                    {Math.round(sug.confidence * 100)}%
-                                  </span>
-                                </div>
-                                <div
-                                  className="text-[12px] text-gray-600 dark:text-gray-400 mt-1"
-                                  title={sug.reasons.join(" · ")}
-                                >
-                                  {sug.reasons.slice(0, 2).join(" · ")}
-                                </div>
-                                <div className="flex flex-wrap items-center gap-2 mt-3">
-                                  <button
-                                    data-proposta
-                                    onClick={() => handleAcceptSuggestion(macro.id, sug.macroId)}
-                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-su-accento text-[13px] font-semibold transition-colors"
-                                  >
-                                    Unisci
-                                  </button>
-                                  <button
-                                    onClick={() => setViewingMacroId(sug.macroId)}
-                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-600 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:border-gray-300"
-                                  >
-                                    Confronta
-                                  </button>
-                                  <button
-                                    onClick={() =>
-                                      handleDismissSuggestion(macro.id, sug.dismissKey, other.name)
-                                    }
-                                    className="h-11 md:h-9 px-3 max-[359px]:px-2 rounded-lg text-[13px] font-semibold text-gray-600 dark:text-gray-400 hover:bg-white dark:hover:bg-gray-800"
-                                  >
-                                    Non è lei
-                                  </button>
-                                </div>
-                              </div>
-                            );
-                          })}
-                        </div>
-                      )}
-
-                      <div className="space-y-4">
-
-                        {/* I possibili alias: la sezione compare solo se ce
-                            n'e' almeno uno. Prima c'era sempre, con scritto
-                            "Nessuno" in corsivo: un'intestazione, uno spazio e
-                            una riga per dire che non c'e' niente da vedere,
-                            su ogni scheda. */}
-                        {macro.possibleAliases.length > 0 && (
-                          <Gruppetto Icona={IcIncerta} titolo="Possibili alias">
-                            {macro.possibleAliases.map((s) => (
-                              <span
-                                key={s}
-                                className="h-7 inline-flex items-center px-2 bg-amber-50 dark:bg-amber-900/30 text-amber-800 dark:text-amber-300 border border-amber-200 dark:border-amber-800 rounded-lg text-nota font-semibold"
-                              >
-                                {s}
-                              </span>
-                            ))}
-                          </Gruppetto>
-                        )}
-                        {macro.instagrams.length > 0 && (
-                          <Gruppetto Icona={IcInstagram} titolo="Instagram">
-                            {macro.instagrams.map((i) => (
-                              <span
-                                key={i}
-                                className="h-7 inline-flex items-center px-2 bg-purple-50 dark:bg-purple-900/40 text-purple-700 dark:text-purple-300 border border-purple-100 dark:border-purple-800 rounded-lg text-nota font-semibold"
-                              >
-                                @{i}
-                              </span>
-                            ))}
-                          </Gruppetto>
-                        )}
-                        <div className="text-[13px]" onClick={(e) => e.stopPropagation()}>
-                          <details className="group border-t border-gray-200 dark:border-gray-700">
-                            <summary className="text-[12px] font-semibold text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100 cursor-pointer list-none flex items-center justify-between gap-2 min-h-11">
-                              {quanti(macro.profileIds.length, "dispositivo", "dispositivi")}
-                              <IcApri className="w-4 h-4 group-open:rotate-180 transition-transform" />
-                            </summary>
-                            <ul className="mb-3">
-                              {macro.profileIds.map((pid: string) => {
-                                const escluso = !!profiles[pid]?.ignoredFromAnalytics;
-                                const isolato = profiles[pid]?.excludeFromAutoGrouping || profiles[pid]?.linkedToProfileId;
-                                const suoi = messages.filter((m) => getDeviceProfile(m) === pid && m.lookingFor && !m.isArchived);
-                                const tasto =
-                                  "min-h-11 md:min-h-9 text-[12px] font-semibold text-gray-700 dark:text-gray-300 hover:underline underline-offset-2";
-                                return (
-                                  <li key={pid} className="py-3 border-t border-gray-200 dark:border-gray-700">
-                                    <div className="font-semibold text-gray-900 dark:text-gray-100 break-words">
-                                      {profiles[pid]?.name || SENZA_NOME}
-                                    </div>
-                                    <div className="mt-1 text-[12px] font-mono break-all text-gray-600 dark:text-gray-400">{pid}</div>
-                                    {suoi.length > 0 && (
-                                      <ul className="mt-2 space-y-1 text-[12px] text-gray-600 dark:text-gray-400">
-                                        {suoi.slice(0, 3).map((m) => (
-                                          <li key={m.id} className="line-clamp-2 break-words">«{m.lookingFor}»</li>
-                                        ))}
-                                        {suoi.length > 3 && <li>e {quanti(suoi.length - 3, "altro", "altri")}</li>}
-                                      </ul>
-                                    )}
-                                    <div className="mt-1 flex flex-wrap items-center gap-x-4">
-                                      <button onClick={() => setEditingProfileId(pid)} className={tasto}>
-                                        Modifica
-                                      </button>
-                                      {macro.profileIds.length > 1 && (
-                                        <>
-                                          <button onClick={() => handleToggleIgnoreAnalytics(pid, profiles[pid]?.ignoredFromAnalytics)} className={tasto}>
-                                            {escluso ? "Riammetti nelle statistiche" : "Escludi dalle statistiche"}
-                                          </button>
-                                          <button onClick={() => handleScollega(pid)} className={`${tasto} !text-red-700 dark:!text-red-400`}>
-                                            Scollega
-                                          </button>
-                                        </>
-                                      )}
-                                      {macro.profileIds.length === 1 && isolato && (
-                                        <button onClick={() => handleRiabilitaAutoGroup(pid)} className={tasto}>
-                                          Raggruppa in automatico
-                                        </button>
-                                      )}
-                                    </div>
-                                  </li>
-                                );
-                              })}
-                            </ul>
-                          </details>
-                          <div className="flex flex-wrap items-center gap-2">
-                            <button
-                              onClick={() => setShowMergeModal({ isOpen: true, sourceMacroId: macro.id })}
-                              className={TASTO_SCHEDA}
-                            >
-                              Unisci…
-                            </button>
-                            <button onClick={() => handleToggleMacroIgnoreAnalytics(macro.id)} className={TASTO_SCHEDA}>
-                              {macro.profileIds.some((pid: string) => profiles[pid]?.ignoredFromAnalytics)
-                                ? "Riammetti nelle statistiche"
-                                : "Escludi dalle statistiche"}
-                            </button>
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-              {activeTab === "profiles" && paginazione}
-              </>
-            )}
-          </div>
-
+        {activeTab === "profiles" && (
+          <Profili
+            attiva
+            persone={macroProfiles}
+            coppie={coppie}
+            profili={profiles}
+            messaggiDi={(m) =>
+              messages
+                .filter((x) => x.lookingFor && m.profileIds.includes(getDeviceProfile(x)))
+                .sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0))
+            }
+            dispositivoDelMessaggio={getDeviceProfile}
+            aperta={viewingMacro && viewingMacroStats ? { macro: viewingMacro, dati: viewingMacroStats } : null}
+            onGuarda={setViewingMacroId}
+            caricamento={(loading || !profilesLoaded) && !snapshotsError}
+            errore={!!snapshotsError && macroProfiles.length === 0}
+            blocco={isStuckLoading ? <BloccoInCaricamento errore={null} /> : null}
+            onUnisciCoppia={handleAcceptSuggestion}
+            onRifiuta={handleDismissSuggestion}
+            onModifica={setEditingProfileId}
+            onUnisci={(id) => setShowMergeModal({ isOpen: true, sourceMacroId: id })}
+            onScollega={handleScollega}
+            onRiunisci={handleRiabilitaAutoGroup}
+            onEscludi={(id, pid) => (pid ? handleToggleIgnoreAnalytics(pid, profiles[pid]?.ignoredFromAnalytics) : handleToggleMacroIgnoreAnalytics(id))}
+            onCopia={handleCopyMacroLog}
+            onScarica={handleDownloadMacroLog}
+            onMessaggio={(id) => vaiA("messages", id)}
+          />
+        )}
       </div>
       {isSuperAdmin && (
         <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
@@ -2857,16 +2444,6 @@ export default function DashboardNext() {
                               <IcSpunta className="w-4 h-4" />
                             )}
                           </div>
-                          <div
-                            className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 font-bold text-[13px]"
-                            style={{
-                              backgroundColor: getProfileColor(
-                                macro.profileIds[0],
-                              ),
-                            }}
-                          >
-                            {getProfileInitials(macro.name) ?? <IcProfilo className="w-5 h-5" />}
-                          </div>
                           <div className="min-w-0 flex-1">
 
                             <h4 className="font-bold text-gray-900 dark:text-gray-100 break-words whitespace-pre-wrap">
@@ -3017,27 +2594,6 @@ export default function DashboardNext() {
           </Finestra>
       )}
       </AnimatePresence>
-      <AnimatePresence>
-      {viewingMacroId && viewingMacro && viewingMacroStats && (
-        <SchedaProfilo
-          macro={viewingMacro}
-          dati={viewingMacroStats}
-          profili={profiles}
-          vista={macroModalTab}
-          onVista={setMacroModalTab}
-          colore={getProfileColor}
-          iniziali={getProfileInitials}
-          dispositivoDelMessaggio={getDeviceProfile}
-          onModifica={(pid) => {
-            setEditingProfileId(pid);
-            setViewingMacroId(null);
-          }}
-          onCopia={() => handleCopyMacroLog(viewingMacro)}
-          onScarica={() => handleDownloadMacroLog(viewingMacro)}
-          onChiudi={() => setViewingMacroId(null)}
-        />
-      )}
-      </AnimatePresence>
 
 
       {/* Notifiche non bloccanti (sostituiscono gli alert).
@@ -3047,7 +2603,7 @@ export default function DashboardNext() {
           piu', cioe' subito dopo un'azione di massa — quando la notifica
           porta "Annulla". */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none bottom-20`}
+        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none bottom-20 md:bottom-24`}
         role="status"
         aria-live="polite"
       >

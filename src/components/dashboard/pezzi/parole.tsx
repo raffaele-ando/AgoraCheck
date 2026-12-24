@@ -126,4 +126,4 @@ export function useParole() {
 }
 
 /** Il browser come lo chiama chi lo usa. */
-export const nomeBrowser = (b: string | undefined) => (b === "Instagram In-App" ? "Instagram" : b || "");
+export const nomeBrowser = (b: string | undefined) => (b === "Instagram In-App" ? "Instagram" : !b || /sconosciut/i.test(b) ? "" : b);

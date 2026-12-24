@@ -5,8 +5,8 @@
  */
 const v = (p, name) => p.getByRole("button", { name }).filter({ visible: true }).first();
 const R = (p, i) => p.locator("[data-riga]").nth(i);
-const sara = (p) => p.locator("h3", { hasText: "Sara M." }).click();
-const vista = (nome) => async (p) => { await sara(p); await v(p, nome).click(); };
+const tutti = async (p) => { await v(p, /^Tutti/).click(); await p.waitForTimeout(200); };
+const persona = (vista, nome = "Non identificato") => async (p) => { await tutti(p); await p.locator("[data-persona]", { hasText: nome }).first().click(); await p.waitForTimeout(500); if (vista) await v(p, vista).click(); };
 const conferma = (p) => p.getByRole("dialog").waitFor();
 
 export const SCHERMATE = [
@@ -24,18 +24,14 @@ export const SCHERMATE = [
   ["messages", "messaggi-cerca", async (p) => p.getByLabel("Cerca in tutti i messaggi").fill("ragazza")],
   ["messages", "messaggi-niente", async (p) => p.getByLabel("Cerca in tutti i messaggi").fill("zzz")],
   ["profiles", "profili", async () => {}],
-  ["profiles", "profili-dispositivi", async (p) => p.locator("summary", { hasText: /dispositiv/ }).last().click()],
-  ["profiles", "profili-unisci", async (p) => { await v(p, "Unisci…").click(); await conferma(p); }],
-  ["profiles", "profili-modifica", async (p) => { await p.locator("summary", { hasText: /dispositiv/ }).last().click(); await v(p, "Modifica").click(); await conferma(p); }],
-  ["profiles", "scheda-cronologia", sara],
-  ["profiles", "scheda-dispositivi", vista(/^Dispositivi/)],
-  ["profiles", "scheda-tecnici", vista("Dati tecnici")],
-  ["profiles", "scheda-perche", vista("Perché sono uniti")],
-  ["analytics", "statistiche", async () => {}],
-  ["analytics", "statistiche-messaggi", async (p) => { await v(p, /^Messaggi\s*67/).click(); await conferma(p); }],
-  ["analytics", "statistiche-profili", async (p) => { await v(p, /^Profili\s*\d/).click(); await conferma(p); }],
-  ["analytics", "statistiche-dispositivi", async (p) => { await v(p, /^Dispositivi\s*\d/).click(); await conferma(p); }],
-  ["analytics", "statistiche-visite", async (p) => { await v(p, /^Visite\s*\d/).click(); await conferma(p); }],
+  ["profiles", "profili-tutti", tutti],
+  ["profiles", "profili-aperto", persona()],
+  ["profiles", "profili-dispositivi", persona("Dispositivi")],
+  ["profiles", "profili-tecnici", persona("Dati tecnici")],
+  ["profiles", "profili-perche", persona("Perché sono uniti", "Sara M.")],
+  ["profiles", "profili-niente", async (p) => { await tutti(p); await p.getByLabel("Cerca nome").fill("zzz"); }],
+  ["profiles", "profili-unisci", async (p) => { await persona()(p); await v(p, "Unisci con…").click(); await conferma(p); }],
+  ["profiles", "profili-modifica", async (p) => { await persona()(p); await v(p, /^(Modifica|Dai un nome)$/).click(); await conferma(p); }],
   ["studio", "studio", async () => {}],
   ["studio", "studio-link", async (p) => { await v(p, "Link Instagram").click(); await conferma(p); }],
   ["studio/carosello/POLIMI", "studio-carosello", async () => {}, "?molti"],
@@ -49,7 +45,14 @@ export const SCHERMATE = [
   ["carousel", "archivio-scarica", async (p) => { await v(p, /^Scarica \d/).click(); await conferma(p); }],
   ["story_template", "archivio-template", async () => {}],
   ["story_template", "archivio-riepilogo", async (p) => v(p, "Riepilogo").click()],
-  ["settings", "impostazioni", async (p) => { for (const t of ["Link Instagram", "Loghi", "Gruppi WhatsApp", "Eventi multisala", "Accessi"]) { const n = p.locator('button[aria-expanded="false"]', { hasText: t }).filter({ visible: true }); if (await n.count()) await n.click(); } await p.evaluate(() => scrollTo(0, 0)); }],
-  ["settings", "impostazioni-evento", async (p) => { const s = p.locator("button[aria-expanded]", { hasText: "Eventi" }); if (await s.count() && (await s.getAttribute("aria-expanded")) === "false") await s.click(); await v(p, "Aggiungi evento").click(); }],
-  ["settings", "impostazioni-uscita", async (p) => { await p.locator("input").first().fill("NUOVO"); await v(p, "Profili").click(); await conferma(p); }],
+  ["analytics", "statistiche", async () => {}],
+  ["analytics", "statistiche-sempre", async (p) => { await v(p, "Sempre").click(); await p.waitForTimeout(200); await p.getByText("Con quali dispositivi").click(); }],
+  ["settings", "impostazioni", async () => {}],
+  ["settings/loghi", "impostazioni-loghi", async () => {}],
+  ["settings/eventi", "impostazioni-eventi", async (p) => v(p, "Aggiungi evento").click()],
+  ["settings/whatsapp", "impostazioni-whatsapp", async (p) => v(p, /^Mostra tutte/).click()],
+  ["settings/link", "impostazioni-link", async () => {}],
+  ["settings/conteggi", "impostazioni-conteggi", async () => {}],
+  ["settings/accessi", "impostazioni-accessi", async () => {}],
+  ["settings/link", "impostazioni-uscita", async (p) => { await p.locator("input[type=text]").filter({ visible: true }).first().fill("NUOVO"); await v(p, "Profili").click(); await conferma(p); }],
 ];

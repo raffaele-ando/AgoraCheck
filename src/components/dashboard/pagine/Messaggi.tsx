@@ -18,16 +18,19 @@ import {
 import type { ConSlide } from "../../../flusso/slide";
 import { scriviRitocchi } from "../../../flusso/scrivi";
 import ConfirmDialog from "../ConfirmDialog";
-import { ENTRA, ESCE } from "../pezzi/Finestra";
+import Cerca from "../pezzi/Cerca";
+import { ESCE } from "../pezzi/Finestra";
+import ListaDettaglio, { ALTA, useAperto } from "../pezzi/ListaDettaglio";
 import Menu from "../pezzi/Menu";
 import { nomeAteneo, numero, PAGINE, quanti, SCHEDE_MESSAGGI, TIPI } from "../pezzi/parole";
 import { ChiediAteneo } from "../pezzi/SceltaAteneo";
 import StatoVuoto from "../pezzi/StatoVuoto";
 import { BORDATO, CASELLA, PIENO, SOLO_ICONA } from "../pezzi/stili";
+import Schede from "../pezzi/Schede";
 import { useStrumenti } from "../pezzi/strumenti";
 import { TestataPagina } from "../pezzi/Titoli";
 import { AFFIANCATI, useMedia } from "../pezzi/useMedia";
-import { IcAltro, IcArchivia, IcCerca, IcChiudi, IcElimina, IcFiltro, IcMessaggi, IcPubblicato, IcScelto, IcUnisci } from "../../ui/AcIcons";
+import { IcAltro, IcArchivia, IcElimina, IcFiltro, IcMessaggi, IcPubblicato, IcScelto, IcUnisci } from "../../ui/AcIcons";
 import DettaglioMessaggio, { type ChiE } from "./DettaglioMessaggio";
 import RigaMessaggio from "./RigaMessaggio";
 
@@ -70,12 +73,6 @@ const VUOTI: Record<Scheda, [string, string]> = {
   archiviato: ["Nessun messaggio archiviato", "Quelli che archivi finiscono qui."],
   tutti: ["Nessun messaggio", "I primi compaiono qui da soli."],
 };
-/** L'indirizzo del messaggio aperto: `#messages/<id>`. */
-const idDaIndirizzo = () => {
-  const [pagina, id] = window.location.hash.replace(/^#/, "").split("/");
-  return pagina === "messages" && id ? decodeURIComponent(id) : null;
-};
-const indirizzo = (id: string | null) => `${window.location.pathname}${window.location.search}#messages${id ? `/${encodeURIComponent(id)}` : ""}`;
 const A_VOLTA = 60;
 /** Quanto si aspetta fra una decisione e l'altra: un doppio tocco non decide due messaggi. */
 const RESPIRO = 350;
@@ -89,7 +86,7 @@ export default function Messaggi(p: MessaggiProps) {
   const [schedaCerca, setSchedaCerca] = useState<Scheda>("tutti");
   const [ateneo, setAteneo] = useState<string | null>(null);
   const [tipo, setTipo] = useState<Tipo | "">("");
-  const [aperto, setAperto] = useState<string | null>(idDaIndirizzo);
+  const { aperto, apri, chiudi, spinto } = useAperto("messages", largo);
   const [scelte, setScelte] = useState<string[] | null>(null);
   const [filtriAperti, setFiltriAperti] = useState(false);
   const [quante, setQuante] = useState(A_VOLTA);
@@ -145,13 +142,6 @@ export default function Messaggi(p: MessaggiProps) {
     setQuante(A_VOLTA);
     elenco.current?.scrollTo(0, 0);
   }, [vista, cerca, ateneo, tipo]);
-  // Le schede sul telefono non ci stanno tutte: quella accesa si vede sempre.
-  const navStati = useRef<HTMLElement>(null);
-  useEffect(() => {
-    const n = navStati.current;
-    const t = n?.querySelector<HTMLElement>('[aria-current="true"]');
-    if (n && t) n.scrollTo({ left: t.offsetLeft - (n.clientWidth - t.offsetWidth) / 2, behavior: "smooth" });
-  }, [vista]);
   // La selezione segue cio' che si vede: niente si elimina senza vederlo.
   useEffect(() => {
     setScelte((s) => {
@@ -164,45 +154,6 @@ export default function Messaggi(p: MessaggiProps) {
 
   /* ── Aprire, chiudere, e l'indirizzo ───────────────────────────────── */
 
-  const attivaRef = useRef(p.attiva);
-  attivaRef.current = p.attiva;
-  /** Vero se per aprire il dettaglio abbiamo aggiunto un passo alla cronologia. */
-  const spinto = useRef(false);
-  const apri = useCallback(
-    (id: string) => {
-      setAperto(id);
-      if (largo) window.history.replaceState(null, "", indirizzo(id));
-      else {
-        window.history[spinto.current ? "replaceState" : "pushState"](null, "", indirizzo(id));
-        spinto.current = true;
-      }
-    },
-    [largo],
-  );
-  const chiudi = useCallback(() => {
-    if (spinto.current) window.history.back();
-    else {
-      setAperto(null);
-      window.history.replaceState(null, "", indirizzo(null));
-    }
-  }, []);
-  useEffect(() => {
-    const torna = () => {
-      if (!window.location.hash.startsWith("#messages")) {
-        spinto.current = false;
-        return;
-      }
-      const id = idDaIndirizzo();
-      if (!id) spinto.current = false;
-      setAperto(id);
-    };
-    window.addEventListener("popstate", torna);
-    window.addEventListener("hashchange", torna);
-    return () => {
-      window.removeEventListener("popstate", torna);
-      window.removeEventListener("hashchange", torna);
-    };
-  }, []);
   // Un collegamento porta al messaggio, in qualunque stato sia.
   const daCollegamento = useRef(aperto);
   const cercato = useRef(false);
@@ -229,15 +180,7 @@ export default function Messaggi(p: MessaggiProps) {
     mostraRiga(n.id);
   };
 
-  // Sul telefono il dettaglio copre la pagina, che sotto non deve scorrere.
   const coperto = p.attiva && !largo && !!corrente && !selezione;
-  useEffect(() => {
-    if (!coperto) return;
-    document.body.style.overflow = "hidden";
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [coperto]);
 
   /* ── Decidere ──────────────────────────────────────────────────────── */
 
@@ -413,28 +356,17 @@ export default function Messaggi(p: MessaggiProps) {
     </button>
   );
   const testata = (
-    <div className={largo ? "p-3 pb-0" : ""}>
+    <div>
       <div className="flex gap-2">
-      <div className="relative flex-1">
-        <IcCerca className="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 text-gray-600 dark:text-gray-400 pointer-events-none" />
-        <input
-          ref={casella}
-          type="search"
-          value={cerca}
-          onChange={(e) => {
-            if (!cercando) setSchedaCerca("tutti");
-            setCerca(e.target.value);
-          }}
-          placeholder="Cerca in tutti i messaggi"
-          aria-label="Cerca in tutti i messaggi"
-          className={`${CASELLA} w-full pl-9 [&::-webkit-search-cancel-button]:hidden ${cerca ? "pr-11" : ""}`}
-        />
-        {cerca && (
-          <button type="button" onClick={() => setCerca("")} aria-label="Cancella la ricerca" className="absolute right-0 top-0 w-11 h-11 md:h-10 pointer-coarse:h-11 flex items-center justify-center text-gray-600 dark:text-gray-400">
-            <IcChiudi className="w-4 h-4" />
-          </button>
-        )}
-      </div>
+      <Cerca
+        ref={casella}
+        valore={cerca}
+        onCambia={(v) => {
+          if (!cercando) setSchedaCerca("tutti");
+          setCerca(v);
+        }}
+        testo="Cerca in tutti i messaggi"
+      />
       {!largo && (
         <button
           type="button"
@@ -620,87 +552,57 @@ export default function Messaggi(p: MessaggiProps) {
   );
 
   return (
-    <section aria-label={PAGINE.messages} className={largo ? "h-[calc(100dvh-80px)] -mb-12 pb-6 flex flex-col" : ""}>
+    <section aria-label={PAGINE.messages} className={largo ? ALTA : ""}>
       <TestataPagina titolo={PAGINE.messages} className="mb-3 md:mb-4">
         {!largo && <div className="ml-auto">{seleziona}</div>}
-        <nav ref={navStati} aria-label="Stato dei messaggi" className="-mx-4 md:mx-0 px-4 md:px-0 max-w-[100vw] relative flex gap-1 overflow-x-auto hide-scrollbar">
-          {schede.map((s) => {
-            const qua = vista === s;
-            const conta = contate || s === "nuovo" || s === "scelto";
-            return (
-              <button
-                key={s}
-                type="button"
-                onClick={() => cambiaScheda(s)}
-                aria-current={qua ? "true" : undefined}
-                className={`shrink-0 h-11 md:h-9 pointer-coarse:h-11 px-3 rounded-lg text-[13px] font-semibold flex items-center gap-2 ${
-                  qua
-                    ? "bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900"
-                    : "text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-700"
-                }`}
-              >
-                {SCHEDE_MESSAGGI[s]}
-                {conta && quantiPer[s] > 0 && <span className="tabular-nums font-normal">{numero(quantiPer[s])}</span>}
-              </button>
-            );
-          })}
-        </nav>
+        <Schede
+          nome="Stato dei messaggi"
+          qui={vista}
+          onScegli={cambiaScheda}
+          voci={schede.map((s) => ({ id: s, testo: SCHEDE_MESSAGGI[s], quanti: contate || s === "nuovo" || s === "scelto" ? quantiPer[s] : undefined }))}
+        />
       </TestataPagina>
 
-      {largo ? (
-        <div className="min-h-0 flex-1 grid grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[420px_minmax(0,1fr)] rounded-xl border border-gray-200 dark:border-gray-700">
-          <div className="min-h-0 flex flex-col border-r border-gray-200 dark:border-gray-700">
-            <div className="shrink-0 pb-3 border-b border-gray-200 dark:border-gray-700">{testata}</div>
-            <div ref={elenco} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-              {vuoto || righe}
-              {vuoto && righeFine(p, lista.length, cercando)}
+      <ListaDettaglio
+        largo={largo}
+        testata={testata}
+        refElenco={elenco}
+        coperto={coperto}
+        elenco={
+          vuoto ? (
+            <div className={largo ? "" : "p-4"}>
+              {vuoto}
+              {righeFine(p, lista.length, cercando)}
             </div>
-          </div>
-          <div className="min-h-0 bg-white dark:bg-gray-800 rounded-r-xl">
-            {selezione ? (
-              <div className="h-full flex flex-col">
-                <div className="min-h-0 flex-1 overflow-y-auto p-6 xl:p-8">
-                  <h2 className="text-[19px] font-bold text-gray-900 dark:text-gray-100">
-                    {presi.length ? quanti(presi.length, "messaggio selezionato", "messaggi selezionati") : "Seleziona i messaggi nell'elenco"}
-                  </h2>
-                  <ul className="mt-4 max-w-[60ch] text-[13px] text-gray-700 dark:text-gray-300">
-                    {presi.slice(0, 12).map((m) => (
-                      <li key={m.id} className="py-2 truncate border-b border-gray-200 dark:border-gray-700">{m.lookingFor}</li>
-                    ))}
-                    {presi.length > 12 && <li className="py-2">e altri {numero(presi.length - 12)}</li>}
-                  </ul>
-                </div>
-                <footer className="shrink-0 flex justify-end border-t border-gray-200 dark:border-gray-700 px-4 py-3">{azioniScelte}</footer>
+          ) : (
+            righe
+          )
+        }
+        dettaglio={
+          selezione ? (
+            <div className="h-full flex flex-col">
+              <div className="min-h-0 flex-1 overflow-y-auto p-6 xl:p-8">
+                <h2 className="text-[19px] font-bold text-gray-900 dark:text-gray-100">
+                  {presi.length ? quanti(presi.length, "messaggio selezionato", "messaggi selezionati") : "Seleziona i messaggi nell'elenco"}
+                </h2>
+                <ul className="mt-4 max-w-[60ch] text-[13px] text-gray-700 dark:text-gray-300">
+                  {presi.slice(0, 12).map((m) => (
+                    <li key={m.id} data-testo="" className="py-2 truncate border-b border-gray-200 dark:border-gray-700">{m.lookingFor}</li>
+                  ))}
+                  {presi.length > 12 && <li className="py-2">e altri {numero(presi.length - 12)}</li>}
+                </ul>
               </div>
-            ) : (
-              dettaglio
-            )}
-          </div>
-        </div>
-      ) : (
-        <>
-          {testata}
-          <div className="-mx-4 mt-3 border-t border-gray-200 dark:border-gray-700">
-            {vuoto ? <div className="p-4">{vuoto}{righeFine(p, lista.length, cercando)}</div> : righe}
-          </div>
-          <AnimatePresence>
-            {coperto && (
-              <motion.div
-                initial={{ x: "100%" }}
-                animate={{ x: 0, transition: ENTRA }}
-                exit={{ x: "100%", transition: ESCE }}
-                className="fixed inset-0 z-[60] bg-white dark:bg-gray-800"
-              >
-                {dettaglio}
-              </motion.div>
-            )}
-          </AnimatePresence>
-          {selezione && p.attiva && (
-            <div className="fixed bottom-0 inset-x-0 z-[60] px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-              {azioniScelte}
+              <footer className="shrink-0 flex justify-end border-t border-gray-200 dark:border-gray-700 px-4 py-3">{azioniScelte}</footer>
             </div>
-          )}
-        </>
+          ) : (
+            dettaglio
+          )
+        }
+      />
+      {!largo && selezione && p.attiva && (
+        <div className="fixed bottom-0 inset-x-0 z-[60] px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))] bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
+          {azioniScelte}
+        </div>
       )}
 
       <AnimatePresence>

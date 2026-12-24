@@ -17,6 +17,7 @@
  */
 import { useEffect, useState } from "react";
 import { IcApri } from "../ui/AcIcons";
+import { useParole } from "./pezzi/parole";
 
 export interface SezioneProps {
   /** La chiave con cui si ricorda se era aperta. */
@@ -87,6 +88,21 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
       return nuovo;
     });
   };
+
+  // Nella dashboard nuova se ne vede una per volta e il titolo lo mette la
+  // pagina: qui resta il contenuto, col salvataggio che non scappa scorrendo.
+  const nuova = useParole()(false, true);
+  if (nuova)
+    return (
+      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
+        <div className="p-4 md:p-6">{children}</div>
+        {azioni && (
+          <div className="sticky z-10 bottom-[60px] md:bottom-0 flex justify-end px-4 md:px-6 py-3 rounded-b-xl bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 max-md:[&>div]:w-full max-md:[&_button]:flex-1">
+            {azioni}
+          </div>
+        )}
+      </div>
+    );
 
   // Su schermo largo non c'e' niente da richiudere.
   if (!stretto) {

@@ -1,31 +1,31 @@
 /*
- * La scheda di un profilo: scorre dal bordo destro e tiene quattro viste.
+ * Una persona: chi e', cosa ha scritto, da quali dispositivi. Quattro viste.
  *
  * Il titolo di ogni vista e' lo stesso della voce che la apre. Prima
  * «Timeline» apriva «Timeline Accessi & Messaggi» e «Log Raggruppamento»
  * apriva «Report di Analisi Gruppo»: due nomi per ogni posto.
  */
-import { IcAttivita, IcChiudi, IcCopia, IcDispositivo, IcDocumento, IcInstagram, IcProfilo, IcScarica, IcTecnico } from "../ui/AcIcons";
+import { IcAltro, IcCopia, IcDispositivo, IcFreccia, IcIncerta, IcInstagram, IcScarica, IcStatistiche, IcUnisci } from "../ui/AcIcons";
 import { parseUserAgent } from "../../utils/userAgent";
 import Fatti from "./pezzi/Fatti";
-import Finestra from "./pezzi/Finestra";
+import Menu from "./pezzi/Menu";
+import { BORDATO, PIENO, SOLO_ICONA } from "./pezzi/stili";
 import StatoVuoto from "./pezzi/StatoVuoto";
-import { TitoloSezione } from "./pezzi/Titoli";
-import { dataBreve, dataPiena, nomeBrowser, quanti, SENZA_NOME, VUOTO } from "./pezzi/parole";
+import { dataBreve, dataPiena, nomeBrowser, NON_IDENTIFICATO, quanti, SENZA_NOME, VUOTO } from "./pezzi/parole";
 
 export type VistaProfilo = "timeline" | "identita" | "dettagli" | "log";
 
 const VISTE = [
-  { id: "timeline", nome: "Cronologia", Icona: IcAttivita },
-  { id: "identita", nome: "Dispositivi", Icona: IcDispositivo },
-  { id: "dettagli", nome: "Dati tecnici", Icona: IcTecnico },
-  { id: "log", nome: "Perché sono uniti", Icona: IcDocumento },
+  { id: "timeline", nome: "Messaggi" },
+  { id: "identita", nome: "Dispositivi" },
+  { id: "dettagli", nome: "Dati tecnici" },
+  { id: "log", nome: "Perché sono uniti" },
 ] as const;
 
-const RIQUADRO = "bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700";
+const RIQUADRO = "rounded-xl border border-gray-200 dark:border-gray-700";
 const TITOLETTO = "text-[15px] font-semibold text-gray-900 dark:text-gray-100";
 const TASTO =
-  "shrink-0 min-h-11 md:min-h-9 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-[13px] font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-2";
+  "shrink-0 min-h-11 md:min-h-9 pointer-coarse:min-h-11 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-[13px] font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-2";
 
 /** Coppie nome e valore: il nome a sinistra, il valore che va a capo. */
 const Voci = ({ voci }: { voci: [string, React.ReactNode][] }) => (
@@ -56,12 +56,18 @@ export interface SchedaProfiloProps {
   profili: Record<string, any>;
   vista: VistaProfilo;
   onVista: (v: VistaProfilo) => void;
-  colore: (pid: string) => string;
-  iniziali: (nome?: string) => string | null;
   dispositivoDelMessaggio: (m: any) => string;
   onModifica: (pid: string) => void;
   onCopia: () => void;
   onScarica: () => void;
+  /** A tutto schermo, sul telefono. */
+  pieno: boolean;
+  onMessaggio: (id: string) => void;
+  onUnisci: () => void;
+  onScollega: (pid: string) => void;
+  onRiunisci: (pid: string) => void;
+  /** Un dispositivo, o tutto il profilo. */
+  onEscludi: (pid?: string) => void;
   onChiudi: () => void;
 }
 
@@ -71,85 +77,92 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
   const viste = VISTE.filter((v) => v.id !== "log" || macro.profileIds.length > 1);
   // Un profilo di un dispositivo solo non ha niente da spiegare.
   const vista = viste.some((v) => v.id === p.vista) ? p.vista : "timeline";
-  const qui = viste.find((v) => v.id === vista)!;
 
-  const testata = (sotto?: React.ReactNode, destra?: React.ReactNode) => (
-    <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
-      <TitoloSezione Icona={qui.Icona} titolo={qui.nome}>{sotto}</TitoloSezione>
-      {destra}
-    </div>
-  );
+  const testata = (sotto?: React.ReactNode, destra?: React.ReactNode) =>
+    (sotto || destra) && (
+      <div className="mb-4 flex flex-wrap items-center justify-between gap-3">
+        <p className="min-w-0 basis-60 flex-1 text-[13px] text-gray-600 dark:text-gray-400">{sotto}</p>
+        {destra}
+      </div>
+    );
+  const senzaNome = !macro.name || macro.name === NON_IDENTIFICATO;
+  // Il nome sta su un dispositivo: si cambia quello che ce l'ha gia'.
+  const daNominare = macro.profileIds.find((pid: string) => profili[pid]?.name === macro.name) ?? macro.profileIds[0];
+  const esclusi = macro.profileIds.some((pid: string) => profili[pid]?.ignoredFromAnalytics);
+  const azione = "min-h-11 md:min-h-9 pointer-coarse:min-h-11 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:underline";
 
   return (
-    <Finestra
-      nome={macro.name}
-      onChiudi={p.onChiudi}
-      sfondo="fixed inset-0 bg-black/20 backdrop-blur-[2px] flex justify-end z-[1000]"
-      className="bg-white dark:bg-gray-800 w-full max-w-3xl h-full shadow-2xl relative flex flex-col overflow-hidden border-l border-gray-200 dark:border-gray-700"
-      lato
-    >
-      <div className="px-4 md:px-6 py-4 border-b border-gray-200 dark:border-gray-700 flex items-center justify-between gap-3 shrink-0">
-        <div className="min-w-0 flex items-center gap-3">
-          <div
-            className="w-10 h-10 rounded-full flex items-center justify-center text-white shrink-0 font-semibold text-[13px]"
-            style={{ backgroundColor: p.colore(macro.profileIds[0]) }}
-            aria-hidden="true"
-          >
-            {p.iniziali(macro.name) ?? <IcProfilo className="w-5 h-5" />}
-          </div>
-          <div className="min-w-0">
-            <h2 className="text-[19px] leading-6 font-bold text-gray-900 dark:text-gray-100 break-words">{macro.name}</h2>
-            <div className="text-[12px] text-gray-600 dark:text-gray-400">
-              {quanti(macro.profileIds.length, "dispositivo", "dispositivi")} · {quanti(dati.messages.length, "messaggio", "messaggi")}
-            </div>
-          </div>
+    <div className="h-full flex flex-col">
+      <div className={`shrink-0 flex items-start gap-1 ${p.pieno ? "pl-1 pr-4 pt-1" : "pl-6 pr-4 pt-4"}`}>
+        {p.pieno && (
+          <button type="button" onClick={p.onChiudi} aria-label="Torna all'elenco" className={SOLO_ICONA}>
+            <IcFreccia className="w-5 h-5 rotate-180" />
+          </button>
+        )}
+        <div className={`min-w-0 ${p.pieno ? "pt-2" : ""}`}>
+          <h2 data-testo="" className="text-[19px] leading-6 font-bold break-words text-gray-900 dark:text-gray-100">{macro.name}</h2>
+          <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-400">
+            {quanti(dati.messages.length, "messaggio", "messaggi")} · {quanti(macro.profileIds.length, "dispositivo", "dispositivi")}
+            {esclusi && " · fuori dalle statistiche"}
+          </p>
+          {macro.isLegacyIdentity && (
+            <p className="mt-1 flex items-start gap-1 text-[13px] text-amber-800 dark:text-amber-300">
+              <IcIncerta className="w-4 h-4 mt-0.5 shrink-0" />
+              Identità incerta: viene da dati vecchi, e potrebbe unire persone diverse con lo stesso telefono.
+            </p>
+          )}
         </div>
-        <button
-          onClick={p.onChiudi}
-          title="Chiudi"
-          aria-label="Chiudi"
-          className="shrink-0 w-11 h-11 md:w-9 md:h-9 flex items-center justify-center bg-gray-100 dark:bg-gray-700 hover:bg-gray-200 dark:hover:bg-gray-600 text-gray-600 dark:text-gray-300 rounded-lg"
-        >
-          <IcChiudi className="w-5 h-5" />
-        </button>
       </div>
-
-      <div className="flex-1 overflow-hidden flex flex-col md:flex-row">
-        <nav
-          aria-label="Viste del profilo"
-          className="md:w-52 shrink-0 bg-gray-50 dark:bg-gray-900 border-b md:border-b-0 md:border-r border-gray-200 dark:border-gray-700 p-2 md:p-4 flex flex-row md:flex-col gap-1 overflow-x-auto hide-scrollbar"
-          // Una voce mezza nascosta si porta in vista da sola.
-          onClick={(e) =>
-            (e.target as HTMLElement)
-              .closest("button")
-              ?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })
-          }
-        >
-          {viste.map(({ id, nome, Icona }) => (
-            <button
-              key={id}
-              onClick={() => p.onVista(id)}
-              aria-current={vista === id ? "page" : undefined}
-              className={`flex items-center gap-2 min-h-11 md:min-h-9 px-3 rounded-lg font-semibold text-[13px] whitespace-nowrap text-left transition-colors ${
-                vista === id
-                  ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100"
-                  : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
-              }`}
-            >
-              <Icona className="hidden md:block w-4 h-4 shrink-0" />
-              {nome}
-            </button>
-          ))}
-        </nav>
-
-        <div className="flex-1 overflow-y-auto bg-gray-50 dark:bg-gray-900 p-4 md:p-6">
+      <nav
+        aria-label="Viste del profilo"
+        className={`shrink-0 mt-3 flex gap-4 border-b border-gray-200 dark:border-gray-700 overflow-x-auto hide-scrollbar ${p.pieno ? "px-4" : "px-6"}`}
+        onClick={(e) => (e.target as HTMLElement).closest("button")?.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" })}
+      >
+        {viste.map(({ id, nome }) => (
+          <button
+            key={id}
+            type="button"
+            onClick={() => p.onVista(id)}
+            aria-current={vista === id ? "true" : undefined}
+            className={`h-11 whitespace-nowrap text-[13px] font-semibold border-b-2 ${
+              vista === id ? "border-gray-900 dark:border-gray-100 text-gray-900 dark:text-gray-100" : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
+            }`}
+          >
+            {nome}
+          </button>
+        ))}
+      </nav>
+      <div className="min-h-0 flex-1 flex flex-col">
+        <div data-scorre="" className={`min-h-0 flex-1 overflow-y-auto overscroll-contain ${p.pieno ? "px-4 py-4" : "p-6"}`}>
+          {vista === "timeline" && (macro.instagrams.length > 0 || macro.possibleAliases.length > 0) && (
+            <dl className="mb-6 grid grid-cols-[96px_minmax(0,1fr)] gap-x-4 gap-y-2 text-[13px] [&>dt]:text-gray-600 dark:[&>dt]:text-gray-400">
+              {macro.instagrams.length > 0 && (
+                <>
+                  <dt className="pt-3 md:pt-1.5">Instagram</dt>
+                  <dd className="flex flex-wrap gap-x-4">
+                    {macro.instagrams.map((t: string) => (
+                      <a key={t} href={`https://instagram.com/${t}`} target="_blank" rel="noopener noreferrer" className="min-h-11 md:min-h-8 pointer-coarse:min-h-11 inline-flex items-center font-semibold break-all text-purple-700 dark:text-purple-300 hover:underline">
+                        @{t}
+                      </a>
+                    ))}
+                  </dd>
+                </>
+              )}
+              {macro.possibleAliases.length > 0 && (
+                <>
+                  <dt>Possibili alias</dt>
+                  <dd className="text-gray-900 dark:text-gray-100">{macro.possibleAliases.join(", ")}</dd>
+                </>
+              )}
+            </dl>
+          )}
           {vista === "timeline" && (
             <>
               {testata()}
               {dati.messages.length === 0 ? (
                 <StatoVuoto scena="eventi" compatto>Nessun messaggio</StatoVuoto>
               ) : (
-                <ol className={`${RIQUADRO} divide-y divide-gray-200 dark:divide-gray-700`}>
+                <ol className="divide-y divide-gray-200 dark:divide-gray-700">
                   {dati.messages.map((msg: any, i: number) => {
                     // Il dispositivo si dice quando cambia, non a ogni riga.
                     const contorno = [dispositivoDi(msg.deviceInfo?.userAgent), luogoDi(msg)].filter(Boolean).join(" · ");
@@ -157,10 +170,16 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
                     const uguale =
                       !!prima && contorno === [dispositivoDi(prima.deviceInfo?.userAgent), luogoDi(prima)].filter(Boolean).join(" · ");
                     return (
-                      <li key={msg.id} className="p-4">
+                      <li key={msg.id} className="py-4 first:pt-0">
                         <div className="text-[12px] tabular-nums text-gray-600 dark:text-gray-400">{dataPiena(msg.createdAt)}</div>
-                        <p className={`mt-1 text-[13px] leading-relaxed break-words ${msg.lookingFor ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"}`}>
-                          {msg.lookingFor ? `«${msg.lookingFor}»` : "Solo una visita, nessun messaggio"}
+                        <p className={`mt-1 text-[15px] leading-relaxed break-words ${msg.lookingFor ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"}`}>
+                          {msg.lookingFor ? (
+                            <button type="button" data-testo="" onClick={() => p.onMessaggio(msg.id)} title="Apri il messaggio" className="text-left whitespace-pre-wrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5 hover:underline decoration-gray-400 underline-offset-4">
+                              {msg.lookingFor}
+                            </button>
+                          ) : (
+                            "Solo una visita, nessun messaggio"
+                          )}
                         </p>
                         <Fatti m={msg} className="mt-2" />
                         {msg.instagram && (
@@ -200,10 +219,28 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
                           <h3 className={`${TITOLETTO} break-words`}>{nomeDi(pid)}</h3>
                           <p className="mt-1 text-[12px] font-mono break-all text-gray-600 dark:text-gray-400">{pid}</p>
                         </div>
-                        <button onClick={() => p.onModifica(pid)} className={TASTO}>
+                        <button type="button" onClick={() => p.onModifica(pid)} className={TASTO}>
                           Modifica
                         </button>
                       </div>
+                      {(macro.profileIds.length > 1 || profili[pid]?.excludeFromAutoGrouping || profili[pid]?.linkedToProfileId) && (
+                        <div className="mt-1 flex flex-wrap gap-x-4">
+                          {macro.profileIds.length > 1 ? (
+                            <>
+                              <button type="button" onClick={() => p.onScollega(pid)} className={azione}>
+                                Scollega
+                              </button>
+                              <button type="button" onClick={() => p.onEscludi(pid)} className={azione}>
+                                {profili[pid]?.ignoredFromAnalytics ? "Riammetti nelle statistiche" : "Escludi dalle statistiche"}
+                              </button>
+                            </>
+                          ) : (
+                            <button type="button" onClick={() => p.onRiunisci(pid)} className={azione}>
+                              Raggruppa in automatico
+                            </button>
+                          )}
+                        </div>
+                      )}
                       {suoi.length === 0 ? (
                         <p className="mt-3 text-[12px] text-gray-600 dark:text-gray-400">Nessun messaggio</p>
                       ) : (
@@ -214,7 +251,7 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
                           <ul className="mt-1 divide-y divide-gray-200 dark:divide-gray-700">
                             {suoi.map((m: any) => (
                               <li key={m.id} className="py-2 flex items-baseline justify-between gap-4">
-                                <span className="min-w-0 text-[13px] leading-relaxed break-words text-gray-900 dark:text-gray-100">«{m.lookingFor}»</span>
+                                <span className="min-w-0 text-[13px] leading-relaxed break-words text-gray-900 dark:text-gray-100"><span data-testo="">«{m.lookingFor}»</span></span>
                                 <time className="shrink-0 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">{dataBreve(m.createdAt)}</time>
                               </li>
                             ))}
@@ -328,7 +365,25 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
           )}
         </div>
       </div>
-    </Finestra>
+      <footer className={`shrink-0 flex items-center justify-end gap-2 border-t border-gray-200 dark:border-gray-700 ${p.pieno ? "px-3 pt-2 pb-[max(8px,env(safe-area-inset-bottom))]" : "px-4 py-3"}`}>
+        <Menu
+          nome="Altro"
+          className={SOLO_ICONA}
+          voci={[{ testo: esclusi ? "Riammetti nelle statistiche" : "Escludi dalle statistiche", Icona: IcStatistiche, onClick: () => p.onEscludi() }]}
+        >
+          <IcAltro className="w-5 h-5" />
+        </Menu>
+        <div className={`flex gap-2 ${p.pieno ? "flex-1 [&>button]:flex-1 [&>button]:px-2" : "[&>button]:min-w-36"}`}>
+          <button type="button" onClick={p.onUnisci} className={BORDATO}>
+            <IcUnisci className="w-4 h-4" />
+            Unisci con…
+          </button>
+          <button type="button" onClick={() => p.onModifica(daNominare)} className={senzaNome ? PIENO : BORDATO}>
+            {senzaNome ? "Dai un nome" : "Modifica"}
+          </button>
+        </div>
+      </footer>
+    </div>
   );
 }
 

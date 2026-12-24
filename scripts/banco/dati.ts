@@ -103,5 +103,12 @@ export const VISITE = Array.from({ length: 180 }, (_, i) => ({
   id: `v${i}`,
   createdAt: fa(i * 2),
   deviceInfo: dispositivo(i % 3 === 0 ? UA_MAC : UA_IPHONE, "390x844", "Milano"),
+  // Uno su cinque manda, due su cinque aprono e basta, gli altri si fermano a meta'.
+  hasSubmitted: i % 5 === 0,
+  ...(i % 5 === 0
+    ? { fieldTimeWhen: 4 + (i % 3), fieldTimeWhere: 6, fieldTimeLookingFor: 24 + (i % 9), exitField: "none" }
+    : i % 5 < 3
+      ? { exitField: "none" }
+      : { fieldTimeWhen: 5, exitField: i % 3 ? "fieldTimeLookingFor" : "fieldTimeWhere" }),
   advancedInfo: JSON.stringify({ ip: `93.44.21.${i % 200}`, isp: i % 2 ? "TIM" : "Vodafone Italia", city: "Milano" }),
 }));

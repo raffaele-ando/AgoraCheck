@@ -203,11 +203,13 @@ export function LogoSettings() {
           {t("Gestione Loghi", "Loghi")}
         </h3>
       }
-      azioni={
-        <button onClick={loadLogos} className="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center next:-mr-2.5 next:rounded-lg text-gray-400 hover:text-indigo-500 transition-colors" title="Aggiorna" aria-label="Aggiorna i loghi">
+      azioni={t(
+        <button onClick={loadLogos} className="w-11 h-11 sm:w-9 sm:h-9 flex items-center justify-center text-gray-400 hover:text-indigo-500 transition-colors" title="Aggiorna" aria-label="Aggiorna i loghi">
           <IcRicarica className={`w-4 h-4 ${loading ? 'animate-spin' : ''}`} />
-        </button>
-      }
+        </button>,
+        // Nella nuova si apre e si rilegge da sola: un pulsante senza parole non serve.
+        null,
+      )}
     >
       <p className="text-[13px] text-gray-500 mb-6 font-medium leading-relaxed dark:text-gray-400">
         {t("Seleziona quale logo o icona vuoi caricare. Le modifiche verranno applicate automaticamente su tutta la piattaforma (es. aggiornamento favicon).", "Le modifiche valgono subito su tutto il sito.")}

@@ -15,6 +15,7 @@ import { MASSIMO_SLIDE } from "../../../flusso/messaggi";
 import Menu, { type Voce } from "../pezzi/Menu";
 import { TitoloPagina } from "../pezzi/Titoli";
 import { BORDATO, PIENO, SOLO_ICONA } from "../pezzi/stili";
+import { useCopre } from "../pezzi/useCopre";
 import { AFFIANCATI, useMedia } from "../pezzi/useMedia";
 import { IcAggiungi, IcAltro, IcApri, IcAttesa, IcElimina, IcFreccia, IcImmagine, IcManiglia, IcScarica, IcSpunta } from "../../ui/AcIcons";
 import { useImmagini } from "./useImmagini";
@@ -107,6 +108,8 @@ export default function Editor(p: EditorProps) {
   const fine = useRef(0);
   useEffect(() => () => window.clearTimeout(fine.current), []);
 
+  const foglio = useRef<HTMLDivElement>(null);
+  useCopre(foglio, !largo && !!s);
   if (!s) return null;
   const campi = modello.campi.filter((c) => c.ambito !== "progetto");
   const campiProgetto = p.onProgetto ? modello.campi.filter((c) => c.ambito === "progetto") : [];
@@ -237,7 +240,7 @@ export default function Editor(p: EditorProps) {
 
   if (!largo)
     return (
-      <div className="fixed inset-0 z-[60] flex flex-col bg-gray-100 dark:bg-black">
+      <div ref={foglio} className="fixed inset-0 z-[60] flex flex-col bg-gray-100 dark:bg-black">
         <header className="shrink-0 h-14 px-1 pr-3 flex items-center gap-1 border-b border-gray-200 dark:border-gray-700 bg-gray-50 dark:bg-gray-900">
           <button type="button" onClick={p.onIndietro} aria-label="Torna allo Studio" className={SOLO_ICONA}>
             <IcFreccia className="w-5 h-5 rotate-180" />

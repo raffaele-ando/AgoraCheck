@@ -28,7 +28,7 @@ const VIETATE = [
 ];
 const NOMI = new Set(
   ("Instagram Biblioteca Centrale Architettura Città Studi Golgi Bar Community Gruppo Ricerca Sondaggio Risultati Tutte Non WhatsApp Chrome Safari Firefox Android Windows Mac OS X Agorà AGORÀ Studio Milano Torino Genova Roma Napoli Centro Bovisa PoliMi UniMi Hunimed Bocconi Bicocca " +
-    "Cattolica IULM UniSR UniTo PoliTo UniGe IT Marco Bianchi Mario Rossi Luigi Luca Sara B. P. M. M.B. J K E C S Esc Invio IP GPU CPU RAM PDF Google Crema Inchiostro POLIMI SPOTTED POSTED Prova Leonardo Spotted").split(" "),
+    "Cattolica IULM UniSR UniTo PoliTo UniGe IT Marco Bianchi Mario Rossi Luigi Luca Sara B. P. M. M.B. J K E C S Esc Invio IP GPU CPU RAM PDF Google Crema Inchiostro POLIMI SPOTTED POSTED Prova Leonardo Trifoglio Spotted").split(" "),
 );
 const DATA = /\b\d{1,2}\/\d{1,2}(\/\d{2,4})?\b|\b\d{1,2} (gen|feb|mar|apr|mag|giu|lug|ago|set|ott|nov|dic) (\d{4} )?\d{1,2}:\d\d/;
 

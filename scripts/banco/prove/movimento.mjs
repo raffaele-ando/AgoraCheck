@@ -14,10 +14,8 @@ const casi = [
   ["messages", "menu configurazione", async (p) => { await v(p, /Impostazioni/).click(); }],
   ["messages", "archivia e avviso", async (p) => { await v(p, "Archivia").click(); }],
   ["messages", "selezione: entra la barra", async (p) => { await v(p, "Seleziona").click(); }],
-  ["profiles", "apri scheda profilo", async (p) => { await p.locator("h3", { hasText: "Sara M." }).click(); }],
-  ["profiles", "finestra accorpa", async (p) => { await v(p, "Unisci…").click(); }],
+  ["profiles", "apri un profilo, poi un altro", async (p) => { await v(p, /^Tutti/).click(); await p.waitForTimeout(300); await p.locator("[data-persona]").nth(1).click(); }],
   ["analytics", "caricamento statistiche", async () => {}],
-  ["analytics", "dettaglio statistica", async (p) => { await v(p, /^Messaggi\s*67/).click(); }],
   ["settings", "caricamento impostazioni", async () => {}],
   ["studio/nuovo/spotted-carosello", "scrivi nello Studio", async (p) => { await p.getByPlaceholder("30 maggio").first().pressSequentially("martedì", { delay: 30 }); }],
 ];
