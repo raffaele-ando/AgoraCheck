@@ -1,0 +1,104 @@
+/*
+ * I valori del sistema. Tutto cio' che si vede nella dashboard prende da qui:
+ * una misura o un colore scritti altrove li boccia `scripts/banco/prove/sistema.ts`.
+ *
+ * I colori si chiamano per cio' che vogliono dire, non per la tinta.
+ */
+@font-face {
+  font-family: "Figtree";
+  font-weight: 300 900;
+  font-display: swap;
+  src: url("./figtree.woff2") format("woff2");
+}
+.ds {
+  /* testo: sei grandezze e due pesi */
+  --t1: 13px;
+  --t2: 15px;
+  --t3: 17px;
+  --t4: 20px;
+  --t5: 28px;
+  --t6: 34px;
+  --numerone: 72px; /* uno solo, in Home */
+  --normale: 400;
+  --forte: 700;
+
+  /* forme: controlli, schede, pillole */
+  --r1: 12px;
+  --r2: 20px;
+  --r3: 999px;
+  --basso: 44px;
+  --alto: 56px;
+
+  /* griglia: colonne e margine cambiano con la larghezza (vedi ds.css) */
+  --colonne: 4;
+  --margine: 16px;
+  --passo: 16px;
+
+  /* superfici */
+  --sfondo: #f5f5f6;
+  --sup: #ffffff;
+  --sup2: #ececef;
+  --testo: #18181b;
+  --testo2: #5b5b63;
+  --filo: #dfdfe4;
+  --filo-forte: #85858f;
+  --velo: rgb(0 0 0 / 0.42);
+  --o1: 0 1px 2px rgb(24 24 27 / 0.08), 0 2px 8px rgb(24 24 27 / 0.05);
+  --o2: 0 8px 40px rgb(24 24 27 / 0.2);
+
+  /* accento: l'arancione di Agora' */
+  --acc: #ff7a1a;
+  --acc-vivo: #ff8b36;
+  --su-acc: #1b1007;
+  --acc-lieve: #ffeadb;
+  --su-lieve: #9f4300;
+
+  /* stati: colore, sempre insieme a icona e parola */
+  --nuovo: #1d56c9;
+  --nuovo-l: #e4edff;
+  --tenuto: #9f4300;
+  --tenuto-l: #ffeadb;
+  --pronto: #6b3bc4;
+  --pronto-l: #efe7ff;
+  --pubblicato: #17703f;
+  --pubblicato-l: #dff5e7;
+  --scartato: #5b5b63;
+  --scartato-l: #ececef;
+  --errore: #b3261e;
+  --errore-l: #fde8e6;
+
+  /* persone: la tinta aiuta a riconoscerle, il nome c'e' sempre */
+  --p0: #ffc9a3;
+  --p1: #b9d3ff;
+  --p2: #bfe8cd;
+  --p3: #f6c6dd;
+  --p4: #d9c9ff;
+  --p5: #d6d6dc;
+  --su-persona: #18181b;
+}
+.dark-theme .ds {
+  --sfondo: #121214;
+  --sup: #1e1e21;
+  --sup2: #2d2d32;
+  --testo: #f5f5f6;
+  --testo2: #b0b0b8;
+  --filo: #37373d;
+  --filo-forte: #84848f;
+  --velo: rgb(0 0 0 / 0.6);
+  --o1: 0 0 0 1px rgb(255 255 255 / 0.05);
+  --o2: 0 8px 40px rgb(0 0 0 / 0.65);
+  --acc-lieve: #45250f;
+  --su-lieve: #ffa565;
+  --nuovo: #9dc0ff;
+  --nuovo-l: #1b2c4f;
+  --tenuto: #ffa565;
+  --tenuto-l: #45250f;
+  --pronto: #cbb1ff;
+  --pronto-l: #33244f;
+  --pubblicato: #7fdca3;
+  --pubblicato-l: #163a26;
+  --scartato: #b0b0b8;
+  --scartato-l: #2d2d32;
+  --errore: #ffb4ab;
+  --errore-l: #4c1511;
+}

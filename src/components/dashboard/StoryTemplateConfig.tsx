@@ -1,5 +1,5 @@
 import { TIPI, nomeZona, useParole } from "./pezzi/parole";
-import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
+import { useSalvaDopo, useStrumenti } from "../../dashboard/comune/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { IcAggiungi, IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";

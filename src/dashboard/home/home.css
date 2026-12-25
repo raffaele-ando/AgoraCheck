@@ -1,0 +1,12 @@
+.ds {
+  .eroe {
+    position: relative; overflow: hidden; border-radius: var(--r2); background: var(--acc); color: var(--su-acc); padding: 24px; display: flex; min-height: 216px; width: 100%;
+    & .parole { display: grid; align-content: space-between; justify-items: start; gap: 8px; z-index: 1; & > strong { font-size: var(--numerone); line-height: 0.9; letter-spacing: -0.04em; } & > b { font-size: var(--t4); line-height: 1.2; max-width: 150px; } }
+    & .finto { margin-top: 12px; height: 48px; padding: 0 24px 0 20px; border-radius: var(--r3); background: var(--su-acc); color: #ffffff; display: flex; gap: 8px; align-items: center; font-weight: var(--forte); }
+    &:hover .fogli > i:last-child { transform: rotate(-6deg) translateY(-4px); }
+  }
+  .fogli { position: absolute; right: -56px; top: 24px; width: 176px; height: 200px; & > i { position: absolute; inset: 0; font-style: normal; background: #ffffff; color: var(--su-persona); border-radius: var(--r2); padding: 16px; font-size: var(--t2); line-height: 1.35; overflow: hidden; box-shadow: 0 4px 20px rgb(0 0 0 / 0.2); transition: transform 0.2s; &:nth-last-child(3) { transform: rotate(9deg); } &:nth-last-child(2) { transform: rotate(3deg); } &:nth-last-child(1) { transform: rotate(-4deg); } } }
+  .recenti { display: flex; gap: var(--passo); overflow-x: auto; margin: 0 calc(var(--margine) * -1); padding: 4px var(--margine) 8px; scroll-snap-type: x proximity; scroll-padding: var(--margine); & > button { flex: none; width: 128px; display: grid; gap: 8px; align-content: start; scroll-snap-align: start; border-radius: 8px; & > span:last-child { display: grid; font-size: var(--t2); } } }
+}
+@container (min-width: 600px) { .ds { .eroe .parole > b { max-width: none; } .fogli { right: 40px; width: 240px; } .recenti > button { width: 144px; } } }
+@container (min-width: 900px) { .ds { .eroe { min-height: 248px; padding: 32px; } .fogli { right: 80px; width: 304px; height: 216px; top: 32px; & > i { padding: 20px; font-size: var(--t3); } } } }

@@ -1,5 +1,5 @@
 import { nomeZona, quanti, useParole } from "./pezzi/parole";
-import { useSalvaDopo, useStrumenti } from "./pezzi/strumenti";
+import { useSalvaDopo, useStrumenti } from "../../dashboard/comune/strumenti";
 import { Disegno } from "./pezzi/StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
 import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcDove, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcQuando, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "../ui/AcIcons";

@@ -5,7 +5,7 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import { MemoryRouter } from "react-router-dom";
-import DashboardNext from "../../src/pages/DashboardNext";
+import DashboardNext from "../../src/dashboard/Dashboard";
 import "../../src/index.css";
 
 createRoot(document.getElementById("root")!).render(

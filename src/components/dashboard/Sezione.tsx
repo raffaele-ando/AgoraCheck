@@ -17,7 +17,6 @@
  */
 import { useEffect, useState } from "react";
 import { IcApri } from "../ui/AcIcons";
-import { useParole } from "./pezzi/parole";
 
 export interface SezioneProps {
   /** La chiave con cui si ricorda se era aperta. */
@@ -35,12 +34,6 @@ export interface SezioneProps {
    * si puo' fare, quindi i comandi vanno in cima al contenuto.
    */
   azioni?: React.ReactNode;
-  /**
-   * Sul telefono, nella dashboard nuova, i comandi stanno in fondo e restano
-   * a portata di pollice mentre si scorre la sezione. Serve a chi salva: in
-   * cima, il tasto spariva appena si cominciava a compilare.
-   */
-  azioniInBasso?: boolean;
   children: React.ReactNode;
 }
 
@@ -56,7 +49,7 @@ function leggiMemoria(): Record<string, boolean> {
   }
 }
 
-export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "border-gray-100 dark:border-gray-700", azioni, azioniInBasso = false, children }: SezioneProps) {
+export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "border-gray-100 dark:border-gray-700", azioni, children }: SezioneProps) {
   const [stretto, setStretto] = useState(() => {
     try {
       return window.matchMedia("(max-width: 1023px)").matches;
@@ -89,29 +82,14 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
     });
   };
 
-  // Nella dashboard nuova se ne vede una per volta e il titolo lo mette la
-  // pagina: qui resta il contenuto, col salvataggio che non scappa scorrendo.
-  const nuova = useParole()(false, true);
-  if (nuova)
-    return (
-      <div>
-        <div>{children}</div>
-        {azioni && (
-          <div className="sticky z-10 bottom-0 mt-8 flex justify-end py-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 max-md:[&>div]:w-full max-md:[&_button]:flex-1">
-            {azioni}
-          </div>
-        )}
-      </div>
-    );
-
   // Su schermo largo non c'e' niente da richiudere.
   if (!stretto) {
     return (
-      <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} p-6`}>
+      <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border ${bordo} p-6`}>
         {/* Titolo e comandi sulla stessa riga, e un po' d'aria sotto:
             prima del passaggio a Sezione il margine stava sul titolo, e
             senza non si staccava piu' dalla descrizione. */}
-        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mb-3 next:min-h-9 next:mb-2">
+        <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-3 mb-3">
           {titolo}
           {azioni}
         </div>
@@ -121,7 +99,7 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
   }
 
   return (
-    <div className={`bg-white dark:bg-gray-800 rounded-xl next:rounded-2xl shadow-sm border ${bordo} overflow-hidden next:overflow-clip`}>
+    <div className={`bg-white dark:bg-gray-800 rounded-xl shadow-sm border ${bordo} overflow-hidden`}>
       <button
         onClick={cambia}
         aria-expanded={aperta}
@@ -133,19 +111,13 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
         />
       </button>
       {aperta && (
-        <div className={`ac-entra px-4 pb-5 ${azioniInBasso ? "next:pb-0 next:flex next:flex-col" : ""}`}>
+        <div className="ac-entra px-4 pb-5">
           {azioni && (
-            <div
-              className={`flex justify-end mb-4 ${
-                azioniInBasso
-                  ? "next:order-last next:sticky next:z-10 next:bottom-14 next:md:bottom-0 next:-mx-4 next:mb-0 next:mt-4 next:px-4 next:py-3 next:bg-white next:dark:bg-gray-800 next:border-t next:border-gray-100 next:dark:border-gray-700 next:[&>div]:w-full next:[&_button]:flex-1"
-                  : "next:float-right next:-mt-3 next:-mr-3 next:mb-0"
-              }`}
-            >
+            <div className="flex justify-end mb-4">
               {azioni}
             </div>
           )}
-          <div className={azioniInBasso ? "min-w-0" : "contents"}>{children}</div>
+          <div className="contents">{children}</div>
         </div>
       )}
     </div>

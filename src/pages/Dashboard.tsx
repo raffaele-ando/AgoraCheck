@@ -15,7 +15,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
  */
 
 const DashboardClassic = lazy(() => import("./DashboardClassic"));
-const DashboardNext = lazy(() => import("./DashboardNext"));
+const DashboardNext = lazy(() => import("../dashboard/Dashboard"));
 
 export type DashboardSkin = "classic" | "next";
 
@@ -225,7 +225,8 @@ export default function Dashboard() {
           {skin === "classic" ? <DashboardClassic /> : <DashboardNext />}
         </Suspense>
       </SkinBoundary>
-      <SkinSwitch skin={skin} onChoose={choose} />
+      {/* Nella nuova si torna indietro dalle Impostazioni: qui coprirebbe i suoi pulsanti. */}
+      {skin === "classic" && <SkinSwitch skin={skin} onChoose={choose} />}
     </>
   );
 }
