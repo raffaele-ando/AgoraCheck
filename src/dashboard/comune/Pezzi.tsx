@@ -6,7 +6,7 @@ import { formatCity, LOCATIONS } from "../../data/locations";
 import { ateneoDi, tipoDi } from "../../flusso/messaggi";
 import type { Messaggio } from "../../flusso/persone";
 import { useDati } from "./contesto";
-import { nomeAteneo, nomeZona, quando, SENZA_NOME, TIPI } from "./parole";
+import { nomeAteneo, nomeZona, quando, SENZA_NOME } from "./parole";
 
 /** Il titolo di una pagina, e a destra i suoi comandi. */
 export function Testata({ titolo, sotto, indietro, children }: { titolo: string; sotto?: ReactNode; indietro?: { nome: string; fai: () => void }; children?: ReactNode }) {
@@ -22,7 +22,7 @@ export function Testata({ titolo, sotto, indietro, children }: { titolo: string;
 export function ChiScrive({ m }: { m: Messaggio }) {
   const { chiE, apri, completo } = useDati();
   const chi = chiE(m);
-  if (!completo) return <span className="chi"><span><b>{chi.instagram[0] ? `@${chi.instagram[0]}` : TIPI[tipoDi(m)]}</b><small>{quando(m.createdAt)}</small></span></span>;
+  if (!completo) return <span className="chi"><span>{chi.instagram[0] && <b>@{chi.instagram[0]}</b>}<small>{quando(m.createdAt)}</small></span></span>;
   return (
     <button type="button" className="chi" aria-label={`Chi ha scritto: ${chi.nome ?? SENZA_NOME}`} onClick={(e) => { e.stopPropagation(); apri({ p: chi.persona?.id ?? chi.profilo }); }}>
       <Faccia nome={chi.nome} chiave={chi.persona?.profileIds[0] ?? chi.profilo} />
@@ -66,18 +66,23 @@ export function OpzioniAteneo({ ora }: { ora?: string }) {
     </>
   );
 }
+/** Sceglierlo vuol dire tenere il messaggio. */
+export function SceltaAteneo({ m }: { m: Messaggio }) {
+  const { passa } = useDati();
+  return Object.entries(LOCATIONS).map(([citta, zone]) => (
+    <div key={citta} className="gruppo-zone">
+      <h3>{formatCity(citta)}</h3>
+      <div className="scelte">{zone.map((z) => <Bottone key={z} onClick={() => void passa([m], "scegli", { ateneo: z })}>{z === citta ? "Tutta la città" : nomeZona(z)}</Bottone>)}</div>
+    </div>
+  ));
+}
 /** Si chiede solo quando serve: al momento di tenere un messaggio che non lo dice. */
 export function QualeAteneo() {
-  const { senzaAteneo: m, chiudiAteneo, passa } = useDati();
+  const { senzaAteneo: m, chiudiAteneo } = useDati();
   if (!m) return null;
   return (
-    <Domanda titolo="Di quale ateneo è?" dice="Ogni ateneo ha il suo post, e questo messaggio non lo dice." onChiudi={chiudiAteneo} piede={<Bottone tipo="nudo" onClick={chiudiAteneo}>Annulla</Bottone>}>
-      {Object.entries(LOCATIONS).map(([citta, zone]) => (
-        <div key={citta} className="gruppo-zone">
-          <h3>{formatCity(citta)}</h3>
-          <div className="scelte">{zone.map((z) => <Bottone key={z} onClick={() => void passa([m], "scegli", { ateneo: z })}>{z === citta ? "Tutta la città" : nomeZona(z)}</Bottone>)}</div>
-        </div>
-      ))}
+    <Domanda titolo="Di quale ateneo è?" dice="Ogni ateneo ha il suo post, e questo messaggio non lo dice. Scegliendolo lo tieni." onChiudi={chiudiAteneo} piede={<Bottone tipo="nudo" onClick={chiudiAteneo}>Annulla</Bottone>}>
+      <SceltaAteneo m={m} />
     </Domanda>
   );
 }

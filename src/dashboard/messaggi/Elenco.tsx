@@ -69,15 +69,16 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
       <div className="elenco">
         <div className="pagina" ref={pagina}>
           <div className="cima">
-            <Cerca valore={cerca} onCambia={setCerca} testo="Cerca in tutti i messaggi" />
+            <Cerca valore={cerca} onCambia={setCerca} testo="Cerca nei messaggi" />
+            <Bottone tipo={prese ? "nudo" : "tenue"} icona={prese ? X : CopyCheck} onClick={() => setPrese(prese ? null : [])}>{prese ? "Annulla" : "Seleziona"}</Bottone>
+          </div>
+          {!cercando && <Viste stile="linguette" nome="Stato" qui={stato} onScegli={setStato} voci={stati.map((id) => ({ id, nome: STATI[id].piu, icona: STATI[id].icona, quanti: perStato[id].length, tinta: id }))} />}
+          <Filtri nome="Ateneo" qui={ateneo} onScegli={onAteneo} voci={atenei.length > 1 ? [{ id: "", nome: "Tutti gli atenei" }, ...atenei.map((a) => ({ id: a, nome: nomeAteneo(a) }))] : []}>
             <Tendina icona={Shapes} nome="Che tipo di messaggio" valore={tipo} onCambia={(v) => setTipo(v as Tipo | "")} detto={tipo ? TIPI[tipo] : "Ogni tipo"}>
               <option value="">Ogni tipo</option>
               {Object.entries(TIPI).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
             </Tendina>
-            <Bottone tipo={prese ? "nudo" : "tenue"} icona={prese ? X : CopyCheck} onClick={() => setPrese(prese ? null : [])}>{prese ? "Annulla" : "Seleziona"}</Bottone>
-          </div>
-          {!cercando && <Viste stile="linguette" nome="Stato" qui={stato} onScegli={setStato} voci={stati.map((id) => ({ id, nome: STATI[id].piu, icona: STATI[id].icona, quanti: perStato[id].length, tinta: id }))} />}
-          {atenei.length > 1 && <Filtri nome="Ateneo" qui={ateneo} onScegli={onAteneo} voci={[{ id: "", nome: "Tutti gli atenei" }, ...atenei.map((a) => ({ id: a, nome: nomeAteneo(a) }))]} />}
+          </Filtri>
           {cercando && <p role="status" className="trovati">{lista.length ? quanti(lista.length, "messaggio trovato", "messaggi trovati") : ""}</p>}
           {caricamento ? (
             <div className="carte"><Attesa righe={6} alta={208} dice="Carico i messaggi" /></div>
@@ -103,7 +104,7 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
       </div>
       {prese && (
         <div className="scelti" role="toolbar" aria-label="Messaggi selezionati">
-          <span role="status">{numero(scelti.length)}<span> {scelti.length === 1 ? "selezionato" : "selezionati"}</span></span>
+          <span role="status">{numero(scelti.length)}<span> {scelti.length === 1 ? "scelto" : "scelti"}</span></span>
           <Bottone tipo="nudo" onClick={() => setPrese(scelti.length === lista.length ? [] : lista.map((m) => m.id))}>{scelti.length === lista.length ? "Nessuno" : "Tutti"}</Bottone>
           <Menu
             voci={[

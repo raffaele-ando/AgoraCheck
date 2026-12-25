@@ -39,7 +39,7 @@ export default function Messaggi() {
       <header className="sopra">
         <h1>Messaggi</h1>
         {vista === "uno" && atenei.length > 1 && (
-          <Tendina icona={School} nome="Di quale ateneo" valore={ateneo} onCambia={setAteneo} detto={ateneo ? nomeAteneo(ateneo) : "Tutti"}>
+          <Tendina icona={School} nome="Di quale ateneo" valore={ateneo} onCambia={setAteneo} detto={ateneo ? nomeAteneo(ateneo) : "Ateneo"}>
             <option value="">Tutti gli atenei</option>
             {atenei.map((a) => <option key={a} value={a}>{nomeAteneo(a)}</option>)}
           </Tendina>

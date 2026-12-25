@@ -57,6 +57,7 @@ function Aperta({ p }: { p: Persona }) {
       avvisa(`${no} Riprova.`, "error");
     }
   };
+  const comeSiChiama = (id: string) => profili[id]?.name || dispositivoDi(dati.messages.find((m) => profiloDi(m) === id)?.deviceInfo?.userAgent) || "un dispositivo senza nome";
   const perche = () => rapporto(p, profili, dataPiena);
   const viste = VISTE.filter((v) => v.id !== "perche" || p.profileIds.length > 1);
   const qui = viste.some((v) => v.id === vista) ? vista : "messaggi";
@@ -83,7 +84,7 @@ function Aperta({ p }: { p: Persona }) {
         <div className="righe">
           {dati.messages.map((m) => (
             <button key={m.id} type="button" className="riga messaggio-suo" disabled={!m.lookingFor} onClick={() => apri({ m: m.id, p: null })}>
-              <span className="mezzo"><span className="a-capo">{m.lookingFor || "Solo una visita, nessun messaggio"}</span><small>{quando(m.createdAt)}{m.resolution ? `. ${m.resolution}` : ""}</small></span>
+              <span className="mezzo"><span className="a-capo quattro-righe">{m.lookingFor || "Solo una visita, nessun messaggio"}</span><small>{quando(m.createdAt)}{m.resolution ? `. ${m.resolution}` : ""}</small></span>
               {m.lookingFor && <Segno stato={statoVisto(m)} />}
             </button>
           ))}
@@ -123,7 +124,7 @@ function Aperta({ p }: { p: Persona }) {
         <>
           {Object.entries(p.linkReasons).map(([coppia, motivi]) => {
             const [a = "", b = ""] = coppia.split("|");
-            return <section key={coppia} className="blocco"><h4 className="a-capo">{profili[a]?.name || a} e {profili[b]?.name || b}</h4><ul className="motivi">{motivi.map((r) => <li key={r} className="a-capo">{r}</li>)}</ul></section>;
+            return <section key={coppia} className="blocco"><h4 className="a-capo">{comeSiChiama(a)} e {comeSiChiama(b)}</h4><ul className="motivi">{motivi.map((r) => <li key={r} className="a-capo">{r}</li>)}</ul></section>;
           })}
           <div className="due-bottoni">
             <Bottone icona={Copy} onClick={() => void copia(perche(), "Copiato")}>Copia</Bottone>

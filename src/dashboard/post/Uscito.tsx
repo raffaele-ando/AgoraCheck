@@ -14,7 +14,7 @@ export default function Uscito({ id }: { id: string }) {
   return (
     <div className="pagina">
       <Testata titolo={nomeAteneo(u.ateneo)} sotto={`${USCITE[u.come]}${u.slide.length > 1 ? `, ${quanti(u.slide.length, "slide", "slide")}` : ""}, uscito il ${dataPiena(u.quando)}`} indietro={indietro}>
-        <Bottone tipo="nudo" icona={Undo2} onClick={() => void passa(u.slide, "scegli", { detto: "Di nuovo in lavorazione" }).then((si) => si && vai({ posto: "post" }))}>Rimetti in lavorazione</Bottone>
+        <Bottone icona={Undo2} onClick={() => void passa(u.slide, "scegli", { detto: "Di nuovo in lavorazione" }).then((si) => si && vai({ posto: "post" }))}>Rimetti in lavorazione</Bottone>
       </Testata>
       <div className="griglia-slide">
         {u.slide.map((m, i) => (

@@ -84,7 +84,6 @@ function Aperto({ m }: { m: Messaggio }) {
           {chi.instagram.map((t) => <a key={t} className="riga" href={`https://instagram.com/${t}`} target="_blank" rel="noopener noreferrer"><AtSign size={20} aria-hidden /><span className="mezzo a-capo">{t}</span></a>)}
         </div>
       )}
-      {tipo !== "sondaggio" && <Campo nome="Com'è finita?" icona={PartyPopper} righe={1} valore={esito} onCambia={(t) => { setEsito(t); salva(t, m.id); }} placeholder="Per esempio: si sono trovati" />}
       <div className="campo">
         <span><School size={16} aria-hidden />Ateneo</span>
         <Tendina piena nome="Ateneo" valore={ateneo} onCambia={(a) => void d.mettiAteneo(m, a)} detto={nomeAteneo(ateneo)}>
@@ -92,6 +91,7 @@ function Aperto({ m }: { m: Messaggio }) {
           <OpzioniAteneo ora={ateneo} />
         </Tendina>
       </div>
+      {tipo !== "sondaggio" && (stato !== "nuovo" || esito) && <Campo nome="Com'è finita?" icona={PartyPopper} righe={1} valore={esito} onCambia={(t) => { setEsito(t); salva(t, m.id); }} placeholder="Per esempio: si sono trovati" />}
       {completo && (
         <section className="blocco">
           <h3>{stato === "nuovo" ? "Come verrebbe" : "La slide"}</h3>

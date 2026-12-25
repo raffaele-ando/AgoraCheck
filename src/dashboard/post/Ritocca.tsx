@@ -7,7 +7,7 @@
  */
 import { useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
-import { ArrowLeft, ArrowRight, CalendarDays, Check, ImagePlus, MapPin, MessageCircle, Palette, School, Trash2, Type, type LucideIcon } from "lucide-react";
+import { ArrowLeft, ArrowRight, CalendarDays, Check, ImagePlus, MapPin, MessageCircle, Palette, Pointer, School, Trash2, Type, type LucideIcon } from "lucide-react";
 import { Bottone, Nota, Radice, Tondo } from "../../ds";
 import Tela, { elementiDi, posizione, visibile } from "../../studio/Tela";
 import { FORMATI, type Campo as CampoModello, type Elemento, type Modello, type Valori } from "../../studio/tipi";
@@ -68,8 +68,9 @@ export default function Ritocca({ modello, variante, onVariante, slide, qui, onQ
   const varianti = modello.varianti ?? [];
   return (
     <div className="ritocca">
-      <div className="vista">
+      <div className="vista" style={{ "--r": (FORMATI[modello.formato] ?? FORMATI.storia!).larghezza / (FORMATI[modello.formato] ?? FORMATI.storia!).altezza, "--giu": slide.length > 1 ? "52px" : "0px" } as CSSProperties}>
         <Nastro modello={modello} variante={variante} slide={slide} qui={qui} onQui={onQui} campi={campi} onTocca={tocca} onNonEntra={segnala} attivo={aperto} />
+        <p className="tocca"><Pointer size={16} aria-hidden />Tocca un testo per cambiarlo</p>
         {slide.length > 1 && (
           <div className="gira-slide">
             <Tondo rialzato icona={ArrowLeft} nome="Slide precedente" disabled={qui === 0} onClick={() => onQui(qui - 1)} />
@@ -78,10 +79,12 @@ export default function Ritocca({ modello, variante, onVariante, slide, qui, onQ
           </div>
         )}
       </div>
-      <div className="attrezzi" ref={attrezzi}>
+      <div className={`attrezzi ${campi.some((c) => c.tipo === "numero") ? "a-coppie" : ""}`} ref={attrezzi}>
         <h2><Type size={20} aria-hidden />Testi</h2>
         {stretto && <Nota>Il testo è lungo: sulla slide esce più piccolo.</Nota>}
-        {campi.map((c) => {
+        {campi.map((c, i) => {
+          // Un testo seguito dalla sua percentuale le sta accanto.
+          const lato = c.tipo === "numero" ? "stretto" : campi[i + 1]?.tipo === "numero" ? "largo" : "";
           const I = ICONE[c.id];
           const etichetta = <span>{I && <I size={16} aria-hidden />}{nomeCorto(c)}</span>;
           if (c.tipo === "immagine")
@@ -96,14 +99,14 @@ export default function Ritocca({ modello, variante, onVariante, slide, qui, onQ
             );
           if (dito)
             return (
-              <button key={c.id} type="button" className="campo" onClick={() => tocca(c)} aria-label={`Cambia ${nomeCorto(c).toLowerCase()}`}>
+              <button key={c.id} type="button" className={`campo ${lato}`} onClick={() => tocca(c)} aria-label={`Cambia ${nomeCorto(c).toLowerCase()}`}>
                 {etichetta}
                 <span className={`casella a-capo ${valore(c) ? "" : "vuota"}`}>{valore(c) || c.esempio || "Vuoto"}</span>
               </button>
             );
           const p = { "data-campo": c.id, "aria-label": nomeCorto(c), value: valore(c), placeholder: c.esempio, className: "casella" };
           return (
-            <label key={c.id} className="campo">
+            <label key={c.id} className={`campo ${lato}`}>
               {etichetta}
               {c.tipo === "paragrafo" ? <textarea {...p} rows={3} onChange={(e) => scrivi(c, e.target.value)} /> : <input {...p} inputMode={c.tipo === "numero" ? "numeric" : undefined} onChange={(e) => scrivi(c, e.target.value)} />}
             </label>
@@ -138,8 +141,6 @@ function Nastro({ modello, variante, slide, qui, onQui, campi, onTocca, onNonEnt
   const ref = useRef<HTMLDivElement>(null);
   const fermo = useRef<ReturnType<typeof setTimeout>>(undefined);
   const primo = useRef(true);
-  const f = FORMATI[modello.formato] ?? FORMATI.storia!;
-  const rapporto = f.larghezza / f.altezza;
   useEffect(() => {
     const n = ref.current;
     if (!n) return;
@@ -148,7 +149,7 @@ function Nastro({ modello, variante, slide, qui, onQui, campi, onTocca, onNonEnt
     primo.current = false;
   }, [qui, slide.length]);
   return (
-    <div ref={ref} className="nastro" style={{ "--r": rapporto } as CSSProperties} onScroll={(e) => {
+    <div ref={ref} className="nastro" onScroll={(e) => {
       const n = e.currentTarget;
       clearTimeout(fermo.current);
       fermo.current = setTimeout(() => {

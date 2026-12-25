@@ -14,9 +14,10 @@ export default function Eventi() {
   const metti = (e: EventItemConfig[]) => s.setValore({ ...s.valore, events: e });
   const cambia = (id: string, x: Partial<EventItemConfig>) => metti(events.map((e) => (e.id === id ? { ...e, ...x } : e)));
   const dove = (z: string) => (z === "all" ? "Tutte le zone" : nomeZona(z));
+  const aggiungi = <Bottone icona={Plus} onClick={() => metti([...events, { id: Math.random().toString(36).substring(7), enabled: true, targetLocation: "all", title: "Nuovo evento", subtitle: "", date: "", url: "", icon: "🪩", backgroundImage: "" }])}>Aggiungi un evento</Bottone>;
   return (
     <>
-      {s.letto && events.length === 0 && <Vuoto icona={CalendarDays} titolo="Nessun evento">Quelli che aggiungi compaiono in cima alla bacheca.</Vuoto>}
+      {s.letto && events.length === 0 && <Vuoto icona={CalendarDays} titolo="Nessun evento" azioni={aggiungi}>Quelli che aggiungi compaiono in cima alla bacheca.</Vuoto>}
       {events.map((e) => (
         <div key={e.id} className="scheda modulo evento" data-evento={e.id}>
           <Interruttore nome={e.title || "Evento"} spiega={e.enabled ? "Si vede in bacheca." : "Nascosto."} acceso={e.enabled} onCambia={() => cambia(e.id, { enabled: !e.enabled })} />
@@ -32,7 +33,7 @@ export default function Eventi() {
           <Bottone icona={Trash2} onClick={() => metti(events.filter((x) => x.id !== e.id))}>Togli l'evento</Bottone>
         </div>
       ))}
-      <Bottone icona={Plus} onClick={() => metti([...events, { id: Math.random().toString(36).substring(7), enabled: true, targetLocation: "all", title: "Nuovo evento", subtitle: "", date: "", url: "", icon: "🪩", backgroundImage: "" }])}>Aggiungi un evento</Bottone>
+      {events.length > 0 && aggiungi}
       <Salva s={s} />
     </>
   );

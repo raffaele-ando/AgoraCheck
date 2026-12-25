@@ -108,5 +108,5 @@ export function useDecisioni(chiSono: string) {
     avvisa(n === 1 ? "Messaggio eliminato" : `${numero(n)} messaggi eliminati`, "ok");
     return true;
   };
-  return { passa, annulla, puoAnnullare: fatte.length > 0, senzaAteneo, chiudiAteneo: () => setSenzaAteneo(null), mettiAteneo, mettiEsito, raggruppa, togliDalGruppo, elimina };
+  return { passa, annulla, puoAnnullare: fatte.length > 0, senzaAteneo, chiediAteneo: setSenzaAteneo, chiudiAteneo: () => setSenzaAteneo(null), mettiAteneo, mettiEsito, raggruppa, togliDalGruppo, elimina };
 }

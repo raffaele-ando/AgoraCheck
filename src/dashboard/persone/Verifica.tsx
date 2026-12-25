@@ -65,7 +65,8 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
     <section className="verifica" aria-label="Sono la stessa persona?">
       <div className="domanda-grande">
         <h2>Sono la stessa persona?</h2>
-        <p>Al {Math.round(c.proposta.confidence * 100)}% sì. {c.proposta.reasons.join(". ")}.</p>
+        <p>Al {Math.round(c.proposta.confidence * 100)}% sì. {c.proposta.reasons.join(". ")}.{resta ? ` Se le unisci, il nome resta «${resta}».` : ""}</p>
+        {coppie.length > 1 && <small>{quanti(coppie.length - 1, "altra coppia", "altre coppie")} dopo questa</small>}
       </div>
       <div className="scheda confronto">
         <div className="capi">
@@ -83,7 +84,7 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
         ))}
       </div>
       <div className="avanti tre-scelte">
-        <div><small>{coppie.length > 1 ? `${quanti(coppie.length - 1, "altra coppia", "altre coppie")} dopo questa. ` : ""}{resta ? `Se le unisci, il nome resta «${resta}».` : ""}</small><Bottone tipo="nudo" icona={Clock} onClick={() => setSaltate((s) => [...s, chiave(c)])}>Dopo</Bottone></div>
+        <Bottone tipo="nudo" icona={Clock} onClick={() => setSaltate((s) => [...s, chiave(c)])}>Dopo</Bottone>
         <Bottone grande icona={Split} onClick={() => void separa()}>No, sono due</Bottone>
         <Bottone grande tipo="pieno" icona={Merge} onClick={() => void unisci()}>Sì, unisci</Bottone>
       </div>

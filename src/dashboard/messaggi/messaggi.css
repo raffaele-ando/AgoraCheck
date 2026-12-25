@@ -8,17 +8,19 @@
   .cartona { position: absolute; inset: 0; background: var(--sup); border-radius: 28px; box-shadow: var(--o1), 0 8px 24px rgb(24 24 27 / 0.08); padding: 20px; display: flex; flex-direction: column; gap: 12px; &.qui { touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; } &.molla { transition: transform 0.2s cubic-bezier(0.3, 0.7, 0.3, 1); } }
   .testa { flex: none; display: flex; justify-content: space-between; align-items: center; gap: 8px; }
   .testone { flex: 1; min-height: 0; overflow-y: auto; display: flex; & > p { margin: auto 0; width: 100%; font-size: var(--t5); line-height: 1.25; letter-spacing: -0.01em; } &.lungo > p { font-size: var(--t4); line-height: 1.4; } &.lunghissimo > p { font-size: var(--t3); line-height: 1.45; } }
+  .cartona > .testa:last-child { & > .bt { flex: none; } & > .dettagli { min-width: 0; & > span { min-width: 0; max-width: 100%; overflow: hidden; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 1; & > svg { display: inline; vertical-align: -3px; margin-right: 8px; } } } }
   .bolla { position: absolute; top: 24px; z-index: 2; display: flex; gap: 8px; align-items: center; font-size: var(--t4); font-weight: var(--forte); padding: 12px 20px; border-radius: var(--r3); pointer-events: none; &.si { left: 20px; background: var(--acc); color: var(--su-acc); } &.no { right: 20px; background: var(--testo); color: var(--sfondo); } }
   .pollici { flex: none; display: flex; justify-content: center; align-items: end; gap: 28px; & > button { display: grid; justify-items: center; gap: 8px; font-size: var(--t2); font-weight: var(--forte); & > span { width: 72px; height: 72px; border-radius: var(--r3); display: grid; place-items: center; background: var(--sup); box-shadow: var(--o1); transition: transform 0.12s; } &:active > span { transform: scale(0.92); } } & > .si > span { background: var(--acc); color: var(--su-acc); } & > .torna { color: var(--testo2); font-weight: var(--normale); & > span { width: 52px; height: 52px; } &:disabled { opacity: 0.4; } } }
-  .accanto { flex: none; background: var(--sup); box-shadow: 0 -1px 0 var(--filo); padding: 4px 0 16px; display: grid; gap: 4px; & > header { display: flex; align-items: center; gap: 8px; min-height: var(--basso); padding: 0 8px 0 20px; & > small { flex: 1; font-size: var(--t2); } } }
+  .accanto { & > header > div { flex: 1; display: grid; & > small { font-size: var(--t2); } } & > header > .bt { margin-right: 12px; } flex: none; background: var(--sup); box-shadow: 0 -1px 0 var(--filo); padding: 4px 0 16px; display: grid; gap: 4px; & > header { display: flex; align-items: center; gap: 8px; min-height: var(--basso); padding: 0 8px 0 20px; & > small { flex: 1; font-size: var(--t2); } } }
+  .subito { display: none; }
   .posti { display: flex; gap: 8px; overflow: hidden; padding: 2px 20px; & > span { flex: none; width: 48px; & > .slide { border-radius: 8px; } } & > .libero { aspect-ratio: 3 / 4; border-radius: 8px; box-shadow: inset 0 0 0 1.5px var(--filo); display: grid; place-items: center; font-size: var(--t1); color: var(--testo2); &.prossimo { box-shadow: inset 0 0 0 2px var(--acc); color: var(--testo); font-weight: var(--forte); } } }
   /* ── elenco ── */
   .elenco { flex: 1; min-height: 0; display: flex; & > .pagina { flex: 1; overflow-y: auto; overscroll-behavior: contain; padding-top: 8px; max-width: none; gap: 16px; } }
-  .cima { display: flex; flex-wrap: wrap; gap: 8px; & > .cerca { flex: 1 1 100%; } }
+  .cima { display: flex; gap: 8px; align-items: center; & > .cerca { flex: 1; } }
   .trovati { color: var(--testo2); font-size: var(--t2); &:empty { display: none; } }
   .carte { display: grid; gap: var(--passo); }
   .posto { display: grid; }
-  .carta { padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; &:hover { box-shadow: var(--o1), 0 0 0 2px var(--filo); } &.presa { box-shadow: 0 0 0 3px var(--acc); } & > .testo { border-radius: 4px; } & > .fondo { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; } }
+  .carta { padding: 16px; display: flex; flex-direction: column; gap: 12px; cursor: pointer; @media (hover: hover) { &:hover { box-shadow: var(--o1), 0 0 0 2px var(--filo); } } &.presa { box-shadow: 0 0 0 3px var(--acc); } & > .testo { border-radius: 4px; display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 8; overflow: hidden; } & > .fondo { display: flex; gap: 8px; margin-top: auto; padding-top: 4px; } }
   .si-porta > .carta { cursor: grab; }
   .spunta { flex: none; width: 28px; height: 28px; border-radius: 8px; display: grid; place-items: center; box-shadow: inset 0 0 0 2px var(--filo-forte); &[aria-checked="true"] { background: var(--acc); color: var(--su-acc); box-shadow: none; } & ~ .chi { flex: 1; } }
   .portata.scheda { padding: 16px; max-width: 320px; & > p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 3; overflow: hidden; } }
@@ -29,10 +31,10 @@
   .meta-larghezza { width: min(240px, 64%); justify-self: center; }
 }
 /* Il titolo sul telefono lo dice gia' il menu: lo spazio serve al messaggio. */
-@container (max-width: 599px) { .ds .scelti > [role="status"] > span { display: none; } .ds .messaggi > .sopra { flex-wrap: wrap; & > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } & > .due { flex: 1 1 260px; } & > .tendina { max-width: 104px; padding: 0 12px; & > svg:first-child { display: none; } } } }
-@container (max-width: 359px) { .ds { .messaggi > .sopra > .tendina { display: none; } .scelti { gap: 0; } } }
+@container (max-width: 599px) { .ds .messaggi > .sopra { flex-wrap: wrap; & > h1 { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } & > .due > button { padding: 0 8px; } & > .tendina { max-width: 112px; padding: 0 12px; & > svg:first-child { display: none; } } } }
+@container (max-width: 359px) { .ds { .messaggi > .sopra > .tendina { display: none; } .scelti { gap: 0; & > [role="status"] > span { display: none; } } .cima > .bt { width: 44px; } .cima > .bt > .una-riga { position: absolute; width: 1px; height: 1px; clip-path: inset(50%); } } }
 @container (max-height: 660px) and (max-width: 899px) { .ds { .restano { margin: -4px 0; } .cartona > .testa:last-child > .bt { display: none; } .posti { display: none; } .accanto { padding: 0; } .pollici > button { gap: 4px; & > span { width: 52px; height: 52px; } } .pollici > .torna > span { width: 44px; height: 44px; } .cartona { padding: 16px; gap: 8px; } .testone > p, .testone.lungo > p { font-size: var(--t3); line-height: 1.4; } .mazzo { gap: 4px; padding: 0 16px 8px; } } }
-@container (min-width: 600px) { .ds { .restano { margin-top: auto; } .pollici { margin-bottom: auto; } .messaggi > .sopra { padding-top: 20px; & > .due { flex: none; } } .cima > .cerca { flex: 1; } .carte { grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); } .blocchi { grid-template-columns: minmax(0, 1fr); } } }
+@container (min-width: 600px) { .ds { .restano { margin-top: auto; } .pollici { margin-bottom: auto; } .messaggi > .sopra { padding-top: 20px; & > .due { flex: none; } } .carte { grid-template-columns: repeat(auto-fill, minmax(296px, 1fr)); } .blocchi { grid-template-columns: minmax(0, 1fr); } } }
 @container (min-width: 900px) {
   .ds {
     .messaggi > .sopra { padding: 32px var(--margine) 12px; }
@@ -46,9 +48,20 @@
     .testone.lungo > p { font-size: var(--t5); line-height: 1.3; }
     .testone.lunghissimo > p { font-size: var(--t4); line-height: 1.4; }
     .accanto { width: 360px; box-shadow: -1px 0 0 var(--filo); align-content: start; padding: 20px 24px; gap: 16px; overflow-y: auto; & > header { padding: 0; & > b { font-size: var(--t4); } } }
+    .subito { display: grid; gap: 16px; }
+    .accanto:has(.subito) > header > .bt { display: none; }
     .posti { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px; padding: 2px; & > span { width: auto; } }
-    .dove-mettere { display: flex; flex-direction: column; gap: 4px; width: 304px; flex: none; background: var(--sup); box-shadow: -1px 0 0 var(--filo); padding: 20px 16px; overflow-y: auto; & > h2, & > p { padding: 0 8px; } & > p { color: var(--testo2); font-size: var(--t2); margin-bottom: 8px; } & > button { display: flex; gap: 16px; align-items: center; padding: 8px; border-radius: var(--r2); &:hover { background: var(--sup2); } & > span:last-child { flex: 1; display: grid; gap: 4px; & > small { font-size: var(--t2); } } } &.acceso > button { box-shadow: inset 0 0 0 2px var(--filo); } & > button.sopra { background: var(--acc-lieve); box-shadow: inset 0 0 0 3px var(--acc); } }
+    .dove-mettere { display: flex; flex-direction: column; gap: 4px; width: 304px; flex: none; background: var(--sup); box-shadow: -1px 0 0 var(--filo); padding: 20px 16px; overflow-y: auto; & > h2, & > p { padding: 0 8px; } & > p { color: var(--testo2); font-size: var(--t2); margin-bottom: 8px; } & > button { display: flex; gap: 16px; align-items: center; padding: 8px; border-radius: var(--r2); @media (hover: hover) { &:hover { background: var(--sup2); } } & > span:last-child { flex: 1; display: grid; gap: 4px; & > small { font-size: var(--t2); } } } &.acceso > button { box-shadow: inset 0 0 0 2px var(--filo); } & > button.sopra { background: var(--acc-lieve); box-shadow: inset 0 0 0 3px var(--acc); } }
   }
 }
 @container (min-width: 900px) and (max-height: 760px) { .ds { .testone > p { font-size: var(--t5); } .testone.lungo > p { font-size: var(--t4); } .mazzo { gap: 8px; } } }
 @container (max-height: 580px) and (max-width: 899px) { .ds { .accanto { display: none; } .testa .faccia { width: 32px; height: 32px; } .cartona { gap: 4px; padding: 12px 16px; } } }
+/* Il telefono girato: il messaggio a sinistra, i pulsanti a destra. */
+@container (min-width: 600px) and (max-height: 500px) {
+  .ds {
+    .messaggi > .sopra { padding: 12px var(--margine) 4px; }
+    .mazzo { max-width: none; display: grid; grid-template-columns: minmax(0, 1fr) auto; grid-template-rows: auto auto; align-content: center; gap: 12px 24px; padding: 8px var(--margine) 20px; & > .pila { grid-row: 1 / 3; height: calc(100cqh - 112px); margin: 0; } & > .restano, & > .pollici { margin: 0; } & > .restano { align-self: end; } & > .pollici { align-self: start; gap: 16px; } }
+    .testone > p { font-size: var(--t5); } .testone.lungo > p { font-size: var(--t4); }
+    .cartona { border-radius: var(--r2); & > .testa:last-child > .bt { display: flex; } }
+  }
+}

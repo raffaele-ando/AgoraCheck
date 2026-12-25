@@ -3,13 +3,13 @@
  * riempirsi mentre si legge.
  */
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowRight, Check, CircleCheck, Images, SkipForward, Undo2, X } from "lucide-react";
+import { ArrowRight, Check, CircleCheck, Images, School, SkipForward, Undo2, X } from "lucide-react";
 import { Attesa, Bottone, Tondo, Vuoto } from "../../ds";
 import { ateneoDi, tipoDi } from "../../flusso/messaggi";
 import type { Messaggio } from "../../flusso/persone";
 import { useDati } from "../comune/contesto";
 import { mancaAteneo, nomeAteneo, numero, quanti } from "../comune/parole";
-import { ChiScrive, Dettagli, Dove } from "../comune/Pezzi";
+import { ChiScrive, Dettagli, Dove, SceltaAteneo } from "../comune/Pezzi";
 import { SlideDi } from "../comune/Slide";
 
 /** Oltre questi pixel, lasciare la scheda e' una decisione. */
@@ -140,15 +140,14 @@ export default function UnoAllaVolta({ ateneo }: { ateneo: string }) {
 
 /** Il post dell'ateneo di questo messaggio, coi posti ancora liberi. */
 function PostAccanto({ m }: { m: Messaggio }) {
-  const { post, vai } = useDati();
-  const ultimo = useRef("");
-  const suo = ateneoDi(m);
-  if (suo) ultimo.current = suo;
-  const ateneo = suo || ultimo.current || post[0]?.ateneo || "";
+  const { post, vai, chiediAteneo } = useDati();
+  const ateneo = ateneoDi(m);
   const p = post.find((x) => x.tipo === "carosello" && x.ateneo === ateneo);
   const slide = p?.slide ?? [];
   if (tipoDi(m) === "sondaggio")
-    return <aside className="accanto"><header><b>Diventa una storia</b><small>Un sondaggio esce da solo, non nel carosello.</small></header></aside>;
+    return <aside className="accanto"><header><div><b>Diventa una storia</b><small>Un sondaggio esce da solo, non nel carosello.</small></div></header></aside>;
+  if (!ateneo)
+    return <aside className="accanto"><header><div><b>Di quale ateneo?</b><small>Non lo dice: decide in quale post finisce.</small></div><Bottone icona={School} onClick={() => chiediAteneo(m)}>Scegli</Bottone></header><div className="subito"><SceltaAteneo m={m} /></div></aside>;
   return (
     <aside className="accanto">
       <header>

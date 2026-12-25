@@ -7,7 +7,7 @@
  *
  * Il banco e' la dashboard vera col database finto. Nell'indirizzo: ?vuoto
  * ?molti ?lento ?guasto (non salva) ?bloccato (non risponde) ?limitato (accesso
- * di chi non e' il capo). Playwright non e' una dipendenza: si usa quello
+ * di chi non e' il capo) ?lunghi (testi e nomi difficili). Playwright non e' una dipendenza: si usa quello
  * installato sulla macchina.
  */
 import { createRequire } from "node:module";
@@ -23,6 +23,10 @@ export const SCHERMI = {
   medio: { viewport: { width: 1180, height: 820 }, hasTouch: true },
   tablet: { viewport: { width: 820, height: 1180 }, hasTouch: true },
   telefono: { viewport: { width: 390, height: 844 }, isMobile: true, hasTouch: true },
+  grande: { viewport: { width: 430, height: 932 }, isMobile: true, hasTouch: true },
+  orizzontale: { viewport: { width: 844, height: 390 }, isMobile: true, hasTouch: true },
+  /** Il telefono con la tastiera aperta: resta meta' schermo. */
+  tastiera: { viewport: { width: 390, height: 480 }, isMobile: true, hasTouch: true },
   piccolo: { viewport: { width: 320, height: 568 }, isMobile: true, hasTouch: true },
 } satisfies Record<string, Schermo>;
 export type NomeSchermo = keyof typeof SCHERMI;

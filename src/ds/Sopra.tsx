@@ -11,6 +11,12 @@ import { Tondo } from "./Bottone";
 /** Dove si montano: dentro `.ds`, o non prenderebbero i suoi valori. */
 export const Radice = createContext<HTMLElement | null>(null);
 
+/** Si comincia dal campo da scrivere, se c'e'; una tendina accesa sembrerebbe gia' scelta. */
+const suTesto = (e: Event) => {
+  const d = e.currentTarget as HTMLElement;
+  e.preventDefault();
+  (d.querySelector<HTMLElement>("input:not([type=file]), textarea") ?? d).focus();
+};
 /** «Annulla» sull'avviso non e' un tocco fuori: il foglio resta. Quando arriva qui l'avviso puo' essere gia' sparito. */
 const suAvviso = (e: Event) => {
   const t = (e as CustomEvent<{ originalEvent: Event }>).detail?.originalEvent?.target;
@@ -42,7 +48,7 @@ export function Domanda({ titolo, dice, children, piede, onChiudi }: { titolo: s
     <Dialogo.Root open onOpenChange={(si) => !si && onChiudi()}>
       <Dialogo.Portal container={radice}>
         <Dialogo.Overlay className="velo alto" />
-        <Dialogo.Content className="domanda" aria-describedby={undefined} onInteractOutside={suAvviso}>
+        <Dialogo.Content className="domanda" aria-describedby={undefined} onOpenAutoFocus={suTesto} onInteractOutside={suAvviso}>
           <Dialogo.Title asChild><h2 className="a-capo">{titolo}</h2></Dialogo.Title>
           {dice && <p>{dice}</p>}
           {children}

@@ -44,7 +44,7 @@ export default function Impostazioni() {
   const elenco = !qui || accanto;
   return (
     <div className="pagina impostazioni" ref={ref}>
-      <Testata titolo={elenco || !completo ? PAGINE.settings : qui.nome} sotto={elenco ? undefined : qui.dice} indietro={!elenco && completo ? { nome: "Tutte le impostazioni", fai: () => vai({ posto: "settings" }) } : undefined} />
+      <Testata titolo={elenco || !completo ? PAGINE.settings : qui.nome} sotto={elenco ? undefined : qui.dice} indietro={!elenco && completo ? { nome: "Tutte le impostazioni", fai: () => vai({ posto: "settings" }) } : !accanto && completo ? { nome: "Torna alla Home", fai: () => vai({ posto: "home" }) } : undefined} />
       <div className={accanto && completo ? "a-lato" : ""}>
         {elenco && completo && (
           <nav aria-label="Sezioni">

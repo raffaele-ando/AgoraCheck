@@ -53,6 +53,7 @@ export default function Persone() {
                   <span className="mezzo">
                     <b className="una-riga">{nomeDi(p)}{p.instagrams[0] && !conNome(p) ? `, @${p.instagrams[0]}` : ""}</b>
                     <small className="una-riga">{p.mostRecentMsg?.lookingFor ?? (p.instagrams.length ? p.instagrams.map((t) => `@${t}`).join(", ") : "Nessun messaggio")}</small>
+                    <small className="quanti">{quanti(p.msgCount, "messaggio", "messaggi")}{p.mostRecentMsg ? `, ${quando(p.mostRecentMsg.createdAt)}` : ""}</small>
                   </span>
                   <em><span>{quanti(p.msgCount, "messaggio", "messaggi")}</span>{p.mostRecentMsg && <small>{quando(p.mostRecentMsg.createdAt)}</small>}</em>
                   <ChevronRight size={20} aria-hidden />

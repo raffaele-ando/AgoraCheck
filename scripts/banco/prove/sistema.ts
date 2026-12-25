@@ -32,6 +32,15 @@ for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
       if (/AcIcons|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
     });
 }
+// Gli stili che si scaricano solo con la loro pagina non bastano a chi li usa altrove.
+const dentro = (f: string) => new Set([...readFileSync(f, "utf8").matchAll(/\.([a-z][a-z0-9-]*)/g)].map((m) => m[1]!));
+const css = file("src").filter((f) => /src\/(ds|dashboard)\/.*\.css$/.test(f));
+const tardi = (f: string) => /\/(statistiche|impostazioni)\//.test(f);
+const subito = new Set(css.filter((f) => !tardi(f)).flatMap((f) => [...dentro(f)]));
+const dopo = new Map(css.filter(tardi).map((f) => [f.split("/").at(-2)!, dentro(f)]));
+for (const f of file("src/dashboard").filter((x) => x.endsWith(".tsx")))
+  for (const m of readFileSync(f, "utf8").matchAll(/className="([^"]+)"/g))
+    for (const c of m[1]!.split(/\s+/)) if (!subito.has(c) && !dopo.get(f.split("/").at(-2)!)?.has(c) && !/^(ac-next|w-|h-|home$)/.test(c)) errori.push(`${f} la classe «${c}» non ha uno stile che arrivi in tempo`);
 errori.forEach((e) => console.log(`KO  ${e}`));
 console.log(`sistema: ${errori.length} valori fuori`);
 process.exit(errori.length ? 1 : 0);

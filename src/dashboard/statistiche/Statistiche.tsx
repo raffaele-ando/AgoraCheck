@@ -242,7 +242,7 @@ function Griglia({ righe }: { righe: number[][] }) {
       <tbody>
         {righe.map((r, i) => (
           <tr key={GIORNI[i]}>
-            <th scope="row">{GIORNI[i]}</th>
+            <th scope="row" aria-label={GIORNI[i]}><abbr>{GIORNI[i]!.slice(0, 3)}</abbr><span>{GIORNI[i]}</span></th>
             {r.map((n, j) => <td key={j} className={n / max > 0.45 ? "pieno" : ""} style={{ "--q": `${n ? intensita(n / max) : 0}%` } as CSSProperties}>{n}</td>)}
           </tr>
         ))}

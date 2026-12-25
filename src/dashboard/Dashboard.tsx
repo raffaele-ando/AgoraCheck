@@ -151,7 +151,7 @@ function Pagina() {
     const t = setTimeout(() => setFermo(true), 5000);
     return () => clearTimeout(t);
   }, [caricamento]);
-  if ((errore && !tutti.length) || (caricamento && fermo)) return <main ref={main}><NonArrivano rifiutati={errore} /></main>;
+  if ((errore && !tutti.length) || (caricamento && fermo)) return <main ref={main}><><h1 className="solo-lettore">Dashboard</h1><NonArrivano rifiutati={errore} /></></main>;
   return (
     <main ref={main} data-posto={luogo.posto}>
       <Suspense fallback={<div className="pagina"><Attesa righe={3} alta={160} dice="Carico la pagina" /></div>}>

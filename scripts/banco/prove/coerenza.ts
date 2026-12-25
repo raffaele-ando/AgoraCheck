@@ -2,7 +2,7 @@
  * Ogni schermata, a ogni misura: niente esce, niente e' troppo piccolo, i testi
  * vengono dalla scala, si leggono, e parlano tutti allo stesso modo.
  *
- *   npx tsx scripts/banco/prove/coerenza.ts <computer|medio|tablet|telefono|piccolo> [dark] [cartella delle foto]
+ *   npx tsx scripts/banco/prove/coerenza.ts <computer|medio|tablet|telefono|grande|piccolo|orizzontale> [dark] [cartella delle foto]
  */
 import { accendi, apri, type NomeSchermo } from "./banco";
 import { SCHERMATE } from "./schermate";
@@ -25,7 +25,7 @@ const guarda = (tocco: boolean): string[] => {
   for (const n of radice.querySelectorAll<HTMLElement>("*")) {
     if (n.closest("[data-tela], svg, .ac-next, .scacchi, .solo-lettore, [aria-hidden=true], [inert]") || !n.checkVisibility({ visibilityProperty: true, opacityProperty: true })) continue;
     const st = getComputedStyle(n), q = n.getBoundingClientRect();
-    if (!q.width || !q.height) continue;
+    if (!q.width || !q.height || st.clipPath === "inset(50%)") continue;
     const chi = `${n.tagName.toLowerCase()}${n.className && typeof n.className === "string" ? "." + n.className.trim().split(/\s+/)[0] : ""} «${(n.getAttribute("aria-label") || n.innerText || "").trim().slice(0, 28)}»`;
     const suo = [...n.childNodes].filter((c) => c.nodeType === 3).map((c) => c.textContent).join("").trim();
     if (suo) {
@@ -48,6 +48,34 @@ const guarda = (tocco: boolean): string[] => {
   return [...male];
 };
 
+/** Cio' che scorre adesso: il foglio aperto, la domanda, la pagina. */
+const scorri = (): boolean => {
+  const in_ = (r: ParentNode) => [...r.querySelectorAll<HTMLElement>("*")].filter((e) => e.scrollHeight > e.clientHeight + 24 && e.clientHeight > 90 && /auto|scroll/.test(getComputedStyle(e).overflowY) && !e.matches("textarea")).sort((a, b) => b.clientHeight * b.clientWidth - a.clientHeight * a.clientWidth)[0];
+  const sopra = [...document.querySelectorAll('.ds [role="dialog"]')].at(-1);
+  const e = sopra ? in_(sopra) ?? (sopra.scrollHeight > sopra.clientHeight + 24 ? (sopra as HTMLElement) : undefined) : in_(document.querySelector(".ds")!);
+  if (!e) return false;
+  const prima = e.scrollTop;
+  e.scrollTo({ top: prima + e.clientHeight - 120, behavior: "instant" });
+  return e.scrollTop > prima + 8;
+};
+/** Arrivati in fondo niente resta sotto la barra dei pulsanti. */
+const inFondo = (): string[] => {
+  // Un pulsante principale che non e' pieno di colore non e' piu' il principale.
+  const spento = [...document.querySelectorAll<HTMLElement>(".ds .bt.pieno:enabled, .ds .pollici .si > span")].find((e) => /, 0\)$/.test(getComputedStyle(e).backgroundColor));
+  if (spento) return [`pulsante principale senza colore: ${spento.innerText}`];
+  const testo = document.querySelector(".ds .cartona.qui .testone");
+  if (testo && testo.clientHeight < 60) return [`il messaggio non si legge: ${testo.clientHeight} px`];
+  const barra = document.querySelector<HTMLElement>(".ds .avanti");
+  if (!barra || document.querySelector('.ds [role="dialog"]')) return [];
+  const m = barra.closest("main")!;
+  m.scrollTo({ top: m.scrollHeight, behavior: "instant" });
+  return [...m.querySelectorAll<HTMLElement>("button, input, textarea")].filter((e) => !barra.contains(e) && e.checkVisibility() && !e.closest("[inert]")).flatMap((e) => {
+    const q = e.getBoundingClientRect();
+    const su = q.height ? document.elementFromPoint(q.x + q.width / 2, q.y + q.height / 2) : null;
+    return su && barra.contains(su) ? [`coperto dalla barra: ${(e.innerText || e.getAttribute("aria-label") || "").slice(0, 30)}`] : [];
+  });
+};
+
 const browser = await accendi();
 const male = new Map<string, string[]>();
 const coda = [...SCHERMATE];
@@ -62,6 +90,12 @@ await Promise.all(Array.from({ length: 6 }, async () => {
       await p.waitForTimeout(500);
       trovati.push(...(await p.evaluate(guarda, tocco)));
       if (foto) await p.screenshot({ path: `${foto}/${nome}-${s}.png` });
+      // Fino in fondo: cio' che sta sotto la piega si guarda anche lui.
+      for (let i = 2; i < 6 && (await p.evaluate(scorri)); i++) {
+        await p.waitForTimeout(120);
+        if (foto && !nome.startsWith("lungo-elenco")) await p.screenshot({ path: `${foto}/${nome}-${s}-${i}.png` });
+      }
+      trovati.push(...(await p.evaluate(inFondo)));
       await p.context().close();
     } catch (e) {
       trovati.push(`non ci arrivo: ${(e as Error).message.replace(/\s+/g, " ").slice(0, 160)}`);

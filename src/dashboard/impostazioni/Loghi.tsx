@@ -116,7 +116,7 @@ export default function Loghi() {
       <div className="scheda modulo">
         <h3>Grandezze sulla bacheca</h3>
         <span className="scacchi grande" aria-hidden><Logo forceTextFallback fallbackText="ANTEPRIMA" className="w-56 h-20" /></span>
-        <div className="coppia">
+        <div className="cursori">
           <Cursore nome="Nome della zona" detto={percento(g.valore.zoneScale)} valore={g.valore.zoneScale} min={0.5} max={2} passo={0.05} onCambia={(zoneScale) => cambia({ zoneScale })} />
           <Cursore nome="Scritta Agorà" detto={percento(g.valore.agoraScale)} valore={g.valore.agoraScale} min={0.5} max={2} passo={0.05} onCambia={(agoraScale) => cambia({ agoraScale })} />
           <Cursore nome="Distanza" detto={`${g.valore.spacing} px`} valore={g.valore.spacing} min={-20} max={40} passo={1} onCambia={(spacing) => cambia({ spacing })} />

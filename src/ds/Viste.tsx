@@ -1,5 +1,5 @@
 /* Scegliere cosa guardare: due viste, molte linguette, un filtro. */
-import type { KeyboardEvent } from "react";
+import type { KeyboardEvent, ReactNode } from "react";
 import type { LucideIcon } from "lucide-react";
 
 /** Le frecce passano da una all'altra, come in ogni gruppo di linguette. */
@@ -27,9 +27,10 @@ export function Viste<T extends string>({ nome, voci, qui, onScegli, stile = "du
     </div>
   );
 }
-export function Filtri({ nome, voci, qui, onScegli }: { nome: string; voci: { id: string; nome: string }[]; qui: string; onScegli: (id: string) => void }) {
+export function Filtri({ nome, voci, qui, onScegli, children }: { /** Un altro filtro, prima di questi. */ children?: ReactNode; nome: string; voci: { id: string; nome: string }[]; qui: string; onScegli: (id: string) => void }) {
   return (
     <div className="filtri" role="group" aria-label={nome}>
+      {children}
       {voci.map((v) => (
         <button key={v.id} type="button" aria-pressed={qui === v.id} onClick={() => onScegli(v.id)}>{v.nome}</button>
       ))}

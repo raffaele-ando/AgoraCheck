@@ -24,9 +24,9 @@ export default function Home() {
         <Attesa righe={3} alta={216} dice="Carico la dashboard" />
       ) : (
         <>
-          <button type="button" className="eroe" onClick={() => vai({ posto: "messages", resto: ["uno"] })}>
+          <button type="button" className={`eroe ${nuovi.length ? "" : "finito"}`} onClick={() => vai({ posto: "messages", resto: ["uno"] })}>
             <span className="parole">
-              {nuovi.length ? <strong>{numero(nuovi.length)}{altri ? "+" : ""}</strong> : <CircleCheck size={56} aria-hidden />}
+              {nuovi.length ? <strong>{numero(nuovi.length)}{altri ? "+" : ""}</strong> : <CircleCheck size={28} aria-hidden />}
               <b>{nuovi.length === 1 ? "messaggio da leggere" : nuovi.length ? "messaggi da leggere" : "Hai letto tutto"}</b>
               {nuovi.length > 0 && <span className="finto"><Play size={20} fill="currentColor" aria-hidden />Comincia</span>}
             </span>

@@ -34,7 +34,7 @@ void prova("messaggi", [
   ["senza ateneo si chiede, e annullare rimette tutto", "messages", async (p) => {
     const a = await cosa(p); await pollice(p, "Tieni"); await at(p, 300); ok(/Di quale ateneo/.test(await testo(p)) && (await scritture(p)).length === 0, "non chiede"); await b(foglio(p), "Bocconi").click(); await at(p, 600);
     const u = await ultima(p); ok(u.area === "BOCCONI" && u.city === "MILANO" && u.isValidatedForCarousel, "non scritto"); ok(/Aggiunto al post Bocconi/.test(await testo(p)), "avviso");
-    await b(p.locator(".avviso"), "Annulla").click(); await at(p, 600); ok((await ultima(p)).area === "«togli»" && (await cosa(p)) === a, "resta l'ateneo");
+    await b(p, "Annulla").first().click(); await at(p, 600); ok((await ultima(p)).area === "«togli»" && (await cosa(p)) === a, "resta l'ateneo");
   }],
   ["trascinare decide; poco non basta", "messages", async (p, s) => {
     if (s !== "computer") return;
@@ -68,7 +68,7 @@ void prova("messaggi", [
     await menu(p, /^Home/); await at(p, 200); await menu(p, /Messaggi/); await at(p, 300); ok(await linguetta(p, "Elenco").getAttribute("aria-selected") === "true", "dimenticata");
   }],
   ["cercare guarda in ogni stato, anche per nome", "messages", async (p) => {
-    await elenco(p); const c = p.getByLabel("Cerca in tutti i messaggi"); await c.fill("calvino"); await at(p, 300); ok((await p.locator("[data-carta]").count()) === 1 && /Pubblicato/.test(await carta(p, 0).innerText()), "calvino"); await c.fill("sara m"); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 5, "per nome");
+    await elenco(p); const c = p.getByLabel("Cerca nei messaggi"); await c.fill("calvino"); await at(p, 300); ok((await p.locator("[data-carta]").count()) === 1 && /Pubblicato/.test(await carta(p, 0).innerText()), "calvino"); await c.fill("sara m"); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 5, "per nome");
     await c.fill("zzz"); await at(p, 300); ok(/Non trovo «zzz»/.test(await testo(p)), "vuoto"); await b(p, "Togli i filtri").click(); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 10, "filtri");
   }],
   ["molti insieme, e annulla", "messages", async (p) => {

@@ -1,5 +1,5 @@
 /* Il link da mettere nella storia: porta alla bacheca, gia' sulla zona giusta. */
-import { useEffect, useState } from "react";
+import { Fragment, useEffect, useState } from "react";
 import { Copy, Tag } from "lucide-react";
 import { Bottone, Domanda, Tendina } from "../../ds";
 import { formatArea, formatCity, LOCATIONS } from "../../data/locations";
@@ -25,7 +25,7 @@ export default function LinkInstagram({ zona, onChiudi }: { zona?: Messaggio; on
     <Domanda titolo="Link per la storia" dice="Porta alla bacheca, già sulla zona scelta." onChiudi={onChiudi} piede={<Bottone tipo="nudo" onClick={onChiudi}>Chiudi</Bottone>}>
       <Tendina piena nome="Zona" valore={area} onCambia={setArea} detto={nomeAteneo(area)}><OpzioniAteneo ora={area} /></Tendina>
       <Tendina piena nome="Pagina" valore={modo} onCambia={setModo} detto={modo === "sondaggio" ? "Sondaggio" : "Spotted"}><option value="spotted">Spotted</option><option value="sondaggio">Sondaggio</option></Tendina>
-      <p className="link-pronto a-capo">{link}</p>
+      <p className="link-pronto a-capo">{link.split(/(?<=[^/]\/)/).map((x, i) => <Fragment key={i}>{x}<wbr /></Fragment>)}</p>
       <Bottone tipo="pieno" icona={Copy} onClick={() => void copia(link, "Link copiato")}>Copia il link</Bottone>
       <Bottone icona={Tag} onClick={() => void copia(config.tagline, "Etichetta copiata")}>Copia l'etichetta «{config.tagline || "…"}»</Bottone>
     </Domanda>
