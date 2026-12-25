@@ -44,6 +44,7 @@ export function useAperto(pagina: string, largo: boolean) {
     const torna = () => {
       if (window.location.hash.replace(/^#/, "").split("/")[0] !== pagina) {
         spinto.current = false;
+        setAperto(null);
         return;
       }
       const id = leggi();
@@ -89,20 +90,20 @@ export default function ListaDettaglio({
   }, [coperto, largo]);
   if (largo)
     return (
-      <div className="min-h-0 flex-1 grid grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[420px_minmax(0,1fr)] rounded-xl border border-gray-200 dark:border-gray-700">
+      <div className="min-h-0 flex-1 grid grid-cols-[320px_minmax(0,1fr)] lg:grid-cols-[360px_minmax(0,1fr)] xl:grid-cols-[400px_minmax(0,1fr)] border-t border-gray-200 dark:border-gray-700">
         <div className="min-h-0 flex flex-col border-r border-gray-200 dark:border-gray-700">
-          <div className="shrink-0 p-3 border-b border-gray-200 dark:border-gray-700">{testata}</div>
+          <div className="shrink-0 py-4 pr-6">{testata}</div>
           <div ref={refElenco} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
             {elenco}
           </div>
         </div>
-        <div className="min-h-0 min-w-0 bg-white dark:bg-gray-800 rounded-r-xl">{dettaglio}</div>
+        <div className="min-h-0 min-w-0">{dettaglio}</div>
       </div>
     );
   return (
     <>
       {testata}
-      <div className="-mx-4 mt-3 border-t border-gray-200 dark:border-gray-700">{elenco}</div>
+      <div className="mt-3">{elenco}</div>
       <AnimatePresence>
         {coperto && (
           <motion.div
@@ -110,7 +111,7 @@ export default function ListaDettaglio({
             initial={{ x: "100%" }}
             animate={{ x: 0, transition: ENTRA }}
             exit={{ x: "100%", transition: ESCE }}
-            className="fixed inset-0 z-[60] bg-white dark:bg-gray-800"
+            className="fixed inset-0 z-[60] bg-gray-50 dark:bg-gray-900"
           >
             {dettaglio}
           </motion.div>

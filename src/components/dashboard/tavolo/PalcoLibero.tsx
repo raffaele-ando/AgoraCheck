@@ -10,61 +10,14 @@ import { useEffect, useRef, useState } from "react";
 import type { Modello, Valori } from "../../../studio/tipi";
 import { MASSIMO_SLIDE } from "../../../flusso/messaggi";
 import { useSalvaDopo, useStrumenti } from "../pezzi/strumenti";
-import { IcRicarica } from "../../ui/AcIcons";
-import Editor from "./Editor";
-
-interface Bozza {
-  variante: string;
-  schede: Valori[];
-  progetto: Valori;
-}
-const CHIAVE = "ac-studio-bozze";
-const leggi = (): { modello?: string; bozze: Record<string, Bozza> } => {
-  try {
-    const b = JSON.parse(localStorage.getItem(CHIAVE) || "null");
-    if (b?.bozze) return b;
-  } catch {
-    /* archiviazione bloccata: si riparte da capo */
-  }
-  return { bozze: {} };
-};
-const scrivi = (id: string, b: Bozza) => {
-  const tutte = leggi();
-  const senza = (v: Valori): Valori => Object.fromEntries(Object.entries(v).filter(([, x]) => !(typeof x === "string" && x.startsWith("data:"))));
-  try {
-    localStorage.setItem(CHIAVE, JSON.stringify({ modello: id, bozze: { ...tutte.bozze, [id]: b } }));
-  } catch {
-    try {
-      localStorage.setItem(
-        CHIAVE,
-        JSON.stringify({ modello: id, bozze: { ...tutte.bozze, [id]: { ...b, schede: b.schede.map(senza), progetto: senza(b.progetto) } } }),
-      );
-    } catch {
-      /* niente bozze: il resto funziona */
-    }
-  }
-};
-const iniziali = (m: Modello, ambito: "progetto" | "scheda"): Valori =>
-  Object.fromEntries(m.campi.filter((c) => (c.ambito ?? "scheda") === ambito && c.predefinito !== undefined).map((c) => [c.id, c.predefinito!]));
-
-/** Le bozze con qualcosa dentro: la prima pagina dello Studio le fa ritrovare. */
-export const modelliConBozza = (modelli: Modello[]): Set<string> => {
-  const { bozze } = leggi();
-  return new Set(
-    modelli
-      .filter((m) => {
-        const b = bozze[m.id];
-        const vuota = iniziali(m, "scheda");
-        return !!b && (b.schede.length > 1 || b.schede.some((v) => Object.entries(v).some(([k, x]) => x && x !== vuota[k])));
-      })
-      .map((m) => m.id),
-  );
-};
+import Palco, { type PalcoProps } from "./Palco";
+import { NomePalco } from "./NomePalco";
+import { iniziali, leggi, scrivi, type Bozza } from "./bozze";
 
 let contatore = 0;
 const nuovaChiave = () => `s${++contatore}`;
 
-export default function Libero({ modello, onIndietro }: { modello: Modello; onIndietro: () => void }) {
+export default function PalcoLibero({ modello, ...p }: Pick<PalcoProps, "pieno"> & { modello: Modello; onChiudi: () => void }) {
   const { avvisa } = useStrumenti();
   const [b, setB] = useState<Bozza>(() => {
     const x = leggi().bozze[modello.id];
@@ -92,11 +45,13 @@ export default function Libero({ modello, onIndietro }: { modello: Modello; onIn
     avvisa(testo, "ok", { label: "Annulla", run: () => metti(s, k) });
   };
 
+  const scritto = b.schede.length > 1 || JSON.stringify(b.schede[0]) !== JSON.stringify(iniziali(modello, "scheda"));
   return (
-    <Editor
-      titolo={modello.nome}
+    <Palco
+      {...p}
+      titolo={<NomePalco nome={modello.nome} />}
+      chiudi="Torna al carosello"
       base={`${b.progetto.ateneo ?? ""} ${modello.id}`}
-      onIndietro={onIndietro}
       modello={modello}
       variante={b.variante}
       onVariante={(variante) => setB((x) => ({ ...x, variante }))}
@@ -111,23 +66,26 @@ export default function Libero({ modello, onIndietro }: { modello: Modello; onIn
       }}
       onAggiungi={
         modello.multiplo && b.schede.length < MASSIMO_SLIDE
-          ? { testo: "Aggiungi slide", fai: () => {
-                const k = nuovaChiave();
-                metti([...b.schede, iniziali(modello, "scheda")], [...chiavi, k]);
-                return k;
-              } }
+          ? () => {
+              const k = nuovaChiave();
+              metti([...b.schede, iniziali(modello, "scheda")], [...chiavi, k]);
+              return k;
+            }
           : undefined
       }
-      altro={[
-        {
-          testo: "Ricomincia da capo",
-          Icona: IcRicarica,
-          onClick: () => {
-            metti([iniziali(modello, "scheda")], [nuovaChiave()]);
-            conRitorno("Bozza svuotata");
-          },
-        },
-      ]}
+      parole={() =>
+        scritto
+          ? [
+              {
+                testo: "Ricomincia",
+                fai: () => {
+                  metti([iniziali(modello, "scheda")], [nuovaChiave()]);
+                  conRitorno("Bozza svuotata");
+                },
+              },
+            ]
+          : []
+      }
     />
   );
 }

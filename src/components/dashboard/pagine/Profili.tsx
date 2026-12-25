@@ -129,14 +129,14 @@ export default function Profili(p: ProfiliProps) {
             data-persona={m.id}
             onClick={() => apri(m.id)}
             aria-current={acceso ? "true" : undefined}
-            className={`relative w-full text-left px-4 py-3 border-b border-gray-200 dark:border-gray-700 ${
+            className={`relative w-full text-left py-3 pr-6 max-md:pr-0 ${
               acceso
-                ? "bg-white dark:bg-gray-800 before:absolute before:left-0 before:inset-y-0 before:w-[3px] before:bg-indigo-600"
-                : "hover:bg-white/60 dark:hover:bg-gray-800/60"
+                ? "before:absolute before:-left-5 before:inset-y-3 before:w-[3px] before:rounded-full before:bg-gray-900 dark:before:bg-gray-100"
+                : ""
             }`}
           >
             <span className="flex items-baseline gap-3">
-              <span data-testo={nome ? "" : undefined} className={`min-w-0 flex-1 truncate text-[15px] ${nome ? "font-semibold text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"}`}>
+              <span data-testo={nome ? "" : undefined} className={`min-w-0 flex-1 truncate text-[15px] ${nome ? `${acceso ? "font-semibold" : ""} text-gray-900 dark:text-gray-100` : "text-gray-600 dark:text-gray-400"}`}>
                 {m.name}
               </span>
               <span className="shrink-0 text-[12px] tabular-nums text-gray-600 dark:text-gray-400">{m.mostRecentMsg?.createdAt ? dataBreve(m.mostRecentMsg.createdAt) : VUOTO}</span>
@@ -288,15 +288,15 @@ function Verifica(p: ProfiliProps & { onTutti: () => void }) {
   ];
   return (
     <div className="max-w-5xl pb-20 md:pb-0">
-      <h2 className="text-[19px] leading-7 font-bold text-gray-900 dark:text-gray-100">Sono la stessa persona?</h2>
+      <h2 className="text-[28px] leading-tight font-semibold text-gray-900 dark:text-gray-100">Sono la stessa persona?</h2>
       <p className="mt-1 text-[13px] text-gray-700 dark:text-gray-300">
         Probabilità {Math.round(c.proposta.confidence * 100)}%. Cosa le collega: <span className="font-semibold">{c.proposta.reasons.join(" · ")}</span>
       </p>
-      <div className="mt-4 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 overflow-hidden">
+      <div className="mt-4 border-y border-gray-200 dark:border-gray-700">
         <div className={`${GRIGLIA} border-b border-gray-200 dark:border-gray-700`}>
           <span className="max-md:hidden" />
           {[c.a, c.b].map((m, i) => (
-            <h3 key={m.id} data-testo="" className={`min-w-0 p-4 text-[15px] md:text-[19px] leading-snug font-bold break-words text-gray-900 dark:text-gray-100 ${i ? "border-l" : "md:border-l"} border-gray-200 dark:border-gray-700`}>
+            <h3 key={m.id} data-testo="" className={`min-w-0 p-4 text-[15px] md:text-[18px] leading-snug font-semibold break-words text-gray-900 dark:text-gray-100 ${i ? "border-l" : "md:border-l"} border-gray-200 dark:border-gray-700`}>
               {m.name}
             </h3>
           ))}
@@ -307,9 +307,9 @@ function Verifica(p: ProfiliProps & { onTutti: () => void }) {
             const uguali = new Set(r.testi || r.nome === "Messaggi" || r.nome === "Ultimo" ? [] : r.a.filter((x) => r.b.includes(x)));
             return (
               <div key={r.nome} className={`${GRIGLIA} border-b last:border-b-0 border-gray-200 dark:border-gray-700`}>
-                <h4 className="max-md:col-span-2 px-4 pt-3 max-md:-mb-2 text-[12px] font-semibold text-gray-600 dark:text-gray-400">{r.nome}</h4>
+                <h4 className="max-md:col-span-2 md:px-0 px-4 pt-3 max-md:-mb-2 text-[13px] text-gray-600 dark:text-gray-400">{r.nome}</h4>
                   {[r.a, r.b].map((l, i) => (
-                    <ul key={i} className={`min-w-0 px-4 py-3 space-y-1 text-[13px] text-gray-900 dark:text-gray-100 ${i ? "border-l" : "md:border-l"} border-gray-200 dark:border-gray-700`}>
+                    <ul key={i} className={`min-w-0 px-4 py-3 space-y-1 text-[15px] text-gray-900 dark:text-gray-100 ${i ? "border-l" : "md:border-l"} border-gray-200 dark:border-gray-700`}>
                       {l.length === 0 && <li className="text-gray-600 dark:text-gray-400">{VUOTO}</li>}
                       {l.map((x, k) => (
                         <li key={k} data-testo={r.testi ? "" : undefined} className={`break-words ${r.testi ? "line-clamp-3 mb-2" : ""}`}>
@@ -322,7 +322,7 @@ function Verifica(p: ProfiliProps & { onTutti: () => void }) {
             );
           })}
       </div>
-      <div className="max-md:fixed max-md:bottom-[60px] max-md:inset-x-0 max-md:z-40 max-md:px-3 max-md:py-2 max-md:bg-white dark:max-md:bg-gray-800 max-md:border-t max-md:border-gray-200 dark:max-md:border-gray-700 md:mt-4 flex items-center gap-2 max-md:[&>button]:px-2">
+      <div className="max-md:fixed max-md:bottom-0 max-md:inset-x-0 max-md:z-40 max-md:px-3 max-md:pt-3 max-md:pb-[max(12px,env(safe-area-inset-bottom))] max-md:bg-gray-50 dark:max-md:bg-gray-900 max-md:border-t max-md:border-gray-200 dark:max-md:border-gray-700 md:mt-4 flex items-center gap-2 max-md:[&>button]:px-2">
         <button type="button" onClick={() => setSalta((s) => [...s, chiave(c)])} className={`${TENUE} md:order-3`}>
           Dopo
         </button>

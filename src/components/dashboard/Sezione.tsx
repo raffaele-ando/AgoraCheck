@@ -94,10 +94,10 @@ export default function Sezione({ id, titolo, apertaAllInizio = false, bordo = "
   const nuova = useParole()(false, true);
   if (nuova)
     return (
-      <div className="bg-white dark:bg-gray-800 rounded-xl border border-gray-200 dark:border-gray-700">
-        <div className="p-4 md:p-6">{children}</div>
+      <div>
+        <div>{children}</div>
         {azioni && (
-          <div className="sticky z-10 bottom-[60px] md:bottom-0 flex justify-end px-4 md:px-6 py-3 rounded-b-xl bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700 max-md:[&>div]:w-full max-md:[&_button]:flex-1">
+          <div className="sticky z-10 bottom-0 mt-8 flex justify-end py-3 bg-gray-50 dark:bg-gray-900 border-t border-gray-200 dark:border-gray-700 max-md:[&>div]:w-full max-md:[&_button]:flex-1">
             {azioni}
           </div>
         )}

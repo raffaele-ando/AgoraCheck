@@ -9,7 +9,6 @@ import { useMemo, useState } from "react";
 import { browserDi, calcola, conta, GIORNI, NOMI_FASCE, sistemaDi, type Conti, type Periodo, type Visita } from "../../../flusso/statistiche";
 import { giorno, nomeAteneo, numero, PAGINE, quanti } from "../pezzi/parole";
 import Schede from "../pezzi/Schede";
-import StatoVuoto from "../pezzi/StatoVuoto";
 import { TestataPagina } from "../pezzi/Titoli";
 import { IcApri } from "../../ui/AcIcons";
 
@@ -59,7 +58,7 @@ export default function Statistiche({
           ))}
         </div>
       ) : (
-        <div className="space-y-12">
+        <div className="space-y-24">
           <Domanda
             titolo="Arrivano messaggi?"
             risposta={
@@ -169,16 +168,16 @@ export default function Statistiche({
 function Domanda({ titolo, risposta, nota, children }: { titolo: string; risposta: string; nota?: React.ReactNode; children?: React.ReactNode }) {
   return (
     <section>
-      <h2 className="text-[13px] font-semibold text-gray-700 dark:text-gray-300">{titolo}</h2>
-      <p className="mt-1 text-[19px] md:text-[26px] leading-tight font-bold text-gray-900 dark:text-gray-100 text-balance">{risposta}</p>
-      {nota && <p className="mt-2 text-[13px] text-gray-600 dark:text-gray-400">{nota}</p>}
-      {children && <div className="mt-6">{children}</div>}
+      <h2 className="text-[15px] text-gray-600 dark:text-gray-400">{titolo}</h2>
+      <p className="mt-1 max-w-[24ch] text-[28px] md:text-[44px] leading-[1.1] tracking-tight font-semibold text-gray-900 dark:text-gray-100 text-balance">{risposta}</p>
+      {nota && <p className="mt-3 max-w-[60ch] text-[15px] text-gray-600 dark:text-gray-400">{nota}</p>}
+      {children && <div className="mt-8">{children}</div>}
     </section>
   );
 }
 const Blocco = ({ titolo, children }: { titolo: string; children: React.ReactNode }) => (
   <div>
-    <h3 className="mb-3 text-[15px] font-semibold text-gray-900 dark:text-gray-100">{titolo}</h3>
+    <h3 className="mb-3 text-[15px] text-gray-900 dark:text-gray-100">{titolo}</h3>
     {children}
   </div>
 );
@@ -237,7 +236,7 @@ function Colonne({ colonne, unita }: { colonne: { nome: string; n: number }[]; u
                     aria-label={`${c.nome}: ${quanti(c.n, "messaggio", "messaggi")}`}
                     className={`w-full h-full flex items-end justify-center px-px ${su === i ? "bg-gray-200/60 dark:bg-gray-700/60" : ""}`}
                   >
-                    <span className={`w-full max-w-6 rounded-t ${su === i ? "bg-indigo-700 dark:bg-indigo-400" : "bg-indigo-600"}`} style={{ height: `${(c.n / cima) * 100}%` }} />
+                    <span className={`w-full max-w-6 rounded-t ${su === i ? "bg-gray-900 dark:bg-gray-100" : "bg-gray-400 dark:bg-gray-500"}`} style={{ height: `${(c.n / cima) * 100}%` }} />
                   </button>
                 </li>
               ))}
@@ -265,7 +264,7 @@ function Barre({ righe, su }: { righe: { nome: string; n: number }[]; su: number
         <li key={r.nome} className="grid grid-cols-[104px_minmax(0,1fr)_88px] sm:grid-cols-[168px_minmax(0,1fr)_96px] items-center gap-3 min-h-8 text-[13px]">
           <span className="leading-tight text-gray-900 dark:text-gray-100 break-words">{r.nome}</span>
           <span aria-hidden="true" className="h-4 bg-gray-200/60 dark:bg-gray-700/60 rounded-r">
-            <span className="block h-full rounded-r bg-indigo-600" style={{ width: `${(r.n / max) * 100}%` }} />
+            <span className="block h-full rounded-r bg-gray-400 dark:bg-gray-500" style={{ width: `${(r.n / max) * 100}%` }} />
           </span>
           <span className="tabular-nums text-gray-900 dark:text-gray-100">
             <span className="font-semibold">{numero(r.n)}</span> <span className="text-gray-600 dark:text-gray-400">{percento(r.n, su)}</span>
@@ -301,8 +300,8 @@ function Griglia({ righe }: { righe: number[][] }) {
               const q = n / max;
               return (
                 <td key={j} className="relative h-7 rounded overflow-hidden bg-gray-200/60 dark:bg-gray-700/60 text-center tabular-nums">
-                  <span aria-hidden="true" className="absolute inset-0 bg-indigo-600" style={{ opacity: n ? 0.12 + q * 0.88 : 0 }} />
-                  <span className={`relative ${n === 0 ? "text-gray-600 dark:text-gray-400" : q > 0.55 ? "font-semibold text-su-accento" : "font-semibold text-gray-900 dark:text-gray-100"}`}>{n}</span>
+                  <span aria-hidden="true" className="absolute inset-0 bg-gray-400 dark:bg-gray-500" style={{ opacity: n ? 0.12 + q * 0.88 : 0 }} />
+                  <span className={`relative ${n === 0 ? "text-gray-600 dark:text-gray-400" : q > 0.55 ? "font-semibold text-white dark:text-gray-900" : "font-semibold text-gray-900 dark:text-gray-100"}`}>{n}</span>
                 </td>
               );
             })}
@@ -320,7 +319,7 @@ function Campi({ conti }: { conti: Conti }) {
   if (!conti.campi.some((x) => x.fermi || x.secondi)) return null;
   return (
     <div className="mt-8">
-      <h3 className="mb-3 text-[15px] font-semibold text-gray-900 dark:text-gray-100">
+      <h3 className="mb-3 text-[15px] text-gray-900 dark:text-gray-100">
         {peggiore > 0 ? `Chi comincia e non manda si ferma soprattutto su «${chi!.nome}»` : "Campo per campo"}
       </h3>
       <table className="w-full max-w-xl text-[13px]">

@@ -6,7 +6,7 @@
  * nuda nelle Impostazioni e grigia da 16 altrove.
  */
 export const TitoloPagina = ({ children, className = "" }: { children: React.ReactNode; className?: string }) => (
-  <h1 className={`text-[26px] leading-8 font-black tracking-tight text-gray-900 dark:text-gray-100 ${className}`}>
+  <h1 className={`text-[18px] leading-8 font-semibold text-gray-900 dark:text-gray-100 ${className}`}>
     {children}
   </h1>
 );
@@ -31,7 +31,7 @@ export const TitoloSezione = ({
 );
 
 /** La prima riga di ogni pagina: il titolo, alla stessa altezza ovunque, e accanto i suoi comandi. */
-export const TestataPagina = ({ titolo, children, className = "mb-4" }: { titolo: string; children?: React.ReactNode; className?: string }) => (
+export const TestataPagina = ({ titolo, children, className = "mb-6" }: { titolo: string; children?: React.ReactNode; className?: string }) => (
   <div className={`shrink-0 flex flex-wrap items-center gap-x-8 gap-y-2 ${className}`}>
     <div className="min-h-11 md:min-h-10 pointer-coarse:min-h-11 flex items-center">
       <TitoloPagina>{titolo}</TitoloPagina>

@@ -42,12 +42,18 @@ function TestoAdattivo({
   corpoPx,
   adatta,
   stile,
+  chiave,
+  nascosto,
   onNonEntra,
 }: {
   testo: string;
   corpoPx: number;
   adatta: boolean;
   stile: React.CSSProperties;
+  /** Il campo che si sta leggendo: chi ci scrive sopra ne ricopia le misure da qui. */
+  chiave?: string;
+  /** Tiene il posto ma non si vede: sopra c'e' chi scrive. */
+  nascosto?: boolean;
   onNonEntra?: (entra: boolean) => void;
 }) {
   const contenitore = useRef<HTMLDivElement>(null);
@@ -106,7 +112,7 @@ function TestoAdattivo({
       </div>
       {/* `anywhere`: una parola piu' larga del riquadro va a capo invece
           di costringere tutto il testo a rimpicciolirsi per starci. */}
-      <div style={{ ...stile, fontSize: `${corpo}px`, justifyContent: undefined, whiteSpace: "pre-wrap", overflowWrap: "anywhere", width: "100%" }}>{testo}</div>
+      <div data-scritta={chiave} style={{ ...stile, visibility: nascosto ? "hidden" : undefined, fontSize: `${corpo}px`, justifyContent: undefined, whiteSpace: "pre-wrap", overflowWrap: "anywhere", width: "100%" }}>{testo}</div>
     </div>
   );
 }
@@ -118,7 +124,7 @@ function valore(valori: Valori, chiave?: string): string {
 }
 
 /** Un elemento si nasconde se il campo che lo governa e' vuoto o spento. */
-function visibile(el: Elemento, valori: Valori): boolean {
+export function visibile(el: Elemento, valori: Valori): boolean {
   if (!el.seCampo) return true;
   const v = valori[el.seCampo];
   if (typeof v === "boolean") return v;
@@ -140,7 +146,7 @@ function opacita(el: Elemento, valori: Valori, fissa?: number): number | undefin
  * verticale in CSS si misura sull'altezza del genitore, che e' proprio
  * cio' che qui non deve contare.
  */
-function posizione(el: Elemento, larghezza: number, altezza: number): React.CSSProperties {
+export function posizione(el: Elemento, larghezza: number, altezza: number): React.CSSProperties {
   const px = (v: number) => (v / 100) * larghezza;
   const alto = px(el.riquadro.altezza);
   return {
@@ -157,8 +163,9 @@ function posizione(el: Elemento, larghezza: number, altezza: number): React.CSSP
 }
 
 function Testo({
-  el, valori, larghezza, altezza, onNonEntra,
+  el, valori, larghezza, altezza, nascosto, onNonEntra,
 }: {
+  nascosto?: boolean;
   el: ElementoTesto; valori: Valori; larghezza: number; altezza: number;
   onNonEntra?: (campo: string, entra: boolean) => void;
 }) {
@@ -190,6 +197,8 @@ function Testo({
         corpoPx={corpoPx}
         adatta={el.adatta !== false}
         stile={stile}
+        chiave={el.campo ?? el.scrive}
+        nascosto={nascosto}
         onNonEntra={el.campo ? (entra) => onNonEntra?.(el.campo!, entra) : undefined}
       />
     </div>
@@ -324,19 +333,27 @@ export interface TelaProps {
   /** Mostra i bordi dei riquadri: serve solo mentre si mette a punto. */
   mostraRiquadri?: boolean;
   tela?: React.Ref<HTMLDivElement>;
+  /** Il campo su cui si sta scrivendo sopra. */
+  nascosto?: string | null;
 }
 
-export default function Tela({ modello, valori, variante, larghezza, indice = 0, mostraRiquadri, tela, onNonEntra }: TelaProps) {
-  const fmt = FORMATI[modello.formato] ?? FORMATI.storia;
-  const altezza = (larghezza / fmt.larghezza) * fmt.altezza;
-
+/** Gli elementi come vengono disegnati adesso: con cio' che c'e' scritto, e nella variante scelta. */
+export function elementiDi(modello: Modello, valori: Valori, variante?: string): Elemento[] {
   const v = modello.varianti?.find((x) => x.id === variante);
-  const elementi: Elemento[] = (modello.disponi?.(valori) ?? modello.elementi).map((el) => {
+  return (modello.disponi?.(valori) ?? modello.elementi).map((el) => {
     const r = v?.ritocchi?.[el.id];
     // Il ritocco non puo' cambiare il TIPO dell'elemento: sovrascrive
     // soltanto le proprieta' dichiarate, quindi l'unione resta valida.
     return r ? ({ ...(el as object), ...(r as object) } as Elemento) : el;
   });
+}
+
+export default function Tela({ modello, valori, variante, larghezza, indice = 0, mostraRiquadri, tela, nascosto, onNonEntra }: TelaProps) {
+  const fmt = FORMATI[modello.formato] ?? FORMATI.storia;
+  const altezza = (larghezza / fmt.larghezza) * fmt.altezza;
+
+  const v = modello.varianti?.find((x) => x.id === variante);
+  const elementi = elementiDi(modello, valori, variante);
 
   return (
     <div
@@ -358,7 +375,7 @@ export default function Tela({ modello, valori, variante, larghezza, indice = 0,
         ) : null;
         const disegno =
           el.tipo === "testo" ? (
-            <Testo key={el.id} el={el} valori={valori} larghezza={larghezza} altezza={altezza} onNonEntra={onNonEntra} />
+            <Testo key={el.id} nascosto={!!nascosto && (el.campo ?? el.scrive) === nascosto} el={el} valori={valori} larghezza={larghezza} altezza={altezza} onNonEntra={onNonEntra} />
           ) : el.tipo === "immagine" ? (
             <Immagine key={el.id} el={el} valori={valori} larghezza={larghezza} altezza={altezza} />
           ) : el.tipo === "serie" ? (

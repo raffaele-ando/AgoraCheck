@@ -27,14 +27,14 @@ export default function Schede<T extends string>({
           type="button"
           onClick={() => onScegli(id)}
           aria-current={qui === id ? "true" : undefined}
-          className={`shrink-0 h-11 md:h-9 pointer-coarse:h-11 px-3 rounded-lg text-[13px] font-semibold flex items-center gap-2 ${
+          className={`shrink-0 h-11 md:h-9 pointer-coarse:h-11 px-3 first:pl-0 text-[15px] flex items-center gap-2 ${
             qui === id
-              ? "bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900"
-              : "text-gray-700 dark:text-gray-300 hover:bg-gray-200/60 dark:hover:bg-gray-700"
+              ? "font-semibold text-gray-900 dark:text-gray-100"
+              : "text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
           }`}
         >
           {testo}
-          {!!quanti && <span className="tabular-nums font-normal">{numero(quanti)}</span>}
+          {!!quanti && <span className="tabular-nums font-normal text-[13px] text-gray-600 dark:text-gray-400">{numero(quanti)}</span>}
         </button>
       ))}
     </nav>

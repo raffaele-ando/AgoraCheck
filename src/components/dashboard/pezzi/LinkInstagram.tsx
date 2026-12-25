@@ -4,17 +4,15 @@
  */
 import { useState } from "react";
 import { AnimatePresence } from "motion/react";
-import { IcLink } from "../../ui/AcIcons";
 import { LinkWidgetCard } from "../LinkWidgetCard";
 import Finestra from "./Finestra";
-import { BORDATO } from "./stili";
+import { BORDATO, PAROLA } from "./stili";
 
 export default function LinkInstagram({ zona }: { zona?: any }) {
   const [aperto, setAperto] = useState(false);
   return (
     <>
-      <button type="button" onClick={() => setAperto(true)} className={BORDATO}>
-        <IcLink className="w-4 h-4" />
+      <button type="button" onClick={() => setAperto(true)} className={PAROLA}>
         Link Instagram
       </button>
       <AnimatePresence>

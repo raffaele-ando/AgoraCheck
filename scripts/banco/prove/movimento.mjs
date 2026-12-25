@@ -11,13 +11,12 @@ const v = (p, name) => p.getByRole("button", { name }).filter({ visible: true })
 const casi = [
   ["messages", "passaggio del mouse su 5 righe", async (p) => { for (let i = 0; i < 5; i++) { await A(p, i).hover(); await p.waitForTimeout(80); } }],
   ["messages", "apri un messaggio, poi un altro", async (p) => { await A(p, 2).click(); await p.waitForTimeout(400); await A(p, 4).click(); }],
-  ["messages", "menu configurazione", async (p) => { await v(p, /Impostazioni/).click(); }],
   ["messages", "archivia e avviso", async (p) => { await v(p, "Archivia").click(); }],
-  ["messages", "selezione: entra la barra", async (p) => { await v(p, "Seleziona").click(); }],
+  ["messages", "selezione: entra la barra", async (p) => { await v(p, "Cosa leggere").click(); await p.getByRole("menuitem", { name: /^Seleziona/ }).click(); }],
   ["profiles", "apri un profilo, poi un altro", async (p) => { await v(p, /^Tutti/).click(); await p.waitForTimeout(300); await p.locator("[data-persona]").nth(1).click(); }],
   ["analytics", "caricamento statistiche", async () => {}],
   ["settings", "caricamento impostazioni", async () => {}],
-  ["studio/nuovo/spotted-carosello", "scrivi nello Studio", async (p) => { await p.getByPlaceholder("30 maggio").first().pressSequentially("martedì", { delay: 30 }); }],
+  ["studio/nuovo/spotted-carosello", "scrivi nello Studio", async (p) => { await p.locator("[data-tocca=messaggio]").first().click().catch(() => v(p, "+ Messaggio").click()); await p.keyboard.type("martedì", { delay: 30 }); }],
 ];
 const uno = async ([tab, nome, f]) => {
   const c = await b.newContext({ viewport: { width: 1440, height: 900 } });

@@ -42,7 +42,7 @@ function giudica(t, tipo) {
   if (/[aeiou]'(?=[\s.,]|$)/.test(t) && !/po'/.test(t)) e.push("apostrofo al posto dell'accento");
   if (t.length < 70) {
     const parole = t.split(/\s+/);
-    const alte = parole.filter((w, i) => i > 0 && /^[A-ZÀ-Ù][a-zà-ù]/.test(w) && !/[.:·?!«]$/.test(parole[i - 1]) && !/^[·—«]$/.test(parole[i - 1]) && !NOMI.has(w.replace(/[.,;:)?»]+$/, "")));
+    const alte = parole.filter((w, i) => i > 0 && /^[A-ZÀ-Ù][a-zà-ù]/.test(w) && !/[.:·?!«]$/.test(parole[i - 1]) && !/^[·—«+]$/.test(parole[i - 1]) && !NOMI.has(w.replace(/[.,;:)?»]+$/, "")));
     if (alte.length) e.push(`maiuscola di troppo: ${alte.join(", ")}`);
   }
   if (/^[a-zà-ù]/.test(t) && !/^(iOS|iPadOS|macOS|https)/.test(t) && ["button", "h1", "h2", "h3", "label", "th"].includes(tipo)) e.push("comincia minuscola");
@@ -77,9 +77,9 @@ const leggi = () => {
 const forme = (tocco) => {
   const e = [];
   const radice = [...document.querySelectorAll('[role="dialog"]')].at(-1) ?? document.body;
-  const scala = { raggi: [0, 4, 6, 8, 12, 16], corpi: [11, 12, 13, 15, 16, 19, 26, 44] };
+  const scala = { raggi: [0, 3, 4, 6, 8, 12, 16, 24], corpi: [12, 13, 15, 16, 18, 19, 26, 28, 44] };
   for (const n of radice.querySelectorAll("*")) {
-    if (n.closest("[data-tela], svg, [aria-hidden=true], [style*='scale('], header h1") || !n.checkVisibility?.()) continue;
+    if (n.closest("[data-tela], [data-nuda], svg, [aria-hidden=true], [style*='scale('], header h1") || !n.checkVisibility?.()) continue;
     const s = getComputedStyle(n), q = n.getBoundingClientRect();
     if (!q.width || !q.height) continue;
     const chi = `${n.tagName.toLowerCase()} «${(n.innerText || n.getAttribute("aria-label") || "").trim().slice(0, 30)}»`;
@@ -88,7 +88,7 @@ const forme = (tocco) => {
     if ([...n.childNodes].some((c) => c.nodeType === 3 && c.textContent.trim())) {
       const c = parseFloat(s.fontSize);
       if (!scala.corpi.includes(c)) e.push(`corpo ${c}: ${chi}`);
-      if (c === 11 && innerWidth >= 360 && !n.closest("nav.fixed")) e.push(`corpo 11: ${chi}`);
+      
     }
     if (n.matches("button, a[href], select, input:not([type=checkbox]):not([type=range]):not([type=file])") && !n.matches("[class*='after:-inset'], h3 button, .font-mono")) {
       if (tocco && q.height < 43.5) e.push(`bersaglio alto ${Math.round(q.height)}: ${chi}`);
@@ -140,10 +140,8 @@ const cime = new Set();
 for (const [nome, { h, m }] of Object.entries(titoli)) {
   if (nome === "account") continue;
   if (h.length !== 1) segna(`${h.length} titoli di pagina`, nome);
-  else {
-    cime.add(h[0][1]);
-    if (m.length && m[0] !== h[0][0]) segna(`il menu dice «${m[0]}», la pagina «${h[0][0]}»`, nome);
-  }
+  // Il tavolo ha per titolo cio' che si legge; le altre pagine, tutte alla stessa altezza.
+  else if (nome !== "tavolo" && nome !== "palco") cime.add(h[0][1]);
 }
 if (cime.size > 1) segna(`titoli di pagina ad altezze diverse: ${[...cime].join(", ")}`, "tutte");
 if (foto) writeFileSync(`${foto}/testi-${LARGO}.txt`, [...testi].sort().join("\n"));

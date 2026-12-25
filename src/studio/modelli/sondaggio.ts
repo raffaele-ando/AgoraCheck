@@ -84,7 +84,7 @@ const inRisultati = (v: Valori): Elemento[] => {
           : []),
         testoRisposta(n, y, alta, RIQUADRI_LARGHEZZA - 22),
         {
-          id: `perc${n}`, tipo: "testo", fisso: `${p}%`,
+          id: `perc${n}`, tipo: "testo", fisso: `${p}%`, scrive: `voti${n}`,
           riquadro: { x: RIQUADRI_X + RIQUADRI_LARGHEZZA - 19, y, larghezza: 16, altezza: alta },
           corpo: 5.4, peso: 700, colore: INCHIOSTRO, famiglia: CARATTERE_TESTO, verticale: "center", allineamento: "right", adatta: false,
         },

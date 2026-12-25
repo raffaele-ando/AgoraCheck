@@ -5,6 +5,7 @@
 import { useEffect, useLayoutEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "motion/react";
 import { ENTRA, ESCE } from "./Finestra";
+import { IcSpunta } from "../../ui/AcIcons";
 
 export interface Voce {
   testo: string;
@@ -12,6 +13,12 @@ export interface Voce {
   onClick: () => void;
   /** Distrugge: rossa, staccata dalle altre. */
   pericolo?: boolean;
+  /** Una scelta fra piu' d'una: quella di adesso ha il segno. */
+  scelta?: boolean;
+  /** Comincia un gruppo. */
+  stacca?: boolean;
+  /** A destra, in piccolo: un numero, un tasto. */
+  coda?: string;
 }
 
 const LARGO = 240;
@@ -21,6 +28,7 @@ export default function Menu({
   voci,
   className,
   verso = "su",
+  testa,
   children,
 }: {
   nome: string;
@@ -28,6 +36,8 @@ export default function Menu({
   /** L'aspetto del pulsante. */
   className: string;
   verso?: "su" | "giu";
+  /** Sopra alle voci: di chi e', o di cosa. */
+  testa?: React.ReactNode;
   children: React.ReactNode;
 }) {
   const [aperto, setAperto] = useState(false);
@@ -42,7 +52,7 @@ export default function Menu({
   }, [aperto]);
   useEffect(() => {
     if (!aperto) return;
-    const elenco = () => [...(radice.current?.querySelectorAll<HTMLElement>("[role=menuitem]") ?? [])];
+    const elenco = () => [...(radice.current?.querySelectorAll<HTMLElement>("[role^=menuitem]") ?? [])];
     const tasto = (e: KeyboardEvent) => {
       const v = elenco();
       const qui = v.indexOf(document.activeElement as HTMLElement);
@@ -84,27 +94,31 @@ export default function Menu({
             animate={{ opacity: 1, scale: 1, transition: ENTRA }}
             exit={{ opacity: 0, scale: 0.96, pointerEvents: "none", transition: ESCE }}
             style={{ left: rientro }}
-            className={`absolute z-[80] w-60 p-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl ${
+            className={`absolute z-[80] w-60 max-h-[70dvh] overflow-y-auto p-1 rounded-xl border border-gray-200 dark:border-gray-700 bg-white dark:bg-gray-800 shadow-xl ${
               verso === "su" ? "bottom-full mb-2 origin-bottom-left" : "top-full mt-2 origin-top-left"
             }`}
           >
-            {voci.map(({ testo, Icona, onClick, pericolo }) => (
+            {testa}
+            {voci.map(({ testo, Icona, onClick, pericolo, scelta, stacca, coda }) => (
               <button
                 key={testo}
                 type="button"
-                role="menuitem"
+                role={scelta === undefined ? "menuitem" : "menuitemradio"}
+                aria-checked={scelta}
                 onClick={() => {
                   setAperto(false);
                   onClick();
                 }}
-                className={`w-full min-h-11 md:min-h-10 px-3 rounded-lg flex items-center gap-3 text-left text-[13px] font-semibold ${
+                className={`w-full min-h-11 md:min-h-10 px-3 rounded-lg flex items-center gap-3 text-left text-[15px] ${stacca ? "mt-3 before:absolute before:-top-1.5 before:inset-x-3 before:h-px before:bg-gray-200 dark:before:bg-gray-700 relative" : ""} ${
                   pericolo
                     ? "mt-1 text-red-700 dark:text-red-400 hover:bg-red-50 dark:hover:bg-red-900/30"
                     : "text-gray-800 dark:text-gray-200 hover:bg-gray-100 dark:hover:bg-gray-700"
                 }`}
               >
                 {Icona && <Icona className="w-4 h-4 shrink-0" />}
-                {testo}
+                <span className="min-w-0 flex-1">{testo}</span>
+                {coda && <span className="text-[13px] tabular-nums text-gray-600 dark:text-gray-400">{coda}</span>}
+                {scelta && <IcSpunta className="w-4 h-4 shrink-0" />}
               </button>
             ))}
           </motion.div>

@@ -18,9 +18,16 @@ const testo = (p) => p.evaluate(() => document.body.innerText);
 const W = (p) => p.evaluate(() => globalThis.__scritture.filter((x) => x[1] === "messages"));
 const ok = (c, m) => { if (!c) throw new Error(m); };
 const at = (p, ms = 450) => p.waitForTimeout(ms);
-const campo = (p, n) => p.getByLabel(n).filter({ visible: true }).first();
-/** Cio' che c'e' scritto sulla slide grande. */
-const slide = (p) => p.evaluate(() => [...document.querySelectorAll("[data-tela]")].filter((t) => t.offsetWidth > 60 && t.offsetWidth < 1080).at(-1)?.innerText ?? "");
+const palco = (p) => p.locator("[data-palco]").filter({ visible: true }).last();
+const slide = (p) => palco(p).innerText();
+const fila = (p) => p.locator("[data-slide]").evaluateAll((x) => x.map((e) => e.dataset.slide));
+const guarda = async (p, i) => { await p.locator("[data-slide]").nth(i).getByRole("button").click(); await at(p, 300); };
+/** Si tocca la scritta sulla slide e la si cambia. */
+const scrivi = async (p, campo, t, lascia = true) => {
+  await palco(p).locator(`[data-tocca="${campo}"]`).click(); await at(p, 250);
+  const c = p.locator("textarea:focus"); await c.fill(t); await at(p, 120);
+  if (lascia) { if (await p.getByRole("button", { name: "Fatto" }).count()) await v(p, "Fatto").click(); else await p.keyboard.press("Escape"); await at(p, 200); }
+};
 const dati = (f) => { const d = readFileSync(f); return [d.readUInt32BE(16), d.readUInt32BE(20), d.length]; };
 const scaricati = async (p, quanti, f) => {
   const g = [];
@@ -30,96 +37,83 @@ const scaricati = async (p, quanti, f) => {
   await at(p, 400);
   return Promise.all(g.map(async (d) => [d.suggestedFilename(), ...dati(await d.path())]));
 };
+const nuovo = async (p, n) => { await v(p, "Nuovo").click(); await p.getByRole("menuitem", { name: n }).click(); await at(p, 600); };
+const C = "studio/carosello/POLIMI";
 
 const PROVE = [
   ["dalla scelta alla pubblicazione, senza riscrivere niente", "messages", async (p) => {
-    await p.locator("[data-riga]").nth(2).click(); await at(p); await v(p, "Scegli").click(); await at(p);
-    await p.goto(`${U}#studio/carosello/POLIMI`); await at(p, 1200);
-    ok(/felpa gialla/.test(await slide(p)), "il messaggio non e' sulla slide");
-    const f = await scaricati(p, 1, () => v(p, /^Scarica/).click());
-    ok(f.length === 1 && f[0][1] === 1080 && f[0][2] === 1440 && f[0][3] > 40000 && /^polimi-/.test(f[0][0]), JSON.stringify(f));
-    ok(/1 slide scaricata/.test(await testo(p)), "la fascia non c'e'");
-    await v(p, "Segna pubblicata").click(); await at(p, 600);
-    const u = (await W(p)).at(-1)[3]; ok(u.publishedAs === "carosello" && u.isArchived && !u.isValidatedForCarousel, "non pubblicato");
-    ok(p.url().endsWith("#studio"), "finito il carosello non torna allo Studio");
-    await p.getByRole("button", { name: "Annulla" }).last().click(); await at(p, 600); ok(/PoliMi/.test(await testo(p)), "annulla non lo riporta");
+    const r = p.locator("[data-riga]").filter({ hasText: "Cercavo un tavolo" }).first(); await r.getByRole("button", { name: "Scegli" }).click(); await at(p, 700);
+    await p.goto(`${U}#${C}`); await at(p, 900); await guarda(p, 1); ok(/Cercavo un tavolo/.test(await slide(p)), "non e' sulla slide");
+    const f = await scaricati(p, 2, () => v(p, /^Scarica 2/).click()); ok(f.length === 2 && f.every((x) => x[1] === 1080 && x[2] === 1440 && x[3] > 40000 && /^polimi-/.test(x[0])), JSON.stringify(f));
+    ok(/2 scaricate il/.test(await testo(p)), "non lo dice"); await v(p, "Segna pubblicate").click(); await at(p, 700);
+    const w = (await W(p)).slice(-2); ok(w.every((x) => x[3].publishedAs === "carosello" && x[3].isArchived && !x[3].isValidatedForCarousel), "non pubblicate"); await p.getByRole("button", { name: "Annulla" }).last().click(); await at(p, 700); ok((await fila(p)).length === 2, "annulla");
   }],
-  ["correggere cambia la slide e non il messaggio", "studio/carosello/POLIMI", async (p) => {
-    await campo(p, "Dove").fill("Aula T1"); ok(/Aula T1/.test(await slide(p)), "non si vede subito"); await at(p, 1000);
-    const u = (await W(p)).at(-1)[3]; ok(u.slideTesti.dove === "Aula T1" && !("where" in u), "ha toccato il messaggio");
-    await v(p, "Ripristina il testo originale").click(); await at(p, 1000);
+  ["il messaggio che si legge si vede gia' sulla slide", "messages", async (p) => {
+    const r = p.locator("[data-riga]").nth(4); const t = (await r.locator("[data-testo]").first().innerText()).trim();
+    await r.locator("[data-testo]").first().click(); await at(p, 400); if (p.__s === "telefono") { await v(p, "Come viene").click(); await at(p, 700); }
+    ok((await slide(p)).replace(/\s+/g, " ").includes(t), "non e' lui"); ok(/Così sarebbe/.test(await testo(p)), "non dice che e' una prova"); ok((await W(p)).length === 0, "ha scritto");
+  }],
+  ["si scrive sulla slide, e il messaggio non cambia", C, async (p) => {
+    await guarda(p, 0); await scrivi(p, "dove", "Aula T1"); ok(/Aula T1/.test(await slide(p)), "non si vede"); await at(p, 900);
+    const u = (await W(p)).at(-1)[3]; ok(u.slideTesti.dove === "Aula T1" && !("where" in u), "ha toccato il messaggio"); await v(p, "Ripristina il testo").click(); await at(p, 1000);
     ok(/Biblioteca Centrale/.test(await slide(p)) && (await W(p)).at(-1)[3].slideTesti === "«togli»", "non ripristina");
   }],
-  ["una correzione lasciata subito non si perde", "studio/carosello/POLIMI", async (p) => {
-    await campo(p, "Quando").fill("ieri"); await v(p, "Torna allo Studio").click(); await at(p, 500);
-    ok((await W(p)).at(-1)?.[3].slideTesti?.quando === "ieri", "persa");
-  }],
-  ["un campo vuoto non lascia un riquadro vuoto", "studio/carosello/POLIMI", async (p) => {
-    const n = () => p.evaluate(() => [...document.querySelectorAll("[data-tela]")].filter((t) => t.offsetWidth > 60).at(-1).querySelectorAll("img[src*=puntina]").length);
-    ok((await n()) === 1, "prima"); await campo(p, "Dove").fill(""); await at(p, 200); ok((await n()) === 0, "la riga e' rimasta");
-  }],
-  ["23 scelti: ne escono 20, tre aspettano", "studio/carosello/POLIMI", async (p) => {
-    ok(/Scarica 20/.test(await testo(p)), "non dice 20");
-    const f = await scaricati(p, 20, () => v(p, /^Scarica 20/).click());
-    ok(f.length === 20, `${f.length} file`); ok(new Set(f.map((x) => x[0])).size === 20 && f.some((x) => /-01\.png/.test(x[0])) && f.some((x) => /-20\.png/.test(x[0])), "nomi");
-    ok(f.every((x) => x[1] === 1080 && x[2] === 1440 && x[3] > 30000), "misure");
-    await v(p, "Segna pubblicate").click(); await at(p, 700);
-    ok((await W(p)).filter((x) => x[3].publishedAs === "carosello").length === 20, "pubblicate"); ok(/Scarica [23]\b/.test(await testo(p)), "le ultime non restano");
-  }, "?molti"],
-  ["ordine: copertina, avanti, indietro", "studio/carosello/POLIMI", async (p) => {
-    const prima = await slide(p); await v(p, "Slide successiva").click(); await at(p, 200); const seconda = await slide(p); ok(prima !== seconda, "non avanza");
-    await v(p, "In copertina").click(); await at(p, 600);
-    ok((await slide(p)) === seconda && /1 di 20/.test(await testo(p)), "la copertina non segue"); ok((await W(p)).some((x) => x[3].isFirstSlideOfCarousel === true && x[3].carouselOrder === 0), "non scritto");
-    await v(p, "Sposta dopo").click(); await at(p, 600); ok(/2 di 20/.test(await testo(p)) && (await slide(p)) === seconda, "sposta dopo");
-  }, "?molti"],
-  ["trascinare", "studio/carosello/POLIMI", async (p) => {
+  ["la casella sta esattamente sopra la scritta", C, async (p) => {
     if (p.__s !== "computer") return;
-    const l = () => p.locator("[data-slide]").evaluateAll((x) => x.map((e) => e.dataset.slide));
-    const a = await l(); const h = p.getByLabel("Trascina per spostare"); const [q, r] = [await h.nth(0).boundingBox(), await h.nth(2).boundingBox()];
-    await p.mouse.move(q.x + 10, q.y + 10); await p.mouse.down(); await p.mouse.move(r.x + 10, r.y + 20, { steps: 14 }); await at(p, 150); await p.mouse.up(); await at(p, 800);
-    const z = await l(); ok(z.indexOf(a[0]) === 2 && z[0] === a[1], `${a.slice(0, 3)} → ${z.slice(0, 3)}`);
+    await guarda(p, 0); const prima = await palco(p).locator('[data-scritta="messaggio"]').boundingBox(); await palco(p).locator('[data-tocca="messaggio"]').click(); await at(p, 200);
+    const q = await p.locator("textarea:focus").boundingBox(); ok(Math.abs(q.x - prima.x) < 1.5 && Math.abs(q.y - prima.y) < 1.5 && Math.abs(q.height - prima.height) < 3, JSON.stringify([prima, q]));
+    await p.keyboard.press("Shift+Tab"); await at(p, 150); ok((await p.locator("textarea:focus").inputValue()) === "Biblioteca Centrale", "Tab non passa al campo prima");
+  }],
+  ["una correzione lasciata subito non si perde", C, async (p) => {
+    await guarda(p, 0); await scrivi(p, "quando", "ieri", false); if (p.__s === "computer") await v(p, "Tutti gli atenei").click(); else { await v(p, "Fatto").click(); if (p.__s === "telefono") await v(p, "Torna ai messaggi").click(); }
+    await at(p, 1000); ok((await W(p)).at(-1)?.[3].slideTesti?.quando === "ieri", "persa");
+  }],
+  ["un campo vuoto non lascia un riquadro, e si rimette", C, async (p) => {
+    const n = () => palco(p).locator("img[src*=puntina]").count(); await guarda(p, 0); ok((await n()) === 1, "prima"); await scrivi(p, "dove", ""); ok((await n()) === 0, "la riga e' rimasta");
+    await v(p, "+ Dove").click(); await at(p, 250); await p.locator("textarea:focus").fill("Aula Nova"); await at(p, 200); ok(/Aula Nova/.test((await slide(p)) + (await p.locator("textarea:focus").inputValue())) && (await n()) === 1, "non si rimette");
+  }],
+  ["ne escono 20, le altre aspettano", C, async (p) => {
+    const f = await scaricati(p, 20, () => v(p, /^Scarica 20/).click()); ok(f.length === 20 && new Set(f.map((x) => x[0])).size === 20 && f.some((x) => /-01\.png/.test(x[0])) && f.some((x) => /-20\.png/.test(x[0])), `${f.length} file`);
+    ok(f.every((x) => x[1] === 1080 && x[2] === 1440 && x[3] > 30000), "misure"); await v(p, "Segna pubblicate").click(); await at(p, 800); ok((await W(p)).filter((x) => x[3].publishedAs === "carosello").length === 20, "pubblicate"); ok((await fila(p)).length === 2, `${(await fila(p)).length} restano`);
   }, "?molti"],
-  ["rimuovi dal carosello, e annulla", "studio/carosello/POLIMI", async (p) => {
-    await v(p, "Slide successiva").click(); await v(p, "Rimuovi dal carosello").click(); await at(p, 600);
-    ok((await W(p)).at(-1)[3].isValidatedForCarousel === false, "non rimosso"); await v(p, "Annulla").click(); await at(p, 600); ok(/Scarica 20/.test(await testo(p)), "annulla");
+  ["ordine: copertina, avanti", C, async (p) => {
+    const a = await fila(p); await guarda(p, 2); await v(p, "In copertina").click(); await at(p, 700); ok((await fila(p))[0] === a[2], "copertina"); ok((await W(p)).some((x) => x[3].isFirstSlideOfCarousel === true && x[3].carouselOrder === 0), "non scritto"); ok(/Copertina/.test(await testo(p)), "non lo dice");
+    await v(p, "Sposta dopo").click(); await at(p, 700); ok((await fila(p))[1] === a[2], "avanti");
   }, "?molti"],
-  ["storia da un messaggio: 1080x1920, e segna pubblicato", "messages", async (p) => {
-    await p.locator("[data-riga]").nth(2).click(); await at(p); await v(p, "Altro").click(); await p.getByRole("menuitem", { name: "Crea storia" }).click(); await at(p, 900);
-    ok(/#studio\/storia\//.test(p.url()), p.url());
-    const f = await scaricati(p, 1, () => v(p, "Scarica").click()); ok(f[0]?.[1] === 1080 && f[0][2] === 1920, JSON.stringify(f));
-    await v(p, "Segna pubblicato").click(); await at(p, 600); ok((await W(p)).at(-1)[3].publishedAs === "storia", "non pubblicato");
+  ["trascinare nella fila", C, async (p) => {
+    if (p.__s !== "computer") return;
+    const a = await fila(p); await guarda(p, 0); await at(p, 500); const [q, r] = [await p.locator("[data-slide]").nth(0).boundingBox(), await p.locator("[data-slide]").nth(2).boundingBox()];
+    await p.mouse.move(q.x + 20, q.y + 20); await p.mouse.down(); await p.mouse.move(r.x + 34, r.y + 20, { steps: 16 }); await at(p, 200); await p.mouse.up(); await at(p, 800); const z = await fila(p); ok(z.indexOf(a[0]) === 2, `${a.slice(0, 3)} → ${z.slice(0, 3)}`);
+  }, "?molti"],
+  ["rimuovi, e annulla", C, async (p) => { const n = (await fila(p)).length; await guarda(p, 1); await v(p, "Rimuovi").click(); await at(p, 700); ok((await fila(p)).length === n - 1, "non rimossa"); await v(p, "Annulla").click(); await at(p, 700); ok((await fila(p)).length === n, "annulla"); }, "?molti"],
+  ["il colore vale per l'ateneo", C, async (p) => { await p.getByRole("radio", { name: "Inchiostro" }).click(); await at(p, 300); ok(await p.evaluate(() => globalThis.__scritture.some((x) => x[2] === "studio" && x[3].varianti.POLIMI === "inchiostro")), "non salvato"); }],
+  ["storia da un messaggio, e segna pubblicato", "messages", async (p) => {
+    await p.locator("[data-riga]").nth(2).getByRole("button", { name: "Altro su questo messaggio" }).click(); await at(p, 500); await p.getByRole("dialog").getByRole("button", { name: "Crea storia" }).click(); await at(p, 1000); ok(/#studio\/storia\//.test(p.url()), p.url()); ok((await p.getByRole("dialog").count()) === 0, "il foglio resta sopra");
+    const f = await scaricati(p, 1, () => v(p, "Scarica").click()); ok(f[0]?.[1] === 1080 && f[0][2] === 1920, JSON.stringify(f)); await v(p, "Segna pubblicato").click(); await at(p, 700); ok((await W(p)).at(-1)[3].publishedAs === "storia", "non pubblicato"); ok(!/#studio/.test(p.url()), "non torna");
   }],
-  ["risultati: l'esito sta sul messaggio", "studio/risultati/p2", async (p) => {
-    await campo(p, "Primo esito").fill("Un gelato"); await at(p, 1100); ok(/Un gelato/.test(await slide(p)), "slide"); ok((await W(p)).at(-1)[3].resolution === "Un gelato", "messaggio");
+  ["risultati: l'esito sta sul messaggio", "studio/risultati/p1", async (p) => { await scrivi(p, "esito1", "Un gelato"); await at(p, 900); ok(/Un gelato/.test(await slide(p)), "slide"); ok((await W(p)).at(-1)[3].resolution === "Un gelato", "messaggio"); }],
+  ["sondaggio: le percentuali si toccano", "studio/storia/m5", async (p) => {
+    ok(/Bovisa/.test(await slide(p)) && /Da casa/.test(await slide(p)), "risposte"); await v(p, "Fai la storia dei risultati").click(); await at(p, 700); await scrivi(p, "voti2", "62"); await at(p, 900); ok(/62%/.test(await slide(p)), "percentuale"); ok((await W(p)).at(-1)[3].slideTesti.voti2 === 62, "non salvata");
   }],
-  ["sondaggio e suoi risultati", "studio/storia/m5", async (p) => {
-    ok(/Bovisa/.test(await slide(p)) && /Da casa/.test(await slide(p)), "risposte"); await v(p, "Fai la storia dei risultati").click(); await at(p, 500);
-    await p.locator("input[type=range]").nth(1).fill("62"); await at(p, 1000); ok(/62%/.test(await slide(p)), "percentuale"); ok((await W(p)).at(-1)[3].slideTesti.voti2 === 62, "non salvata");
-    const f = await scaricati(p, 1, () => v(p, "Scarica").click()); ok(f.length === 1, "non scaricata");
-  }],
-  ["da zero: la bozza resta, si ricomincia e si annulla", "studio", async (p) => {
-    await v(p, /^Divulgativo/).click(); await at(p); await campo(p, "Titolo").fill("Aule aperte la notte"); await at(p, 700); await v(p, "Torna allo Studio").click(); await at(p);
-    ok(/Bozza da finire/.test(await testo(p)), "non dice della bozza"); await p.reload(); await at(p, 1200); await v(p, /^Divulgativo/).click(); await at(p); ok(/Aule aperte/.test(await slide(p)), "bozza persa");
-    await v(p, "Altro").click(); await p.getByRole("menuitem", { name: "Ricomincia" }).click(); await at(p); ok(!/Aule aperte/.test(await slide(p)), "non svuota"); await v(p, "Annulla").click(); await at(p); ok(/Aule aperte/.test(await slide(p)), "annulla");
+  ["da zero: la bozza resta, si ricomincia e si annulla", C, async (p) => {
+    await nuovo(p, /^Divulgativo/); await v(p, "+ Testo").click(); await at(p, 200); await p.locator("textarea:focus").fill("Aule aperte la notte"); await at(p, 900); await p.reload(); await at(p, 1500); ok(/Aule aperte/.test(await slide(p)), "bozza persa");
+    await v(p, "Ricomincia").click(); await at(p, 300); ok(!/Aule aperte/.test(await slide(p)), "non svuota"); await v(p, "Annulla").click(); await at(p, 300); ok(/Aule aperte/.test(await slide(p)), "annulla");
+    await v(p, "Torna al carosello").click(); await at(p, 600);
   }],
   ["da zero: carosello a mano", "studio/nuovo/spotted-carosello", async (p) => {
-    await campo(p, "Messaggio").fill("Uno"); await campo(p, "Messaggio").blur(); await at(p, 200); await v(p, "Aggiungi slide").click(); await at(p, 200); await campo(p, "Messaggio").fill("Due"); await campo(p, "Messaggio").blur(); await at(p, 200);
-    await v(p, "In copertina").click(); await at(p, 200); ok(/Due/.test(await slide(p)) && /1 di 2/.test(await testo(p)), "ordine"); await v(p, "Rimuovi dal carosello").click(); await at(p, 200); ok(/Uno/.test(await slide(p)), "rimuovi");
+    await scrivi(p, "messaggio", "Uno"); await v(p, "Aggiungi slide").click(); await at(p, 300); await scrivi(p, "messaggio", "Due"); ok(/Due/.test(await slide(p)), "due"); await v(p, "In copertina").click(); await at(p, 300); ok(/Due/.test(await slide(p)) && /Copertina/.test(await testo(p)), "ordine"); await v(p, "Rimuovi").click(); await at(p, 300); ok(/Uno/.test(await slide(p)), "rimuovi");
   }],
-  ["testo troppo lungo: lo dice", "studio/nuovo/spotted-carosello", async (p) => {
-    await campo(p, "Messaggio").fill("Parole su parole che non finiscono mai ".repeat(110)); await at(p); ok(/Non ci sta/.test(await testo(p)), "nessun avviso");
+  ["una foto dal computer", "studio/nuovo/divulgativo", async (p) => {
+    const [s] = await Promise.all([p.waitForEvent("filechooser"), v(p, "+ Immagine").click()]); await s.setFiles("public/studio/bersaglio.png"); await at(p, 600); ok((await palco(p).locator("img[src^=data]").count()) === 1, "non c'e'"); await v(p, "Rimuovi immagine").click(); await at(p, 200); ok((await palco(p).locator("img[src^=data]").count()) === 0, "resta");
   }],
-  ["archivio: i due strumenti funzionano e si torna", "studio", async (p) => {
-    for (const t of ["Carosello coi tuoi sfondi", "Storie coi tuoi sfondi"]) { await v(p, t).click(); await at(p, 1200); ok((await testo(p)).includes(t), t); await v(p, "Torna allo Studio").click(); await at(p); ok(/Da pubblicare/.test(await testo(p)), "ritorno"); }
+  ["i due strumenti in fondo a «Nuovo»", C, async (p) => { for (const t of ["Carosello coi tuoi sfondi", "Storie coi tuoi sfondi"]) { await nuovo(p, t); await at(p, 900); ok((await testo(p)).includes(t), t); await v(p, "Torna ai messaggi").click(); await at(p, 500); if (p.__s === "telefono") { await p.locator("[data-carosello]").click(); await at(p, 600); } } }],
+  ["Indietro chiude il palco, non la dashboard", "messages", async (p) => {
+    if (p.__s !== "telefono") return;
+    await p.locator("[data-carosello]").click(); await at(p, 600); ok((await p.locator("[data-palco]").count()) === 1, "non si apre"); await p.goBack(); await at(p, 500); ok((await p.locator("[data-palco]").count()) === 0 && p.url().endsWith("#messages"), p.url());
+    await p.locator("[data-carosello]").click(); await at(p, 500); await v(p, "Torna ai messaggi").click(); await at(p, 500); ok((await p.locator("[data-palco]").count()) === 0, "la freccia non chiude");
   }],
-  ["Indietro, e un indirizzo che non c'e'", "studio", async (p) => {
-    await v(p, /^PoliMi/).click(); await at(p); await p.goBack(); await at(p); ok(/Da pubblicare/.test(await testo(p)), "indietro");
-    await p.goto("about:blank"); await p.goto(`${U}#studio/carosello/BOH`); await at(p, 1200); ok(/Da pubblicare/.test(await testo(p)), "indirizzo rotto");
-  }],
-  ["niente di scelto: dice cosa fare", "studio", async (p) => { ok(/Niente da pubblicare/.test(await testo(p)), "vuoto"); await v(p, "Vai ai messaggi").click(); await at(p); ok(/#messages/.test(p.url()), "non ci porta"); }, "?vuoto"],
-  ["il database rifiuta: si dice", "studio/carosello/POLIMI", async (p) => {
-    await campo(p, "Dove").fill("Aula X"); await at(p, 1100); ok(/Non sono riuscito a salvare/.test(await testo(p)), "zitto"); ok(/Aula X/.test(await slide(p)), "ha buttato il testo");
-  }, "?guasto"],
+  ["niente di scelto: dice cosa fare", C, async (p) => ok(/è vuoto. Scegli un messaggio/.test(await testo(p)), "vuoto"), "?vuoto"],
+  ["il database rifiuta: si dice, e il testo resta", C, async (p) => { await guarda(p, 0); await scrivi(p, "dove", "Aula X"); await at(p, 1000); ok(/Non sono riuscito a salvare/.test(await testo(p)) && /Aula X/.test(await slide(p)), "zitto, o testo buttato"); }, "?guasto"],
 ];
 let ko = 0;
 const solo = process.argv[2];

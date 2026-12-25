@@ -17,6 +17,7 @@
      non si muove di un pixel. */
   --text-nota: 11px;               /* .ac-next: 12px, il corpo minimo */
   --color-su-accento: #ffffff;     /* testo sopra l'accento pieno */
+  --color-palco: #f3ece0;          /* il fondo della slide; cambia in .ac-next */
 }
 
 @custom-variant dark (&:is(.dark-theme *));
@@ -330,10 +331,10 @@ html, body {
 .ac-next {
   --text-nota: 12px;
 
-  --color-gray-50: #f3ece0;
-  --color-gray-100: #eae0d0;
-  --color-gray-200: #ddd0bb;
-  --color-gray-300: #c6b69d;
+  --color-gray-50: #fbf9f5;
+  --color-gray-100: #f3efe7;
+  --color-gray-200: #e4ddd0;
+  --color-gray-300: #cbc0ae;
   --color-gray-400: #6e6356;
   --color-gray-500: #655b4f;
   --color-gray-600: #5c5348;
@@ -395,6 +396,9 @@ html, body {
   --color-red-600: #a81a34;
   --color-red-700: #96152c;
 
+  /* Dove sta la slide: un tono sotto la carta, e basta quello a staccarla. */
+  --color-palco: #efeae0;
+
   --ac-binario: #c6b69d;
   --ac-campo: #9c8d78;
 
@@ -417,8 +421,8 @@ html, body {
   --color-gray-500: #b0a393;
   --color-gray-600: #54483d;
   --color-gray-700: #3d342b;
-  --color-gray-800: #221d19;
-  --color-gray-900: #100e0c;
+  --color-gray-800: #231f1b;
+  --color-gray-900: #171411;
   --color-gray-950: #0a0908;
 
   --color-indigo-50: #3a2110;
@@ -457,6 +461,8 @@ html, body {
   --color-red-500: #ff8a98;
   --color-red-600: #ff8a98;
   --color-red-700: #ff9aa6;
+
+  --color-palco: #0e0c0b;
 
   --ac-binario: #54483d;
   --ac-campo: #7d6e60;
@@ -549,12 +555,17 @@ html, body {
   padding-block: 0;
   border-radius: 8px;
 }
-.ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0) {
+.ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0, [data-nuda]) {
   border-color: var(--ac-campo);
   background-color: #ffffff;
 }
-.dark-theme .ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0) {
+.dark-theme .ac-next :is(select, textarea, input):not([type="range"], [type="checkbox"], [type="radio"], [type="color"], [type="file"], .border-indigo-300, .border-0, [data-nuda]) {
   background-color: var(--color-gray-900);
+}
+/* Chi scrive sulla slide ha gia' il contorno della scritta che sta cambiando. */
+.ac-next [data-nuda]:focus-visible {
+  outline: none;
+  box-shadow: none;
 }
 /* I menu si riconoscono gia' dalla freccia: stesso filo dei pulsanti che
    hanno accanto, altrimenti nella stessa riga due comandi pari sembrano
@@ -576,7 +587,7 @@ html, body {
   }
   /* A 16px (sotto, iPhone ingrandisce la pagina) il grassetto di mezzi campi
      e la meta' regolare sembravano due famiglie diverse. */
-  .ac-next :is(select, textarea, input):not(.font-mono) {
+  .ac-next :is(select, textarea, input):not(.font-mono, [data-nuda]) {
     font-weight: 400;
   }
 }

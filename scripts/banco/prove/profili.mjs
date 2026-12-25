@@ -51,7 +51,7 @@ const PROVE = [
     await apri(p, "Sara M."); await v(p, "Unisci con…").click(); await at(p); await p.getByRole("dialog").getByRole("button", { name: /Luca P\./ }).click(); await p.getByRole("dialog").getByRole("button", { name: /^Unisci 1/ }).click(); await at(p, 800); ok((await W(p)).some((x) => x[3].linkedToProfileId), "non uniti");
   }],
   ["dal messaggio alla persona e ritorno", async (p) => {
-    await p.goto("about:blank"); await p.goto(`${U}#messages/m1`); await at(p, 1400); await v(p, "Non identificato").click(); await at(p, 1200); ok(/#profiles\//.test(p.url()), p.url()); ok(await v(p, "Unisci con…").isVisible(), "persona non aperta");
+    await p.goto("about:blank"); await p.goto(`${U}#messages/m1`); await at(p, 1600); await p.getByRole("dialog").getByRole("button", { name: "Non identificato" }).click(); await at(p, 1200); ok(/#profiles\//.test(p.url()), p.url()); ok(await v(p, "Unisci con…").isVisible(), "persona non aperta");
     await p.locator("[data-scorre]").getByTitle("Apri il messaggio").nth(1).click(); await at(p, 900); ok(/#messages\//.test(p.url()) && /Eastpak/.test(await testo(p)), "messaggio"); await p.goBack(); await at(p, 700); ok(/#profiles\//.test(p.url()), "indietro");
   }],
   ["il database rifiuta: si dice", async (p) => { await v(p, "Unisci").click(); await at(p, 700); ok(/Non sono riuscito a unire/.test(await testo(p)), "zitto"); }, "?guasto"],

@@ -148,6 +148,8 @@ export interface ElementoTesto extends BaseElemento {
   campo?: string;
   /** Testo fisso, per le scritte che non cambiano mai. */
   fisso?: string;
+  /** Il campo che si cambia toccando questa scritta, quando non e' `campo`: una percentuale, per esempio. */
+  scrive?: string;
   /**
    * Il corpo, in percentuale della LARGHEZZA del formato.
    *

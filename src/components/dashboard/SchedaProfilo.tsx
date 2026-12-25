@@ -22,10 +22,10 @@ const VISTE = [
   { id: "log", nome: "Perché sono uniti" },
 ] as const;
 
-const RIQUADRO = "rounded-xl border border-gray-200 dark:border-gray-700";
+const RIQUADRO = "rounded-none border-t border-gray-200 dark:border-gray-700 !px-0";
 const TITOLETTO = "text-[15px] font-semibold text-gray-900 dark:text-gray-100";
 const TASTO =
-  "shrink-0 min-h-11 md:min-h-9 pointer-coarse:min-h-11 px-3 rounded-lg border border-gray-200 dark:border-gray-600 bg-white dark:bg-gray-800 hover:bg-gray-50 dark:hover:bg-gray-700 text-[13px] font-semibold text-gray-700 dark:text-gray-300 flex items-center justify-center gap-2";
+  "shrink-0 min-h-11 md:min-h-9 pointer-coarse:min-h-11 px-3 rounded-full border border-gray-300 dark:border-gray-600 hover:bg-gray-100 dark:hover:bg-gray-700 text-[15px] text-gray-900 dark:text-gray-100 flex items-center justify-center gap-2";
 
 /** Coppie nome e valore: il nome a sinistra, il valore che va a capo. */
 const Voci = ({ voci }: { voci: [string, React.ReactNode][] }) => (
@@ -89,7 +89,7 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
   // Il nome sta su un dispositivo: si cambia quello che ce l'ha gia'.
   const daNominare = macro.profileIds.find((pid: string) => profili[pid]?.name === macro.name) ?? macro.profileIds[0];
   const esclusi = macro.profileIds.some((pid: string) => profili[pid]?.ignoredFromAnalytics);
-  const azione = "min-h-11 md:min-h-9 pointer-coarse:min-h-11 text-[13px] font-semibold text-gray-700 dark:text-gray-300 hover:underline";
+  const azione = "min-h-11 md:min-h-9 pointer-coarse:min-h-11 text-[15px] text-gray-700 dark:text-gray-300 hover:underline underline-offset-4";
 
   return (
     <div className="h-full flex flex-col">
@@ -100,7 +100,7 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
           </button>
         )}
         <div className={`min-w-0 ${p.pieno ? "pt-2" : ""}`}>
-          <h2 data-testo="" className="text-[19px] leading-6 font-bold break-words text-gray-900 dark:text-gray-100">{macro.name}</h2>
+          <h2 data-testo="" className="text-[18px] leading-6 font-semibold break-words text-gray-900 dark:text-gray-100">{macro.name}</h2>
           <p className="mt-1 text-[13px] text-gray-600 dark:text-gray-400">
             {quanti(dati.messages.length, "messaggio", "messaggi")} · {quanti(macro.profileIds.length, "dispositivo", "dispositivi")}
             {esclusi && " · fuori dalle statistiche"}
@@ -124,7 +124,7 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
             type="button"
             onClick={() => p.onVista(id)}
             aria-current={vista === id ? "true" : undefined}
-            className={`h-11 whitespace-nowrap text-[13px] font-semibold border-b-2 ${
+            className={`h-11 whitespace-nowrap text-[15px] border-b-2 ${
               vista === id ? "border-gray-900 dark:border-gray-100 text-gray-900 dark:text-gray-100" : "border-transparent text-gray-600 dark:text-gray-400 hover:text-gray-900 dark:hover:text-gray-100"
             }`}
           >
@@ -172,7 +172,7 @@ export default function SchedaProfilo(p: SchedaProfiloProps) {
                     return (
                       <li key={msg.id} className="py-4 first:pt-0">
                         <div className="text-[12px] tabular-nums text-gray-600 dark:text-gray-400">{dataPiena(msg.createdAt)}</div>
-                        <p className={`mt-1 text-[15px] leading-relaxed break-words ${msg.lookingFor ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"}`}>
+                        <p className={`mt-1 text-[18px] leading-[1.5] break-words ${msg.lookingFor ? "text-gray-900 dark:text-gray-100" : "text-gray-600 dark:text-gray-400"}`}>
                           {msg.lookingFor ? (
                             <button type="button" data-testo="" onClick={() => p.onMessaggio(msg.id)} title="Apri il messaggio" className="text-left whitespace-pre-wrap pointer-coarse:py-2.5 pointer-coarse:-my-2.5 hover:underline decoration-gray-400 underline-offset-4">
                               {msg.lookingFor}

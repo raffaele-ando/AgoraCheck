@@ -32,26 +32,18 @@ import {
 import { signOut } from "firebase/auth";
 import { db, auth } from "../firebase";
 import { Logo } from "../components/ui/Logo";
-import Messaggi from "../components/dashboard/pagine/Messaggi";
-import type { ChiE } from "../components/dashboard/pagine/DettaglioMessaggio";
-import { statoDi } from "../flusso/messaggi";
+import Tavolo from "../components/dashboard/tavolo/Tavolo";
+import type { ChiE } from "../components/dashboard/tavolo/Foglio";
 import { scriviRitocchi } from "../flusso/scrivi";
 import { confrontaSlide } from "../utils/ordineCarosello";
 import ConfirmDialog from "../components/dashboard/ConfirmDialog";
-import { SOLO_ICONA } from "../components/dashboard/pezzi/stili";
 import Profili from "../components/dashboard/pagine/Profili";
 import { TitoloPagina } from "../components/dashboard/pezzi/Titoli";
-import { DashboardNuova, dataPiena, NON_IDENTIFICATO, PAGINE, quanti, STRUMENTI_STUDIO } from "../components/dashboard/pezzi/parole";
-import NextHeader, { nelloStudio, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/NextHeader";
+import { DashboardNuova, dataPiena, NON_IDENTIFICATO, quanti, STRUMENTI_STUDIO } from "../components/dashboard/pezzi/parole";
+import Barra, { sulTavolo, SCHEDE_VALIDE, type NextTab } from "../components/dashboard/tavolo/Barra";
 import {
   IcChiudi,
-  IcFreccia,
-  IcConfigurazione,
-  IcMessaggi,
-  IcModello,
-  IcProfilo,
   IcSpunta,
-  IcStatistiche,
 } from "../components/ui/AcIcons";
 import { lazy, Suspense } from "react";
 
@@ -69,7 +61,6 @@ const CarouselTemplateConfig = lazy(() => import("../components/dashboard/Carous
 const Impostazioni = lazy(() => import("../components/dashboard/pagine/Impostazioni"));
 // Lo Studio porta con se' la libreria di cattura: sta in un blocco suo,
 // cosi' chi non lo apre non la scarica.
-const Studio = lazy(() => import("../components/dashboard/pagine/Studio"));
 interface Message {
   id: string;
   lookingFor: string;
@@ -431,7 +422,10 @@ export default function DashboardNext() {
    * prima. Con `replaceState`, com'era, Indietro usciva dalla dashboard: sul
    * telefono, dove e' il gesto piu' naturale che ci sia, chiudeva tutto.
    */
+  /** Il punto dentro lo Studio: `#studio/carosello/POLIMI`. */
+  const [doveStudio, setDoveStudio] = useState(() => (schedaDaIndirizzo() === "studio" ? window.location.hash.split("/").slice(1).join("/") : ""));
   const vaiAScheda = useCallback((t: NextTab, storia = true) => {
+    if (t === "messages") setDoveStudio("");
     if (t === attivaRef.current) return;
     if (storia) {
       try {
@@ -440,22 +434,29 @@ export default function DashboardNext() {
         /* cronologia non disponibile: la scheda funziona lo stesso */
       }
     }
+    // Una pagina nuova si legge dall'inizio. Il tavolo no: si ritrova il punto.
+    if (!sulTavolo(t) || !sulTavolo(attivaRef.current)) window.scrollTo(0, 0);
     setActiveTab(t);
-    // Una scheda nuova si legge dall'inizio, non da dov'era l'altra.
-    window.scrollTo(0, 0);
   }, []);
-  /** Il punto dentro lo Studio: `#studio/carosello/POLIMI`. */
-  const [doveStudio, setDoveStudio] = useState(() => (schedaDaIndirizzo() === "studio" ? window.location.hash.split("/").slice(1).join("/") : ""));
-  const vaiNelloStudio = useCallback((dove: string) => {
-    const qui = `#studio${dove ? `/${dove}` : ""}`;
-    if (window.location.hash !== qui) window.history.pushState(null, "", `${window.location.pathname}${window.location.search}${qui}`);
-    setDoveStudio(dove);
-    window.scrollTo(0, 0);
+  /*
+   * Cosa sta sul palco. Vuoto vuol dire che si legge: sul telefono e' la
+   * differenza fra le due meta' del tavolo, e Indietro deve chiudere il foglio
+   * e non la dashboard.
+   */
+  const salito = useRef(false);
+  const vaiSulPalco = useCallback((dove: string) => {
+    // Scendere dal palco e' tornare indietro: due strade per lo stesso posto
+    // farebbero riaprire col tasto Indietro cio' che si e' appena chiuso.
+    if (!dove && salito.current) return window.history.back();
+    const nuovo = dove ? `#studio/${dove}` : "#messages";
+    const giaSu = schedaDaIndirizzo() === "studio";
+    if (window.location.hash !== nuovo) window.history[giaSu ? "replaceState" : "pushState"](null, "", `${window.location.pathname}${window.location.search}${nuovo}`);
+    if (dove && !giaSu) salito.current = true;
+    // Chi guarda l'indirizzo — il foglio aperto, la scheda — lo rilegge da qui.
+    window.dispatchEvent(new PopStateEvent("popstate"));
   }, []);
   const cambiaScheda = useCallback(
     (t: NextTab) => {
-      // «Studio» dal menu, stando gia' dentro un lavoro, torna alla sua prima pagina.
-      if (t === "studio" && attivaRef.current === "studio") return vaiNelloStudio("");
       if (t === "settings" && attivaRef.current === "settings" && window.location.hash.includes("/")) {
         window.history.pushState(null, "", `${window.location.pathname}${window.location.search}#settings`);
         window.dispatchEvent(new PopStateEvent("popstate"));
@@ -464,7 +465,7 @@ export default function DashboardNext() {
       if (t !== attivaRef.current && sospesiRef.current.size > 0) setVersoScheda(t);
       else vaiAScheda(t);
     },
-    [vaiAScheda, vaiNelloStudio],
+    [vaiAScheda],
   );
   /** Una persona o un messaggio preciso: `#profiles/<id>`, `#messages/<id>`. Indietro torna qui. */
   const vaiA = (t: "profiles" | "messages" | "settings", id: string) => {
@@ -472,12 +473,6 @@ export default function DashboardNext() {
     vaiAScheda(t, false);
     window.dispatchEvent(new PopStateEvent("popstate"));
   };
-  const apriStudio = (dove: string) => {
-    vaiAScheda("studio");
-    window.history.replaceState(null, "", `${window.location.pathname}${window.location.search}#studio/${dove}`);
-    setDoveStudio(dove);
-  };
-
   useEffect(() => {
     try {
       if (schedaDaIndirizzo() !== attivaRef.current)
@@ -487,7 +482,8 @@ export default function DashboardNext() {
     }
     const ascolta = () => {
       const h = schedaDaIndirizzo() as NextTab;
-      if (h === "studio") setDoveStudio(window.location.hash.split("/").slice(1).join("/"));
+      if (h !== "studio") salito.current = false;
+      if (sulTavolo(h)) setDoveStudio(h === "studio" ? window.location.hash.split("/").slice(1).join("/") : "");
       if (!SCHEDE_VALIDE.includes(h) || h === attivaRef.current) return;
       if (sospesiRef.current.size > 0) {
         // Il browser si e' gia' spostato: lo si rimette dov'era e si chiede.
@@ -502,20 +498,6 @@ export default function DashboardNext() {
       window.removeEventListener("hashchange", ascolta);
     };
   }, [vaiAScheda]);
-  /*
-   * Lo Studio, una volta aperto, non si smonta piu'.
-   *
-   * La lista dei messaggi sta gia' nascosta invece che smontata, per non
-   * perdere il punto in cui si era. Nello Studio la posta e' piu' alta:
-   * smontarlo butta via il post che stai scrivendo, e basta una passata
-   * ai Messaggi per controllare una cosa. Resta pero' differito finche'
-   * non lo si apre la prima volta, cosi' chi non lo usa non ne scarica
-   * il codice ne' tiene in memoria le tele da 1080.
-   */
-  const [studioAperto, setStudioAperto] = useState(false);
-  useEffect(() => {
-    if (activeTab === "studio") setStudioAperto(true);
-  }, [activeTab]);
   const [isDarkMode, setIsDarkMode] = useState(
     () => localStorage.getItem("theme") === "dark",
   );
@@ -2062,10 +2044,6 @@ export default function DashboardNext() {
     },
     [notify],
   );
-  const unreadCount = useMemo(
-    () => messages.reduce((n, m) => n + (statoDi(m) === "nuovo" ? 1 : 0), 0),
-    [messages],
-  );
   /** Chi ha mandato un messaggio, per quanto se ne sa. */
   const chiE = (msg: any): ChiE => {
     const profilo = getDeviceProfile(msg);
@@ -2151,6 +2129,19 @@ export default function DashboardNext() {
     viewingMacroId,
   ]);
 
+  const tavolo = sulTavolo(activeTab);
+  const barra = {
+    onTab: cambiaScheda,
+    completo: isSuperAdmin,
+    email: auth.currentUser?.email,
+    totale: totalGlobalMessages,
+    scuro: isDarkMode,
+    onTema: () => setIsDarkMode(!isDarkMode),
+    onEsci: handleLogout,
+    logo: <Logo className="h-6 w-[80px] [&_img]:object-left" />,
+    dubbi: isSuperAdmin ? coppie.length : 0,
+  };
+
   return (
     <DashboardNuova>
     <FornitoreStrumenti value={strumenti}>
@@ -2167,23 +2158,32 @@ export default function DashboardNext() {
         quello che sborda senza creare lo scorrimento, ed e' l'unico modo
         per avere tutte e due le cose.
       */
-      className="ac-next min-h-[100dvh] overflow-x-clip px-4 pb-4 md:px-8 md:pb-12 transition-colors duration-150 bg-gray-50 dark:bg-gray-900"
+      className={`ac-next min-h-[100dvh] overflow-x-clip bg-gray-50 dark:bg-gray-900 ${tavolo ? "" : "pb-12"}`}
     >
-
-      <div className="w-full max-w-[1600px] mx-auto">
-
-        <NextHeader
-          activeTab={activeTab}
-          onTab={cambiaScheda}
-          unreadCount={unreadCount}
-          isSuperAdmin={isSuperAdmin}
-          email={auth.currentUser?.email}
-          totalMessages={totalGlobalMessages}
-          isDarkMode={isDarkMode}
-          onToggleTheme={() => setIsDarkMode(!isDarkMode)}
-          onLogout={handleLogout}
-          logo={<Logo className="h-6 w-[80px] [&_img]:object-left" />}
+      {/* Il tavolo resta montato: tornando dai profili si ritrova il punto. */}
+      <div className={tavolo ? "" : "hidden"}>
+        <Tavolo
+          messaggi={tuttiMessaggi}
+          attiva={tavolo}
+          completo={isSuperAdmin}
+          chiSono={auth.currentUser?.email ?? ""}
+          caricamento={(loading || !profilesLoaded) && !snapshotsError}
+          blocco={isStuckLoading ? <BloccoInCaricamento errore={null} /> : null}
+          errore={!!snapshotsError && messages.length === 0}
+          letti={historyTruncated && fetchLimit < MESSAGES_HARD_CAP ? messages.length : null}
+          onAltri={() => setFetchLimit((n) => Math.min(MESSAGES_HARD_CAP, n * 4))}
+          onCerca={cercaMessaggio}
+          chiE={chiE}
+          onProfilo={apriProfilo}
+          dove={doveStudio}
+          onVai={vaiSulPalco}
+          onStrumento={cambiaScheda}
+          barra={barra}
         />
+      </div>
+      {!tavolo && <Barra c={barra} onTavolo={() => cambiaScheda("messages")} />}
+      <div className={tavolo ? "hidden" : "w-full max-w-[1480px] px-5 md:px-14 pt-6"}>
+
         {activeTab === "analytics" && (
           <Suspense fallback={<TabLoading />}>
             <Statistiche
@@ -2197,9 +2197,6 @@ export default function DashboardNext() {
         )}
         {(activeTab === "carousel" || activeTab === "story_template") && (
           <div className="mb-4 flex items-center gap-2">
-            <button type="button" onClick={() => cambiaScheda("studio")} aria-label="Torna allo Studio" title="Torna allo Studio" className={`${SOLO_ICONA} -ml-2`}>
-              <IcFreccia className="w-5 h-5 rotate-180" />
-            </button>
             <TitoloPagina className="min-w-0">{STRUMENTI_STUDIO[activeTab]}</TitoloPagina>
           </div>
         )}
@@ -2207,22 +2204,6 @@ export default function DashboardNext() {
           <Suspense fallback={<TabLoading />}>
             <StoryTemplateConfig />
           </Suspense>
-        )}
-        {studioAperto && (
-          <div className={activeTab === "studio" ? "block" : "hidden"}>
-            <Suspense fallback={<TabLoading />}>
-              <Studio
-                messaggi={tuttiMessaggi}
-                caricamento={(loading || !profilesLoaded) && !snapshotsError}
-                chiSono={auth.currentUser?.email ?? ""}
-                dove={doveStudio}
-                onVai={vaiNelloStudio}
-                onMessaggi={(id) => (id ? vaiA("messages", id) : cambiaScheda("messages"))}
-                onStrumento={cambiaScheda}
-                onCerca={cercaMessaggio}
-              />
-            </Suspense>
-          </div>
         )}
         {activeTab === "settings" && (
           <Suspense fallback={<TabLoading />}>
@@ -2238,25 +2219,6 @@ export default function DashboardNext() {
             />
           </Suspense>
         )}
-        {/* Resta montata: tornando dallo Studio si ritrova il punto in cui si era. */}
-        <div className={activeTab === "messages" ? "block" : "hidden"}>
-          <Messaggi
-            messaggi={tuttiMessaggi}
-            attiva={activeTab === "messages"}
-            completo={isSuperAdmin}
-            chiSono={auth.currentUser?.email ?? ""}
-            caricamento={(loading || !profilesLoaded) && !snapshotsError}
-            blocco={isStuckLoading ? <BloccoInCaricamento errore={null} /> : null}
-            errore={!!snapshotsError && messages.length === 0}
-            letti={historyTruncated && fetchLimit < MESSAGES_HARD_CAP ? messages.length : null}
-            onAltri={() => setFetchLimit((n) => Math.min(MESSAGES_HARD_CAP, n * 4))}
-            onCerca={cercaMessaggio}
-            chiE={chiE}
-            onProfilo={apriProfilo}
-            onStoria={(m) => apriStudio(`${statoDi(m) === "pubblicato" ? "risultati" : "storia"}/${encodeURIComponent(m.id)}`)}
-            onCarosello={(a) => apriStudio(`carosello/${encodeURIComponent(a || "-")}`)}
-          />
-        </div>
         {activeTab === "profiles" && (
           <Profili
             attiva
@@ -2287,55 +2249,6 @@ export default function DashboardNext() {
           />
         )}
       </div>
-      {isSuperAdmin && (
-        <nav className="md:hidden fixed bottom-0 inset-x-0 z-50 flex bg-white dark:bg-gray-800 border-t border-gray-200 dark:border-gray-700">
-          {(
-            [
-              ["messages", PAGINE.messages, IcMessaggi],
-              ["studio", PAGINE.studio, IcModello],
-              ["profiles", PAGINE.profiles, IcProfilo],
-              ["analytics", PAGINE.analytics, IcStatistiche],
-              ["settings", PAGINE.settings, IcConfigurazione],
-            ] as const
-          ).map(([tab, label, Icon]) => {
-            const qui = activeTab === tab || (tab === "studio" && nelloStudio(activeTab));
-            return (
-            <button
-              key={tab}
-              onClick={() => cambiaScheda(tab)}
-              aria-current={qui ? "page" : undefined}
-              // Larghe quanto la parola, non tutte uguali: «Impostazioni» e
-              // «Studio» non chiedono lo stesso posto.
-              className={`grow py-2 flex flex-col items-center gap-1 ${
-                qui
-                  ? "text-indigo-700 dark:text-indigo-400"
-                  : "text-gray-600 dark:text-gray-400"
-              }`}
-            >
-              <span className="relative">
-                <Icon className="w-5 h-5" />
-                {tab === "messages" && unreadCount > 0 && (
-                  <span className="absolute -top-1 left-3 min-w-4 h-4 px-1 rounded-full bg-indigo-600 text-su-accento text-[11px] leading-4 font-semibold tabular-nums text-center">
-                    {unreadCount > 99 ? "99+" : unreadCount}
-                  </span>
-                )}
-              </span>
-              <span
-                className="text-nota max-[359px]:text-[11px] max-[359px]:tracking-tight font-semibold"
-              >
-                {label}
-              </span>
-            </button>
-            );
-          })}
-        </nav>
-      )}
-      {/* Lo spazio sotto all'ultimo contenuto.
-          Era 64 pixel, cioe' esattamente l'altezza della barra: l'ultima
-          riga finiva appoggiata al bordo superiore della barra, e
-          sembrava tagliata a meta' invece che finita. Con un po' d'aria
-          in piu' si vede che il contenuto e' finito. */}
-      <div className="md:hidden h-24" />
       <AnimatePresence>
       {showMergeModal.isOpen &&
         (() => {
@@ -2603,7 +2516,7 @@ export default function DashboardNext() {
           piu', cioe' subito dopo un'azione di massa — quando la notifica
           porta "Annulla". */}
       <div
-        className={`fixed left-1/2 -translate-x-1/2 z-[3000] flex flex-col items-center gap-2 w-[min(92vw,28rem)] pointer-events-none bottom-20 md:bottom-24`}
+        className={`fixed z-[3000] flex flex-col gap-2 pointer-events-none inset-x-4 items-center ${tavolo && doveStudio ? "max-md:top-16 max-md:bottom-auto" : "max-md:bottom-[84px]"} md:bottom-6 ${tavolo && isSuperAdmin ? "md:inset-x-auto md:left-6 md:w-[calc(50%-48px)]" : ""}`}
         role="status"
         aria-live="polite"
       >
@@ -2615,22 +2528,18 @@ export default function DashboardNext() {
             initial={{ opacity: 0, y: 12 }}
             animate={{ opacity: 1, y: 0, transition: ENTRA }}
             exit={{ opacity: 0, y: 8, pointerEvents: "none", transition: ESCE }}
-            className={`pointer-events-auto w-full flex items-start gap-3 px-4 py-3 rounded-xl shadow-lg border text-[13px] font-semibold ${
-              t.kind === "ok"
-                ? "bg-emerald-50 dark:bg-emerald-950 border-emerald-300 dark:border-emerald-800 text-emerald-900 dark:text-emerald-100"
-                : t.kind === "error"
-                  ? "bg-red-50 dark:bg-red-950 border-red-300 dark:border-red-800 text-red-900 dark:text-red-100"
-                  : "bg-white dark:bg-gray-800 border-gray-300 dark:border-gray-600 text-gray-900 dark:text-gray-100"
+            className={`pointer-events-auto max-w-full flex items-center gap-3 pl-5 pr-2 py-1 rounded-3xl shadow-lg text-[15px] ${
+              t.kind === "error" ? "bg-red-700 text-white dark:bg-red-900" : "bg-gray-900 text-white dark:bg-gray-100 dark:text-gray-900"
             }`}
           >
-            <span className="flex-1 break-words">{t.text}</span>
+            <span className="flex-1 min-w-0 py-2 break-words">{t.text}</span>
             {t.undo && (
               <button
                 onClick={() => {
                   t.undo!.run();
                   dismissToast(t.id);
                 }}
-                className="shrink-0 h-11 md:h-7 px-3 -my-3 md:-my-1 rounded-lg md:bg-black/10 md:dark:bg-white/15 md:hover:bg-black/20 md:dark:hover:bg-white/25 underline md:no-underline underline-offset-4 text-[13px] font-bold"
+                className="shrink-0 h-11 px-3 rounded-full font-semibold underline underline-offset-4 hover:bg-white/15 dark:hover:bg-black/10"
               >
                 {t.undo.label}
               </button>
@@ -2638,7 +2547,7 @@ export default function DashboardNext() {
             <button
               onClick={() => dismissToast(t.id)}
               aria-label="Chiudi notifica"
-              className="shrink-0 w-11 h-11 md:w-7 md:h-7 -my-3 md:-my-1 -mr-3 md:-mr-1 flex items-center justify-center rounded-lg"
+              className="shrink-0 w-11 h-11 flex items-center justify-center rounded-full hover:bg-white/15 dark:hover:bg-black/10"
             >
               <IcChiudi className="w-4 h-4" />
             </button>

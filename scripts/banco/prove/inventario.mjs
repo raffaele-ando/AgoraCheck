@@ -15,8 +15,7 @@ const opz = tel ? { viewport: { width: 390, height: 844 }, isMobile: true, hasTo
 const SEL = 'button, a[href], input:not([type=file]), select, textarea, summary, [role=button], [tabindex="0"]';
 const PASSI = {
   "": async () => {},
-  riga: async (p) => { await p.locator("[data-riga]").first().click(); await p.waitForTimeout(300); },
-  tecnici: async (p) => { await PASSI.riga(p); await p.getByText("Dati tecnici").click(); await p.waitForTimeout(300); },
+  foglio: async (p) => { await p.getByRole("button", { name: "Altro su questo messaggio" }).nth(2).click(); await p.waitForTimeout(600); },
   profilo: async (p) => { await p.getByRole("button", { name: /^Tutti/ }).filter({ visible: true }).click(); await p.waitForTimeout(200); await p.locator("[data-persona]", { hasText: "Sara M." }).click(); await p.waitForTimeout(500); },
   dispositivi: async (p) => { await PASSI.profilo(p); await p.getByRole("button", { name: "Dispositivi", exact: true }).filter({ visible: true }).click(); },
 };

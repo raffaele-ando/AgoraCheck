@@ -45,7 +45,7 @@ export default function Impostazioni({ isSuperAdmin }: { isSuperAdmin: boolean }
     <nav aria-label="Sezioni delle impostazioni" className="space-y-6">
       {GRUPPI.map((g) => (
         <div key={g.nome}>
-          <h2 className="mb-1 px-3 max-md:px-0 text-[12px] font-semibold text-gray-600 dark:text-gray-400">{g.nome}</h2>
+          <h2 className="mb-1 px-3 max-md:px-0 text-[13px] text-gray-600 dark:text-gray-400">{g.nome}</h2>
           <ul className="max-md:divide-y divide-gray-200 dark:divide-gray-700 max-md:border-y border-gray-200 dark:border-gray-700">
             {g.voci.map(({ id, nome, dice, Icona }) => (
               <li key={id}>
@@ -54,12 +54,12 @@ export default function Impostazioni({ isSuperAdmin }: { isSuperAdmin: boolean }
                   onClick={() => apri(id)}
                   aria-current={qui?.id === id ? "true" : undefined}
                   className={`w-full flex items-center gap-3 text-left rounded-lg max-md:rounded-none px-3 max-md:px-0 max-md:py-3 md:min-h-10 pointer-coarse:min-h-11 ${
-                    qui?.id === id ? "bg-gray-200/70 dark:bg-gray-700 text-gray-900 dark:text-gray-100" : "text-gray-800 dark:text-gray-200 md:hover:bg-gray-200/40 dark:md:hover:bg-gray-800"
+                    qui?.id === id ? "font-semibold text-gray-900 dark:text-gray-100" : "text-gray-800 dark:text-gray-200 hover:text-gray-900 dark:hover:text-gray-100"
                   }`}
                 >
                   <Icona className="w-5 h-5 md:w-4 md:h-4 shrink-0 text-gray-600 dark:text-gray-400" />
                   <span className="min-w-0 flex-1">
-                    <span className="block text-[15px] md:text-[13px] font-semibold">{nome}</span>
+                    <span className="block text-[15px]">{nome}</span>
                     <span className="md:hidden block text-[13px] text-gray-600 dark:text-gray-400">{dice}</span>
                   </span>
                   <IcFreccia className="md:hidden w-4 h-4 shrink-0 text-gray-600 dark:text-gray-400" />
@@ -77,7 +77,7 @@ export default function Impostazioni({ isSuperAdmin }: { isSuperAdmin: boolean }
     <div className={qui ? "" : "hidden"}>
       {largo && qui && (
         <div className="mb-5">
-          <h2 className="text-[19px] leading-7 font-bold text-gray-900 dark:text-gray-100">{qui.nome}</h2>
+          <h2 className="text-[28px] leading-tight font-semibold text-gray-900 dark:text-gray-100">{qui.nome}</h2>
         </div>
       )}
       {qui?.id === "eventi" && <p className="-mt-4 max-md:mt-0 mb-4 text-[13px] text-gray-600 dark:text-gray-400">{qui.dice}.</p>}
