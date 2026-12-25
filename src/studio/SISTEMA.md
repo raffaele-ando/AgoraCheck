@@ -72,7 +72,7 @@ riconoscere un post di Agorà a colpo d'occhio.
 | riquadro | `#e9dfd0` | i contenitori del contenuto |
 | accento | `#db5e00` | «Spotted», le etichette, la barra |
 | inchiostro | `#000000` | i testi e il marchio |
-| marchio | blu notte | i tre pallini in basso a sinistra |
+| marchio | `#002a5c` (blu notte) | i tre pallini in basso a sinistra |
 
 Sono gli stessi tre colori del sito: `--ag-bg`, `--ag-surface`,
 `--ag-accent`. Non c'e' una seconda tavolozza.
@@ -153,6 +153,9 @@ La firma sta a 29 pixel dal fondo nel post (`firma`) e a 91 nelle storie
 (`firmaStoria`), misurati sull'inchiostro —
 ma non e' sempre la stessa: nella storia dei risultati il marchio non c'e'
 e i pallini stanno a **destra**. Vedi le incoerenze, punto 5.
+
+I tre pallini sono il **logo di Project**: griglia di 20 x 15 moduli, pallino 8,
+distanza fra i due in alto 12, altezza 7. Le distanze non si cambiano.
 
 Sopra la testata puo' esserci l'**arco** del marchio (c'e' nei risultati,
 non negli altri).

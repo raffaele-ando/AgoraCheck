@@ -193,6 +193,14 @@ export function etichetta(
 }
 
 /**
+ * I tre pallini sono il logo di Project, su una griglia di 20 x 15 moduli:
+ * pallino 8, distanza fra i due in alto 12, altezza 7. E' lo stesso disegno
+ * di Project ID: qui cambia solo la grandezza.
+ */
+const PALLINO = 2.26;
+const MODULO = PALLINO / 8;
+
+/**
  * La firma in fondo: il marchio al centro e i tre pallini blu a sinistra.
  * Sta in ogni formato alla stessa altezza relativa.
  */
@@ -226,9 +234,11 @@ export function firma(come: ComeFirmare = {}): Elemento[] {
           riempimento: "contain" as const,
         }]
       : []),
-    { id: "bollo1", tipo: "immagine", fonte: "/studio/pallini-blu-a.png", riquadro: { x: px, y: y + 1.72, larghezza: 2.26, altezza: 2.34, dalBasso: true }, riempimento: "contain" },
-    { id: "bollo2", tipo: "immagine", fonte: "/studio/pallini-blu-b.png", riquadro: { x: px + 3.4, y: y + 1.72, larghezza: 2.26, altezza: 2.26, dalBasso: true }, riempimento: "contain" },
-    { id: "bollo3", tipo: "immagine", fonte: "/studio/pallini-blu-c.png", riquadro: { x: px + 1.7, y: y - 0.23, larghezza: 2.26, altezza: 2.26, dalBasso: true }, riempimento: "contain" },
+    ...([["bollo1", "a", 0, 0], ["bollo2", "b", 12, 0], ["bollo3", "c", 6, 7]] as const).map(([id, file, destra, giu]): Elemento => ({
+      id, tipo: "immagine", fonte: `/studio/pallini-blu-${file}.png`,
+      riquadro: { x: px + destra * MODULO, y: y + 1.744 - giu * MODULO, larghezza: PALLINO, altezza: PALLINO, dalBasso: true },
+      riempimento: "contain",
+    })),
   ];
 }
 
