@@ -1,10 +1,10 @@
 /* I pezzi di un messaggio che si ripetono in ogni pagina. */
 import type { ReactNode } from "react";
 import { ArrowLeft, CalendarDays, ChartNoAxesColumn, MapPin, Search } from "lucide-react";
-import { Domanda, Bottone, Faccia, Tondo } from "../../ds";
-import { formatCity, LOCATIONS } from "../../data/locations";
-import { ateneoDi, tipoDi } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Domanda, Bottone, Faccia, Tondo } from "../../componenti";
+import { formatCity, LOCATIONS } from "../../dati/locations";
+import { ateneoDi, tipoDi } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "./contesto";
 import { nomeAteneo, nomeZona, quando, SENZA_NOME } from "./parole";
 

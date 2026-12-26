@@ -4,8 +4,8 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Avanti, Bottone } from "../../ds";
-import { MASSIMO_SLIDE } from "../../flusso/messaggi";
+import { Avanti, Bottone } from "../../componenti";
+import { MASSIMO_SLIDE } from "../../messaggi/messaggi";
 import type { Modello, Valori } from "../../studio/tipi";
 import { useDati } from "../comune/contesto";
 import { Testata } from "../comune/Pezzi";

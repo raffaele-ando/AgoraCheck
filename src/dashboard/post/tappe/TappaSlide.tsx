@@ -1,9 +1,9 @@
 /* Prima tappa: quali slide, e in che ordine. */
 import { arrayMove } from "@dnd-kit/sortable";
 import { ArrowLeft, ArrowRight, Plus, Star, Type } from "lucide-react";
-import { Avanti, Bottone, CartaVuota, Tondo } from "../../../ds";
-import { MASSIMO_SLIDE } from "../../../flusso/messaggi";
-import type { Messaggio } from "../../../flusso/persone";
+import { Avanti, Bottone, CartaVuota, Tondo } from "../../../componenti";
+import { MASSIMO_SLIDE } from "../../../messaggi/messaggi";
+import type { Messaggio } from "../../../messaggi/persone";
 import { spottedCarosello } from "../../../studio/modelli/spotted-carosello";
 import type { Valori } from "../../../studio/tipi";
 import { Slide } from "../../comune/Slide";

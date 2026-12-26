@@ -1,9 +1,9 @@
 /* Una storia fatta da un messaggio: com'e' cominciata, o com'e' finita. */
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Download, Images, Link2, MessageCircle, PartyPopper, RotateCcw } from "lucide-react";
-import { Attesa, Avanti, Bottone, Nota, Viste, Vuoto } from "../../ds";
-import { ateneoDi, scaricato, statoDi, tipoDi } from "../../flusso/messaggi";
-import { scriviRitocchi } from "../../flusso/scrivi";
+import { Attesa, Avanti, Bottone, Nota, Viste, Vuoto } from "../../componenti";
+import { ateneoDi, scaricato, statoDi, tipoDi } from "../../messaggi/messaggi";
+import { scriviRitocchi } from "../../dati/scrivi";
 import { modelloPerId } from "../../studio/modelli";
 import { spottedStoria } from "../../studio/modelli/spotted-storia";
 import { useDati } from "../comune/contesto";

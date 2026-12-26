@@ -1,9 +1,9 @@
 /* Tutto di un messaggio, sopra a qualunque pagina. */
 import { useEffect, useRef, useState } from "react";
 import { AtSign, Check, CircleCheck, ChevronDown, Copy, Images, PartyPopper, School, Trash2, Undo2, Unlink, X } from "lucide-react";
-import { Blocco, Bottone, Campo, Faccia, Foglio, Riga, Segno, Tendina } from "../../ds";
-import { ateneoDi, statoDi, tipoDi } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Blocco, Bottone, Campo, Faccia, Foglio, Riga, Segno, Tendina } from "../../componenti";
+import { ateneoDi, statoDi, tipoDi } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { dataPiena, nomeAteneo, SENZA_NOME, statoVisto, TIPI } from "../comune/parole";
 import { Dettagli, OpzioniAteneo } from "../comune/Pezzi";

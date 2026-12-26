@@ -1,11 +1,11 @@
 /* Il link da mettere nella storia: porta alla bacheca, gia' sulla zona giusta. */
 import { Fragment, useEffect, useState } from "react";
 import { Copy, Tag } from "lucide-react";
-import { Bottone, Domanda, Tendina } from "../../ds";
-import { formatArea, formatCity, LOCATIONS } from "../../data/locations";
-import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB } from "../../data/settings";
-import { ateneoDi, luogoDi, tipoDi } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Bottone, Domanda, Tendina } from "../../componenti";
+import { formatArea, formatCity, LOCATIONS } from "../../dati/locations";
+import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB } from "../../dati/settings";
+import { ateneoDi, luogoDi, tipoDi } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { nomeAteneo } from "../comune/parole";
 import { OpzioniAteneo } from "../comune/Pezzi";
 import { useCopia } from "../comune/strumenti";

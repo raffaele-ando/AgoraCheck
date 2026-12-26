@@ -1,7 +1,7 @@
 /* Impostazioni: un elenco di sezioni, e quella aperta accanto. */
 import { type ReactNode } from "react";
 import { CalendarDays, ChartNoAxesColumn, CircleUserRound, Image, MessagesSquare, Tag, Users, type LucideIcon } from "lucide-react";
-import { Blocco, Riga } from "../../ds";
+import { Blocco, Riga } from "../../componenti";
 import { useLarghezza } from "../comune/Slide";
 import { useDati } from "../comune/contesto";
 import { PAGINE } from "../comune/parole";

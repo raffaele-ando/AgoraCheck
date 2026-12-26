@@ -6,7 +6,7 @@
  * ritoccare ogni file, cioe' dimenticarne uno.
  *
  * Tutti i numeri qui dentro sono misurati dal PDF di Canva, non presi a
- * occhio: vedi `strumenti/stacca-elementi.py` per rifare la misura.
+ * occhio: vedi `scripts/stacca-elementi.py` per rifare la misura.
  */
 import type { Elemento } from "./tipi";
 

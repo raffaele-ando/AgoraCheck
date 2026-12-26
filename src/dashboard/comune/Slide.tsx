@@ -4,9 +4,9 @@ import "../../studio/caratteri.css";
 import { spottedCarosello } from "../../studio/modelli/spotted-carosello";
 import Tela from "../../studio/Tela";
 import { FORMATI, type Modello, type Valori } from "../../studio/tipi";
-import type { Messaggio } from "../../flusso/persone";
-import { ateneoDi, tipoDi } from "../../flusso/messaggi";
-import { valoriDi } from "../../flusso/slide";
+import type { Messaggio } from "../../messaggi/persone";
+import { ateneoDi, tipoDi } from "../../messaggi/messaggi";
+import { valoriDi } from "../../messaggi/slide";
 import { sondaggio } from "../../studio/modelli/sondaggio";
 import { useDati } from "./contesto";
 

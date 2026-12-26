@@ -1,9 +1,9 @@
 /* Un messaggio in un elenco: chi, cosa, quando e dove, e le due decisioni. */
 import { memo } from "react";
 import { Check, X } from "lucide-react";
-import { Bottone, Segno } from "../../ds";
-import { statoDi } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Bottone, Segno } from "../../componenti";
+import { statoDi } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { statoVisto } from "../comune/parole";
 import { ChiScrive, Dettagli, Dove } from "../comune/Pezzi";

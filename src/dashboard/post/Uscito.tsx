@@ -1,6 +1,6 @@
 /* Un post gia' uscito: si riguarda, e di ogni slide si dice com'e' finita. */
 import { Images, PartyPopper, Undo2 } from "lucide-react";
-import { Attesa, Bottone, Vuoto } from "../../ds";
+import { Attesa, Bottone, Vuoto } from "../../componenti";
 import { useDati } from "../comune/contesto";
 import { dataPiena, nomeAteneo, quanti } from "../comune/parole";
 import { Testata } from "../comune/Pezzi";

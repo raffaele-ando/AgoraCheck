@@ -17,7 +17,7 @@ percorsi, che un sito statico non può servire da sé:
 - **`GET /id`** — issues an `HttpOnly; Secure; SameSite=Lax` session token valid for rate-limiting and anti-abuse protection.
   and returns a signed token. This gives the identifier **long-term durability**:
   a server `Set-Cookie` outlives the shorter lifetime limits browser-side
-  storage is subject to. The client (`src/utils/identity.ts`) already calls `/id` and
+  storage is subject to. The client (`src/dispositivi/identity.ts`) already calls `/id` and
   folds the token into the device identity — it silently no-ops until the Worker
   is deployed, so nothing breaks in the meantime. The response also carries
   coarse geo/network info (`ip`, `city`, `region`, `country`, `netProvider`)
@@ -81,7 +81,7 @@ handler dentro un altro progetto.
 
 ## Client wiring for media (DONE — attivo automaticamente in compilazione)
 
-`src/utils/media.ts` espone `uploadMedia(file)`. Chiama
+`src/dati/media.ts` espone `uploadMedia(file)`. Chiama
 `import.meta.env.VITE_MEDIA_UPLOAD_URL` quando è impostata, altrimenti
 restituisce `null` e chi chiama resta sulla via precedente.
 

@@ -13,7 +13,7 @@
  * rimpicciolendosi fino a sparire.
  */
 import { toPng } from "html-to-image";
-import { downloadDataUrl } from "../utils/download";
+import { downloadDataUrl } from "./download";
 import { FORMATI, type Modello } from "./tipi";
 
 /** `polimi-2026-09-18-03.png`: col numero a due cifre restano in ordine anche in galleria. */

@@ -1,9 +1,9 @@
 /* Scaricare un post e segnarlo uscito: lo stesso gesto dalle colonne e da dentro. */
-import { scaricato } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
-import type { Post } from "../../flusso/post";
-import { scriviRitocchi } from "../../flusso/scrivi";
-import { valoriDi } from "../../flusso/slide";
+import { scaricato } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
+import type { Post } from "../../messaggi/post";
+import { scriviRitocchi } from "../../dati/scrivi";
+import { valoriDi } from "../../messaggi/slide";
 import { sondaggio } from "../../studio/modelli/sondaggio";
 import { spottedCarosello } from "../../studio/modelli/spotted-carosello";
 import type { Valori } from "../../studio/tipi";

@@ -4,7 +4,7 @@
  */
 import { arrayUnion, deleteField, doc, setDoc, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
-import { profiloDi, pulisciTag, type Messaggio, type Persona, type Profili } from "../flusso/persone";
+import { profiloDi, pulisciTag, type Messaggio, type Persona, type Profili } from "../messaggi/persone";
 
 const rif = (id: string) => doc(db, "profiles", id);
 const suTutti = async (ids: string[], dati: (id: string) => Record<string, unknown>) => {

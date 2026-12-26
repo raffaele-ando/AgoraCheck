@@ -2,7 +2,7 @@
  * I dati tecnici di un messaggio, con nomi che si leggono. Si vede solo cio'
  * che c'e': trenta trattini in colonna nascondevano i cinque dati veri.
  */
-import type { Comportamento, Hardware, Messaggio, Rete, Software } from "../../flusso/persone";
+import type { Comportamento, Hardware, Messaggio, Rete, Software } from "../../messaggi/persone";
 import { VUOTO } from "../comune/parole";
 
 type Voce = [string, unknown, string?];

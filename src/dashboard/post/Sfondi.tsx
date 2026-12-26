@@ -3,16 +3,16 @@
  * il telaio nuovo. `.ac-next` da' loro i colori del sistema.
  */
 import { lazy } from "react";
-import { DashboardNuova } from "../../components/dashboard/pezzi/parole";
-import { statoDi } from "../../flusso/messaggi";
-import { scriviRitocchi } from "../../flusso/scrivi";
+import { DashboardNuova } from "../../sfondi/parole";
+import { statoDi } from "../../messaggi/messaggi";
+import { scriviRitocchi } from "../../dati/scrivi";
 import { useDati } from "../comune/contesto";
 import { PAGINE } from "../comune/parole";
 import { Testata } from "../comune/Pezzi";
 import { useStrumenti } from "../comune/strumenti";
 
-const Carosello = lazy(() => import("../../components/dashboard/CarouselTemplateConfig"));
-const Storie = lazy(() => import("../../components/dashboard/StoryTemplateConfig"));
+const Carosello = lazy(() => import("../../sfondi/CarouselTemplateConfig"));
+const Storie = lazy(() => import("../../sfondi/StoryTemplateConfig"));
 
 export default function Sfondi({ quale }: { quale: "carousel" | "story_template" }) {
   const { tenuti, vai } = useDati();

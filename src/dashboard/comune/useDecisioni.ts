@@ -4,9 +4,9 @@
  * chiede solo prima di cancellare per sempre.
  */
 import { useCallback, useRef, useState } from "react";
-import { ateneoDi, comEra, luogoDi, ritoccoPer, TOGLI, type Passaggio, type Ritocco, type Uscita } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
-import { scriviRitocchi } from "../../flusso/scrivi";
+import { ateneoDi, comEra, luogoDi, ritoccoPer, TOGLI, type Passaggio, type Ritocco, type Uscita } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
+import { scriviRitocchi } from "../../dati/scrivi";
 import { mancaAteneo, nomeAteneo, numero, quanti } from "./parole";
 import { useStrumenti } from "./strumenti";
 

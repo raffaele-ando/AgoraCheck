@@ -7,9 +7,9 @@
  */
 import { useState } from "react";
 import type { Valori } from "../../studio/tipi";
-import { TOGLI } from "../../flusso/messaggi";
-import { valoriDi, type ConSlide } from "../../flusso/slide";
-import { scriviRitocchi } from "../../flusso/scrivi";
+import { TOGLI } from "../../messaggi/messaggi";
+import { valoriDi, type ConSlide } from "../../messaggi/slide";
+import { scriviRitocchi } from "../../dati/scrivi";
 import { useSalvaDopo, useStrumenti } from "../comune/strumenti";
 
 type Testi = Record<string, string | number>;

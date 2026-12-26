@@ -5,12 +5,12 @@
 
 import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import { ErrorBoundary } from "./components/ui/ErrorBoundary";
-import { AdminGuard } from "./components/dashboard/AdminGuard";
-import { Portal } from "./components/ui/Portal";
+import { ErrorBoundary } from "./ErrorBoundary";
+import { AdminGuard } from "./dashboard/Accesso";
+import { Portal } from "./marchio/Portal";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase";
-import { INTRO_KEY } from "./brand/introKey";
+import { INTRO_KEY } from "./marchio/introKey";
 
 // Home torna a essere un import statico.
 //
@@ -22,10 +22,10 @@ import { INTRO_KEY } from "./brand/introKey";
 //
 // Il guadagno su /dashboard si è comunque quasi tutto conservato per altre
 // vie — la libreria di animazione e Analytics restano in blocchi separati.
-import Home from "./pages/Home";
-const DashboardInfo = lazy(() => import("./pages/Dashboard"));
-const VideoPresentation = lazy(() => import("./pages/Video"));
-const Video2 = lazy(() => import("./pages/VideoExport"));
+import Home from "./bacheca/Bacheca";
+const DashboardInfo = lazy(() => import("./dashboard/Scelta"));
+const VideoPresentation = lazy(() => import("./video/Video"));
+const Video2 = lazy(() => import("./video/VideoExport"));
 
 function DynamicBrand() {
   useEffect(() => {

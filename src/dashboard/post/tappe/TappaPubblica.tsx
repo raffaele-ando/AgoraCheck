@@ -1,10 +1,10 @@
 /* Terza tappa: scaricare, caricare su Instagram, segnare. */
 import { useState, type ReactNode } from "react";
 import { Check, CircleCheck, Download, Link2 } from "lucide-react";
-import { Bottone } from "../../../ds";
-import { ateneoDi } from "../../../flusso/messaggi";
-import type { Messaggio } from "../../../flusso/persone";
-import type { Post } from "../../../flusso/post";
+import { Bottone } from "../../../componenti";
+import { ateneoDi } from "../../../messaggi/messaggi";
+import type { Messaggio } from "../../../messaggi/persone";
+import type { Post } from "../../../messaggi/post";
 import { spottedCarosello } from "../../../studio/modelli/spotted-carosello";
 import type { Valori } from "../../../studio/tipi";
 import { useDati } from "../../comune/contesto";

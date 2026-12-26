@@ -38,7 +38,7 @@ const guarda = (testo: string, dove: string) => {
 /** Nel codice: le stringhe e i testi veri, letti dal compilatore. Fuori classi, console e chiavi. */
 const file = (d: string): string[] => readdirSync(d, { withFileTypes: true }).flatMap((e) => (e.isDirectory() ? file(`${d}/${e.name}`) : /\.tsx?$/.test(e.name) ? [`${d}/${e.name}`] : []));
 const NON_SI_LEGGE = /^(className|kind|classico|style|accept|rel|href|key|id)$/;
-for (const f of [...file("src/dashboard"), "src/components/dashboard/AdminGuard.tsx"]) {
+for (const f of file("src/dashboard")) {
   const codice = ts.createSourceFile(f, readFileSync(f, "utf8"), ts.ScriptTarget.Latest, true, f.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS);
   const visita = (n: ts.Node): void => {
     if (ts.isImportDeclaration(n) || ts.isTypeNode(n)) return;

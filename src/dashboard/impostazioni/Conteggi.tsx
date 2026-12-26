@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { doc, getDoc, setDoc } from "firebase/firestore";
 import { db } from "../../firebase";
-import { Interruttore } from "../../ds";
+import { Interruttore } from "../../componenti";
 import { useStrumenti } from "../comune/strumenti";
 
 const leggiQui = () => {

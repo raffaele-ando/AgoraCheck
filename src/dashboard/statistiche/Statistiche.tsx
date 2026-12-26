@@ -6,11 +6,11 @@
  * e quindi un colore solo; il valore esatto si legge sopra ogni barra.
  */
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { browserDi, calcola, conta, GIORNI, NOMI_FASCE, sistemaDi, type Conti, type Periodo } from "../../flusso/statistiche";
+import { browserDi, calcola, conta, GIORNI, NOMI_FASCE, sistemaDi, type Conti, type Periodo } from "../../messaggi/statistiche";
 import { ChevronDown } from "lucide-react";
 import { useVisite } from "../../dati/useVisite";
-import { Attesa, Blocco, Viste } from "../../ds";
-import { profiloDi, type Messaggio } from "../../flusso/persone";
+import { Attesa, Blocco, Viste } from "../../componenti";
+import { profiloDi, type Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { giorno, nomeAteneo, numero, PAGINE, quanti } from "../comune/parole";
 import { Testata } from "../comune/Pezzi";

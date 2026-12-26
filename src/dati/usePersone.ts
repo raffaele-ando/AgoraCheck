@@ -2,7 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { arrayUnion, collection, doc, onSnapshot, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
-import { coppieDi, esclusiDi, instagramPerProfilo, profiloDi, pulisciTag, raggruppa, type Messaggio, type Persona, type Profili, type Profilo } from "../flusso/persone";
+import { coppieDi, esclusiDi, instagramPerProfilo, profiloDi, pulisciTag, raggruppa, type Messaggio, type Persona, type Profili, type Profilo } from "../messaggi/persone";
 
 export function usePersone(messaggi: Messaggio[]) {
   const [profili, setProfili] = useState<Profili>({});

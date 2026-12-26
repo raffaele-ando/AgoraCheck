@@ -2,10 +2,10 @@
 import { useState } from "react";
 import { CircleCheck, Clock, Merge, Split } from "lucide-react";
 import * as scrivi from "../../dati/profili";
-import { Avanti, Bottone, Faccia, Vuoto } from "../../ds";
-import { ateneoDi } from "../../flusso/messaggi";
-import { profiloDi, type Coppia, type Messaggio, type Persona } from "../../flusso/persone";
-import { parseUserAgent } from "../../utils/userAgent";
+import { Avanti, Bottone, Faccia, Vuoto } from "../../componenti";
+import { ateneoDi } from "../../messaggi/messaggi";
+import { profiloDi, type Coppia, type Messaggio, type Persona } from "../../messaggi/persone";
+import { parseUserAgent } from "../../dispositivi/userAgent";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo, numero, quando, quanti, VUOTO } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";

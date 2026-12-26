@@ -1,7 +1,7 @@
 import { ExternalLink, History, LogOut } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
-import { Faccia, Interruttore, Riga } from "../../ds";
+import { Faccia, Interruttore, Riga } from "../../componenti";
 import { useDati } from "../comune/contesto";
 import { useTema } from "../telaio/tema";
 

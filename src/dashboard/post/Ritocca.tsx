@@ -8,7 +8,7 @@
 import { useCallback, useContext, useEffect, useRef, useState, type CSSProperties, type ReactNode } from "react";
 import { createPortal } from "react-dom";
 import { ArrowLeft, ArrowRight, CalendarDays, Check, ImagePlus, MapPin, MessageCircle, Palette, Pointer, School, Trash2, Type, type LucideIcon } from "lucide-react";
-import { Bottone, Nota, Radice, Tondo } from "../../ds";
+import { Bottone, Nota, Radice, Tondo } from "../../componenti";
 import Tela, { elementiDi, posizione, visibile } from "../../studio/Tela";
 import { FORMATI, type Campo as CampoModello, type Elemento, type Modello, type Valori } from "../../studio/tipi";
 import { proporzione, useLarghezza } from "../comune/Slide";

@@ -27,7 +27,7 @@ import PaginaOrbite from './src/orbite/Pagina';
  *
  * La pagina è un componente React (src/orbite/Pagina.tsx) che diventa HTML
  * durante la compilazione. Lo stile resta un file a sé in public/orbite/;
- * l'apertura è compilata da TypeScript (src/brand/orbiteIntro.ts), perché
+ * l'apertura è compilata da TypeScript (src/orbite/apertura.ts), perché
  * condivide geometria e tempi con la porta della bacheca e quella copia doppia
  * si era già scollata. In sviluppo le serve il middleware qui sotto, in
  * compilazione finiscono inserite nel documento.
@@ -48,7 +48,7 @@ function inlineOrbiteCriticalPath(): Plugin {
       const stile = esbuild.transformSync(css, { loader: 'css', minify: true }).code;
       // Solo l'apertura va dentro: è quella che disegna il marchio, e deve
       // girare al primo fotogramma.
-      const apertura = buildBundle('src/brand/orbiteIntro.ts');
+      const apertura = buildBundle('src/orbite/apertura.ts');
       fs.writeFileSync(path.join(dir, 'index.html'), inHtml(createElement(PaginaOrbite, { stile, apertura })));
 
       // La scena resta un file a sé: pesa più dell'apertura, non serve per
@@ -61,7 +61,7 @@ function inlineOrbiteCriticalPath(): Plugin {
       fs.mkdirSync(jsDir, { recursive: true });
       fs.writeFileSync(
         path.join(jsDir, 'orbits.js'),
-        buildBundle('src/brand/orbiteScene.ts'),
+        buildBundle('src/orbite/scena.ts'),
       );
     },
 
@@ -80,9 +80,9 @@ function inlineOrbiteCriticalPath(): Plugin {
           return;
         }
         const from = p.endsWith('/orbite/assets/js/intro.js')
-          ? 'src/brand/orbiteIntro.ts'
+          ? 'src/orbite/apertura.ts'
           : p.endsWith('/orbite/assets/js/orbits.js')
-            ? 'src/brand/orbiteScene.ts'
+            ? 'src/orbite/scena.ts'
             : null;
         if (!from) return next();
         res.setHeader('Content-Type', 'text/javascript');
@@ -98,11 +98,11 @@ const inHtml = (pagina: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(
 /**
  * Genera lo script della copertura d'avvio dentro l'HTML dell'applicazione.
  *
- * Il file sorgente (src/bootstrap/inkCover.ts) importa INTRO_KEY da
- * src/brand/introKey.ts — la STESSA costante che legge App.tsx. Prima
+ * Il file sorgente (src/marchio/inkCover.ts) importa INTRO_KEY da
+ * src/marchio/introKey.ts — la STESSA costante che legge App.tsx. Prima
  * "agora_intro" era scritto a mano in due punti, senza nulla che garantisse
  * che restassero uguali: la stessa classe di difetto già chiusa per i tempi
- * della porta (vedi brand/portal.ts). Un refuso in una delle due copie avrebbe
+ * della porta (vedi marchio/geometriaPorta.ts). Un refuso in una delle due copie avrebbe
  * fatto ripartire l'apertura a ogni visita, o non fermarla mai, in silenzio.
  *
  * `transformIndexHtml` è il meccanismo nativo di Vite per index.html: gira sia
@@ -116,7 +116,7 @@ function inlineBootCover(): Plugin {
     transformIndexHtml(html) {
       return html.replace(
         /<!-- ag-boot-script -->\s*<script><\/script>/,
-        `<!-- ag-boot-script --><script>${buildBundle('src/bootstrap/inkCover.ts')}</script>`,
+        `<!-- ag-boot-script --><script>${buildBundle('src/marchio/inkCover.ts')}</script>`,
       );
     },
   };

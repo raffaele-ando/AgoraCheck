@@ -75,7 +75,7 @@ async function startServer() {
       
       console.log("Inizio render video Remotion...");
       // Render using the CLI directly so Chrome Headless can be utilized automatically
-      const child = exec(`npx remotion render src/remotion/index.tsx Video ${outPath}`);
+      const child = exec(`npx remotion render src/video/remotion.tsx Video ${outPath}`);
       
       child.stdout?.on('data', data => console.log(data));
       child.stderr?.on('data', data => console.error(data));

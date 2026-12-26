@@ -1,5 +1,5 @@
-import { Campo, Riquadro } from "../../ds";
-import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB } from "../../data/settings";
+import { Campo, Riquadro } from "../../componenti";
+import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB } from "../../dati/settings";
 import { Salva, useSalvataggio } from "./Salva";
 
 export default function Etichetta() {

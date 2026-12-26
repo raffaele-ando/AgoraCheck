@@ -4,9 +4,9 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import { ArrowRight, Check, CircleCheck, Images, School, SkipForward, Undo2, X } from "lucide-react";
-import { Attesa, Bottone, Tondo, Vuoto } from "../../ds";
-import { ateneoDi, tipoDi } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Attesa, Bottone, Tondo, Vuoto } from "../../componenti";
+import { ateneoDi, tipoDi } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { mancaAteneo, nomeAteneo, numero, quanti } from "../comune/parole";
 import { ChiScrive, Dettagli, Dove, SceltaAteneo } from "../comune/Pezzi";

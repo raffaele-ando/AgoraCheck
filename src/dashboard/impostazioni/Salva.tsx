@@ -1,7 +1,7 @@
 /* Il salvataggio, uguale in ogni pannello: compare quando c'e' qualcosa da salvare. */
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Save } from "lucide-react";
-import { Avanti, Bottone, Nota } from "../../ds";
+import { Avanti, Bottone, Nota } from "../../componenti";
 import { useNonSalvato, useStrumenti } from "../comune/strumenti";
 
 /** `leggi` dal database, `scrivi` di nuovo. `controlla` puo' correggere, o dire cosa non va. */

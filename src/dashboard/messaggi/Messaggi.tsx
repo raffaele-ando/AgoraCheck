@@ -4,8 +4,8 @@
  */
 import { useState } from "react";
 import { Layers, LayoutList, School } from "lucide-react";
-import { Tendina, Viste } from "../../ds";
-import { ateneoDi } from "../../flusso/messaggi";
+import { Tendina, Viste } from "../../componenti";
+import { ateneoDi } from "../../messaggi/messaggi";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo } from "../comune/parole";
 import Elenco from "./Elenco";

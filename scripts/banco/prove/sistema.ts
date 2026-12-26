@@ -14,7 +14,9 @@ const segna = (f: string, riga: number, cosa: string) => errori.push(`${f}:${rig
 /** Multipli di 4, piu' 1–3 per i fili e gli allineamenti. */
 const PASSO = (n: number) => n % 4 === 0 || n <= 3 || n === 6 || n === 10 || n === 330;
 
-for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
+/** L'ingresso serve a tutte e due le dashboard, e ha la grafica della bacheca. */
+const INGRESSO = /dashboard\/(Accesso|Scelta)\./;
+for (const f of [...file("src/componenti"), ...file("src/dashboard")].filter((x) => !INGRESSO.test(x))) {
   const righe = readFileSync(f, "utf8").split("\n");
   if (f.endsWith(".css") && !f.endsWith("valori.css"))
     righe.forEach((r, i) => {
@@ -31,7 +33,7 @@ for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
       if (c && /\b(text-(sm|lg|\[|gray|white)|bg-(gray|white|indigo)|rounded-|p[xy]?-\d|m[tblrxy]?-\d|dark:|next:|flex-1)/.test(c)) segna(f, i + 1, `classe fuori dal sistema «${c}»`);
       // I pezzi che si ripetono hanno un componente: Riga, Avanti, Riquadro, Blocco, CartaVuota.
       const amano = /src\/dashboard/.test(f) && r.match(/className=[{"`]+(riga|avanti|scheda modulo|blocco|copertina altra)["` ]/)?.[1];
-      if (amano) segna(f, i + 1, `«${amano}» scritta a mano: c'e' un componente in src/ds/Pezzi.tsx`);
+      if (amano) segna(f, i + 1, `«${amano}» scritta a mano: c'e' un componente in src/componenti/Righe.tsx`);
       if (/AcIcons|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
     });
 }
@@ -40,16 +42,16 @@ for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
  * il riconoscimento dei dispositivi: li' un errore renderebbe nuove le persone
  * gia' riconosciute.
  */
-const FERMI = /DashboardClassic|dashboard\/(Analytics|AppSettings|LinkWidgetCard|LogoSettings|StoryExport)\.|pages\/Home\.|utils\/identity\.|components\/board\/|\.test\.|prove\/sistema/;
+const FERMI = /src\/classica\/|src\/bacheca\/|dispositivi\/identity\.|\.test\.|prove\/sistema/;
 for (const f of [...file("src"), ...file("scripts"), ...file("cloudflare"), "server.ts", "vite.config.ts"].filter((x) => /\.tsx?$/.test(x) && !FERMI.test(x)))
   readFileSync(f, "utf8").split("\n").forEach((r, i) => /:\s*any\b|\bas any\b|<any>/.test(r) && segna(f, i + 1, "any"));
 // Gli stili che si scaricano solo con la loro pagina non bastano a chi li usa altrove.
 const dentro = (f: string) => new Set([...readFileSync(f, "utf8").matchAll(/\.([a-z][a-z0-9-]*)/g)].map((m) => m[1]!));
-const css = file("src").filter((f) => /src\/(ds|dashboard)\/.*\.css$/.test(f));
+const css = file("src").filter((f) => /src\/(componenti|dashboard)\/.*\.css$/.test(f));
 const tardi = (f: string) => /\/(statistiche|impostazioni)\//.test(f);
 const subito = new Set(css.filter((f) => !tardi(f)).flatMap((f) => [...dentro(f)]));
 const dopo = new Map(css.filter(tardi).map((f) => [f.split("/").at(-2)!, dentro(f)]));
-for (const f of file("src/dashboard").filter((x) => x.endsWith(".tsx")))
+for (const f of file("src/dashboard").filter((x) => x.endsWith(".tsx") && !INGRESSO.test(x)))
   for (const m of readFileSync(f, "utf8").matchAll(/className="([^"]+)"/g))
     for (const c of m[1]!.split(/\s+/)) if (!subito.has(c) && !dopo.get(f.split("/").at(-2)!)?.has(c) && !/^(ac-next|w-|h-|home$)/.test(c)) errori.push(`${f} la classe «${c}» non ha uno stile che arrivi in tempo`);
 errori.forEach((e) => console.log(`KO  ${e}`));

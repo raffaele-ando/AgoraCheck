@@ -2,9 +2,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { DndContext, DragOverlay, MouseSensor, pointerWithin, useDraggable, useDroppable, useSensor, useSensors } from "@dnd-kit/core";
 import { Check, CircleCheck, CopyCheck, EllipsisVertical, Inbox, Plus, Shapes, Trash2, Undo2, Users, X } from "lucide-react";
-import { Attesa, Avanza, Bottone, Campo, Cerca, Domanda, Filtri, Menu, STATI, Tendina, Tondo, Viste, Vuoto, type StatoVisto } from "../../ds";
-import { ateneoDi, corrisponde, ordina, statoDi, tipoDi, type Tipo } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
+import { Attesa, Avanza, Bottone, Campo, Cerca, Domanda, Filtri, Menu, STATI, Tendina, Tondo, Viste, Vuoto, type StatoVisto } from "../../componenti";
+import { ateneoDi, corrisponde, ordina, statoDi, tipoDi, type Tipo } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo, numero, quanti, statoVisto, TIPI } from "../comune/parole";
 import { SlideDi } from "../comune/Slide";

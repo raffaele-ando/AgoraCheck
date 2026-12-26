@@ -8,8 +8,8 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { collection, doc, getDoc, limit, onSnapshot, orderBy, query, where } from "firebase/firestore";
 import { db } from "../firebase";
-import type { Messaggio } from "../flusso/persone";
-import { confrontaSlide } from "../utils/ordineCarosello";
+import type { Messaggio } from "../messaggi/persone";
+import { confrontaSlide } from "../messaggi/ordineCarosello";
 import { leggiMessaggio } from "./leggi";
 
 /** Quanti se ne leggono all'apertura. */

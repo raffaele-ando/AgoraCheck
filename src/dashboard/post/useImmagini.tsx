@@ -15,8 +15,8 @@ import { Download, Share } from "lucide-react";
 import Tela from "../../studio/Tela";
 import { FORMATI, type Modello, type Valori } from "../../studio/tipi";
 import { catturaSicura, nomeFile, scarica } from "../../studio/esporta";
-import { dataUrlToBlob } from "../../utils/download";
-import { Bottone, Domanda } from "../../ds";
+import { dataUrlToBlob } from "../../studio/download";
+import { Bottone, Domanda } from "../../componenti";
 import { quanti } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";
 

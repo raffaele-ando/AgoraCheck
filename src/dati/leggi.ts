@@ -1,5 +1,5 @@
 /* Dal documento del database al messaggio come lo usa la dashboard. */
-import type { Avanzati, Messaggio } from "../flusso/persone";
+import type { Avanzati, Messaggio } from "../messaggi/persone";
 
 /** I dati tecnici arrivano come testo: aperto, o in base64 nei messaggi di prima. */
 export function apriAvanzati(grezzi: unknown, id: string): Avanzati | null {

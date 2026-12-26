@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, deleteDoc, doc, getDocs, setDoc } from "firebase/firestore";
 import { Trash2, UserRoundPlus } from "lucide-react";
 import { db } from "../../firebase";
-import { Bottone, Campo, Faccia, Nota, Riga, Riquadro, Tondo } from "../../ds";
+import { Bottone, Campo, Faccia, Nota, Riga, Riquadro, Tondo } from "../../componenti";
 import { useStrumenti } from "../comune/strumenti";
 
 export default function Accessi() {

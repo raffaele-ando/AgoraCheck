@@ -3,9 +3,9 @@ import { createContext, useCallback, useContext, useMemo, type ReactNode } from 
 import { useColori } from "../../dati/useColori";
 import { useMessaggi } from "../../dati/useMessaggi";
 import { usePersone } from "../../dati/usePersone";
-import { statoDi } from "../../flusso/messaggi";
-import { NON_IDENTIFICATO, profiloDi, type Messaggio, type Persona } from "../../flusso/persone";
-import { postDi, uscitiDi } from "../../flusso/post";
+import { statoDi } from "../../messaggi/messaggi";
+import { NON_IDENTIFICATO, profiloDi, type Messaggio, type Persona } from "../../messaggi/persone";
+import { postDi, uscitiDi } from "../../messaggi/post";
 import type { useIndirizzo } from "./indirizzo";
 import { useDecisioni } from "./useDecisioni";
 

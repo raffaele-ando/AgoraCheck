@@ -1,8 +1,8 @@
 /* Persone: chi scrive. Prima i dubbi — due che forse sono uno — poi tutte. */
 import { useMemo, useState } from "react";
 import { ArrowDownUp, CircleHelp, Plus, UserRound, Users } from "lucide-react";
-import { Attesa, Bottone, Cerca, Faccia, Riga, Tendina, Viste, Vuoto } from "../../ds";
-import { NON_IDENTIFICATO, type Persona } from "../../flusso/persone";
+import { Attesa, Bottone, Cerca, Faccia, Riga, Tendina, Viste, Vuoto } from "../../componenti";
+import { NON_IDENTIFICATO, type Persona } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { numero, PAGINE, quando, quanti, SENZA_NOME } from "../comune/parole";
 import { Testata } from "../comune/Pezzi";

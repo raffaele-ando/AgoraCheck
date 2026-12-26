@@ -1,7 +1,7 @@
 /* Seconda tappa: i testi e il colore, una slide per volta. */
 import { RotateCcw, Send, Star, Undo2, UserRound } from "lucide-react";
-import { Avanti, Bottone, Nota } from "../../../ds";
-import type { Messaggio } from "../../../flusso/persone";
+import { Avanti, Bottone, Nota } from "../../../componenti";
+import type { Messaggio } from "../../../messaggi/persone";
 import { spottedCarosello } from "../../../studio/modelli/spotted-carosello";
 import { useDati } from "../../comune/contesto";
 import Ritocca from "../Ritocca";

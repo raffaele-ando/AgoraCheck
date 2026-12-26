@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import type { Visita } from "../flusso/statistiche";
+import type { Visita } from "../messaggi/statistiche";
 
 /** `null` finche' non sono arrivate: zero visite e' un'altra cosa. */
 export function useVisite(servono: boolean, seFallisce: () => void): Visita[] | null {

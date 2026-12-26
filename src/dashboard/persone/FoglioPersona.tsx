@@ -2,9 +2,9 @@
 import { useMemo, useState } from "react";
 import { AtSign, ChartNoAxesColumn, Copy, Download, MessageCircle, Merge, Pencil, Smartphone, Unlink, UserRound, Waypoints, type LucideIcon, Cpu } from "lucide-react";
 import * as scrivi from "../../dati/profili";
-import { Blocco, Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Riga, Segno, Viste, Vuoto } from "../../ds";
-import { datiDi, INIZIO_DISPOSITIVO, profiloDi, rapporto, type DatiPersona, type Persona } from "../../flusso/persone";
-import { parseUserAgent } from "../../utils/userAgent";
+import { Blocco, Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Riga, Segno, Viste, Vuoto } from "../../componenti";
+import { datiDi, INIZIO_DISPOSITIVO, profiloDi, rapporto, type DatiPersona, type Persona } from "../../messaggi/persone";
+import { parseUserAgent } from "../../dispositivi/userAgent";
 import { useDati } from "../comune/contesto";
 import { dataPiena, quando, quanti, SENZA_NOME, statoVisto, VUOTO } from "../comune/parole";
 import { useCopia, useStrumenti } from "../comune/strumenti";

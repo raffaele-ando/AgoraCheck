@@ -3,7 +3,7 @@
  *
  * E' React solo mentre si compila: `vite.config.ts` la trasforma in HTML e chi
  * la apre riceve quello, senza scaricare React. La scena la muovono
- * src/brand/orbiteIntro.ts e src/brand/orbiteScene.ts, che cercano gli `id`
+ * src/orbite/apertura.ts e src/orbite/scena.ts, che cercano gli `id`
  * scritti qui sotto.
  */
 import { ATENEI, BANDIERE, MARCHIO, type Immagine } from "./loghi";

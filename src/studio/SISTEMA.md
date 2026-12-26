@@ -2,7 +2,7 @@
 
 Questo documento non propone niente: **descrive** cio' che i post gia'
 pubblicati fanno. Ogni numero e' misurato sul file di Canva
-(`strumenti/stacca-elementi.py` lo rifa'), e dove il sistema e' incoerente
+(`scripts/stacca-elementi.py` lo rifa'), e dove il sistema e' incoerente
 lo dice invece di nasconderlo.
 
 Serve a due cose: fare un modello nuovo senza inventare, e accorgersi

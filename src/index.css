@@ -83,7 +83,7 @@
   ritagliati da una maschera SVG, che taglierebbe il bordo agli angoli e lo
   farebbe sparire proprio dove serve. Lo disegna il componente Squircle come
   tracciato, con la stessa forma del contorno di messa a fuoco che già
-  gestisce — vedi src/components/Squircle.tsx.
+  gestisce — vedi src/bacheca/Squircle.tsx.
 
   Il colore viene da qui, così il tema chiaro (dove i livelli si distinguono
   da soli) lo lascia trasparente e nulla cambia.

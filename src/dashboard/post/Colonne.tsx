@@ -1,10 +1,10 @@
 import { useRef, useState } from "react";
 import { DndContext, DragOverlay, KeyboardSensor, MouseSensor, pointerWithin, TouchSensor, useDraggable, useDroppable, useSensor, useSensors, type DragEndEvent } from "@dnd-kit/core";
 import { Archive, ArrowRight, ChartNoAxesColumn, ChartPie, CircleCheck, Lightbulb, Images, Megaphone, MessagesSquare, PartyPopper, Smartphone, Download, Hammer, Link2, Plus, Send, type LucideIcon } from "lucide-react";
-import { Attesa, Avanza, Bottone, Menu } from "../../ds";
-import { MASSIMO_SLIDE } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
-import type { Post as UnoDeiPost } from "../../flusso/post";
+import { Attesa, Avanza, Bottone, Menu } from "../../componenti";
+import { MASSIMO_SLIDE } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
+import type { Post as UnoDeiPost } from "../../messaggi/post";
 import { MODELLI } from "../../studio/modelli";
 import { useDati } from "../comune/contesto";
 import { giorno, nomeAteneo, PAGINE, quanti, USCITE } from "../comune/parole";

@@ -1,10 +1,10 @@
 /* Un post, in tre tappe: le slide in ordine, i testi, l'uscita. */
 import { useEffect, useMemo, useState } from "react";
 import { Check, Images, LayoutGrid, Plus, Send, Type, type LucideIcon } from "lucide-react";
-import { Attesa, Bottone, Vuoto } from "../../ds";
-import { comEra, MASSIMO_SLIDE, posizioni } from "../../flusso/messaggi";
-import type { Messaggio } from "../../flusso/persone";
-import { scriviRitocchi } from "../../flusso/scrivi";
+import { Attesa, Bottone, Vuoto } from "../../componenti";
+import { comEra, MASSIMO_SLIDE, posizioni } from "../../messaggi/messaggi";
+import type { Messaggio } from "../../messaggi/persone";
+import { scriviRitocchi } from "../../dati/scrivi";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo } from "../comune/parole";
 import { Testata } from "../comune/Pezzi";

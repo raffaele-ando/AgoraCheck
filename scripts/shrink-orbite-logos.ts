@@ -1,7 +1,7 @@
 // Riduce i loghi degli atenei alla misura in cui vengono davvero mostrati.
 //
 // Nella scena di Orbite ogni logo sta dentro una pastiglia larga al massimo
-// 152 px (vedi il clamp in src/brand/orbiteScene.ts) e alta 65, quindi
+// 152 px (vedi il clamp in src/orbite/scena.ts) e alta 65, quindi
 // l'immagine non supera mai ~130x57 px. I file però erano gli originali del
 // marchio: Polimi.svg da 98 kB su disco e 32 kB compressi, per disegnare un
 // rettangolo da 130 px. Sommati, i loghi visibili pesavano quasi 200 kB in
@@ -36,7 +36,7 @@ const MAX_H = 171;
 // di tutti: 1385x512 px per 123 kB, cioè il 44% dell'intera pagina, scaricato
 // con priorità alta e quindi in concorrenza con gli script da cui dipende
 // l'apertura. Viene mostrato larghissimo 330 px (il clamp di logoW in
-// src/brand/orbiteScene.ts), quindi 3x sono 990.
+// src/orbite/scena.ts), quindi 3x sono 990.
 const WORDMARK = {
   src: "assets/img/agora-logo.png",
   out: "public/orbite/assets/img/agora-logo.webp",
