@@ -69,7 +69,7 @@ async function startServer() {
     }
   });
 
-  app.get("/api/export-video", async (req, res) => {
+  app.get("/api/export-video", async (_req, res) => {
     try {
       const outPath = path.join(process.cwd(), "agora-video.mp4");
       
@@ -107,7 +107,7 @@ async function startServer() {
   } else {
     const distPath = path.join(process.cwd(), 'dist');
     app.use(express.static(distPath));
-    app.get('*', (req, res) => {
+    app.get('*', (_req, res) => {
       res.sendFile(path.join(distPath, 'index.html'));
     });
   }

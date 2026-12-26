@@ -18,7 +18,7 @@ import { onAuthStateChanged, signInAnonymously, type User } from "firebase/auth"
 let readyPromise: Promise<User | null> | null = null;
 
 /** Resolves once Firebase Auth has restored (or ruled out) a persisted session. */
-export function authReady(): Promise<User | null> {
+function authReady(): Promise<User | null> {
   if (!auth) return Promise.resolve(null);
   if (!readyPromise) {
     readyPromise = new Promise<User | null>((resolve) => {
@@ -68,9 +68,4 @@ export async function ensureAnonymousAuth(): Promise<User | null> {
   } catch {
     return null;
   }
-}
-
-/** True when the current session is a real (non-anonymous) sign-in. */
-export function isRealUser(u: User | null | undefined): boolean {
-  return !!u && !u.isAnonymous;
 }

@@ -14,14 +14,14 @@ export const CREMA = "#f2ecdf";
 export const RIQUADRO = "#e9dfd0";
 export const ARANCIO = "#db5e00";
 /** Il fondo del riquadro di un esito, e il numero che ci sta dentro. */
-export const ESITO_FONDO = "#ede6d8";
-export const ESITO_NUMERO = "#d2cabb";
+const ESITO_FONDO = "#ede6d8";
+const ESITO_NUMERO = "#d2cabb";
 /** Le tacche ancora da percorrere nella barra: piu' chiare, come negli originali. */
 export const ARANCIO_SPENTO = "#e7a46f";
 export const INCHIOSTRO = "#1c1b1a";
 
 /** Il nome dell'ateneo: League Spartan Bold. */
-export const CARATTERE_ATENEO = "League Spartan";
+const CARATTERE_ATENEO = "League Spartan";
 /**
  * La spaziatura fra le lettere del nome dell'ateneo.
  *
@@ -34,27 +34,24 @@ export const CARATTERE_ATENEO = "League Spartan";
  * proporzioni. -0.067 em e' cio' che rimette la larghezza a 295 tenendo
  * l'altezza a 70.
  */
-export const SPAZIATURA_ATENEO = -0.04;
+const SPAZIATURA_ATENEO = -0.04;
 
 /** «Spotted»: Abril Fatface, corsivo. */
-export const CARATTERE_SPOTTED = "Abril Fatface";
+const CARATTERE_SPOTTED = "Abril Fatface";
 /** I testi correnti: Open Sans Bold. */
 export const CARATTERE_TESTO = "Open Sans";
 /** Le etichette di sezione: Archivo Black. Vedi SISTEMA.md, punto 6. */
 export const CARATTERE_ETICHETTA = "Archivo Black";
 
 /* --- I cinque corpi del sistema, in percentuale della larghezza --- */
-export const CORPO_ATENEO = 9.74;
-export const CORPO_SPOTTED = 4.31;
-export const CORPO_ETICHETTA = 4.8;
+const CORPO_ATENEO = 9.74;
+const CORPO_ETICHETTA = 4.8;
 export const CORPO_TESTO = 4.32;
 export const CORPO_MINORE = 3.76;
 
 /* --- La griglia, misurata. Vedi SISTEMA.md, punto 1. --- */
 /** Dove comincia la colonna delle icone. */
 export const COLONNA_ICONE = 10;
-/** Quanto sono larghe le icone. */
-export const LARGHEZZA_ICONA = 9;
 /*
  * Le quattro larghezze di riquadro del sistema, misurate su tutte le
  * pagine. Vedi SISTEMA.md, punto 1.
@@ -66,11 +63,11 @@ export const RIQUADRI_LARGHEZZA = 67.05;
 export const PIENO_X = 10;
 export const PIENO_LARGHEZZA = 80;
 /** Due mezze affiancate: l'icona ci sta SOPRA, non a sinistra. */
-export const MEZZA_LARGHEZZA = 36.72;
-export const MEZZA_SINISTRA = 9.9;
-export const MEZZA_DESTRA = 53.28;
+const MEZZA_LARGHEZZA = 36.72;
+const MEZZA_SINISTRA = 9.9;
+const MEZZA_DESTRA = 53.28;
 /** L'altezza di una riga normale. */
-export const RIGA_ALTEZZA = 22.7;
+const RIGA_ALTEZZA = 22.7;
 /** Lo spazio fra una riga e la successiva. */
 /**
  * Lo spazio fra una riga e la successiva: 60 pixel.
@@ -89,7 +86,7 @@ export const SPAZIO = 5.56;
  * doverne fare un dodicesimo a mano. Con i caratteri veri — entrambi
  * liberi — la testata si scrive.
  */
-export interface PostoTestata {
+interface PostoTestata {
   /** Dove comincia la casella dell'ateneo, in percentuale dell'altezza. */
   ateneo: number;
   /** Dove comincia la casella di «Spotted». */
@@ -204,7 +201,7 @@ const MODULO = PALLINO / 8;
  * La firma in fondo: il marchio al centro e i tre pallini blu a sinistra.
  * Sta in ogni formato alla stessa altezza relativa.
  */
-export interface ComeFirmare {
+interface ComeFirmare {
   /** Il marchio AGORÀ al centro. Nei risultati non c'e': solo i pallini. */
   marchio?: boolean;
   /** Da che parte stanno i tre pallini. */

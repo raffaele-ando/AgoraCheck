@@ -9,7 +9,7 @@
  */
 import type { Istante, Momento } from "./messaggi";
 
-export interface InCarosello {
+interface InCarosello {
   id: string;
   isFirstSlideOfCarousel?: boolean;
   carouselOrder?: number;

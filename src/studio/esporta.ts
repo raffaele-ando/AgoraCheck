@@ -24,7 +24,7 @@ export function nomeFile(base: string, indice?: number): string {
 }
 
 /** Cattura un nodo gia' disegnato alla risoluzione nativa. */
-export async function catturaNodo(nodo: HTMLElement, modello: Modello): Promise<string> {
+async function catturaNodo(nodo: HTMLElement, modello: Modello): Promise<string> {
   const fmt = FORMATI[modello.formato] ?? FORMATI.storia;
   return toPng(nodo, {
     cacheBust: true,

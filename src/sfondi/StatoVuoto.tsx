@@ -15,7 +15,7 @@
  *   - archi a passo 9 pixel;
  *   - due colori: il neutro della pagina e l'accento.
  */
-export type Scena =
+type Scena =
   | "messaggi"
   | "risultati"
   | "profili"
@@ -128,7 +128,7 @@ export const Disegno = ({ scena, className = "w-[120px] h-[88px]" }: { scena: Sc
   </svg>
 );
 
-export interface StatoVuotoProps {
+interface StatoVuotoProps {
   scena: Scena;
   titolo?: string;
   children?: React.ReactNode;

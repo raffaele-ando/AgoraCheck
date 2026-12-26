@@ -20,7 +20,7 @@
  */
 
 /** I formati che Instagram accetta senza ritagliare. */
-export interface Formato {
+interface Formato {
   id: string;
   nome: string;
   larghezza: number;
@@ -45,7 +45,7 @@ export const FORMATI: Record<string, Formato> = {
 
 /* --- I campi: cio' che chi pubblica riempie ogni volta --- */
 
-export type TipoCampo =
+type TipoCampo =
   | "testo"        // una riga
   | "paragrafo"    // piu' righe
   | "immagine"     // un file dal computer
@@ -121,7 +121,7 @@ export interface Riquadro {
   dalBasso?: boolean;
 }
 
-export interface BaseElemento {
+interface BaseElemento {
   id: string;
   riquadro: Riquadro;
   /** Ruota di N gradi attorno al centro. */

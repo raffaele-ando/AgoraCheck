@@ -17,7 +17,7 @@
  */
 const BOOTED = "ag-booted";
 
-export function introIsOver(): boolean {
+function introIsOver(): boolean {
   if (typeof document === "undefined") return true;
   return document.documentElement.classList.contains(BOOTED);
 }

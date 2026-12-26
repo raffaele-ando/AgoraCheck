@@ -20,7 +20,7 @@ import { Bottone, Domanda } from "../../componenti";
 import { quanti } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";
 
-export interface DaFare {
+interface DaFare {
   valori: Valori;
   /** La posizione nel carosello, contando da zero. */
   indice: number;
@@ -35,7 +35,7 @@ const attendi = async (nodo: HTMLElement) => {
 };
 const daTelefono = () => window.matchMedia("(pointer: coarse)").matches;
 
-export interface Lavoro {
+interface Lavoro {
   /** Di chi sono: il pulsante che le ha chieste mostra a che punto e'. */
   chi: string;
   modello: Modello;

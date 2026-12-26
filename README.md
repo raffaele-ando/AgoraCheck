@@ -50,7 +50,8 @@ src/
   video/               le due pagine video
 
 public/                file serviti cosi' come sono: non cambiano nome
-scripts/               strumenti da lanciare a mano; banco/ e' il banco di prova
+scripts/               strumenti da lanciare a mano: banco/ e' il banco di prova, immagini/ prepara
+                       icone e loghi, migrate-field-names.ts serve ai backup
 cloudflare/            il Worker che conserva l'identificativo e le immagini
 docs/                  dashboard, testi e loghi, backup
 legal/                 bozze di informativa e condizioni d'uso
@@ -67,6 +68,9 @@ non si porta dietro la dashboard.
 maiuscola, funzioni con la minuscola, la prova accanto al file che prova. Mai
 due nomi uguali con maiuscole diverse nella stessa cartella: su Mac e Windows si
 confondono.
+
+**Niente che non serva.** `scripts/banco/prove/ordine.ts` segnala file, funzioni
+e pacchetti che non usa nessuno, e cartelle che dipendono da quelle sbagliate.
 
 **I file si spostano, i nomi dei dati no.** Vedi [docs/backup.md](docs/backup.md).
 

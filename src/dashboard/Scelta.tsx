@@ -17,7 +17,7 @@ import React, { lazy, Suspense, useCallback, useEffect, useState } from "react";
 const DashboardClassic = lazy(() => import("../classica/DashboardClassic"));
 const DashboardNext = lazy(() => import("./Dashboard"));
 
-export type DashboardSkin = "classic" | "next";
+type DashboardSkin = "classic" | "next";
 
 const STORAGE_KEY = "ac_dashboard_skin";
 const DEFAULT_SKIN: DashboardSkin = "next";
@@ -61,7 +61,7 @@ export const readSkin = (): DashboardSkin => {
   return DEFAULT_SKIN;
 };
 
-export const useDashboardSkin = (): [DashboardSkin, (next: DashboardSkin) => void] => {
+const useDashboardSkin = (): [DashboardSkin, (next: DashboardSkin) => void] => {
   const [skin, setSkin] = useState<DashboardSkin>(readSkin);
 
   // Un ritorno indietro del browser può cambiare ?ui= senza rimontare la pagina.

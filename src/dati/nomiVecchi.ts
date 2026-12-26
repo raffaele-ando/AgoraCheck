@@ -10,14 +10,14 @@
  */
 export type Dati = Record<string, unknown>;
 type Mappa = Record<string, string>;
-export const oggetto = (x: unknown): x is Dati => !!x && typeof x === "object" && !Array.isArray(x);
+const oggetto = (x: unknown): x is Dati => !!x && typeof x === "object" && !Array.isArray(x);
 
 // --- mappature vecchio -> nuovo -------------------------------------------
 // Ricavate meccanicamente dal diff del payload fra il commit precedente alla
 // campagna di rinomine e quello attuale: una riga per ogni chiave sparita.
 
 /** Sezioni di `advancedInfo`. I documenti usano la forma breve o quella lunga. */
-export const SECTION_ALIASES: Record<string, string[]> = {
+const SECTION_ALIASES: Record<string, string[]> = {
   n: ["n", "network"],
   h: ["h", "hardware"],
   s: ["s", "software"],

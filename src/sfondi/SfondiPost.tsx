@@ -8,11 +8,9 @@ import { toPng } from "html-to-image";
 import { 
   doc, 
   setDoc, 
-  getDoc, 
   deleteDoc, 
   collection, 
   getDocs, 
-  updateDoc,
   writeBatch,
   deleteField
 } from "firebase/firestore";
@@ -37,13 +35,13 @@ export interface BoxConfig {
   textAlign?: "left" | "center" | "right";
 }
 
-export interface CarouselConfig {
+interface CarouselConfig {
   cerco: BoxConfig;
   quando: BoxConfig;
   dove: BoxConfig;
 }
 
-export const DEFAULT_CAROUSEL_CONFIG: CarouselConfig = {
+const DEFAULT_CAROUSEL_CONFIG: CarouselConfig = {
   cerco: { top: 25, left: 10, width: 80, height: 35, fontSize: 50, color: "#000000", enabled: true, alignItems: "flex-start", justifyContent: "flex-start", textAlign: "left" },
   quando: { top: 65, left: 10, width: 80, height: 12, fontSize: 35, color: "#1e1b4b", enabled: true, alignItems: "flex-start", justifyContent: "flex-start", textAlign: "left" },
   dove: { top: 78, left: 10, width: 80, height: 12, fontSize: 35, color: "#1e1b4b", enabled: true, alignItems: "flex-start", justifyContent: "flex-start", textAlign: "left" },
@@ -192,7 +190,6 @@ export default function CarouselTemplateConfig({
   const t = useParole();
   const [previewScale, setPreviewScale] = useState(0.25);
   const [activeTab, setActiveTab] = useState<keyof CarouselConfig>("cerco");
-  const [isDBReady, setIsDBReady] = useState(false);
   const [savedStatus, setSavedStatus] = useState(false);
   const [selectedSlideIndex, setSelectedSlideIndex] = useState<number>(0);
   const [isLoading, setIsLoading] = useState(true);
@@ -269,7 +266,6 @@ export default function CarouselTemplateConfig({
         console.warn("Could not load carousel settings from DB", err);
       } finally {
         setIsLoading(false);
-        setIsDBReady(true);
       }
     };
     loadAllData();
@@ -375,7 +371,7 @@ export default function CarouselTemplateConfig({
    * cinque passi, ma il ripensamento e' uno.
    */
   const serie = useRef<{ prima: { id: string; carouselOrder?: number; isFirstSlideOfCarousel?: boolean }[]; scade: number } | null>(null);
-  const riordina = async (visibili: string[], mosso: string, posizione: number) => {
+  const riordina = async (visibili: string[], _mosso: string, posizione: number) => {
     const tutti = validatedMessages || [];
     const ordine = ricomponi(tutti.map((m) => m.id), visibili);
     const perId = new Map(tutti.map((m) => [m.id, m]));

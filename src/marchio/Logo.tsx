@@ -30,14 +30,14 @@ import { readDocDataSafe } from "../dati/letturaSicura";
  * quindi viene servito dal medesimo dominio, entra nella cache del browser
  * con il resto del sito e non ha alcun punto di rottura esterno.
  */
-export const FALLBACK_LOGO_URL = `${import.meta.env.BASE_URL}agora-logo.png`;
+const FALLBACK_LOGO_URL = `${import.meta.env.BASE_URL}agora-logo.png`;
 
 /**
  * Riscrive gli indirizzi GitHub salvati nella forma "pagina" verso quella
  * "file". I documenti già presenti in `logos` possono contenere la vecchia
  * forma: normalizzandola qui si correggono senza dover toccare il database.
  */
-export const normalizeLogoUrl = (url: string | null): string | null => {
+const normalizeLogoUrl = (url: string | null): string | null => {
   if (!url) return url;
   const m = url.match(
     /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^?]+)/i,
@@ -93,11 +93,11 @@ try {
 } catch {}
 
 /** Quanto sono grandi le scritte e il logo sulla bacheca. */
-export interface Grandezze { zoneScale: number; agoraScale: number; customLogoScale: number; spacing: number }
+interface Grandezze { zoneScale: number; agoraScale: number; customLogoScale: number; spacing: number }
 let scalesCache: Grandezze | null = null;
 const scalesListeners = new Set<(scales: Grandezze) => void>();
 
-export const fetchLogoScales = async () => {
+const fetchLogoScales = async () => {
   if (scalesCache) return scalesCache;
   // Valore ricordato: evita che l'intestazione salti di dimensione al primo
   // disegno mentre la lettura da Firestore è ancora in corso.

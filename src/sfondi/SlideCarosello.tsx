@@ -26,7 +26,7 @@ interface Messaggio {
   where?: string;
 }
 
-export interface SlideCaroselloProps {
+interface SlideCaroselloProps {
   messaggi: Messaggio[];
   sfondi: (string | null)[];
   /** Quante posizioni mostrare. */

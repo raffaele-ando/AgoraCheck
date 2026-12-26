@@ -39,7 +39,7 @@ import { doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "firebase/fi
 import { db } from "../firebase";
 import { uploadMedia } from "../dati/caricaImmagini";
 
-export const saveImageToDB = async (dataUrl: string, target: string, mode: string) => {
+const saveImageToDB = async (dataUrl: string, target: string, mode: string) => {
   try {
     const imgDoc = doc(db, "settings", `story_template_image_${target}_${mode}`);
     await setDoc(imgDoc, { bgImage: dataUrl });
@@ -104,7 +104,7 @@ export const loadImageForExport = async (
   return { url: null, usedTarget: null };
 };
 
-export const clearImageFromDB = async (target: string, mode: string) => {
+const clearImageFromDB = async (target: string, mode: string) => {
   try {
     const imgDoc = doc(db, "settings", `story_template_image_${target}_${mode}`);
     await deleteDoc(imgDoc);
@@ -114,7 +114,7 @@ export const clearImageFromDB = async (target: string, mode: string) => {
   }
 };
 
-export const saveConfigToDB = async (config: TemplateConfig, mode: string) => {
+const saveConfigToDB = async (config: TemplateConfig, mode: string) => {
   try {
     const configDoc = doc(db, "settings", `story_template_config_${mode}`);
     await setDoc(configDoc, { config });

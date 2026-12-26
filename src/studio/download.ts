@@ -26,7 +26,7 @@ export function dataUrlToBlob(dataUrl: string): Blob {
 }
 
 /** Trigger a browser download for a Blob. Returns true if it was dispatched. */
-export function downloadBlob(blob: Blob, filename: string): boolean {
+function downloadBlob(blob: Blob, filename: string): boolean {
   try {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");

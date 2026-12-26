@@ -58,7 +58,7 @@ export function Domanda({ titolo, dice, children, piede, onChiudi }: { titolo: s
     </Dialogo.Root>
   );
 }
-export interface VoceMenu { nome: string; icona?: LucideIcon; coda?: string; fai: () => void; pericolo?: boolean; /** Una riga sopra, a dividere. */ stacca?: boolean }
+interface VoceMenu { nome: string; icona?: LucideIcon; coda?: string; fai: () => void; pericolo?: boolean; /** Una riga sopra, a dividere. */ stacca?: boolean }
 export function Menu({ voci, children, verso = "end", onApri }: { voci: VoceMenu[]; children: ReactNode; verso?: "start" | "end"; onApri?: () => void }) {
   const radice = useContext(Radice);
   return (

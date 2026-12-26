@@ -16,7 +16,7 @@
 import { LOCATIONS } from "../dati/atenei";
 import { confrontaSlide } from "./ordineCarosello";
 
-export type Stato = "nuovo" | "scelto" | "pubblicato" | "archiviato";
+type Stato = "nuovo" | "scelto" | "pubblicato" | "archiviato";
 export type Tipo = "spotted" | "ricerca" | "sondaggio";
 /** Dove e' uscito. */
 export type Uscita = "carosello" | "storia" | "altro";

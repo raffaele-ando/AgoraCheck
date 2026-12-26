@@ -13,7 +13,7 @@ import Tela, { elementiDi, posizione, visibile } from "../../studio/Tela";
 import { FORMATI, type Campo as CampoModello, type Elemento, type Modello, type Valori } from "../../studio/tipi";
 import { proporzione, useLarghezza } from "../comune/Slide";
 
-export interface SlideDaRitoccare { chiave: string; valori: Valori }
+interface SlideDaRitoccare { chiave: string; valori: Valori }
 const nomeCorto = (c: CampoModello) => c.nome.replace(/ \(.*\)$/, "");
 const campoDi = (e: Elemento) => (e.tipo === "testo" ? e.campo ?? e.scrive : e.tipo === "immagine" ? e.campo : undefined);
 const ICONE: Record<string, LucideIcon> = { quando: CalendarDays, dove: MapPin, messaggio: MessageCircle, ateneo: School };

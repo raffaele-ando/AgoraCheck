@@ -7,7 +7,7 @@
 import { ateneoDi, caroselli, MASSIMO_SLIDE, statoDi, tipoDi, type MessaggioFlusso, type Uscita } from "./messaggi";
 
 /** In lavorazione, finche' c'e' da scaricare; poi manca solo pubblicarlo. */
-export type Tappa = "lavoro" | "pronto";
+type Tappa = "lavoro" | "pronto";
 export interface Post<T> {
   /** `POLIMI`, o l'identificativo del messaggio per un sondaggio. */
   id: string;
@@ -40,7 +40,7 @@ const millis = (d: unknown): number => {
   const x = d as { toMillis?: () => number; seconds?: number };
   return x.toMillis?.() ?? (x.seconds ?? 0) * 1000;
 };
-export interface PostUscito<T> { id: string; ateneo: string; come: Uscita; quando: number; slide: T[] }
+interface PostUscito<T> { id: string; ateneo: string; come: Uscita; quando: number; slide: T[] }
 
 /** I pubblicati insieme: stesso ateneo, stesso modo, stesso minuto. */
 export function uscitiDi<T extends MessaggioFlusso>(messaggi: T[]): PostUscito<T>[] {

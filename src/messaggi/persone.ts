@@ -79,12 +79,12 @@ export interface Profilo {
 }
 export type Profili = Record<string, Profilo>;
 
-export interface Impronta {
+interface Impronta {
   canvas: string; audio: string; gpu: string; screen: string; cores: Testo; rects: string; math: string;
   hwSeed: string; hwSeedExtended: string; seed: string; token: string; pixelRatio: string; colorDepth: string; webglVendor: string;
   maxTexture: string; webglScene: string; fontMetrics: string; timerRes: string; igContext: Contesto | null; userAgent: string; clientMark: string; isApple: boolean;
 }
-export interface Proposta { macroId: string; dismissKey: string; confidence: number; reasons: string[] }
+interface Proposta { macroId: string; dismissKey: string; confidence: number; reasons: string[] }
 export interface Persona {
   id: string; profileIds: string[]; name: string; possibleAliases: string[]; instagrams: string[]; msgCount: number; totalTime: number;
   lastIp: string; mostRecentMsg?: Messaggio; linkReasons: Record<string, string[]>; compFootprints: Record<string, Impronta>;

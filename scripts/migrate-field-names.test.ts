@@ -1,7 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
 import { migrateAdvancedInfoString } from "./migrate-field-names";
-import { ADV_MAPS, IG_CONTEXT_MAP, migrateAdvancedInfo, migrateProfile, migrateVisit } from "../src/dati/nomiVecchi";
+import { ADV_MAPS, migrateAdvancedInfo, migrateProfile, migrateVisit } from "../src/dati/nomiVecchi";
 
 /** Un oggetto di cui, dopo la migrazione, cambiano i nomi delle chiavi. */
 interface Ramo { [chiave: string]: Ramo }
@@ -49,7 +49,7 @@ test("advancedInfo: ogni vecchio nome diventa quello letto oggi", () => {
 
   // Nessuna chiave vecchia sopravvive...
   for (const [section, map] of Object.entries(ADV_MAPS)) {
-    for (const [oldKey, newKey] of Object.entries(map)) {
+    for (const oldKey of Object.keys(map)) {
       if (!(section in adv)) continue;
       assert.ok(!(oldKey in adv[section]), `${section}.${oldKey} doveva sparire`);
     }

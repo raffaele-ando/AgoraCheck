@@ -1,7 +1,6 @@
 /* Home, Statistiche, Impostazioni, e cio' che tiene insieme tutto. */
 import { at, b, foglio, linguetta, menu, ok, prova, scritture, testo, type Page } from "./banco";
 
-const impostazioni = async (p: Page, nome: string) => { await p.getByRole("navigation", { name: "Sezioni" }).getByRole("button", { name: new RegExp(`^${nome}`) }).click(); await at(p, 300); };
 const etichetta = (p: Page) => p.getByLabel("Testo", { exact: true });
 const inclusa = async (p: Page, t: string) => JSON.stringify(await scritture(p, "settings")).includes(t);
 

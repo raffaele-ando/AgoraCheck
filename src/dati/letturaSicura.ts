@@ -28,9 +28,9 @@ import { db } from "../firebase";
  * `null` significa "non lo so", che è una risposta con cui l'interfaccia sa
  * cosa fare — mostrare il ripiego — mentre l'attesa infinita no.
  */
-export const DEFAULT_READ_TIMEOUT_MS = 3500;
+const DEFAULT_READ_TIMEOUT_MS = 3500;
 
-export interface SafeReadResult {
+interface SafeReadResult {
   /** Il documento, oppure null se assente, non raggiungibile o scaduto. */
   snap: DocumentSnapshot<DocumentData> | null;
   /** true se la risposta arriva dalla cache locale e non dal server. */
@@ -39,7 +39,7 @@ export interface SafeReadResult {
   timedOut: boolean;
 }
 
-export async function readDocSafe(
+async function readDocSafe(
   path: [string, string],
   timeoutMs: number = DEFAULT_READ_TIMEOUT_MS,
 ): Promise<SafeReadResult> {

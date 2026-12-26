@@ -315,7 +315,7 @@ function Serie({ el, valori, indice, larghezza, altezza }: { el: ElementoSerie; 
   );
 }
 
-export interface TelaProps {
+interface TelaProps {
   modello: Modello;
   valori: Valori;
   /** L'id della variante scelta; senza, vale il modello nudo. */

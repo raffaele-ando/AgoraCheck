@@ -1,12 +1,10 @@
 import { motion, AnimatePresence } from "motion/react";
-import { useEffect, useState, useRef } from "react";
-import { useNavigate } from "react-router-dom";
+import { useEffect, useState } from "react";
 import {
   MapPin,
   ChevronDown,
   Send,
   Instagram,
-  ChevronRight,
 } from "lucide-react";
 import { FaWhatsapp } from "react-icons/fa";
 import { Squircle } from "../bacheca/Squircle";
@@ -59,8 +57,6 @@ function TypewriterSim({
 
 export default function Video() {
   const [step, setStep] = useState(-30);
-  const [playKey, setPlayKey] = useState(0);
-  const navigate = useNavigate();
 
   useEffect(() => {
     const timeline = [
@@ -98,7 +94,7 @@ export default function Video() {
     );
 
     return () => timers.forEach(clearTimeout);
-  }, [playKey]);
+  }, []);
 
   useEffect(() => {
     if (step === 15) {
@@ -114,13 +110,6 @@ export default function Video() {
       });
     }
   }, [step]);
-
-  const getFocusStyle = (active: boolean) => ({
-    scale: active ? 1.05 : 0.85,
-    opacity: active ? 1 : 0.35,
-    filter: active ? "blur(0px)" : "blur(2px)",
-    zIndex: active ? 40 : 10,
-  });
 
   // Determine current "mode" style based on step
   const mode = step >= 16 || step === 1 ? "sondaggio" : "spotted";

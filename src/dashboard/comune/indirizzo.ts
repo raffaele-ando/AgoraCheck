@@ -12,7 +12,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 export const POSTI = ["home", "messages", "post", "profiles", "analytics", "settings", "carousel", "story_template"] as const;
 export type Posto = (typeof POSTI)[number];
-export interface Luogo { posto: Posto; resto: string[]; m: string | null; p: string | null }
+interface Luogo { posto: Posto; resto: string[]; m: string | null; p: string | null }
 
 const sciogli = (s: string) => {
   try {
@@ -21,7 +21,7 @@ const sciogli = (s: string) => {
     return s;
   }
 };
-export function leggiIndirizzo(hash: string, partenza: Posto): Luogo {
+function leggiIndirizzo(hash: string, partenza: Posto): Luogo {
   const [strada = "", dopo = ""] = hash.replace(/^#/, "").split("?");
   const [primo = "", ...resto] = strada.split("/").filter(Boolean).map(sciogli);
   const cerca = new URLSearchParams(dopo);
@@ -36,12 +36,12 @@ export function leggiIndirizzo(hash: string, partenza: Posto): Luogo {
   if (l.posto === "profiles" && l.resto[0]) [l.p, l.resto] = [l.resto[0], []];
   return l;
 }
-export function scriviIndirizzo({ posto, resto, m, p }: Luogo): string {
+function scriviIndirizzo({ posto, resto, m, p }: Luogo): string {
   const q = [m && `m=${encodeURIComponent(m)}`, p && `p=${encodeURIComponent(p)}`].filter(Boolean).join("&");
   return `#${[posto, ...resto.map(encodeURIComponent)].join("/")}${q ? `?${q}` : ""}`;
 }
 
-export type Vai = (dove: Partial<Luogo> & { posto: Posto }, sostituisci?: boolean) => void;
+type Vai = (dove: Partial<Luogo> & { posto: Posto }, sostituisci?: boolean) => void;
 
 /** `trattieni` riceve il passaggio quando qualcosa non e' ancora salvato, e lo fa ripartire se si decide di uscire. */
 export function useIndirizzo(partenza: Posto, puo: (p: Posto) => boolean, trattieni: (riprendi: () => void) => boolean) {

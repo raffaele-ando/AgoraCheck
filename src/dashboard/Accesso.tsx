@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from "react";
 import {
-  getDocs,
-  query,
-  collection,
-  limit,
   getDoc,
   getDocFromCache,
   doc,

@@ -3,7 +3,7 @@ import { migrateAdvancedInfo } from "./nomiVecchi";
 import type { Avanzati, Messaggio } from "../messaggi/persone";
 
 /** I dati tecnici arrivano come testo: aperto, o in base64 nei messaggi di prima. */
-export function apriAvanzati(grezzi: unknown, id: string): Avanzati | null {
+function apriAvanzati(grezzi: unknown, id: string): Avanzati | null {
   if (!grezzi) return null;
   try {
     let testo = typeof grezzi === "string" ? grezzi : JSON.stringify(grezzi);

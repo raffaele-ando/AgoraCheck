@@ -9,7 +9,7 @@ import { postDi, uscitiDi } from "../../messaggi/post";
 import type { useIndirizzo } from "./indirizzo";
 import { useDecisioni } from "./useDecisioni";
 
-export interface Chi {
+interface Chi {
   /** `null` se non si sa. */
   nome: string | null;
   /** Il dispositivo, o il gruppo fatto a mano. */

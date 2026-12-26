@@ -6,10 +6,6 @@
 
 const ENDPOINT = import.meta.env.VITE_MEDIA_UPLOAD_URL || "";
 
-export function isMediaUploadEnabled(): boolean {
-  return !!ENDPOINT;
-}
-
 /**
  * Upload a File/Blob (or a dataURL string) to R2 via the edge Worker.
  * Returns the public URL, or null if the endpoint is not configured / on error.

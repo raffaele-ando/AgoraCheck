@@ -34,7 +34,7 @@ import {
  * Qui la porta comincia ad aprirsi; di là si finisce di attraversarla.
  */
 
-export interface PortalProps {
+interface PortalProps {
   /**
    * Quando diventa true la porta si apre. Finché è false gli archi restano
    * composti e "respirano": è lo stato di attesa. Chi non ha nulla da

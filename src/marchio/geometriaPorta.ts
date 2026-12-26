@@ -16,10 +16,10 @@
  */
 
 /** Cerchio che taglia le gambe degli archi. */
-export const CUT_R = 164.319;
-export const CUT_CY = -164.319;
+const CUT_R = 164.319;
+const CUT_CY = -164.319;
 
-export interface Arch {
+interface Arch {
   cx: number;
   cy: number;
   /** raggio esterno */
@@ -38,14 +38,14 @@ export const ARCHES: readonly Arch[] = [
 ];
 
 /** Larghezza del marchio, in unità. */
-export const MARK_W = 288.02;
+const MARK_W = 288.02;
 /** Centro ottico del riquadro del marchio. */
-export const MARK_CX = -0.004;
-export const MARK_CY = -122.451;
+const MARK_CX = -0.004;
+const MARK_CY = -122.451;
 /** Il vano dell'arco più interno è la porta. */
-export const DOOR = ARCHES[4];
+const DOOR = ARCHES[4];
 /** Quanto scende il vano sotto il proprio centro. */
-export const DOOR_DOWN = 91.2;
+const DOOR_DOWN = 91.2;
 
 /* --- tempi (ms) ---------------------------------------------------------- */
 
@@ -73,8 +73,8 @@ export const T_TOTAL = T_GROW + T_HOLD + T_OPEN;
  * (4 × 80 + 300 = 620) l'ultimo arco finiva di comparire nello stesso istante
  * in cui partiva l'apertura.
  */
-export const STAGGER = 70;
-export const T_APPEAR = 260;
+const STAGGER = 70;
+const T_APPEAR = 260;
 
 /*
   I colori NON seguono il tema chiaro/scuro, ed è voluto: sono quelli con cui
@@ -130,7 +130,7 @@ export function builder(s: number, px: number, py: number) {
       `A${R(CUT_R)} ${R(CUT_R)} 0 0 0 ${X(x)} ${Y(y)}`,
   };
 }
-export type Builder = ReturnType<typeof builder>;
+type Builder = ReturnType<typeof builder>;
 
 /** Il contorno di un arco: gamba, semicerchio esterno, gamba, taglio, ritorno. */
 export function archPath(a: Arch, b: Builder): string {
