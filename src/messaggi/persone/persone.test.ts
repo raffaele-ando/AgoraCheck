@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { coppieDi, esclusiDi, profiloDi, raggruppa, type Messaggio, type Profili } from "./persone";
-import { postDi, uscitiDi } from "./post";
+import { coppieDi, esclusiDi, profiloDi, raggruppa, type Messaggio, type Profili } from ".";
+import { postDi, uscitiDi } from "../post";
 
 const ora = (n: number) => ({ toDate: () => new Date(n), toMillis: () => n, seconds: n / 1000 });
 let i = 0;
