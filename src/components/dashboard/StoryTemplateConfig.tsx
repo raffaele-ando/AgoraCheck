@@ -5,6 +5,7 @@ import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
 import { IcAggiungi, IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "../ui/AcIcons";
 import { motion } from "framer-motion";
 
+type Modo = "spotted" | "sondaggio" | "risultati" | "risultati_sondaggio" | "ricerca";
 export interface BoxConfig {
   top: number;
   left: number;
@@ -257,7 +258,7 @@ export default function StoryTemplateConfig() {
   const [isDBReady, setIsDBReady] = useState(false);
   const [savedStatus, setSavedStatus] = useState(false);
   
-  const [selectedMode, setSelectedMode] = useState<"spotted" | "sondaggio" | "risultati" | "risultati_sondaggio" | "ricerca">("spotted");
+  const [selectedMode, setSelectedMode] = useState<Modo>("spotted");
   const [selectedTarget, setSelectedTarget] = useState<string>("DEFAULT");
 
   const containerRef = useRef<HTMLDivElement>(null);
@@ -600,7 +601,7 @@ export default function StoryTemplateConfig() {
                            <button
                              onClick={() => {
                                setSelectedTarget(zona);
-                               setSelectedMode(m as any);
+                               setSelectedMode(m as Modo);
                                setViewMode("editor");
                              }}
                              aria-label={`${x?.hasImage ? "Apri" : "Aggiungi"} ${nome}, ${nomeZona(zona)}`}
@@ -646,7 +647,7 @@ export default function StoryTemplateConfig() {
                       }}
                       onClick={() => {
                       setSelectedTarget(item.target);
-                      setSelectedMode(item.mode as any);
+                      setSelectedMode(item.mode as Modo);
                       setViewMode("editor");
                    }}>
                       {item.hasImage && item.imgUrl ? (
@@ -654,7 +655,7 @@ export default function StoryTemplateConfig() {
                             <img src={item.imgUrl} className="w-full h-full object-cover" alt="" />
                             <div className="absolute inset-0 pointer-events-none">
                               {item.config && (item.mode === "sondaggio" || item.mode === "risultati_sondaggio" ? ["chi", "quando", "dove", "box4", "box5"] : item.mode === "ricerca" ? ["chi"] : ["chi", "quando", "dove"]).map((key) => {
-                                const boxCnf = (item.config as any)[key];
+                                const boxCnf = (item.config as unknown as Record<string, BoxConfig | undefined>)[key];
                                 if (!boxCnf || !boxCnf.enabled) return null;
                                 return (
                                   <div key={key} style={{
@@ -778,7 +779,7 @@ export default function StoryTemplateConfig() {
                 <label className="block text-[12px] font-semibold text-gray-600 mb-2 dark:text-gray-300">{t("Modalità (Stile Testi)", "Modello")}</label>
                 <select
                   value={selectedMode}
-                  onChange={(e) => setSelectedMode(e.target.value as any)}
+                  onChange={(e) => setSelectedMode(e.target.value as Modo)}
                   className="w-full px-3 py-2 bg-gray-50 dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-lg text-[13px] font-bold text-gray-800 dark:text-gray-200"
                 >
                   <option value="spotted">Spotted</option>

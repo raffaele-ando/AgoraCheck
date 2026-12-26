@@ -1,11 +1,11 @@
-import React, { useEffect, useRef, useState, HTMLAttributes, FocusEvent } from 'react';
+import React, { useEffect, useRef, useState, AnchorHTMLAttributes, ButtonHTMLAttributes, ElementType, HTMLAttributes, FocusEvent } from 'react';
 import { getSvgPath } from 'figma-squircle';
 
-interface SquircleProps extends HTMLAttributes<HTMLDivElement> {
+/** Un riquadro, ma anche un collegamento o un pulsante: le proprieta' dei tre. */
+interface SquircleProps extends HTMLAttributes<HTMLElement>, Pick<AnchorHTMLAttributes<HTMLElement>, 'href' | 'target' | 'rel'>, Pick<ButtonHTMLAttributes<HTMLElement>, 'disabled' | 'type'> {
   cornerRadius?: number | 'full';
   cornerSmoothing?: number;
-  as?: any;
-  [key: string]: any;
+  as?: ElementType;
 }
 
 /**
@@ -37,7 +37,7 @@ function shapeFor(width: number, height: number, radius: number, smoothing: numb
   return shape;
 }
 
-export const Squircle = React.forwardRef<any, SquircleProps>(({
+export const Squircle = React.forwardRef<HTMLElement, SquircleProps>(({
   className = '',
   children, 
   cornerRadius = 24, 
@@ -48,17 +48,17 @@ export const Squircle = React.forwardRef<any, SquircleProps>(({
   onBlur,
   ...props 
 }, forwardedRef) => {
-  const innerRef = useRef<HTMLElement>(null);
+  const innerRef = useRef<HTMLElement | null>(null);
   const [svgParams, setSvgParams] = useState({ path: '', mask: '', w: 0, h: 0 });
   const [isFocused, setIsFocused] = useState(false);
 
   // Merge refs
-  const ref = (node: any) => {
+  const ref = (node: HTMLElement | null) => {
     innerRef.current = node;
     if (typeof forwardedRef === 'function') {
       forwardedRef(node);
     } else if (forwardedRef) {
-      (forwardedRef as any).current = node;
+      forwardedRef.current = node;
     }
   };
 

@@ -3,7 +3,10 @@ import react from '@vitejs/plugin-react';
 import esbuild from 'esbuild';
 import fs from 'fs';
 import path from 'path';
+import {createElement, type ReactElement} from 'react';
+import {renderToStaticMarkup} from 'react-dom/server';
 import {defineConfig, loadEnv, Plugin} from 'vite';
+import PaginaOrbite from './src/orbite/Pagina';
 
 /**
  * Orbite arriva in UNA richiesta: stile e apertura finiscono dentro l'HTML.
@@ -22,11 +25,12 @@ import {defineConfig, loadEnv, Plugin} from 'vite';
  * bacheca un istante prima. La cucitura fra i due siti scompare, e sono anche
  * due richieste di rete in meno sul percorso critico.
  *
- * Lo stile resta un file a sé in public/orbite/; l'apertura è invece compilata
- * da TypeScript (src/brand/orbiteIntro.ts), perché condivide geometria e tempi
- * con la porta della bacheca e quella copia doppia si era già scollata. In
- * sviluppo la serve il middleware qui sotto, in compilazione finisce inserita
- * nel documento.
+ * La pagina è un componente React (src/orbite/Pagina.tsx) che diventa HTML
+ * durante la compilazione. Lo stile resta un file a sé in public/orbite/;
+ * l'apertura è compilata da TypeScript (src/brand/orbiteIntro.ts), perché
+ * condivide geometria e tempi con la porta della bacheca e quella copia doppia
+ * si era già scollata. In sviluppo le serve il middleware qui sotto, in
+ * compilazione finiscono inserite nel documento.
  */
 function inlineOrbiteCriticalPath(): Plugin {
   return {
@@ -36,38 +40,16 @@ function inlineOrbiteCriticalPath(): Plugin {
     // si lavora, arriva l'apertura di Orbite.
     closeBundle() {
       const dir = path.resolve(__dirname, 'dist/orbite');
-      const htmlPath = path.join(dir, 'index.html');
-      if (!fs.existsSync(htmlPath)) return;
-      let html = fs.readFileSync(htmlPath, 'utf8');
-
-      const read = (rel: string) => {
-        const f = path.join(dir, rel);
-        return fs.existsSync(f) ? fs.readFileSync(f, 'utf8') : null;
-      };
-
-      const css = read('assets/css/style.css');
-      if (css) {
-        // Minificato con esbuild prima di finire dentro il documento: 242
-        // righe scritte a mano, spazi e commenti compresi, sulla PRIMA
-        // richiesta. Misurato: 1,5 kB compressi in meno.
-        const minCss = esbuild.transformSync(css, {
-          loader: 'css',
-          minify: true,
-        }).code;
-        html = html.replace(
-          '<link rel="stylesheet" href="assets/css/style.css">',
-          `<style>${minCss}</style>`,
-        );
-      }
-
-      // Solo l'apertura: è quella che disegna il marchio, e deve girare al
-      // primo fotogramma. orbits.js dispone la scena e resta un file a parte —
-      // pesa di più, non serve per disegnare la copertura, e tenerlo fuori
-      // lascia il documento leggero.
-      html = html.replace(
-        '<script src="assets/js/intro.js" defer></script>',
-        `<script>${buildBundle('src/brand/orbiteIntro.ts')}</script>`,
-      );
+      if (!fs.existsSync(dir)) return;
+      // Minificato con esbuild prima di finire dentro il documento: 242 righe
+      // scritte a mano, spazi e commenti compresi, sulla PRIMA richiesta.
+      // Misurato: 1,5 kB compressi in meno.
+      const css = fs.readFileSync(path.join(dir, 'assets/css/style.css'), 'utf8');
+      const stile = esbuild.transformSync(css, { loader: 'css', minify: true }).code;
+      // Solo l'apertura va dentro: è quella che disegna il marchio, e deve
+      // girare al primo fotogramma.
+      const apertura = buildBundle('src/brand/orbiteIntro.ts');
+      fs.writeFileSync(path.join(dir, 'index.html'), inHtml(createElement(PaginaOrbite, { stile, apertura })));
 
       // La scena resta un file a sé: pesa più dell'apertura, non serve per
       // disegnare la copertura, e tenerla fuori lascia il documento leggero.
@@ -81,8 +63,6 @@ function inlineOrbiteCriticalPath(): Plugin {
         path.join(jsDir, 'orbits.js'),
         buildBundle('src/brand/orbiteScene.ts'),
       );
-
-      fs.writeFileSync(htmlPath, html);
     },
 
     // In sviluppo il file non esiste su disco: si compila a ogni richiesta.
@@ -91,6 +71,14 @@ function inlineOrbiteCriticalPath(): Plugin {
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
         const p = req.url?.split('?')[0] ?? '';
+        if (/\/orbite\/(index\.html)?$/.test(p)) {
+          // Riletta a ogni richiesta: una modifica si vede ricaricando.
+          server.ssrLoadModule('/src/orbite/Pagina.tsx').then((m) => {
+            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+            res.end(inHtml(createElement(m.default)));
+          }, next);
+          return;
+        }
         const from = p.endsWith('/orbite/assets/js/intro.js')
           ? 'src/brand/orbiteIntro.ts'
           : p.endsWith('/orbite/assets/js/orbits.js')
@@ -103,6 +91,9 @@ function inlineOrbiteCriticalPath(): Plugin {
     },
   };
 }
+
+/** React lavora qui e basta: chi apre la pagina riceve solo l'HTML. */
+const inHtml = (pagina: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(pagina)}`;
 
 /**
  * Genera lo script della copertura d'avvio dentro l'HTML dell'applicazione.
@@ -186,8 +177,8 @@ export default defineConfig(({mode}) => {
       // mappa dei sorgenti, non a occhio.
       rollupOptions: {
         output: {
-          manualChunks(id) {
-            if (!id.includes('node_modules')) return;
+          manualChunks(id): string | undefined {
+            if (!id.includes('node_modules')) return undefined;
             // Il percorso è normalizzato perché su Windows i separatori sono
             // rovesciati e il confronto fallirebbe.
             const p = id.replace(/\\/g, '/');
@@ -203,6 +194,7 @@ export default defineConfig(({mode}) => {
             if (inPkg('motion') || inPkg('framer-motion') || inPkg('motion-dom') || inPkg('motion-utils')) {
               return 'vendor-motion';
             }
+            return undefined;
           },
         },
       },

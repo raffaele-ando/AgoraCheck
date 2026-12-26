@@ -1,11 +1,12 @@
 # Agorà
 
 Sito statico: il marchio **Agorà** al centro e, in orbita attorno, i loghi degli
-atenei italiani e le bandiere di regioni e capoluoghi. Nessun framework, nessuna
-dipendenza da CDN.
+atenei italiani e le bandiere di regioni e capoluoghi. La pagina è un componente
+React (`src/orbite/Pagina.tsx`) che la compilazione trasforma in HTML: chi la
+apre non scarica nessun framework.
 
 ```
-index.html
+index.html                (generata da src/orbite/Pagina.tsx)
 assets/css/style.css
 assets/js/                (vuota: i sorgenti sono in TypeScript, vedi sotto)
 assets/img/agora-logo.png
@@ -21,10 +22,10 @@ del tool di design, script "usa e getta", trascrizioni delle chat — NON sta qu
 sta in `design-archive/` alla radice del repository, che il sito non copia mai.
 Vedi "Bundle originale" più sotto.
 
-Per vederlo basta un server statico qualsiasi dalla radice del progetto:
+Per vederla mentre si lavora:
 
 ```
-python3 -m http.server 8000     # poi apri http://localhost:8000
+npx vite     # poi apri http://localhost:5173/orbite/
 ```
 
 ## Come funziona la scena
@@ -69,7 +70,7 @@ con precisione subpixel e riprodotta con archi di cerchio esatti — i numeri e 
 metodo sono in `assets/img/brandmark.md`, il vettore in
 `assets/img/brandmark.svg`.
 
-Il velo sta già nel markup di `index.html`, non lo scrive JavaScript: copre lo
+Il velo sta già nella pagina (`src/orbite/Pagina.tsx`), non lo scrive JavaScript: copre lo
 schermo dal primo disegno, quindi non c'è nessun fotogramma in cui la scena
 sotto è scoperta.
 
@@ -168,7 +169,7 @@ npm né su GitHub) delle bandiere regionali e comunali italiane, e da qui non si
 possono scaricare — il proxy di rete blocca Wikimedia. Se una non carica, il
 token viene rimosso dal giro e le posizioni si ridistribuiscono, senza icone
 rotte. Per averle in locale: mettile in `assets/bandiere/` e sostituisci gli
-`src` in `index.html`.
+`src` in `src/orbite/loghi.ts`.
 
 ## Accessibilità e prestazioni
 

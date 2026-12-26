@@ -31,16 +31,35 @@ const SENTINELS = new Set([
   "sconosciuto",
 ]);
 
-const clean = (v: any): string => {
+/**
+ * Quello che serve qui dei dati tecnici di un messaggio. I messaggi vecchi
+ * hanno le chiavi corte, quelli nuovi le chiavi intere, e nessun valore e'
+ * garantito: per questo sono `unknown` e passano tutti da `clean`.
+ */
+interface Contesto { deviceModel?: unknown; physicalRes?: unknown; platform?: unknown }
+interface HardwareGrezzo { igContext?: Contesto; uaDeviceModel?: unknown; deviceModel?: unknown; gpu?: unknown; g?: unknown; screen?: unknown; s?: unknown; physicalRes?: unknown; cores?: unknown; c?: unknown; pixelRatio?: unknown; colorDepth?: unknown }
+interface Codici { srv?: unknown; ho?: unknown; ls?: unknown; idb?: unknown; ck?: unknown; anon?: unknown; cacheTag?: unknown; prov?: unknown }
+interface Segni { cmk?: unknown; clientMark?: unknown }
+interface SoftwareGrezzo { userAgent?: unknown; canvasSample?: unknown; audioSample?: unknown }
+export interface DatiGrezzi {
+  behavior?: Segni; b?: Segni;
+  ids?: Codici; i?: Codici;
+  hardware?: HardwareGrezzo; h?: HardwareGrezzo;
+  software?: SoftwareGrezzo; s?: SoftwareGrezzo;
+  igx?: Contesto;
+}
+type Dispositivo = { userAgent?: unknown } | null;
+
+const clean = (v: unknown): string => {
   const s = String(v ?? "").trim();
   return SENTINELS.has(s.toLowerCase()) ? "" : s;
 };
 
 /** Extract every persistent token we might have stored on a message payload. */
-export const extractDeviceToken = (parsedAdv: any): string => {
+export const extractDeviceToken = (parsedAdv: DatiGrezzi | null | undefined): string => {
   if (!parsedAdv) return "";
-  const b = parsedAdv.behavior || parsedAdv.b || {};
-  const ids = parsedAdv.ids || parsedAdv.i || {};
+  const b: Segni = parsedAdv.behavior || parsedAdv.b || {};
+  const ids: Codici = parsedAdv.ids || parsedAdv.i || {};
   return (
     clean(ids.srv) ||
     clean(ids.ho) ||
@@ -70,10 +89,10 @@ export const extractDeviceToken = (parsedAdv: any): string => {
  * `extractDeviceToken` above remains the (unchanged) priority-based selector
  * used to mint the profile id.
  */
-export const extractAllDeviceTokens = (parsedAdv: any): string[] => {
+export const extractAllDeviceTokens = (parsedAdv: DatiGrezzi | null | undefined): string[] => {
   if (!parsedAdv) return [];
-  const b = parsedAdv.behavior || parsedAdv.b || {};
-  const ids = parsedAdv.ids || parsedAdv.i || {};
+  const b: Segni = parsedAdv.behavior || parsedAdv.b || {};
+  const ids: Codici = parsedAdv.ids || parsedAdv.i || {};
   const out = new Set<string>();
   for (const raw of [
     ids.srv,
@@ -244,12 +263,12 @@ export interface DeviceTraits {
 }
 
 export const extractDeviceTraits = (
-  parsedAdv: any,
-  deviceInfo?: any,
+  parsedAdv: DatiGrezzi | null | undefined,
+  deviceInfo?: Dispositivo,
 ): DeviceTraits => {
-  const h = parsedAdv?.hardware || parsedAdv?.h || {};
-  const igx = parsedAdv?.igx || {};
-  const igContext = h.igContext || {};
+  const h: HardwareGrezzo = parsedAdv?.hardware || parsedAdv?.h || {};
+  const igx: Contesto = parsedAdv?.igx || {};
+  const igContext: Contesto = h.igContext || {};
   const ua = String(
     parsedAdv?.software?.userAgent ||
       parsedAdv?.s?.userAgent ||
@@ -304,8 +323,8 @@ export const areDeviceTraitsCompatible = (
 };
 
 export const computeDeviceProfileId = (
-  parsedAdv: any,
-  deviceInfo: any,
+  parsedAdv: DatiGrezzi | null | undefined,
+  deviceInfo: Dispositivo | undefined,
   _instagram: string = "", // kept for signature compatibility; intentionally unused
 ): string => {
   try {
@@ -316,7 +335,7 @@ export const computeDeviceProfileId = (
     // 2. Legacy fallback: stable hardware seed (no volatile signals, no handle).
     if (parsedAdv) {
       const s = parsedAdv.software || parsedAdv.s || {};
-      const h = parsedAdv.hardware || parsedAdv.h || {};
+      const h: HardwareGrezzo = parsedAdv.hardware || parsedAdv.h || {};
 
       const model = clean(
         h.uaDeviceModel ||

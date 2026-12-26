@@ -17,6 +17,7 @@ import {
   deleteField
 } from "firebase/firestore";
 import { db } from "../../firebase";
+import type { MessaggioFlusso } from "../../flusso/messaggi";
 import { uploadMedia } from "../../utils/media";
 import { downloadDataUrl } from "../../utils/download";
 import { LOCATIONS } from "../../data/locations";
@@ -155,7 +156,7 @@ const CarouselAutoScalingText = ({
 };
 
 interface CarouselTemplateConfigProps {
-  validatedMessages: any[];
+  validatedMessages: MessaggioFlusso[];
   onUnvalidateMessage: (msgId: string) => Promise<void>;
   /**
    * "next" compatta l'intestazione: nel disegno nuovo il primo schermo deve
@@ -223,7 +224,7 @@ export default function CarouselTemplateConfig({
   });
 
   // State for rendering hidden content during export
-  const [activeExportMessage, setActiveExportMessage] = useState<any>(null);
+  const [activeExportMessage, setActiveExportMessage] = useState<MessaggioFlusso | null>(null);
   const [activeExportBg, setActiveExportBg] = useState<string | null>(null);
   const [activeExportIndex, setActiveExportIndex] = useState<number>(0);
 
@@ -373,14 +374,14 @@ export default function CarouselTemplateConfig({
    * serie: spostando un messaggio di cinque posti con la freccia si fanno
    * cinque passi, ma il ripensamento e' uno.
    */
-  const serie = useRef<{ prima: any[]; scade: number } | null>(null);
+  const serie = useRef<{ prima: { id: string; carouselOrder?: number; isFirstSlideOfCarousel?: boolean }[]; scade: number } | null>(null);
   const riordina = async (visibili: string[], mosso: string, posizione: number) => {
     const tutti = validatedMessages || [];
     const ordine = ricomponi(tutti.map((m) => m.id), visibili);
     const perId = new Map(tutti.map((m) => [m.id, m]));
     const batch = writeBatch(db);
     ordine.forEach((id, i) => {
-      const m = perId.get(id);
+      const m = perId.get(id)!;
       if (m.carouselOrder !== i || !!m.isFirstSlideOfCarousel !== (i === 0))
         batch.update(doc(db, "messages", id), { carouselOrder: i, isFirstSlideOfCarousel: i === 0 });
     });
@@ -611,7 +612,7 @@ export default function CarouselTemplateConfig({
   const activeSlideImage = carouselBgs[selectedSlideIndex];
 
   // Dummy preview text that corresponds to the active tab or defaults
-  const previewTextForField = (field: keyof CarouselConfig) => {
+  const previewTextForField = (field: keyof CarouselConfig): string | undefined => {
     if (localValidatedMessages.length > 0) {
       // Il messaggio della slide scelta, non sempre il primo: l'anteprima
       // della terza slide mostrava il testo della prima.
@@ -624,6 +625,7 @@ export default function CarouselTemplateConfig({
     if (field === "cerco") return "Cerco la ragazza con la camicia rosa che leggeva un romanzo sulle panchine del chiostro alle 14:00.";
     if (field === "quando") return "Oggi, Mercoledì ore 14:00";
     if (field === "dove") return "Chiostro di Giurisprudenza";
+    return undefined;
   };
 
   return (

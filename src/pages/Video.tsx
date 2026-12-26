@@ -35,7 +35,7 @@ function TypewriterSim({
     setCharIdx(0);
   }, [word]);
 
-  useEffect(() => {
+  useEffect((): void | (() => void) => {
     if (!active) return;
 
     if (charIdx < word.length) {

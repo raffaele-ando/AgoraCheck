@@ -10,7 +10,7 @@ async function startServer() {
 
   app.use(express.json({ limit: "50mb" }));
 
-  app.post("/api/upload-github", async (req, res) => {
+  app.post("/api/upload-github", async (req, res): Promise<void> => {
     try {
       const { filename, content } = req.body;
       const pat = process.env.GITHUB_PAT;
@@ -18,11 +18,11 @@ async function startServer() {
       const repo = process.env.GITHUB_REPO_NAME || "Logo-vari";
       
       if (!pat) {
-         return res.status(500).json({ error: "Configura il GITHUB_PAT nelle variabili d'ambiente per abilitare i caricamenti." });
+         return void res.status(500).json({ error: "Configura il GITHUB_PAT nelle variabili d'ambiente per abilitare i caricamenti." });
       }
 
       if (!filename || !content) {
-         return res.status(400).json({ error: "Missing filename or content" });
+         return void res.status(400).json({ error: "Missing filename or content" });
       }
 
       const octokitRes = await fetch(`https://api.github.com/repos/${owner}/${repo}/contents/${filename}`, {
@@ -57,7 +57,7 @@ async function startServer() {
       if (!uploadRes.ok) {
          const errorData = await uploadRes.text();
          console.error("Github API Error:", errorData);
-         return res.status(500).json({ error: "Errore durante il caricamento su GitHub." });
+         return void res.status(500).json({ error: "Errore durante il caricamento su GitHub." });
       }
 
       const fileUrl = `https://raw.githubusercontent.com/${owner}/${repo}/main/${filename}?v=${Date.now()}`;

@@ -92,8 +92,10 @@ try {
   }
 } catch {}
 
-let scalesCache: { zoneScale: number, agoraScale: number, customLogoScale: number, spacing: number } | null = null;
-const scalesListeners = new Set<(scales: any) => void>();
+/** Quanto sono grandi le scritte e il logo sulla bacheca. */
+export interface Grandezze { zoneScale: number; agoraScale: number; customLogoScale: number; spacing: number }
+let scalesCache: Grandezze | null = null;
+const scalesListeners = new Set<(scales: Grandezze) => void>();
 
 export const fetchLogoScales = async () => {
   if (scalesCache) return scalesCache;
@@ -103,7 +105,7 @@ export const fetchLogoScales = async () => {
     const stored = localStorage.getItem(LS_SCALES_KEY);
     if (stored) {
       scalesCache = JSON.parse(stored);
-      scalesListeners.forEach(cb => cb(scalesCache));
+      scalesListeners.forEach(cb => cb(scalesCache!));
     }
   } catch {}
   // Anche questa lettura passa dalla versione con scadenza: era l'ultima che
@@ -123,13 +125,13 @@ export const fetchLogoScales = async () => {
   try {
     localStorage.setItem(LS_SCALES_KEY, JSON.stringify(scalesCache));
   } catch {}
-  scalesListeners.forEach(cb => cb(scalesCache));
+  scalesListeners.forEach(cb => cb(scalesCache!));
   return scalesCache;
 };
 
-export const updateLogoScalesCache = (newScales: any) => {
+export const updateLogoScalesCache = (newScales: Grandezze) => {
   scalesCache = newScales;
-  scalesListeners.forEach(cb => cb(scalesCache));
+  scalesListeners.forEach(cb => cb(scalesCache!));
 };
 
 
@@ -213,11 +215,11 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
   const [timeoutText, setTimeoutText] = useState(false);
   /** Attesa esaurita: si smette di mostrare il segnaposto grigio. */
   const [gaveUp, setGaveUp] = useState(false);
-  const [scales, setScales] = useState<{ zoneScale: number, agoraScale: number, customLogoScale: number, spacing: number }>(scalesCache || { zoneScale: 1, agoraScale: 1, customLogoScale: 1, spacing: 8 });
+  const [scales, setScales] = useState<Grandezze>(scalesCache || { zoneScale: 1, agoraScale: 1, customLogoScale: 1, spacing: 8 });
 
   useEffect(() => {
     let mounted = true;
-    const updateScales = (newScales: any) => { if (mounted) setScales(newScales); };
+    const updateScales = (newScales: Grandezze) => { if (mounted) setScales(newScales); };
     scalesListeners.add(updateScales);
     fetchLogoScales();
     return () => {

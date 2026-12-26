@@ -4,16 +4,17 @@
  *
  * Funzioni pure: ricevono i dati e il momento, e non sanno niente di schermate.
  */
-import { ateneoDi, statoDi, tipoDi, type MessaggioFlusso, type Tipo } from "./messaggi";
+import { ateneoDi, statoDi, tipoDi, type Istante, type MessaggioFlusso, type Momento, type Tipo } from "./messaggi";
+import type { Hardware } from "./persone";
 
 export type Periodo = 7 | 30 | 90 | "sempre";
 const GIORNO = 86_400_000;
 
-const quando = (d: any): number => {
+const quando = (d: Momento | undefined): number => {
   if (!d) return NaN;
-  if (d.toDate) return d.toDate().getTime();
-  if (typeof d.seconds === "number") return d.seconds * 1000;
-  return new Date(d).getTime();
+  if ((d as Istante).toDate) return (d as Required<Istante>).toDate().getTime();
+  if (typeof (d as Istante).seconds === "number") return (d as Required<Istante>).seconds * 1000;
+  return new Date(d as Date).getTime();
 };
 const mezzanotte = (t: number) => new Date(t).setHours(0, 0, 0, 0);
 /** Un giorno in piu' sul calendario: a fine ottobre un giorno dura 25 ore. */
@@ -24,7 +25,7 @@ const piuGiorni = (t: number, n: number) => {
 };
 
 export interface Visita {
-  createdAt?: any;
+  createdAt?: Momento;
   hasSubmitted?: boolean;
   exitField?: string;
   fieldTimeWhen?: number;
@@ -55,7 +56,7 @@ const FASCE = [
 export const NOMI_FASCE = FASCE.map((f) => f[0]);
 export const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 
-export function calcola(messaggi: (MessaggioFlusso & Record<string, any>)[], visite: Visita[], periodo: Periodo, adesso: number, personaDi: (m: any) => string) {
+export function calcola<M extends MessaggioFlusso>(messaggi: M[], visite: Visita[], periodo: Periodo, adesso: number, personaDi: (m: M) => string) {
   const conData = messaggi.map((m) => ({ m, t: quando(m.createdAt) })).filter((x) => Number.isFinite(x.t));
   const visiteData = visite.map((v) => ({ v, t: quando(v.createdAt) })).filter((x) => Number.isFinite(x.t));
   const primoMessaggio = Math.min(...conData.map((x) => x.t));
@@ -145,12 +146,18 @@ export function calcola(messaggi: (MessaggioFlusso & Record<string, any>)[], vis
 }
 export type Conti = ReturnType<typeof calcola>;
 
+/** Cio' che serve per dire da dove e' arrivato un messaggio. */
+interface ConDispositivo {
+  deviceInfo?: { userAgent?: string; platform?: string };
+  parsedAdvanced?: { hardware?: Hardware; h?: Hardware } | null;
+}
+
 /** Di che sistema e browser e' un messaggio: serve solo in fondo alla pagina. */
-export function sistemaDi(m: any): string {
+export function sistemaDi(m: ConDispositivo): string {
   const ua = (m.deviceInfo?.userAgent || "").toLowerCase();
   const piattaforma = (m.deviceInfo?.platform || "").toLowerCase();
-  const h = m.parsedAdvanced?.hardware ?? m.parsedAdvanced?.h ?? {};
-  const tocco = h.touchSupport || (h.maxTouchPoints || 0) > 0;
+  const h: Hardware & { touchSupport?: boolean } = m.parsedAdvanced?.hardware ?? m.parsedAdvanced?.h ?? {};
+  const tocco = h.touchSupport || ((h.maxTouchPoints as number) || 0) > 0;
   // Un iPad si presenta come un Mac, ma si tocca.
   if (piattaforma.includes("ipad") || ua.includes("ipad") || (piattaforma.includes("mac") && tocco)) return "iPadOS";
   if (piattaforma.includes("iphone") || ua.includes("iphone")) return "iOS";
@@ -159,7 +166,7 @@ export function sistemaDi(m: any): string {
   if (piattaforma.includes("android") || ua.includes("android")) return "Android";
   return "Altro";
 }
-export function browserDi(m: any): string {
+export function browserDi(m: ConDispositivo): string {
   const ua = m.deviceInfo?.userAgent || "";
   return ["Instagram", "Chrome", "Safari", "Firefox"].find((b) => ua.includes(b)) ?? "Altro";
 }

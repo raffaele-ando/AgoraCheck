@@ -1,6 +1,7 @@
 /*
  * Il sistema si rispetta: nei fogli di stile della dashboard niente misure o
- * colori scritti a mano, nei componenti niente stili di Tailwind.
+ * colori scritti a mano, nei componenti niente stili di Tailwind. E in tutto il
+ * codice nuovo niente `any`: dove c'e', TypeScript non controlla piu' niente.
  *
  *   npx tsx scripts/banco/prove/sistema.ts
  */
@@ -26,12 +27,19 @@ for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
     });
   if (/\.tsx?$/.test(f))
     righe.forEach((r, i) => {
-      if (/:\s*any\b|\bas any\b|<any>/.test(r)) segna(f, i + 1, "any");
       const c = r.match(/className="([^"]*)"/)?.[1];
       if (c && /\b(text-(sm|lg|\[|gray|white)|bg-(gray|white|indigo)|rounded-|p[xy]?-\d|m[tblrxy]?-\d|dark:|next:|flex-1)/.test(c)) segna(f, i + 1, `classe fuori dal sistema «${c}»`);
       if (/AcIcons|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
     });
 }
+/**
+ * Restano fuori la dashboard precedente coi suoi pannelli, che e' congelata, e
+ * il riconoscimento dei dispositivi: li' un errore renderebbe nuove le persone
+ * gia' riconosciute.
+ */
+const FERMI = /DashboardClassic|dashboard\/(Analytics|AppSettings|LinkWidgetCard|LogoSettings|StoryExport)\.|pages\/Home\.|utils\/identity\.|components\/board\/|\.test\.|prove\/sistema/;
+for (const f of [...file("src"), ...file("scripts"), ...file("cloudflare"), "server.ts", "vite.config.ts"].filter((x) => /\.tsx?$/.test(x) && !FERMI.test(x)))
+  readFileSync(f, "utf8").split("\n").forEach((r, i) => /:\s*any\b|\bas any\b|<any>/.test(r) && segna(f, i + 1, "any"));
 // Gli stili che si scaricano solo con la loro pagina non bastano a chi li usa altrove.
 const dentro = (f: string) => new Set([...readFileSync(f, "utf8").matchAll(/\.([a-z][a-z0-9-]*)/g)].map((m) => m[1]!));
 const css = file("src").filter((f) => /src\/(ds|dashboard)\/.*\.css$/.test(f));

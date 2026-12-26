@@ -227,18 +227,19 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       // Both lookups must tolerate failure independently: previously the uid
       // lookup had no .catch(), so a single permission error rejected the whole
       // Promise.all and denied an admin who matched on email.
-      const safe = (p: Promise<any>) =>
-        p.catch(() => ({ exists: () => false }) as any);
+      const safe = (p: Promise<{ exists: () => boolean }>) =>
+        p.catch(() => ({ exists: () => false }));
 
       const results = await Promise.all(
         adminDocIds(user).map((id) => safe(getDoc(doc(db, "admins", id)))),
       );
       const isUserAdmin = results.some((res) => res.exists());
       setIsAdmin(isUserAdmin);
-    } catch (error: any) {
+    } catch (err) {
+      const error = err as { code?: string; message?: string };
       if (
         error.code === "permission-denied" ||
-        error.message.includes("Missing or insufficient permissions")
+        error.message?.includes("Missing or insufficient permissions")
       ) {
         setIsAdmin(false);
       } else {
@@ -268,7 +269,8 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         await signOut(auth).catch(() => {});
       }
       await signInWithPopup(auth, googleProvider);
-    } catch (error: any) {
+    } catch (err) {
+      const error = err as { code?: string; message?: string };
       console.error("Login popup error:", error);
       if (error.code === "auth/unauthorized-domain") {
         alert(
@@ -299,7 +301,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           }
           await signInWithRedirect(auth, googleProvider);
           return; // page navigates away
-        } catch (redirectErr: any) {
+        } catch (redirectErr) {
           try {
             sessionStorage.removeItem(REDIRECT_PENDING_KEY);
           } catch {

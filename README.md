@@ -42,12 +42,13 @@ src/
     settings.ts        configurazioni salvate: link WhatsApp, widget eventi
 
   pages/               una per rotta: Home, Dashboard, Video, VideoExport
+  orbite/              la pagina di /orbite/, che diventa HTML in compilazione
   hooks/               hook React condivisi
   utils/               funzioni pure e accessi a basso livello
                        identity/profiling sono il riconoscimento del dispositivo
 
 public/
-  orbite/              Agorà Orbite, sito statico separato servito da /orbite/
+  orbite/              stile e immagini di Agorà Orbite (la pagina è in src/orbite)
   favicon.svg          marchio per la scheda del browser
   icon-maskable.svg    marchio per l'icona dell'applicazione (Android la maschera)
   icon-*.png           generati da icon-maskable.svg, vedi scripts/

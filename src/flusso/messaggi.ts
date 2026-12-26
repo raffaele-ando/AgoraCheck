@@ -25,6 +25,10 @@ export type Uscita = "carosello" | "storia" | "altro";
 export const TOGLI = "«togli»" as const;
 export type Ritocco = Record<string, unknown>;
 
+/** Un momento: come lo da' Firestore, come lo salvava la bacheca di una volta, o gia' una data. */
+export interface Istante { toDate?: () => Date; seconds?: number }
+export type Momento = Date | Istante | number | string | null;
+
 export interface MessaggioFlusso {
   id: string;
   lookingFor?: string;
@@ -36,16 +40,16 @@ export interface MessaggioFlusso {
   instagram?: string;
   resolution?: string;
   pollOptions?: string[];
-  createdAt?: any;
+  createdAt?: Momento;
   isArchived?: boolean;
   isValidatedForCarousel?: boolean;
   isFirstSlideOfCarousel?: boolean;
   carouselOrder?: number;
-  chosenAt?: any;
+  chosenAt?: Momento;
   chosenBy?: string;
   /** Quando la sua immagine e' stata scaricata: esce dai conti quando il messaggio cambia stato. */
-  downloadedAt?: any;
-  publishedAt?: any;
+  downloadedAt?: Momento;
+  publishedAt?: Momento;
   publishedBy?: string;
   publishedAs?: Uscita;
 }
@@ -174,8 +178,8 @@ export function corrisponde(m: MessaggioFlusso, cerca: string): boolean {
     .includes(q);
 }
 
-const secondi = (d: any): number =>
-  !d ? 0 : typeof d.seconds === "number" ? d.seconds : new Date(d.toDate ? d.toDate() : d).getTime() / 1000 || 0;
+const secondi = (d: Momento | undefined): number =>
+  !d ? 0 : typeof (d as Istante).seconds === "number" ? (d as Required<Istante>).seconds : new Date((d as Istante).toDate ? (d as Required<Istante>).toDate() : (d as Date)).getTime() / 1000 || 0;
 
 /** I pubblicati dall'ultimo uscito, gli altri dall'ultimo arrivato. */
 export function ordina<T extends MessaggioFlusso>(lista: T[], stato: Stato | "tutti"): T[] {

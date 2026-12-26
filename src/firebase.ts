@@ -1,10 +1,11 @@
 /// <reference types="vite/client" />
-import { initializeApp } from "firebase/app";
-import { getAuth, GoogleAuthProvider } from "firebase/auth";
+import { initializeApp, type FirebaseApp } from "firebase/app";
+import { getAuth, GoogleAuthProvider, type Auth } from "firebase/auth";
 import {
   initializeFirestore,
   persistentLocalCache,
   persistentMultipleTabManager,
+  type Firestore,
 } from "firebase/firestore";
 
 // ---------------------------------------------------------------------------
@@ -46,9 +47,9 @@ const firebaseConfig = {
 const DATABASE_ID =
   import.meta.env.VITE_FIREBASE_DATABASE_ID || FALLBACK_CONFIG.databaseId;
 
-let app: any;
-let auth: any;
-let db: any;
+let app: FirebaseApp;
+let auth!: Auth;
+let db!: Firestore;
 
 try {
   if (firebaseConfig.apiKey) {

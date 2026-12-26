@@ -25,7 +25,7 @@ import { readFileSync, writeFileSync, mkdirSync, existsSync } from "node:fs";
 import { basename, extname, join } from "node:path";
 import { gzipSync } from "node:zlib";
 
-const HTML = "public/orbite/index.html";
+const ELENCO = "src/orbite/loghi.ts";
 const OUT_DIR = "public/orbite/assets/loghi/min";
 
 // 3x del riquadro massimo in cui l'immagine può essere disegnata.
@@ -58,14 +58,14 @@ interface ShrinkResult {
   h: number;
 }
 
-const html = readFileSync(HTML, "utf8");
+const elenco = readFileSync(ELENCO, "utf8");
 const srcs = [
   ...new Set(
-    [...html.matchAll(/src="(assets\/loghi\/[^"]+)"/g)].map((m) => m[1]),
+    [...elenco.matchAll(/src: "(assets\/loghi\/[^"]+)"/g)].map((m) => m[1]),
   ),
 ];
 if (!srcs.length) {
-  console.error("nessun logo referenziato in", HTML);
+  console.error("nessun logo referenziato in", ELENCO);
   process.exit(1);
 }
 
@@ -152,21 +152,13 @@ for (const job of jobs) {
 }
 await browser.close();
 
-// Riscrive i riferimenti e le misure dichiarate nell'HTML.
-let next = html;
+// Riscrive i file e le misure nell'elenco.
+let next = elenco;
 for (const d of done) {
-  // Il logotipo compare anche nel <link rel="preload">, non solo nell'<img>.
-  next = next.split(`href="${d.rel}"`).join(`href="${d.next}"`);
-  const re = new RegExp(
-    `src="${d.rel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}"([^>]*?)width="\\d+" height="\\d+"`,
-  );
-  if (re.test(next)) {
-    next = next.replace(re, `src="${d.next}"$1width="${d.w}" height="${d.h}"`);
-  } else {
-    next = next.replace(`src="${d.rel}"`, `src="${d.next}" width="${d.w}" height="${d.h}"`);
-  }
+  const da = d.rel.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+  next = next.replace(new RegExp(`src: "${da}", w: \\d+, h: \\d+`), `src: "${d.next}", w: ${d.w}, h: ${d.h}`);
 }
-writeFileSync(HTML, next);
+writeFileSync(ELENCO, next);
 
 console.log(
   `\n  ${done.length} loghi sostituiti su ${srcs.length}: ${(before / 1024).toFixed(0)} kB -> ${(after / 1024).toFixed(0)} kB in rete`,

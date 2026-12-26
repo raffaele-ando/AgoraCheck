@@ -7,11 +7,13 @@
  * La copertina e' sempre prima: anche la dashboard Classica la puo' cambiare,
  * e li' `carouselOrder` non esiste.
  */
+import type { Istante, Momento } from "../flusso/messaggi";
+
 export interface InCarosello {
   id: string;
   isFirstSlideOfCarousel?: boolean;
   carouselOrder?: number;
-  createdAt?: { seconds?: number } | null;
+  createdAt?: Momento;
 }
 
 export function confrontaSlide(a: InCarosello, b: InCarosello): number {
@@ -20,7 +22,7 @@ export function confrontaSlide(a: InCarosello, b: InCarosello): number {
   if (typeof x === "number" && typeof y === "number" && x !== y) return x - y;
   if (typeof x === "number" && typeof y !== "number") return -1;
   if (typeof y === "number" && typeof x !== "number") return 1;
-  return (b.createdAt?.seconds || 0) - (a.createdAt?.seconds || 0);
+  return ((b.createdAt as Istante)?.seconds || 0) - ((a.createdAt as Istante)?.seconds || 0);
 }
 
 /**

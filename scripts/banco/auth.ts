@@ -11,7 +11,7 @@ export const signOut = async () => {};
 export const signInWithPopup = async () => ({ user: UTENTE });
 export const signInWithRedirect = async () => {};
 export const getRedirectResult = async () => null;
-export const onAuthStateChanged = (_a: any, cb: any) => {
+export const onAuthStateChanged = (_a: unknown, cb: (u: User) => void) => {
   setTimeout(() => cb(UTENTE), 0);
   return () => {};
 };
