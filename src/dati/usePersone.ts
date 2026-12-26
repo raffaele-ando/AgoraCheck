@@ -2,6 +2,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { arrayUnion, collection, doc, onSnapshot, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
+import { leggiProfilo } from "./nomiVecchi";
 import { coppieDi, esclusiDi, instagramPerProfilo, profiloDi, pulisciTag, raggruppa, type Messaggio, type Persona, type Profili, type Profilo } from "../messaggi/persone";
 
 export function usePersone(messaggi: Messaggio[]) {
@@ -13,7 +14,7 @@ export function usePersone(messaggi: Messaggio[]) {
       onSnapshot(
         collection(db, "profiles"),
         (s) => {
-          setProfili(Object.fromEntries(s.docs.map((d) => [d.id, d.data() as Profilo])));
+          setProfili(Object.fromEntries(s.docs.map((d) => [d.id, leggiProfilo(d.data()) as Profilo])));
           setLetti(true);
           setErrore(false);
         },

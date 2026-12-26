@@ -11,7 +11,9 @@
  *   ?molti     ventitre' scelti per PoliMi: un carosello pieno e tre che aspettano
  *   ?vuoto     nessun messaggio, nessun profilo
  *   ?lento     ogni scrittura impiega un secondo e mezzo
+ *   ?vecchi    una copia di sicurezza vecchia: stessi dati, coi nomi di campo di una volta
  */
+import { ADV_MAPS, PROFILE_MAP, VISIT_MAP } from "../../src/dati/nomiVecchi";
 import { MESSAGGI, PROFILI, TESTI, USCITI, VISITE } from "./dati";
 /** Un documento: cio' che c'e' dentro lo sa chi lo legge. */
 type Dati = Record<string, unknown>;
@@ -31,6 +33,14 @@ for (let i = 0; i < (con("vuoto") ? 0 : 59); i++) { const d = new Date(base - i 
 if (con("molti")) { let n = 0; for (const [id, m] of M.messages) if (!m.isArchived && !m.type && (m.isValidatedForCarousel || n < 22)) { n++; M.messages.set(id, { ...m, city: "MILANO", area: "POLIMI", isValidatedForCarousel: true }); } }
 if (con("lunghi")) { let n = 0; for (const [id, m] of M.messages) { n++; if (n < 9 || n % 7 === 0) M.messages.set(id, { ...m, lookingFor: `${m.lookingFor}. `.repeat(n === 2 ? 9 : 4) + "https://www.instagram.com/un_nome_lunghissimo_senza_spazi_che_non_va_a_capo_mai/", when: "giovedì pomeriggio, subito dopo la lezione di analisi", where: "Biblioteca Centrale, secondo piano, vicino alla finestra", resolution: m.publishedAt ? "Si sono trovati, si sono scritti per una settimana e poi sono andati a prendere un caffè in centro" : m.resolution }); } PROFILI["dev-g7h8i9"].name = "Quella ragazza simpatica del terzo anno di Architettura che studia sempre in Trifoglio"; }
 M.analytics_visits = M.visits; if (!con("vuoto")) VISITE.forEach((v) => M.visits.set(v.id, v)); if (!con("vuoto")) Object.entries(PROFILI).forEach(([k, v]) => M.profiles.set(k, v));
+if (con("tecnici") || con("vecchi")) { let n = 0; for (const [id, m] of M.messages) { n++; M.messages.set(id, { ...m, advancedInfo: JSON.stringify({ n: { ip: "93.44.21.7", netHint: "192.168.1.7", netProvider: "Vodafone" }, h: { gpu: "Adreno", screen: "412x915", cores: 8, mediaDeviceCount: 3 }, s: { canvasSample: "abcdef123456", automationSignal: "Umano/Manuale" }, b: { cmk: `dispositivo-${n % 7}`, keyEvents: 42, corrections: 3 } }) }); }
+  const p = [...M.profiles.keys()]; M.profiles.set(p[0]!, { ...M.profiles.get(p[0]!), linkedToProfileId: p[1]! }); }
+if (con("vecchi")) {
+  const prima = (d: Dati, mappa: Record<string, string>): Dati => { const r = Object.fromEntries(Object.entries(mappa).map(([v, x]) => [x, v])); return Object.fromEntries(Object.entries(d).map(([k, v]) => [r[k] ?? k, v])); };
+  for (const [id, m] of M.messages) { const a = JSON.parse(m.advancedInfo as string) as Record<string, Dati>; const t = JSON.stringify(Object.fromEntries(Object.entries(a).map(([k, v]) => [k, prima(v, ADV_MAPS[k] ?? {})]))); M.messages.set(id, { ...m, advancedInfo: id.endsWith("1") ? btoa(encodeURIComponent(t)) : t }); }
+  for (const [id, d] of M.profiles) M.profiles.set(id, prima(d, PROFILE_MAP));
+  for (const [id, d] of M.visits) M.visits.set(id, prima({ ...d, ...(d.exitField ? { exitField: String(d.exitField).replace("fieldTime", "timeSpent") } : {}) }, VISIT_MAP));
+}
 const col = (n: string) => (M[n] ??= new Map());
 const ds = (id: string, data: Dati | undefined, nome = ""): Letto => ({ id, ref: { __nome: nome, id }, exists: () => data !== undefined, data: () => data, get: (k: string) => data?.[k] });
 const passa = (d: Dati, f: Filtro[] = []) => f.every(([k, op, v]) => (op === "==" ? d?.[k] === v : op === "!=" ? d?.[k] !== v : op === "in" ? (v as unknown[]).includes(d?.[k]) : op === ">" ? d?.[k] !== undefined : true));

@@ -1,4 +1,5 @@
 /* Dal documento del database al messaggio come lo usa la dashboard. */
+import { migrateAdvancedInfo } from "./nomiVecchi";
 import type { Avanzati, Messaggio } from "../messaggi/persone";
 
 /** I dati tecnici arrivano come testo: aperto, o in base64 nei messaggi di prima. */
@@ -13,7 +14,9 @@ export function apriAvanzati(grezzi: unknown, id: string): Avanzati | null {
         console.error(`Dati tecnici non decodificati, messaggio ${id}`, e);
       }
     }
-    return JSON.parse(testo) as Avanzati;
+    const dati: unknown = JSON.parse(testo);
+    migrateAdvancedInfo(dati);
+    return dati as Avanzati;
   } catch (e) {
     console.error(`Dati tecnici illeggibili, messaggio ${id}`, e);
     return null;

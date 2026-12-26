@@ -1,13 +1,7 @@
 import { test } from "node:test";
 import assert from "node:assert";
-import {
-  migrateAdvancedInfo,
-  migrateAdvancedInfoString,
-  migrateProfile,
-  migrateVisit,
-  ADV_MAPS,
-  IG_CONTEXT_MAP,
-} from "./migrate-field-names";
+import { migrateAdvancedInfoString } from "./migrate-field-names";
+import { ADV_MAPS, IG_CONTEXT_MAP, migrateAdvancedInfo, migrateProfile, migrateVisit } from "../src/dati/nomiVecchi";
 
 /** Un oggetto di cui, dopo la migrazione, cambiano i nomi delle chiavi. */
 interface Ramo { [chiave: string]: Ramo }
