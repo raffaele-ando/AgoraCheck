@@ -3,11 +3,11 @@ import { nomeZona } from "../sfondi/parole";
 import React, { useState, useEffect } from "react";
 import { doc, getDoc, setDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import { readDocDataSafe } from "../dati/firestoreRead";
-import { IcAggiungi, IcBloccato, IcElimina, IcLink, IcMessaggi, IcPersone, IcQuando, IcSalva } from "../sfondi/AcIcons";
+import { readDocDataSafe } from "../dati/letturaSicura";
+import { IcAggiungi, IcBloccato, IcElimina, IcLink, IcMessaggi, IcPersone, IcQuando, IcSalva } from "../sfondi/Icone";
 import { LogoSettings } from "./LogoSettings";
 import Sezione from "./Sezione";
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 import {
   LinkWidgetConfig,
   DEFAULT_LINK_CONFIG,
@@ -21,7 +21,7 @@ import {
   DEFAULT_EVENT_WIDGET_CONFIG,
   loadEventWidgetConfigFromDB,
   saveEventWidgetConfigToDB,
-} from "../dati/settings";
+} from "../dati/impostazioni";
 
 /** Indicatore riutilizzabile di stato di salvataggio. */
 const tintaSalva = (salvato: boolean, daSalvare: boolean) =>

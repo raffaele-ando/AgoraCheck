@@ -1,6 +1,6 @@
 import { useState, useEffect } from "react";
-import { cn } from "./cn";
-import { readDocDataSafe } from "../dati/firestoreRead";
+import { cn } from "./classi";
+import { readDocDataSafe } from "../dati/letturaSicura";
 
 /**
  * Logo di ripiego, mostrato quando Firestore non ha (ancora) restituito nulla.

@@ -2,12 +2,12 @@
 import { Fragment, useEffect, useState } from "react";
 import { Copy, Tag } from "lucide-react";
 import { Bottone, Domanda, Tendina } from "../../componenti";
-import { formatArea, formatCity, LOCATIONS } from "../../dati/locations";
-import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB } from "../../dati/settings";
+import { formatArea, formatCity, LOCATIONS } from "../../dati/atenei";
+import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB } from "../../dati/impostazioni";
 import { ateneoDi, luogoDi, tipoDi } from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { nomeAteneo } from "../comune/parole";
-import { OpzioniAteneo } from "../comune/Pezzi";
+import { OpzioniAteneo } from "../comune/DelMessaggio";
 import { useCopia } from "../comune/strumenti";
 
 const slug = (s: string) => s.toLowerCase().replace(/\s+/g, "-");

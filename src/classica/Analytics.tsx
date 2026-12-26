@@ -3,7 +3,7 @@ import { createPortal } from "react-dom";
 import { motion, AnimatePresence } from "motion/react";
 import { db } from "../firebase";
 import { doc, getDoc, setDoc } from "firebase/firestore";
-import { computeProfileColor } from "../dispositivi/profiling";
+import { computeProfileColor } from "../dispositivi/impronta";
 import {
   AreaChart,
   Area,

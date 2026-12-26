@@ -4,11 +4,11 @@ import { motion, AnimatePresence } from 'motion/react';
 import { MapPin, ChevronDown, Send, Instagram, ChevronRight, Moon, Sun } from 'lucide-react';
 import { FaWhatsapp } from 'react-icons/fa';
 import { Squircle } from './Squircle';
-import { Portal } from '../marchio/Portal';
+import { Portal } from '../marchio/Apertura';
 
 import { useSubmitMessage } from './Bacheca';
 import { useVisitAnalytics } from './useContaVisite';
-import { loadWhatsappLinksFromDB, loadEventWidgetConfigFromDB, EventWidgetConfig, DEFAULT_EVENT_WIDGET_CONFIG } from '../dati/settings';
+import { loadWhatsappLinksFromDB, loadEventWidgetConfigFromDB, EventWidgetConfig, DEFAULT_EVENT_WIDGET_CONFIG } from '../dati/impostazioni';
 
 /** Agorà Orbite, servito dallo stesso dominio sotto /orbite/. */
 const ORBITE_URL = `${import.meta.env.BASE_URL}orbite/`;
@@ -260,7 +260,7 @@ const MODES = [
   { id: 'gruppi', label: 'Persone', icon: '🤝', active: false }
 ];
 
-import { LOCATIONS, CITIES, formatCity, formatArea } from '../dati/locations';
+import { LOCATIONS, CITIES, formatCity, formatArea } from '../dati/atenei';
 
 const locations: Record<string, string[]> = {};
 for (const city of CITIES) {

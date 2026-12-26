@@ -43,7 +43,7 @@ for (const f of file(`${radice}/src`)) {
     if (ts.isBinaryExpression(n) && n.operatorToken.kind === ts.SyntaxKind.EqualsToken && /^(payload|dati)\.\w+$/.test(n.left.getText())) trovati.campi!.add(n.left.getText().split(".")[1]!);
     if (ts.isVariableDeclaration(n) && n.initializer && /\/(messaggi|flusso)\/messaggi\.ts$/.test(f) && /=>\s*\(\{|SENZA_/.test(n.getText())) campi(n.initializer);
     if (ts.isJsxAttribute(n) && n.name.getText() === "path" && n.initializer && ts.isStringLiteral(n.initializer) && /App\.tsx$/.test(f)) trovati.indirizzi!.add(n.initializer.text);
-    if (/identity\.ts$/.test(f) && ts.isVariableDeclaration(n) && n.initializer && /KEY|IDB|RELAY_PARAM/.test(n.name.getText())) for (const m of n.initializer.getText().matchAll(/"([^"]+)"/g)) trovati.browser!.add(m[1]!);
+    if (/(identity|codice)\.ts$/.test(f) && ts.isVariableDeclaration(n) && n.initializer && /KEY|IDB|RELAY_PARAM/.test(n.name.getText())) for (const m of n.initializer.getText().matchAll(/"([^"]+)"/g)) trovati.browser!.add(m[1]!);
     if (ts.isStringLiteralLike(n) && (/^[\w.]+@gmail\.com$/.test(n.text) && !/^(nome|email|tuo)@/.test(n.text))) trovati.account!.add("amministratore");
     ts.forEachChild(n, visita);
   };

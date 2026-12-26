@@ -1,8 +1,8 @@
 import { Campo, Riquadro } from "../../componenti";
-import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB } from "../../dati/settings";
+import { DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB } from "../../dati/impostazioni";
 import { Salva, useSalvataggio } from "./Salva";
 
-export default function Etichetta() {
+export default function TestoLink() {
   const s = useSalvataggio("etichetta", DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB);
   return (
     <>

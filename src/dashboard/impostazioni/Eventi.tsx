@@ -1,6 +1,6 @@
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
 import { Bottone, Campo, Interruttore, Riquadro, Tendina, Vuoto } from "../../componenti";
-import { DEFAULT_EVENT_WIDGET_CONFIG, loadEventWidgetConfigFromDB, saveEventWidgetConfigToDB, type EventItemConfig, type EventWidgetConfig } from "../../dati/settings";
+import { DEFAULT_EVENT_WIDGET_CONFIG, loadEventWidgetConfigFromDB, saveEventWidgetConfigToDB, type EventItemConfig, type EventWidgetConfig } from "../../dati/impostazioni";
 import { nomeZona, ZONE } from "../comune/parole";
 import { Salva, useSalvataggio } from "./Salva";
 

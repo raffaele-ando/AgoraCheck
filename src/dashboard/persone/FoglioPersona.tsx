@@ -4,7 +4,7 @@ import { AtSign, ChartNoAxesColumn, Copy, Download, MessageCircle, Merge, Pencil
 import * as scrivi from "../../dati/profili";
 import { Blocco, Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Riga, Segno, Viste, Vuoto } from "../../componenti";
 import { datiDi, INIZIO_DISPOSITIVO, profiloDi, rapporto, type DatiPersona, type Persona } from "../../messaggi/persone";
-import { parseUserAgent } from "../../dispositivi/userAgent";
+import { parseUserAgent } from "../../dispositivi/browser";
 import { useDati } from "../comune/contesto";
 import { dataPiena, quando, quanti, SENZA_NOME, statoVisto, VUOTO } from "../comune/parole";
 import { useCopia, useStrumenti } from "../comune/strumenti";

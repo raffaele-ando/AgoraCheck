@@ -8,7 +8,7 @@ import {
   areDeviceTraitsCompatible,
   hasGeographicConflict,
   getProfileIdConfidence,
-} from "./profiling";
+} from "./impronta";
 
 test("computeDeviceProfileId: persistent token is the identity", (t) => {
   const deviceInfo = { userAgent: "Mozilla/5.0" };

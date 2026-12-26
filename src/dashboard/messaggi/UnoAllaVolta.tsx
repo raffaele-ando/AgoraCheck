@@ -9,7 +9,7 @@ import { ateneoDi, tipoDi } from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { mancaAteneo, nomeAteneo, numero, quanti } from "../comune/parole";
-import { ChiScrive, Dettagli, Dove, SceltaAteneo } from "../comune/Pezzi";
+import { ChiScrive, Dettagli, Dove, SceltaAteneo } from "../comune/DelMessaggio";
 import { SlideDi } from "../comune/Slide";
 
 /** Oltre questi pixel, lasciare la scheda e' una decisione. */

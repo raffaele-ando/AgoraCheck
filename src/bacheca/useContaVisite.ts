@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 import { doc, setDoc, updateDoc, serverTimestamp, getDoc } from "firebase/firestore";
 import { auth, db } from "../firebase";
-import { getPrimaryTokenSync, parseIgUA, resolveIdentity } from "../dispositivi/identity";
-import { ensureAnonymousAuth } from "../dati/auth";
+import { getPrimaryTokenSync, parseIgUA, resolveIdentity } from "../dispositivi/codice";
+import { ensureAnonymousAuth } from "../dati/accesso";
 
 function uuidv4() {
   return crypto.randomUUID();

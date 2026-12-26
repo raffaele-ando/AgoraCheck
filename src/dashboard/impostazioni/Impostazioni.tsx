@@ -5,11 +5,11 @@ import { Blocco, Riga } from "../../componenti";
 import { useLarghezza } from "../comune/Slide";
 import { useDati } from "../comune/contesto";
 import { PAGINE } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import Account from "./Account";
 import Accessi from "./Accessi";
-import Conteggi from "./Conteggi";
-import Etichetta from "./Etichetta";
+import VisiteDaContare from "./VisiteDaContare";
+import TestoLink from "./TestoLink";
 import Eventi from "./Eventi";
 import Loghi from "./Loghi";
 import WhatsApp from "./WhatsApp";
@@ -27,8 +27,8 @@ const GRUPPI: { nome: string; voci: { id: string; nome: string; dice: string; ic
   {
     nome: "Dashboard",
     voci: [
-      { id: "link", nome: "Testo del link", dice: "Quello che si legge sul link nelle storie", icona: Tag, Pannello: Etichetta },
-      { id: "conteggi", nome: "Visite da contare", dice: "Le visite incluse nelle statistiche", icona: ChartNoAxesColumn, Pannello: Conteggi },
+      { id: "link", nome: "Testo del link", dice: "Quello che si legge sul link nelle storie", icona: Tag, Pannello: TestoLink },
+      { id: "conteggi", nome: "Visite da contare", dice: "Le visite incluse nelle statistiche", icona: ChartNoAxesColumn, Pannello: VisiteDaContare },
       { id: "accessi", nome: "Accessi", dice: "Chi può leggere i messaggi", icona: Users, Pannello: Accessi },
       { id: "account", nome: "Il tuo account", dice: "Tema, bacheca pubblica, uscita", icona: CircleUserRound, Pannello: Account },
     ],

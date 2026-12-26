@@ -6,7 +6,7 @@ import { ateneoDi, statoDi, tipoDi } from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { dataPiena, nomeAteneo, SENZA_NOME, statoVisto, TIPI } from "../comune/parole";
-import { Dettagli, OpzioniAteneo } from "../comune/Pezzi";
+import { Dettagli, OpzioniAteneo } from "../comune/DelMessaggio";
 import { SlideDi } from "../comune/Slide";
 import { useCopia, useSalvaDopo, useStrumenti } from "../comune/strumenti";
 import DatiTecnici from "./DatiTecnici";

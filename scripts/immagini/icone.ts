@@ -6,7 +6,7 @@
 //
 // Si esegue a mano quando il marchio cambia, non a ogni compilazione:
 //
-//     npx tsx scripts/generate-icons.ts
+//     npx tsx scripts/immagini/icone.ts
 //
 // I PNG prodotti sono versionati, quindi né la compilazione né la
 // pubblicazione dipendono da questo script. Per la stessa ragione playwright

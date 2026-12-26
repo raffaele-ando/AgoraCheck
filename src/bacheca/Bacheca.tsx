@@ -1,6 +1,6 @@
 import React, { useState, useRef, useEffect } from "react";
 import { motion, AnimatePresence } from "motion/react";
-import { ensureAnonymousAuth } from "../dati/auth";
+import { ensureAnonymousAuth } from "../dati/accesso";
 import {
   collection,
   addDoc,
@@ -22,8 +22,8 @@ import {
   Instagram,
 } from "lucide-react";
 import { Link } from "react-router-dom";
-import { cn } from "../marchio/cn";
-import { whenIntroOver, runIdleChain } from "../marchio/intro";
+import { cn } from "../marchio/classi";
+import { whenIntroOver, runIdleChain } from "../marchio/fineApertura";
 import {
   resolveIdentity,
   getPrimaryTokenSync,
@@ -33,7 +33,7 @@ import {
   computeDeviceClass,
   isInstagramBrowser,
   type DeviceTokens,
-} from "../dispositivi/identity";
+} from "../dispositivi/codice";
 /*
   La bacheca è un import STATICO.
 
@@ -127,7 +127,7 @@ const layoutValidationOpts = {
   tRef: Date.now(),
 };
 
-// Device identity is centralized in dispositivi/identity.ts. As soon as this module
+// Device identity is centralized in dispositivi/codice.ts. As soon as this module
 // loads we (1) ingest any cross-browser relay payload present in the URL, then
 // (2) resolve/persist the device token across all backends — so a device is
 // identified on EVERY visit, not only when a message is submitted (this also
@@ -1001,7 +1001,7 @@ export function useSubmitMessage() {
   const cachedAudioConfigRef = useRef<string | null>(null);
   const preFetchedDataRef = useRef<any>(null);
   const isMountedRef = useRef(true);
-  /** Annulla l'attesa della fine dell'apertura (vedi marchio/intro). */
+  /** Annulla l'attesa della fine dell'apertura (vedi marchio/fineApertura). */
   const stopIntroWaitRef = useRef<() => void>(() => {});
 
   useEffect(() => {
@@ -1097,7 +1097,7 @@ export function useSubmitMessage() {
       // Geo/rete letti dal Worker Cloudflare (metadati di richiesta già
       // disponibili lato edge), non da un servizio di terze parti. Se il
       // Worker non è ancora deployato la chiamata fallisce silenziosamente,
-      // come per la risoluzione del token in dispositivi/identity.ts.
+      // come per la risoluzione del token in dispositivi/codice.ts.
       fetch("/id", { credentials: "include", cache: "no-store" })
         .then(res => res.ok ? res.json() : null)
         .then(fb => {

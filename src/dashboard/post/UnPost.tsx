@@ -7,7 +7,7 @@ import type { Messaggio } from "../../messaggi/persone";
 import { scriviRitocchi } from "../../dati/scrivi";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { useStrumenti } from "../comune/strumenti";
 import TappaPubblica from "./tappe/TappaPubblica";
 import TappaRitocca from "./tappe/TappaRitocca";

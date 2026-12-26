@@ -223,7 +223,7 @@ sta nell'applicazione.
     src/orbite/scena.ts   il motore delle orbite
 
 Il motivo è la porta. La stessa animazione esiste anche sulla bacheca
-(`src/marchio/Portal.tsx`), perché il passaggio fra i due siti è un solo
+(`src/marchio/Apertura.tsx`), perché il passaggio fra i due siti è un solo
 movimento tagliato a metà: si compone di là e si apre di qua. Finché erano due
 copie di codice tenute allineate da un commento, si sono scollate davvero — i
 tempi erano 620/300/900 da una parte e 780/240/1120 dall'altra, e infatti le

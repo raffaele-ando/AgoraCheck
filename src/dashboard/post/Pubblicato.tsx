@@ -3,10 +3,10 @@ import { Images, PartyPopper, Undo2 } from "lucide-react";
 import { Attesa, Bottone, Vuoto } from "../../componenti";
 import { useDati } from "../comune/contesto";
 import { dataPiena, nomeAteneo, quanti } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { SlideDi } from "../comune/Slide";
 
-export default function Uscito({ id }: { id: string }) {
+export default function Pubblicato({ id }: { id: string }) {
   const { usciti, caricamento, vai, apri, passa } = useDati();
   const u = usciti.find((x) => x.slide.some((m) => m.id === id));
   const indietro = { nome: "Torna ai post", fai: () => vai({ posto: "post" }) };

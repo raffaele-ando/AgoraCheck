@@ -5,7 +5,7 @@ import * as scrivi from "../../dati/profili";
 import { Avanti, Bottone, Faccia, Vuoto } from "../../componenti";
 import { ateneoDi } from "../../messaggi/messaggi";
 import { profiloDi, type Coppia, type Messaggio, type Persona } from "../../messaggi/persone";
-import { parseUserAgent } from "../../dispositivi/userAgent";
+import { parseUserAgent } from "../../dispositivi/browser";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo, numero, quando, quanti, VUOTO } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";

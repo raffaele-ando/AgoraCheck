@@ -5,7 +5,7 @@ const impostazioni = async (p: Page, nome: string) => { await p.getByRole("navig
 const etichetta = (p: Page) => p.getByLabel("Testo", { exact: true });
 const inclusa = async (p: Page, t: string) => JSON.stringify(await scritture(p, "settings")).includes(t);
 
-void prova("altro", [
+void prova("pagine", [
   ["Home: si va dove dice", "home", async (p) => {
     ok(/61/.test(await p.locator(".eroe").innerText()), "conto"); await p.locator(".copertina", { hasText: "PoliMi" }).first().click(); await at(p); ok(/#post\/POLIMI/.test(p.url()), p.url()); await p.goBack(); await at(p); await p.locator(".recenti button").first().click(); await at(p); ok(/#post\/uscito/.test(p.url()), p.url()); await p.goBack(); await at(p); await b(p, /negli ultimi 7 giorni/).click(); await at(p, 900); ok(/Messaggi ricevuti/.test(await testo(p)), "statistiche"); await b(p, "Torna alla Home").click(); await at(p); await b(p, /potrebbero essere la stessa/).click(); await at(p); ok(/Sono la stessa persona/.test(await testo(p)), "persone");
   }],

@@ -19,7 +19,7 @@ Come esportare da Canva perche' funzioni:
     Profilo colore               RGB
 
 Uso:
-    python3 scripts/stacca-elementi.py originale.pdf public/studio/
+    python3 scripts/immagini/stacca-elementi.py originale.pdf public/studio/
 
 Tira fuori due cose:
   1. le immagini incorporate, ricomposte con il loro canale di

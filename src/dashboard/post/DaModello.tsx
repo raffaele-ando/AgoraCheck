@@ -8,7 +8,7 @@ import { Avanti, Bottone } from "../../componenti";
 import { MASSIMO_SLIDE } from "../../messaggi/messaggi";
 import type { Modello, Valori } from "../../studio/tipi";
 import { useDati } from "../comune/contesto";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { useSalvaDopo, useStrumenti } from "../comune/strumenti";
 import { iniziali, leggi, scrivi, type Bozza } from "./bozze";
 import Ritocca from "./Ritocca";
@@ -17,7 +17,7 @@ import { useImmagini } from "./useImmagini";
 let contatore = 0;
 const nuovaChiave = () => `s${++contatore}`;
 
-export default function Libero({ modello }: { modello: Modello }) {
+export default function DaModello({ modello }: { modello: Modello }) {
   const { vai } = useDati();
   const { avvisa } = useStrumenti();
   const immagini = useImmagini();

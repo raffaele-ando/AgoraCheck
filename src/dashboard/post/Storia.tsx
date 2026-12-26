@@ -8,7 +8,7 @@ import { modelloPerId } from "../../studio/modelli";
 import { spottedStoria } from "../../studio/modelli/spotted-storia";
 import { useDati } from "../comune/contesto";
 import { nomeAteneo, quando } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import LinkInstagram from "./LinkInstagram";
 import Ritocca from "./Ritocca";
 import { useImmagini } from "./useImmagini";

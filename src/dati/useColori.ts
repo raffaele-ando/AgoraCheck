@@ -2,7 +2,7 @@
 import { useEffect, useState } from "react";
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import { readDocDataSafe } from "./firestoreRead";
+import { readDocDataSafe } from "./letturaSicura";
 
 export function useColori(attivo: boolean) {
   const [colori, setColori] = useState<Record<string, string>>({});

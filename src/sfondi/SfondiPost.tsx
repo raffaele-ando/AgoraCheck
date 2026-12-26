@@ -2,7 +2,7 @@ import { nomeZona, quanti, useParole } from "./parole";
 import { useSalvaDopo, useStrumenti } from "../dashboard/comune/strumenti";
 import { Disegno } from "./StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect, useMemo } from "react";
-import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcDove, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcQuando, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "./AcIcons";
+import { IcAllineaCentro, IcAllineaDestra, IcAllineaSinistra, IcAttesa, IcBrillante, IcDove, IcElimina, IcGiuAlBordo, IcImmagine, IcMeno, IcMessaggi, IcModello, IcQuando, IcScarica, IcSchermo, IcSpunta, IcSuAlBordo, IcZona } from "./Icone";
 import { motion, AnimatePresence } from "motion/react";
 import { toPng } from "html-to-image";
 import { 
@@ -18,9 +18,9 @@ import {
 } from "firebase/firestore";
 import { db } from "../firebase";
 import type { MessaggioFlusso } from "../messaggi/messaggi";
-import { uploadMedia } from "../dati/media";
+import { uploadMedia } from "../dati/caricaImmagini";
 import { downloadDataUrl } from "../studio/download";
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 import { ricomponi } from "../messaggi/ordineCarosello";
 import SlideCarosello from "./SlideCarosello";
 

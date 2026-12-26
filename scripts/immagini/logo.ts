@@ -8,7 +8,7 @@
 //
 // Si esegue a mano quando il logotipo cambia:
 //
-//     npx tsx scripts/resize-logo.ts
+//     npx tsx scripts/immagini/logo.ts
 //
 // Il risultato è versionato: né la compilazione né la pubblicazione dipendono
 // da questo script (e quindi da playwright, che non è fra le dipendenze —

@@ -2,7 +2,7 @@
  * La porta del marchio: geometria, tempi e matematica dell'apertura.
  *
  * Questo file è l'UNICA sorgente di quei numeri. Prima erano scritti due volte
- * — in `marchio/Portal.tsx` per la bacheca e in un file JavaScript a sé
+ * — in `marchio/Apertura.tsx` per la bacheca e in un file JavaScript a sé
  * per Orbite — con un commento in cima a entrambi che diceva di tenerli
  * allineati. Un commento non allinea niente: i due si erano scollati davvero
  * (620/300/900 di qua, 780/240/1120 di là) e le due metà della stessa

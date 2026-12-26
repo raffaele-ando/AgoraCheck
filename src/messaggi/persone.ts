@@ -17,7 +17,7 @@ import {
   hasGeographicConflict,
   type DeviceTraits,
   type GeoEvent,
-} from "../dispositivi/profiling";
+} from "../dispositivi/impronta";
 import type { ConSlide } from "./slide";
 
 /** Come comincia, fra i segnali, la riga del browser: chi la mostra la riconosce da qui. */

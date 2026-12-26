@@ -8,9 +8,9 @@ import { useEffect } from "react";
 import { MODELLI, modelloPerId } from "../../studio/modelli";
 import { useDati } from "../comune/contesto";
 import Colonne from "./Colonne";
-import Libero from "./Libero";
+import DaModello from "./DaModello";
 import Storia from "./Storia";
-import Uscito from "./Uscito";
+import Pubblicato from "./Pubblicato";
 import UnPost, { TAPPE, type Passo } from "./UnPost";
 import "./post.css";
 
@@ -22,8 +22,8 @@ export default function Post() {
     if (cosa === "nuovo" && !modelloPerId(quale ?? "")) vai({ posto: "post" }, true);
   }, [cosa, quale, vai]);
   if (!cosa) return <Colonne />;
-  if (modello) return <Libero key={modello.id} modello={modello} />;
+  if (modello) return <DaModello key={modello.id} modello={modello} />;
   if ((cosa === "storia" || cosa === "risultati") && quale) return <Storia key={quale} id={quale} risultati={cosa === "risultati"} />;
-  if (cosa === "uscito" && quale) return <Uscito id={quale} />;
+  if (cosa === "uscito" && quale) return <Pubblicato id={quale} />;
   return <UnPost key={cosa} ateneo={cosa === "-" ? "" : cosa} passo={TAPPE.some((t) => t.id === quale) ? (quale as Passo) : null} />;
 }

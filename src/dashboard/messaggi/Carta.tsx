@@ -6,7 +6,7 @@ import { statoDi } from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { statoVisto } from "../comune/parole";
-import { ChiScrive, Dettagli, Dove } from "../comune/Pezzi";
+import { ChiScrive, Dettagli, Dove } from "../comune/DelMessaggio";
 
 export const Carta = memo(function Carta({ m, scelto, onScegli, conStato }: { m: Messaggio; /** `undefined` quando non si sta selezionando. */ scelto?: boolean; onScegli?: (id: string) => void; /** Dice lo stato: serve dove ce ne sono di diversi. */ conStato?: boolean }) {
   const { apri, passa, completo } = useDati();

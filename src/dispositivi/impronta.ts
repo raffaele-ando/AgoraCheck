@@ -1,4 +1,4 @@
-import { shortHash } from "./identity";
+import { shortHash } from "./codice";
 
 // ===========================================================================
 // computeDeviceProfileId — the micro-profile (L1 DEVICE) identifier.

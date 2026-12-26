@@ -7,7 +7,7 @@
  * Si raggiunge con ?ui=classic.
  */
 import { useState, useEffect, useRef, useMemo, useCallback } from "react";
-import { parseUserAgent } from "../dispositivi/userAgent";
+import { parseUserAgent } from "../dispositivi/browser";
 import {
   computeDeviceProfileId,
   computeProfileColor,
@@ -18,7 +18,7 @@ import {
   getProfileIdConfidence,
   type DeviceTraits,
   type GeoEvent,
-} from "../dispositivi/profiling";
+} from "../dispositivi/impronta";
 import { motion } from "motion/react";
 import {
   collection,
@@ -96,14 +96,14 @@ const Analytics = lazy(() =>
   import("./Analytics").then((m) => ({ default: m.Analytics })),
 );
 const StoryExportBeta = lazy(() => import("./StoryExport"));
-const StoryTemplateConfig = lazy(() => import("../sfondi/StoryTemplateConfig"));
-const CarouselTemplateConfig = lazy(() => import("../sfondi/CarouselTemplateConfig"));
+const StoryTemplateConfig = lazy(() => import("../sfondi/SfondiStorie"));
+const CarouselTemplateConfig = lazy(() => import("../sfondi/SfondiPost"));
 const AppSettings = lazy(() => import("./AppSettings"));
 // Le utilità di configurazione restano statiche: sono poche righe e servono
 // subito, senza trascinare l'interfaccia delle impostazioni.
-import { loadLinkConfigFromDB, LinkWidgetConfig, DEFAULT_LINK_CONFIG } from "../dati/settings";
+import { loadLinkConfigFromDB, LinkWidgetConfig, DEFAULT_LINK_CONFIG } from "../dati/impostazioni";
 import { LinkWidgetCard } from "./LinkWidgetCard";
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 interface Message {
   id: string;
   lookingFor: string;

@@ -7,7 +7,7 @@
  * attraverso il vano dell'arco più interno, che diventa la finestra.
  *
  * Geometria, tempi e matematica NON stanno qui: stanno in ./portal.ts, da dove
- * li prende anche la porta della bacheca (marchio/Portal.tsx). Le due
+ * li prende anche la porta della bacheca (marchio/Apertura.tsx). Le due
  * metà della transizione fra i siti sono la stessa animazione tagliata in due,
  * e questo è l'unico modo per essere certi che restino tali.
  *

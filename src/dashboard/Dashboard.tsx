@@ -4,7 +4,7 @@
  * Le pagine stanno in una cartella ciascuna. Quelle che pesano (grafici,
  * esportazione, pannelli) si scaricano solo quando si aprono.
  */
-import "../componenti/ds.css";
+import "../componenti/componenti.css";
 import "./telaio/telaio.css";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, CloudOff, Eraser, Info, LogOut, RefreshCw, Trash2, TriangleAlert, Undo2, WifiOff, X } from "lucide-react";
@@ -13,7 +13,7 @@ import { auth } from "../firebase";
 import { Attesa, Bottone, Domanda, Radice, Tondo, Vuoto } from "../componenti";
 import { Dati, useDati } from "./comune/contesto";
 import { useIndirizzo, type Posto } from "./comune/indirizzo";
-import { QualeAteneo } from "./comune/Pezzi";
+import { QualeAteneo } from "./comune/DelMessaggio";
 import { FornitoreStrumenti, type Annullamento, type DomandaFatta, type Strumenti, type TipoAvviso } from "./comune/strumenti";
 import Home from "./home/Home";
 import Messaggi from "./messaggi/Messaggi";

@@ -19,7 +19,7 @@
  * Indietro vuol dire "torna com'era", e com'era è già sullo schermo: la cosa
  * giusta è arrivarci subito, senza interruzioni.
  */
-import { INTRO_KEY } from "./introKey";
+import { INTRO_KEY } from "./chiaveApertura";
 
 try {
   if (

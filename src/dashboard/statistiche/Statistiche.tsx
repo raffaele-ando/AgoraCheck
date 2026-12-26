@@ -13,7 +13,7 @@ import { Attesa, Blocco, Viste } from "../../componenti";
 import { profiloDi, type Messaggio } from "../../messaggi/persone";
 import { useDati } from "../comune/contesto";
 import { giorno, nomeAteneo, numero, PAGINE, quanti } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { useStrumenti } from "../comune/strumenti";
 import "./statistiche.css";
 

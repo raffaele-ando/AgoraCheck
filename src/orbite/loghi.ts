@@ -1,7 +1,7 @@
 /*
  * Cio' che gira attorno al marchio in Agorà Orbite: gli atenei e le bandiere.
  *
- * Una voce per riga: scripts/shrink-orbite-logos.ts riscrive da qui i file e
+ * Una voce per riga: scripts/immagini/loghi-orbite.ts riscrive da qui i file e
  * le misure quando un logo cambia.
  */
 export interface Immagine { src: string; w: number; h: number; nome: string }

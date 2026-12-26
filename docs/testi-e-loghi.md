@@ -21,7 +21,7 @@ diventa «di PoliMi»: scrivi «Entra nel gruppo WhatsApp {zona}», senza «di»
 | Titolo e descrizione del sito, anteprima quando si condivide il link | `index.html` e `public/manifest.webmanifest` |
 | I testi della bacheca, con gli esempi nei campi | `src/bacheca/Schermata.tsx` |
 | Gli errori quando si invia un messaggio | `src/bacheca/Bacheca.tsx` |
-| Città e atenei | `src/dati/locations.ts` |
+| Città e atenei | `src/dati/atenei.ts` |
 | I nomi usati ovunque nella dashboard | `src/dashboard/comune/parole.ts` |
 | I modelli delle slide per Instagram | `src/studio/modelli/` |
 
@@ -32,7 +32,7 @@ controlla che rispetti le regole di scrittura.
 
 `public/icon-192.png`, `icon-512.png` e `apple-touch-icon.png` nascono da
 `public/icon-maskable.svg`. Cambia quello, poi lancia
-`npx tsx scripts/generate-icons.ts`.
+`npx tsx scripts/immagini/icone.ts`.
 
 Non cambiare nome ai file in `public/`: chi ha aggiunto il sito alla schermata
 del telefono li cerca lì.

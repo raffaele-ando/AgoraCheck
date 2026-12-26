@@ -8,7 +8,7 @@ import type { Post as UnoDeiPost } from "../../messaggi/post";
 import { MODELLI } from "../../studio/modelli";
 import { useDati } from "../comune/contesto";
 import { giorno, nomeAteneo, PAGINE, quanti, USCITE } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { SlideDi } from "../comune/Slide";
 import { modelliConBozza } from "./bozze";
 import LinkInstagram from "./LinkInstagram";

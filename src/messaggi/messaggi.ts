@@ -13,7 +13,7 @@
  * dashboard Classica continua a capirci. Un pubblicato li' sta fra gli
  * archiviati; e se la' lo si ripristina, qui torna fra i nuovi.
  */
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 import { confrontaSlide } from "./ordineCarosello";
 
 export type Stato = "nuovo" | "scelto" | "pubblicato" | "archiviato";

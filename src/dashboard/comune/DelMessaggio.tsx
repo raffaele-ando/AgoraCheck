@@ -1,23 +1,12 @@
 /* I pezzi di un messaggio che si ripetono in ogni pagina. */
-import type { ReactNode } from "react";
-import { ArrowLeft, CalendarDays, ChartNoAxesColumn, MapPin, Search } from "lucide-react";
-import { Domanda, Bottone, Faccia, Tondo } from "../../componenti";
-import { formatCity, LOCATIONS } from "../../dati/locations";
+import { CalendarDays, ChartNoAxesColumn, MapPin, Search } from "lucide-react";
+import { Bottone, Domanda, Faccia } from "../../componenti";
+import { formatCity, LOCATIONS } from "../../dati/atenei";
 import { ateneoDi, tipoDi } from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { useDati } from "./contesto";
 import { nomeAteneo, nomeZona, quando, SENZA_NOME } from "./parole";
 
-/** Il titolo di una pagina, e a destra i suoi comandi. */
-export function Testata({ titolo, sotto, indietro, children }: { titolo: string; sotto?: ReactNode; indietro?: { nome: string; fai: () => void }; children?: ReactNode }) {
-  return (
-    <header className="testata">
-      {indietro && <Tondo rialzato icona={ArrowLeft} nome={indietro.nome} onClick={indietro.fai} />}
-      <div><h1>{titolo}</h1>{sotto && <p>{sotto}</p>}</div>
-      {children}
-    </header>
-  );
-}
 /** Chi ha scritto, e quando. Si tocca e si apre la persona. */
 export function ChiScrive({ m }: { m: Messaggio }) {
   const { chiE, apri, completo } = useDati();

@@ -1,7 +1,7 @@
 import { useStrumenti } from "../dashboard/comune/strumenti";
 import { ENTRA, ESCE, useFinestra, VELO } from "./Finestra";
 import React, { useState, useRef, useEffect } from "react";
-import { IcChiudi, IcImmagine, IcScarica } from "../sfondi/AcIcons";
+import { IcChiudi, IcImmagine, IcScarica } from "../sfondi/Icone";
 import { toPng } from "html-to-image";
 import { downloadDataUrl } from "../studio/download";
 import { motion } from "framer-motion";
@@ -12,7 +12,7 @@ import {
   loadImageForExport,
   loadConfigFromDB,
   AutoScalingText,
-} from "../sfondi/StoryTemplateConfig";
+} from "../sfondi/SfondiStorie";
 
 interface StoryExportBetaProps {
   message: {

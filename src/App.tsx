@@ -7,10 +7,10 @@ import { lazy, Suspense, useEffect, useState } from "react";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { ErrorBoundary } from "./ErrorBoundary";
 import { AdminGuard } from "./dashboard/Accesso";
-import { Portal } from "./marchio/Portal";
+import { Portal } from "./marchio/Apertura";
 import { doc, getDoc } from "firebase/firestore";
 import { db } from "./firebase";
-import { INTRO_KEY } from "./marchio/introKey";
+import { INTRO_KEY } from "./marchio/chiaveApertura";
 
 // Home torna a essere un import statico.
 //

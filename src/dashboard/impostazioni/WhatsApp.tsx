@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
 import { Bottone, Campo, Riquadro, Tondo } from "../../componenti";
-import { loadWhatsappLinksFromDB, saveWhatsappLinksToDB } from "../../dati/settings";
+import { loadWhatsappLinksFromDB, saveWhatsappLinksToDB } from "../../dati/impostazioni";
 import { nomeZona, ZONE } from "../comune/parole";
 import { Salva, useSalvataggio } from "./Salva";
 

@@ -8,7 +8,7 @@ import { createRoot } from "react-dom/client";
 import { Archive, AtSign, Check, ChartNoAxesColumn, CircleCheck, Download, EllipsisVertical, Inbox, Layers, LayoutList, Plus, Star, Trash2, X } from "lucide-react";
 import * as Ds from "../../src/componenti";
 import "../../src/index.css";
-import "../../src/componenti/ds.css";
+import "../../src/componenti/componenti.css";
 import "../../src/dashboard/telaio/telaio.css";
 
 const { Bottone, Tondo } = Ds;

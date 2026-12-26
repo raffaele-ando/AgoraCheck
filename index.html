@@ -18,7 +18,7 @@
       Chrome su Android IGNORA le icone SVG del manifest e Safari ignora un
       apple-touch-icon in SVG: entrambi vogliono un PNG. Senza, la scheda di
       condivisione e la schermata home mostrano il mappamondo generico.
-      I PNG qui sotto sono generati da icon-maskable.svg con `node scripts/generate-icons.mjs`,
+      I PNG qui sotto sono generati da icon-maskable.svg con `npx tsx scripts/immagini/icone.ts`,
       così il marchio ha una sola fonte.
     -->
     <link rel="icon" type="image/png" sizes="192x192" href="/icon-192.png" />
@@ -137,7 +137,7 @@
       html.ag-booted #ag-boot { display: none; }
     </style>
     <!--
-      Il codice qui sotto viene GENERATO da src/marchio/inkCover.ts (vedi il
+      Il codice qui sotto viene GENERATO da src/marchio/copertura.ts (vedi il
       plugin in vite.config.ts) e non va modificato a mano: la modifica
       sparirebbe alla prossima compilazione. Il ragionamento — perché il tasto
       "indietro" non è più un caso speciale — sta in quel file.

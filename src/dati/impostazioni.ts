@@ -10,7 +10,7 @@
  */
 import { doc, setDoc } from "firebase/firestore";
 import { db } from "../firebase";
-import { readDocDataSafe } from "./firestoreRead";
+import { readDocDataSafe } from "./letturaSicura";
 
 export interface LinkWidgetConfig {
   domain: string;

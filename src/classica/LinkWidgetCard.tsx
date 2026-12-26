@@ -1,8 +1,8 @@
 import { useCopia } from "../dashboard/comune/strumenti";
 import React, { useState, useEffect } from "react";
-import { IcCopia, IcSpunta, IcLink } from "../sfondi/AcIcons";
-import { LinkWidgetConfig, loadLinkConfigFromDB, DEFAULT_LINK_CONFIG } from "../dati/settings";
-import { LOCATIONS, CITIES, formatCity, formatArea } from "../dati/locations";
+import { IcCopia, IcSpunta, IcLink } from "../sfondi/Icone";
+import { LinkWidgetConfig, loadLinkConfigFromDB, DEFAULT_LINK_CONFIG } from "../dati/impostazioni";
+import { LOCATIONS, CITIES, formatCity, formatArea } from "../dati/atenei";
 
 export const LinkWidgetCard = ({ latestMessage }: { latestMessage?: any }) => {
   const [config, setConfig] = useState<LinkWidgetConfig>(DEFAULT_LINK_CONFIG);

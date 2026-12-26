@@ -14,7 +14,7 @@
  */
 import { useEffect, useState } from "react";
 import { Reorder, useDragControls } from "motion/react";
-import { IcApri, IcCarica, IcChiudi, IcDove, IcElimina, IcManiglia, IcQuando } from "./AcIcons";
+import { IcApri, IcCarica, IcChiudi, IcDove, IcElimina, IcManiglia, IcQuando } from "./Icone";
 
 const RIGA = "h-[156px] sm:h-[112px]";
 const LIMITE = 20;

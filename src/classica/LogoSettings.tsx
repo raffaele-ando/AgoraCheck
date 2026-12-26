@@ -1,7 +1,7 @@
 import { useNonSalvato } from "../dashboard/comune/strumenti";
 import React, { useState, useEffect } from "react";
 import Sezione from "./Sezione";
-import { IcCarica, IcElimina, IcImmagine, IcRicarica } from "../sfondi/AcIcons";
+import { IcCarica, IcElimina, IcImmagine, IcRicarica } from "../sfondi/Icone";
 import { doc, getDoc, getDocs, collection, setDoc, deleteDoc } from "firebase/firestore";
 import { db } from "../firebase";
 
@@ -11,9 +11,9 @@ export interface CustomLogo {
   dataUrl: string;
 }
 
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 import { Logo, clearLogoCache, updateLogoScalesCache } from "../marchio/Logo";
-import { uploadMedia } from "../dati/media";
+import { uploadMedia } from "../dati/caricaImmagini";
 
 const getBaseLogos = () => {
   const locations = ["default", ...Object.entries(LOCATIONS).flatMap(([city, areas]) => [city, ...areas.filter(a => a !== city)])];

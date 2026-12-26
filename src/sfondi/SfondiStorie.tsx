@@ -2,7 +2,7 @@ import { TIPI, nomeZona, useParole } from "./parole";
 import { useSalvaDopo, useStrumenti } from "../dashboard/comune/strumenti";
 import { Disegno } from "./StatoVuoto";
 import React, { useState, useRef, useEffect, useLayoutEffect } from "react";
-import { IcAggiungi, IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "./AcIcons";
+import { IcAggiungi, IcCarica, IcConfigurazione, IcImmagine, IcSpunta, IcTesto } from "./Icone";
 import { motion } from "framer-motion";
 
 type Modo = "spotted" | "sondaggio" | "risultati" | "risultati_sondaggio" | "ricerca";
@@ -37,7 +37,7 @@ export const DEFAULT_CONFIG: TemplateConfig = {
 
 import { doc, setDoc, getDoc, deleteDoc, collection, getDocs } from "firebase/firestore";
 import { db } from "../firebase";
-import { uploadMedia } from "../dati/media";
+import { uploadMedia } from "../dati/caricaImmagini";
 
 export const saveImageToDB = async (dataUrl: string, target: string, mode: string) => {
   try {
@@ -237,7 +237,7 @@ export const AutoScalingText = ({ text, config, showBorders, isActive, label }: 
   );
 };
 
-import { LOCATIONS } from "../dati/locations";
+import { LOCATIONS } from "../dati/atenei";
 
 /** I cinque modelli, coi nomi del menu e non con la chiave del database. */
 const MODELLI_STORIA = [

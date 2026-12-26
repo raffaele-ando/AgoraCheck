@@ -15,7 +15,7 @@
 //
 // Si esegue a mano quando cambia un logo:
 //
-//     npx tsx scripts/shrink-orbite-logos.ts
+//     npx tsx scripts/immagini/loghi-orbite.ts
 //
 // Il risultato è versionato: né la compilazione né la pubblicazione dipendono
 // da questo script (e quindi da playwright, che non è fra le dipendenze —

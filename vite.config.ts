@@ -98,8 +98,8 @@ const inHtml = (pagina: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(
 /**
  * Genera lo script della copertura d'avvio dentro l'HTML dell'applicazione.
  *
- * Il file sorgente (src/marchio/inkCover.ts) importa INTRO_KEY da
- * src/marchio/introKey.ts — la STESSA costante che legge App.tsx. Prima
+ * Il file sorgente (src/marchio/copertura.ts) importa INTRO_KEY da
+ * src/marchio/chiaveApertura.ts — la STESSA costante che legge App.tsx. Prima
  * "agora_intro" era scritto a mano in due punti, senza nulla che garantisse
  * che restassero uguali: la stessa classe di difetto già chiusa per i tempi
  * della porta (vedi marchio/geometriaPorta.ts). Un refuso in una delle due copie avrebbe
@@ -116,7 +116,7 @@ function inlineBootCover(): Plugin {
     transformIndexHtml(html) {
       return html.replace(
         /<!-- ag-boot-script -->\s*<script><\/script>/,
-        `<!-- ag-boot-script --><script>${buildBundle('src/marchio/inkCover.ts')}</script>`,
+        `<!-- ag-boot-script --><script>${buildBundle('src/marchio/copertura.ts')}</script>`,
       );
     },
   };

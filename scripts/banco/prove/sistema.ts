@@ -34,7 +34,7 @@ for (const f of [...file("src/componenti"), ...file("src/dashboard")].filter((x)
       // I pezzi che si ripetono hanno un componente: Riga, Avanti, Riquadro, Blocco, CartaVuota.
       const amano = /src\/dashboard/.test(f) && r.match(/className=[{"`]+(riga|avanti|scheda modulo|blocco|copertina altra)["` ]/)?.[1];
       if (amano) segna(f, i + 1, `«${amano}» scritta a mano: c'e' un componente in src/componenti/Righe.tsx`);
-      if (/AcIcons|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
+      if (/sfondi\/Icone|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
     });
 }
 /**
@@ -42,7 +42,7 @@ for (const f of [...file("src/componenti"), ...file("src/dashboard")].filter((x)
  * il riconoscimento dei dispositivi: li' un errore renderebbe nuove le persone
  * gia' riconosciute.
  */
-const FERMI = /src\/classica\/|src\/bacheca\/|dispositivi\/identity\.|\.test\.|prove\/sistema/;
+const FERMI = /src\/classica\/|src\/bacheca\/|dispositivi\/codice\.|\.test\.|prove\/sistema/;
 for (const f of [...file("src"), ...file("scripts"), ...file("cloudflare"), "server.ts", "vite.config.ts"].filter((x) => /\.tsx?$/.test(x) && !FERMI.test(x)))
   readFileSync(f, "utf8").split("\n").forEach((r, i) => /:\s*any\b|\bas any\b|<any>/.test(r) && segna(f, i + 1, "any"));
 // Gli stili che si scaricano solo con la loro pagina non bastano a chi li usa altrove.

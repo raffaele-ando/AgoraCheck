@@ -4,7 +4,7 @@ import { ImageUp, Trash2 } from "lucide-react";
 import { db } from "../../firebase";
 import { clearLogoCache, Logo, updateLogoScalesCache } from "../../marchio/Logo";
 import { Attesa, Bottone, Cursore, Riquadro, Tendina, Tondo } from "../../componenti";
-import { uploadMedia } from "../../dati/media";
+import { uploadMedia } from "../../dati/caricaImmagini";
 import { nomeZona, ZONE } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";
 import { Salva, useSalvataggio } from "./Salva";

@@ -13,7 +13,7 @@
  */
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
-import { formatArea, LOCATIONS } from "../../dati/locations";
+import { formatArea, LOCATIONS } from "../../dati/atenei";
 import { statoDi, tipoDi, type MessaggioFlusso, type Uscita } from "../../messaggi/messaggi";
 import type { StatoVisto } from "../../componenti";
 

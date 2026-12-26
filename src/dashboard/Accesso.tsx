@@ -18,7 +18,7 @@ import {
 } from "firebase/auth";
 import { db, auth, googleProvider } from "../firebase";
 import { Logo } from "../marchio/Logo";
-import { IcBloccato } from "../sfondi/AcIcons";
+import { IcBloccato } from "../sfondi/Icone";
 import { Link } from "react-router-dom";
 
 // Contrassegno lasciato prima di uscire dalla pagina per un accesso con

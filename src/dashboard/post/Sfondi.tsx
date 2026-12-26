@@ -8,11 +8,11 @@ import { statoDi } from "../../messaggi/messaggi";
 import { scriviRitocchi } from "../../dati/scrivi";
 import { useDati } from "../comune/contesto";
 import { PAGINE } from "../comune/parole";
-import { Testata } from "../comune/Pezzi";
+import { Testata } from "../comune/Testata";
 import { useStrumenti } from "../comune/strumenti";
 
-const Carosello = lazy(() => import("../../sfondi/CarouselTemplateConfig"));
-const Storie = lazy(() => import("../../sfondi/StoryTemplateConfig"));
+const Carosello = lazy(() => import("../../sfondi/SfondiPost"));
+const Storie = lazy(() => import("../../sfondi/SfondiStorie"));
 
 export default function Sfondi({ quale }: { quale: "carousel" | "story_template" }) {
   const { tenuti, vai } = useDati();

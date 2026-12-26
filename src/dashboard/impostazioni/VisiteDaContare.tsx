@@ -12,7 +12,7 @@ const leggiQui = () => {
     return true;
   }
 };
-export default function Conteggi() {
+export default function VisiteDaContare() {
   const { avvisa, chiedi } = useStrumenti();
   const [tutti, setTutti] = useState(false);
   const [pronto, setPronto] = useState(false);

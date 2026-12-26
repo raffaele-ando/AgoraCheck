@@ -16,7 +16,7 @@
  * dopo la ritrova com'era, invece di doverla riaprire ogni volta.
  */
 import { useEffect, useState } from "react";
-import { IcApri } from "../sfondi/AcIcons";
+import { IcApri } from "../sfondi/Icone";
 
 export interface SezioneProps {
   /** La chiave con cui si ricorda se era aperta. */
