@@ -25,9 +25,19 @@ export function Segno({ stato }: { stato: StatoVisto }) {
 export function Faccia({ nome, chiave, grande }: { nome: string | null; chiave: string; grande?: boolean }) {
   let n = 0;
   for (const c of chiave) n = (n * 31 + c.charCodeAt(0)) >>> 0;
-  const iniziali = nome?.split(/\s+/).map((x) => x.replace(/[^\p{L}\p{N}]/gu, "")[0]).filter(Boolean).slice(0, 2).join("").toUpperCase();
+  const iniziali = nome
+    ?.split(/\s+/)
+    .map((x) => x.replace(/[^\p{L}\p{N}]/gu, "")[0])
+    .filter(Boolean)
+    .slice(0, 2)
+    .join("")
+    .toUpperCase();
   return (
-    <span aria-hidden className={`faccia ${grande ? "grande" : ""}`} style={{ background: `var(--p${iniziali ? n % 5 : 5})` }}>
+    <span
+      aria-hidden
+      className={`faccia ${grande ? "grande" : ""}`}
+      style={{ background: `var(--p${iniziali ? n % 5 : 5})` }}
+    >
       {iniziali || "?"}
     </span>
   );
@@ -48,10 +58,22 @@ export function Nota({ tipo, children }: { tipo?: "male" | "bene"; children: Rea
     </p>
   );
 }
-export function Vuoto({ icona: I, titolo, children, azioni }: { icona: LucideIcon; titolo: string; children?: ReactNode; azioni?: ReactNode }) {
+export function Vuoto({
+  icona: I,
+  titolo,
+  children,
+  azioni,
+}: {
+  icona: LucideIcon;
+  titolo: string;
+  children?: ReactNode;
+  azioni?: ReactNode;
+}) {
   return (
     <div className="vuoto">
-      <span><I size={28} aria-hidden /></span>
+      <span>
+        <I size={28} aria-hidden />
+      </span>
       <h2>{titolo}</h2>
       {children && <p>{children}</p>}
       {azioni && <div>{azioni}</div>}
@@ -61,8 +83,12 @@ export function Vuoto({ icona: I, titolo, children, azioni }: { icona: LucideIco
 export function Attesa({ righe = 3, alta = 160, dice }: { righe?: number; alta?: number; dice: string }) {
   return (
     <>
-      {Array.from({ length: righe }, (_, i) => <div key={i} aria-hidden className="attesa" style={{ height: alta }} />)}
-      <span className="solo-lettore" role="status">{dice}</span>
+      {Array.from({ length: righe }, (_, i) => (
+        <div key={i} aria-hidden className="attesa" style={{ height: alta }} />
+      ))}
+      <span className="solo-lettore" role="status">
+        {dice}
+      </span>
     </>
   );
 }

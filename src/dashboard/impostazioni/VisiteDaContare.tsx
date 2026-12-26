@@ -29,7 +29,9 @@ export default function VisiteDaContare() {
     const si = await chiedi({
       kind: "attenzione",
       title: tutti ? "Contare solo chi arriva da Instagram?" : "Contare tutti i browser?",
-      consequence: tutti ? "Le visite da Safari, Chrome e dagli altri browser non vengono più registrate." : "Da adesso si registrano anche le visite che non arrivano da Instagram.",
+      consequence: tutti
+        ? "Le visite da Safari, Chrome e dagli altri browser non vengono più registrate."
+        : "Da adesso si registrano anche le visite che non arrivano da Instagram.",
       confirmLabel: tutti ? "Solo Instagram" : "Tutti i browser",
       classico: "Procedo?",
     });
@@ -45,10 +47,24 @@ export default function VisiteDaContare() {
   };
   return (
     <div className="righe">
-      <Interruttore nome="Tutti i browser" spiega={tutti ? "Si registrano le visite da qualsiasi browser." : "Si registrano solo le visite che arrivano da Instagram."} acceso={tutti} disabled={!pronto} onCambia={() => void cambiaBrowser()} />
+      <Interruttore
+        nome="Tutti i browser"
+        spiega={
+          tutti
+            ? "Si registrano le visite da qualsiasi browser."
+            : "Si registrano solo le visite che arrivano da Instagram."
+        }
+        acceso={tutti}
+        disabled={!pronto}
+        onCambia={() => void cambiaBrowser()}
+      />
       <Interruttore
         nome="Conta questo dispositivo"
-        spiega={escluso ? "Le visite da questo dispositivo non contano." : "Le visite da questo dispositivo contano come le altre."}
+        spiega={
+          escluso
+            ? "Le visite da questo dispositivo non contano."
+            : "Le visite da questo dispositivo contano come le altre."
+        }
         acceso={!escluso}
         onCambia={() => {
           setEscluso(!escluso);

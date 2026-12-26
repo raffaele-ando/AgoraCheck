@@ -7,14 +7,32 @@
 import "../componenti/componenti.css";
 import "./telaio/telaio.css";
 import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { Check, CloudOff, Eraser, Info, LogOut, RefreshCw, Trash2, TriangleAlert, Undo2, WifiOff, X } from "lucide-react";
+import {
+  Check,
+  CloudOff,
+  Eraser,
+  Info,
+  LogOut,
+  RefreshCw,
+  Trash2,
+  TriangleAlert,
+  Undo2,
+  WifiOff,
+  X,
+} from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "../firebase";
 import { Attesa, Bottone, Domanda, Radice, Tondo, Vuoto } from "../componenti";
 import { Dati, useDati } from "./comune/contesto";
 import { useIndirizzo, type Posto } from "./comune/indirizzo";
 import { QualeAteneo } from "./comune/DelMessaggio";
-import { FornitoreStrumenti, type Annullamento, type DomandaFatta, type Strumenti, type TipoAvviso } from "./comune/strumenti";
+import {
+  FornitoreStrumenti,
+  type Annullamento,
+  type DomandaFatta,
+  type Strumenti,
+  type TipoAvviso,
+} from "./comune/strumenti";
 import Home from "./home/Home";
 import Messaggi from "./messaggi/Messaggi";
 import FoglioMessaggio from "./messaggi/Foglio";
@@ -28,7 +46,13 @@ const Statistiche = lazy(() => import("./statistiche/Statistiche"));
 const Impostazioni = lazy(() => import("./impostazioni/Impostazioni"));
 const Sfondi = lazy(() => import("./post/Sfondi"));
 
-interface Avviso { id: number; testo: string; tipo: TipoAvviso; annulla?: Annullamento; chiave?: string }
+interface Avviso {
+  id: number;
+  testo: string;
+  tipo: TipoAvviso;
+  annulla?: Annullamento;
+  chiave?: string;
+}
 const CAPO = "andolinaraffaele70@gmail.com";
 
 export default function Dashboard() {
@@ -38,17 +62,32 @@ export default function Dashboard() {
   const [avvisi, setAvvisi] = useState<Avviso[]>([]);
   const ultimo = useRef(0);
   const via_ = useCallback((id: number) => setAvvisi((l) => l.filter((a) => a.id !== id)), []);
-  const avvisa = useCallback<Strumenti["avvisa"]>((testo, tipo = "info", annulla, chiave) => {
-    const id = ++ultimo.current;
-    setAvvisi((l) => [...l.filter((a) => !chiave || a.chiave !== chiave).slice(-2), { id, testo, tipo, annulla, chiave }]);
-    setTimeout(() => via_(id), tipo === "error" ? 8000 : annulla ? 7000 : 3500);
-  }, [via_]);
+  const avvisa = useCallback<Strumenti["avvisa"]>(
+    (testo, tipo = "info", annulla, chiave) => {
+      const id = ++ultimo.current;
+      setAvvisi((l) => [
+        ...l.filter((a) => !chiave || a.chiave !== chiave).slice(-2),
+        { id, testo, tipo, annulla, chiave },
+      ]);
+      setTimeout(() => via_(id), tipo === "error" ? 8000 : annulla ? 7000 : 3500);
+    },
+    [via_],
+  );
   const [domanda, setDomanda] = useState<(DomandaFatta & { rispondi: (si: boolean) => void }) | null>(null);
   const sospesi = useRef(new Map<string, () => Promise<boolean>>());
   const strumenti = useMemo<Strumenti>(
     () => ({
       avvisa,
-      chiedi: (d) => new Promise((r) => setDomanda({ ...d, rispondi: (si) => { setDomanda(null); r(si); } })),
+      chiedi: (d) =>
+        new Promise((r) =>
+          setDomanda({
+            ...d,
+            rispondi: (si) => {
+              setDomanda(null);
+              r(si);
+            },
+          }),
+        ),
       sospeso: (id, salva) => {
         if (salva) sospesi.current.set(id, salva);
         else sospesi.current.delete(id);
@@ -102,12 +141,27 @@ export default function Dashboard() {
               onChiudi={() => domanda.rispondi(false)}
               piede={
                 <>
-                  <Bottone tipo="nudo" onClick={() => domanda.rispondi(false)}>Annulla</Bottone>
-                  <Bottone tipo={domanda.kind === "distruttivo" ? "pericolo" : "pieno"} icona={domanda.kind === "distruttivo" ? Trash2 : Check} onClick={() => domanda.rispondi(true)}>{domanda.confirmLabel}</Bottone>
+                  <Bottone tipo="nudo" onClick={() => domanda.rispondi(false)}>
+                    Annulla
+                  </Bottone>
+                  <Bottone
+                    tipo={domanda.kind === "distruttivo" ? "pericolo" : "pieno"}
+                    icona={domanda.kind === "distruttivo" ? Trash2 : Check}
+                    onClick={() => domanda.rispondi(true)}
+                  >
+                    {domanda.confirmLabel}
+                  </Bottone>
                 </>
               }
             >
-              {domanda.preview && <ul>{domanda.preview.slice(0, 3).map((t, i) => <li key={i}>«{t}»</li>)}{domanda.preview.length > 3 && <li>e altri {domanda.preview.length - 3}</li>}</ul>}
+              {domanda.preview && (
+                <ul>
+                  {domanda.preview.slice(0, 3).map((t, i) => (
+                    <li key={i}>«{t}»</li>
+                  ))}
+                  {domanda.preview.length > 3 && <li>e altri {domanda.preview.length - 3}</li>}
+                </ul>
+              )}
               {domanda.note && <p>{domanda.note}</p>}
             </Domanda>
           )}
@@ -118,9 +172,21 @@ export default function Dashboard() {
               onChiudi={() => setFermo(null)}
               piede={
                 <>
-                  <Bottone tipo="nudo" onClick={() => setFermo(null)}>Resta qui</Bottone>
+                  <Bottone tipo="nudo" onClick={() => setFermo(null)}>
+                    Resta qui
+                  </Bottone>
                   <Bottone onClick={esci}>Esci senza salvare</Bottone>
-                  <Bottone tipo="pieno" icona={Check} onClick={() => void Promise.all([...sospesi.current.values()].map((f) => f())).then((esiti) => (esiti.every(Boolean) ? esci() : setFermo(null)))}>Salva ed esci</Bottone>
+                  <Bottone
+                    tipo="pieno"
+                    icona={Check}
+                    onClick={() =>
+                      void Promise.all([...sospesi.current.values()].map((f) => f())).then((esiti) =>
+                        esiti.every(Boolean) ? esci() : setFermo(null),
+                      )
+                    }
+                  >
+                    Salva ed esci
+                  </Bottone>
                 </>
               }
             />
@@ -128,9 +194,28 @@ export default function Dashboard() {
           <div className="avvisi" role="status" aria-live="polite">
             {avvisi.map((a) => (
               <div key={a.id} className={`avviso ${a.tipo}`}>
-                {a.tipo === "error" ? <TriangleAlert size={20} aria-hidden /> : a.tipo === "ok" ? <Check size={20} aria-hidden /> : <Info size={20} aria-hidden />}
+                {a.tipo === "error" ? (
+                  <TriangleAlert size={20} aria-hidden />
+                ) : a.tipo === "ok" ? (
+                  <Check size={20} aria-hidden />
+                ) : (
+                  <Info size={20} aria-hidden />
+                )}
                 <span>{a.testo}</span>
-                {a.annulla ? <button type="button" onClick={() => { a.annulla!.run(); via_(a.id); }}><Undo2 size={20} aria-hidden />{a.annulla.label}</button> : <Tondo icona={X} nome="Chiudi l'avviso" onClick={() => via_(a.id)} />}
+                {a.annulla ? (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      a.annulla!.run();
+                      via_(a.id);
+                    }}
+                  >
+                    <Undo2 size={20} aria-hidden />
+                    {a.annulla.label}
+                  </button>
+                ) : (
+                  <Tondo icona={X} nome="Chiudi l'avviso" onClick={() => via_(a.id)} />
+                )}
               </div>
             ))}
           </div>
@@ -151,10 +236,24 @@ function Pagina() {
     const t = setTimeout(() => setFermo(true), 5000);
     return () => clearTimeout(t);
   }, [caricamento]);
-  if ((errore && !tutti.length) || (caricamento && fermo)) return <main ref={main}><><h1 className="solo-lettore">Dashboard</h1><NonArrivano rifiutati={errore} /></></main>;
+  if ((errore && !tutti.length) || (caricamento && fermo))
+    return (
+      <main ref={main}>
+        <>
+          <h1 className="solo-lettore">Dashboard</h1>
+          <NonArrivano rifiutati={errore} />
+        </>
+      </main>
+    );
   return (
     <main ref={main} data-posto={luogo.posto}>
-      <Suspense fallback={<div className="pagina"><Attesa righe={3} alta={160} dice="Caricamento della pagina…" /></div>}>
+      <Suspense
+        fallback={
+          <div className="pagina">
+            <Attesa righe={3} alta={160} dice="Caricamento della pagina…" />
+          </div>
+        }
+      >
         {luogo.posto === "home" && <Home />}
         {luogo.posto === "messages" && <Messaggi />}
         {luogo.posto === "post" && <Post />}
@@ -179,9 +278,34 @@ function NonArrivano({ rifiutati }: { rifiutati: boolean }) {
       window.removeEventListener("offline", f);
     };
   }, []);
-  const ricarica = <Bottone tipo="pieno" icona={RefreshCw} onClick={() => window.location.reload()}>Ricarica</Bottone>;
-  if (rifiutati) return <Vuoto icona={TriangleAlert} titolo="Impossibile leggere i dati" azioni={<>{ricarica}<Bottone icona={LogOut} onClick={() => void signOut(auth)}>Esci</Bottone></>}>Di solito l'accesso è scaduto. Esci, accedi di nuovo e riprova.</Vuoto>;
-  if (offline) return <Vuoto icona={WifiOff} titolo="Sei senza connessione" azioni={ricarica}>La dashboard riparte quando torna la connessione.</Vuoto>;
+  const ricarica = (
+    <Bottone tipo="pieno" icona={RefreshCw} onClick={() => window.location.reload()}>
+      Ricarica
+    </Bottone>
+  );
+  if (rifiutati)
+    return (
+      <Vuoto
+        icona={TriangleAlert}
+        titolo="Impossibile leggere i dati"
+        azioni={
+          <>
+            {ricarica}
+            <Bottone icona={LogOut} onClick={() => void signOut(auth)}>
+              Esci
+            </Bottone>
+          </>
+        }
+      >
+        Di solito l'accesso è scaduto. Esci, accedi di nuovo e riprova.
+      </Vuoto>
+    );
+  if (offline)
+    return (
+      <Vuoto icona={WifiOff} titolo="Sei senza connessione" azioni={ricarica}>
+        La dashboard riparte quando torna la connessione.
+      </Vuoto>
+    );
   return (
     <Vuoto
       icona={CloudOff}
@@ -207,7 +331,8 @@ function NonArrivano({ rifiutati }: { rifiutati: boolean }) {
         </>
       }
     >
-      La connessione funziona, ma il database non risponde. Se usi un blocco della pubblicità, disattivalo per questa pagina.
+      La connessione funziona, ma il database non risponde. Se usi un blocco della pubblicità, disattivalo per questa
+      pagina.
     </Vuoto>
   );
 }

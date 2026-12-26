@@ -1,0 +1,17 @@
+# Restano come sono: un cambio di formato qui nasconderebbe le modifiche vere.
+src/classica/
+src/bacheca/
+src/dispositivi/
+src/index.css
+
+# Non e' codice, o lo scrive un programma.
+public/
+design-archive/
+docs/
+legal/
+dist*/
+*.md
+*.json
+*.html
+.github/
+wrangler.jsonc

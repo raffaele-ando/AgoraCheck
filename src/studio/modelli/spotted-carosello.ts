@@ -16,7 +16,16 @@
  *   carosello con due schede numero 7.
  */
 import type { Modello, Valori } from "../tipi";
-import { CREMA, INCHIOSTRO, barraCarosello, campoAteneo, firma, righeSpotted, testata, MARCHIO_CHIARO } from "../marchio";
+import {
+  CREMA,
+  INCHIOSTRO,
+  barraCarosello,
+  campoAteneo,
+  firma,
+  righeSpotted,
+  testata,
+  MARCHIO_CHIARO,
+} from "../marchio";
 
 const righe = righeSpotted(
   [
@@ -43,7 +52,13 @@ export const spottedCarosello: Modello = {
     campoAteneo,
     { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Spotted" },
     { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Spotted" },
-    { id: "messaggio", nome: "Messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Spotted" },
+    {
+      id: "messaggio",
+      nome: "Messaggio",
+      tipo: "paragrafo",
+      esempio: "Gruppo di ragazzi in panda bianca",
+      gruppo: "Spotted",
+    },
   ],
 
   elementi: elementi({}),
@@ -52,7 +67,9 @@ export const spottedCarosello: Modello = {
   varianti: [
     { id: "crema", nome: "Crema" },
     {
-      id: "inchiostro", nome: "Inchiostro", fondo: INCHIOSTRO,
+      id: "inchiostro",
+      nome: "Inchiostro",
+      fondo: INCHIOSTRO,
       ritocchi: {
         ...MARCHIO_CHIARO,
         // Sullo scuro «spento» vuol dire piu' buio, non piu' chiaro.

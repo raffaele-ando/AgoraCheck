@@ -101,8 +101,7 @@ export const easeOut = (t: number) => 1 - Math.pow(1 - t, 3);
 export const easeIn = (t: number) => Math.pow(t, 2.4);
 export const clamp01 = (t: number) => (t < 0 ? 0 : t > 1 ? 1 : t);
 
-const cutY = (dx: number) =>
-  CUT_CY + Math.sqrt(Math.max(0, CUT_R * CUT_R - dx * dx));
+const cutY = (dx: number) => CUT_CY + Math.sqrt(Math.max(0, CUT_R * CUT_R - dx * dx));
 /** Due decimali: nei tracciati SVG oltre non si vede e allunga la stringa. */
 export const n2 = (v: number) => Math.round(v * 100) / 100;
 
@@ -122,12 +121,10 @@ export function builder(s: number, px: number, py: number) {
     top: (cx: number, cy: number, r: number, dir: number) => {
       const f = dir > 0 ? "1" : "0";
       return (
-        `A${R(r)} ${R(r)} 0 0 ${f} ${X(cx)} ${Y(cy - r)}` +
-        `A${R(r)} ${R(r)} 0 0 ${f} ${X(cx + dir * r)} ${Y(cy)}`
+        `A${R(r)} ${R(r)} 0 0 ${f} ${X(cx)} ${Y(cy - r)}` + `A${R(r)} ${R(r)} 0 0 ${f} ${X(cx + dir * r)} ${Y(cy)}`
       );
     },
-    cut: (x: number, y: number) =>
-      `A${R(CUT_R)} ${R(CUT_R)} 0 0 0 ${X(x)} ${Y(y)}`,
+    cut: (x: number, y: number) => `A${R(CUT_R)} ${R(CUT_R)} 0 0 0 ${X(x)} ${Y(y)}`,
   };
 }
 type Builder = ReturnType<typeof builder>;
@@ -188,10 +185,7 @@ export function startScale(W: number, H: number): number {
  * compresi, con un margine perché la porta esca di scena invece di combaciare.
  */
 export function endScale(W: number, H: number): number {
-  const need = Math.max(
-    Math.sqrt(W * W + H * H) / 2 / DOOR.ri,
-    H / 2 / DOOR_DOWN,
-  );
+  const need = Math.max(Math.sqrt(W * W + H * H) / 2 / DOOR.ri, H / 2 / DOOR_DOWN);
   return need * 1.35;
 }
 
@@ -211,8 +205,6 @@ export function anchorAt(openProgress: number): { x: number; y: number } {
 
 /** Opacità di un arco a un dato istante: compaiono dall'interno all'esterno. */
 export function archOpacity(index: number, elapsed: number): number {
-  const appear = clamp01(
-    (elapsed - (ARCHES.length - 1 - index) * STAGGER) / T_APPEAR,
-  );
+  const appear = clamp01((elapsed - (ARCHES.length - 1 - index) * STAGGER) / T_APPEAR);
   return easeOut(appear);
 }

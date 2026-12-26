@@ -59,11 +59,7 @@ interface ShrinkResult {
 }
 
 const elenco = readFileSync(ELENCO, "utf8");
-const srcs = [
-  ...new Set(
-    [...elenco.matchAll(/src: "(assets\/loghi\/[^"]+)"/g)].map((m) => m[1]),
-  ),
-];
+const srcs = [...new Set([...elenco.matchAll(/src: "(assets\/loghi\/[^"]+)"/g)].map((m) => m[1]))];
 if (!srcs.length) {
   console.error("nessun logo referenziato in", ELENCO);
   process.exit(1);
@@ -97,28 +93,28 @@ for (const job of jobs) {
   const mime = extname(file).toLowerCase() === ".svg" ? "image/svg+xml" : "image/png";
   const dataUrl = `data:${mime};base64,${bytes.toString("base64")}`;
 
-  const out = await page.evaluate<
-    ShrinkResult,
-    { dataUrl: string; MAX_W: number; MAX_H: number }
-  >(async ({ dataUrl, MAX_W, MAX_H }) => {
-    const img = new Image();
-    img.src = dataUrl;
-    await img.decode();
-    // Un SVG senza width/height intrinseci riporta 0: si ripiega sul
-    // riquadro massimo, tanto il rapporto lo impone il viewBox.
-    const iw = img.naturalWidth || MAX_W;
-    const ih = img.naturalHeight || MAX_H;
-    const k = Math.min(MAX_W / iw, MAX_H / ih, 1);
-    const w = Math.max(1, Math.round(iw * k));
-    const h = Math.max(1, Math.round(ih * k));
-    const c = document.createElement("canvas");
-    c.width = w;
-    c.height = h;
-    const g = c.getContext("2d")!;
-    g.imageSmoothingQuality = "high";
-    g.drawImage(img, 0, 0, w, h);
-    return { data: c.toDataURL("image/webp", 0.92).split(",")[1], w, h };
-  }, { dataUrl, MAX_W: job.maxW, MAX_H: job.maxH });
+  const out = await page.evaluate<ShrinkResult, { dataUrl: string; MAX_W: number; MAX_H: number }>(
+    async ({ dataUrl, MAX_W, MAX_H }) => {
+      const img = new Image();
+      img.src = dataUrl;
+      await img.decode();
+      // Un SVG senza width/height intrinseci riporta 0: si ripiega sul
+      // riquadro massimo, tanto il rapporto lo impone il viewBox.
+      const iw = img.naturalWidth || MAX_W;
+      const ih = img.naturalHeight || MAX_H;
+      const k = Math.min(MAX_W / iw, MAX_H / ih, 1);
+      const w = Math.max(1, Math.round(iw * k));
+      const h = Math.max(1, Math.round(ih * k));
+      const c = document.createElement("canvas");
+      c.width = w;
+      c.height = h;
+      const g = c.getContext("2d")!;
+      g.imageSmoothingQuality = "high";
+      g.drawImage(img, 0, 0, w, h);
+      return { data: c.toDataURL("image/webp", 0.92).split(",")[1], w, h };
+    },
+    { dataUrl, MAX_W: job.maxW, MAX_H: job.maxH },
+  );
 
   // Si confronta il peso IN RETE, non su disco: gli SVG sono testo e il
   // server li comprime, quindi un vettore semplice puo' benissimo battere

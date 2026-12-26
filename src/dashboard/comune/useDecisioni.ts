@@ -4,7 +4,16 @@
  * chiede solo prima di cancellare per sempre.
  */
 import { useCallback, useRef, useState } from "react";
-import { ateneoDi, comEra, luogoDi, ritoccoPer, TOGLI, type Passaggio, type Ritocco, type Uscita } from "../../messaggi/messaggi";
+import {
+  ateneoDi,
+  comEra,
+  luogoDi,
+  ritoccoPer,
+  TOGLI,
+  type Passaggio,
+  type Ritocco,
+  type Uscita,
+} from "../../messaggi/messaggi";
 import type { Messaggio } from "../../messaggi/persone";
 import { scriviRitocchi } from "../../dati/scrivi";
 import { mancaAteneo, nomeAteneo, numero, quanti } from "./parole";
@@ -36,7 +45,11 @@ export function useDecisioni(chiSono: string) {
 
   /** Rida' `true` se la decisione e' presa: `false` se manca l'ateneo, o se non si e' salvata. */
   const passa = useCallback(
-    async (presi: Messaggio[], passo: Passaggio, con: { ateneo?: string; come?: Uscita; detto?: string } = {}): Promise<boolean> => {
+    async (
+      presi: Messaggio[],
+      passo: Passaggio,
+      con: { ateneo?: string; come?: Uscita; detto?: string } = {},
+    ): Promise<boolean> => {
       const m = presi[0];
       if (!m) return false;
       if (passo === "scegli" && presi.length === 1 && !con.ateneo && mancaAteneo(m)) {
@@ -45,16 +58,33 @@ export function useDecisioni(chiSono: string) {
       }
       setSenzaAteneo(null);
       const luogo = con.ateneo ? luogoDi(con.ateneo) : null;
-      const prima = presi.map((x) => ({ id: x.id, dati: { ...comEra(x), ...(luogo ? { city: x.city ?? TOGLI, area: x.area ?? TOGLI } : {}) } as Ritocco }));
-      const { fatti, falliti } = await scriviRitocchi(presi.map((x) => ({ id: x.id, dati: { ...ritoccoPer(passo, chiSono, con.come), ...luogo } })));
+      const prima = presi.map((x) => ({
+        id: x.id,
+        dati: { ...comEra(x), ...(luogo ? { city: x.city ?? TOGLI, area: x.area ?? TOGLI } : {}) } as Ritocco,
+      }));
+      const { fatti, falliti } = await scriviRitocchi(
+        presi.map((x) => ({ id: x.id, dati: { ...ritoccoPer(passo, chiSono, con.come), ...luogo } })),
+      );
       if (falliti) {
-        avvisa(fatti ? `${quanti(fatti, "messaggio salvato", "messaggi salvati")}, ${numero(falliti)} no. Riprova con quelli ancora selezionati.` : "Impossibile salvare. Riprova.", "error", undefined, "decisione");
+        avvisa(
+          fatti
+            ? `${quanti(fatti, "messaggio salvato", "messaggi salvati")}, ${numero(falliti)} no. Riprova con quelli ancora selezionati.`
+            : "Impossibile salvare. Riprova.",
+          "error",
+          undefined,
+          "decisione",
+        );
         return false;
       }
       setFatte((f) => [...f.slice(-19), prima]);
       const ateneo = con.ateneo ?? ateneoDi(m);
       avvisa(
-        con.detto ?? (presi.length > 1 ? `${numero(presi.length)} ${FATTO[passo][1]}` : passo === "scegli" && ateneo ? `Aggiunto al post ${nomeAteneo(ateneo)}` : FATTO[passo][0]),
+        con.detto ??
+          (presi.length > 1
+            ? `${numero(presi.length)} ${FATTO[passo][1]}`
+            : passo === "scegli" && ateneo
+              ? `Aggiunto al post ${nomeAteneo(ateneo)}`
+              : FATTO[passo][0]),
         "ok",
         { label: "Annulla", run: () => void rimetti(prima) },
         "decisione",
@@ -76,8 +106,15 @@ export function useDecisioni(chiSono: string) {
     },
     [avvisa],
   );
-  const mettiAteneo = (m: Messaggio, a: string) => scriviUno(m, a ? luogoDi(a) : { city: TOGLI, area: TOGLI }, "Ateneo salvato", "Impossibile salvare l'ateneo. Riprova.");
-  const mettiEsito = (m: Messaggio, t: string) => scriviUno(m, { resolution: t.trim() || TOGLI }, null, "Impossibile salvare «Com'è finita». Riprova.");
+  const mettiAteneo = (m: Messaggio, a: string) =>
+    scriviUno(
+      m,
+      a ? luogoDi(a) : { city: TOGLI, area: TOGLI },
+      "Ateneo salvato",
+      "Impossibile salvare l'ateneo. Riprova.",
+    );
+  const mettiEsito = (m: Messaggio, t: string) =>
+    scriviUno(m, { resolution: t.trim() || TOGLI }, null, "Impossibile salvare «Com'è finita». Riprova.");
   const raggruppa = async (presi: Messaggio[], nome: string) => {
     const gruppo = nome.trim() || `MANUAL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     const { falliti } = await scriviRitocchi(presi.map((m) => ({ id: m.id, dati: { profileGroupId: gruppo } })));
@@ -86,8 +123,20 @@ export function useDecisioni(chiSono: string) {
     return !falliti;
   };
   const togliDalGruppo = async (m: Messaggio) => {
-    const si = await chiedi({ kind: "attenzione", title: "Separare il messaggio da questa persona?", consequence: "Torna fra i messaggi del dispositivo da cui è arrivato.", confirmLabel: "Separa", classico: "Separare il messaggio?" });
-    if (si) await scriviUno(m, { profileGroupId: TOGLI }, "Messaggio separato", "Impossibile separare il messaggio. Riprova.");
+    const si = await chiedi({
+      kind: "attenzione",
+      title: "Separare il messaggio da questa persona?",
+      consequence: "Torna fra i messaggi del dispositivo da cui è arrivato.",
+      confirmLabel: "Separa",
+      classico: "Separare il messaggio?",
+    });
+    if (si)
+      await scriviUno(
+        m,
+        { profileGroupId: TOGLI },
+        "Messaggio separato",
+        "Impossibile separare il messaggio. Riprova.",
+      );
   };
   const elimina = async (presi: Messaggio[]): Promise<boolean> => {
     const n = presi.length;
@@ -108,5 +157,17 @@ export function useDecisioni(chiSono: string) {
     avvisa(n === 1 ? "Messaggio eliminato" : `${numero(n)} messaggi eliminati`, "ok");
     return true;
   };
-  return { passa, annulla, puoAnnullare: fatte.length > 0, senzaAteneo, chiediAteneo: setSenzaAteneo, chiudiAteneo: () => setSenzaAteneo(null), mettiAteneo, mettiEsito, raggruppa, togliDalGruppo, elimina };
+  return {
+    passa,
+    annulla,
+    puoAnnullare: fatte.length > 0,
+    senzaAteneo,
+    chiediAteneo: setSenzaAteneo,
+    chiudiAteneo: () => setSenzaAteneo(null),
+    mettiAteneo,
+    mettiEsito,
+    raggruppa,
+    togliDalGruppo,
+    elimina,
+  };
 }

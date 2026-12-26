@@ -29,7 +29,9 @@ interface DaFare {
 const attendi = async (nodo: HTMLElement) => {
   await document.fonts?.ready;
   await Promise.all(
-    [...nodo.querySelectorAll("img")].map((i) => (i.complete ? null : new Promise((r) => ((i.onload = r), (i.onerror = r))))),
+    [...nodo.querySelectorAll("img")].map((i) =>
+      i.complete ? null : new Promise((r) => ((i.onload = r), (i.onerror = r))),
+    ),
   );
   await new Promise((r) => requestAnimationFrame(() => requestAnimationFrame(r)));
 };
@@ -61,11 +63,17 @@ export function useImmagini() {
     try {
       for (const [i, c] of cose.entries()) {
         flushSync(() => {
-          setAvanzamento({ chi, testo: cose.length > 1 ? `Slide ${i + 1} di ${cose.length}…` : "Creazione dell'immagine…" });
+          setAvanzamento({
+            chi,
+            testo: cose.length > 1 ? `Slide ${i + 1} di ${cose.length}…` : "Creazione dell'immagine…",
+          });
           setDisegno({ ...c, modello, variante });
         });
         await attendi(nodo.current!);
-        file.push({ url: await catturaSicura(nodo.current!, modello), nome: nomeFile(base, modello.multiplo ? c.indice : undefined) });
+        file.push({
+          url: await catturaSicura(nodo.current!, modello),
+          nome: nomeFile(base, modello.multiplo ? c.indice : undefined),
+        });
       }
       const veri = file.map((f) => new File([dataUrlToBlob(f.url)], f.nome, { type: "image/png" }));
       if (daTelefono() && navigator.canShare?.({ files: veri })) setPronte({ file: veri, fatto });
@@ -96,7 +104,8 @@ export function useImmagini() {
       setPronte(null);
     } catch (e) {
       // Chiudere il foglio non e' un errore: le immagini restano pronte.
-      if ((e as Error).name !== "AbortError") avvisa("Il telefono ha bloccato la condivisione. Scarica le immagini come file.", "error");
+      if ((e as Error).name !== "AbortError")
+        avvisa("Il telefono ha bloccato la condivisione. Scarica le immagini come file.", "error");
     }
   };
 
@@ -104,7 +113,14 @@ export function useImmagini() {
     <>
       {disegno && (
         <div aria-hidden style={{ position: "fixed", left: "-20000px", top: 0, pointerEvents: "none" }}>
-          <Tela modello={disegno.modello} valori={disegno.valori} indice={disegno.indice} variante={disegno.variante} larghezza={(FORMATI[disegno.modello.formato] ?? FORMATI.storia).larghezza} tela={nodo} />
+          <Tela
+            modello={disegno.modello}
+            valori={disegno.valori}
+            indice={disegno.indice}
+            variante={disegno.variante}
+            larghezza={(FORMATI[disegno.modello.formato] ?? FORMATI.storia).larghezza}
+            tela={nodo}
+          />
         </div>
       )}
       {pronte && (
@@ -124,12 +140,19 @@ export function useImmagini() {
               >
                 Scarica come file
               </Bottone>
-              <Bottone tipo="pieno" icona={Share} onClick={() => void condividi()}>Salva nelle foto</Bottone>
+              <Bottone tipo="pieno" icona={Share} onClick={() => void condividi()}>
+                Salva nelle foto
+              </Bottone>
             </>
           }
         />
       )}
     </>
   );
-  return { crea, avanzamento, occupato: (chi: string) => (avanzamento?.chi === chi ? avanzamento.testo : null), fuoriScena };
+  return {
+    crea,
+    avanzamento,
+    occupato: (chi: string) => (avanzamento?.chi === chi ? avanzamento.testo : null),
+    fuoriScena,
+  };
 }

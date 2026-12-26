@@ -1,12 +1,12 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import esbuild from 'esbuild';
-import fs from 'fs';
-import path from 'path';
-import {createElement, type ReactElement} from 'react';
-import {renderToStaticMarkup} from 'react-dom/server';
-import {defineConfig, loadEnv, Plugin} from 'vite';
-import PaginaOrbite from './src/orbite/Pagina';
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import esbuild from "esbuild";
+import fs from "fs";
+import path from "path";
+import { createElement, type ReactElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
+import { defineConfig, loadEnv, Plugin } from "vite";
+import PaginaOrbite from "./src/orbite/Pagina";
 
 /**
  * Orbite arriva in UNA richiesta: stile e apertura finiscono dentro l'HTML.
@@ -34,22 +34,22 @@ import PaginaOrbite from './src/orbite/Pagina';
  */
 function inlineOrbiteCriticalPath(): Plugin {
   return {
-    name: 'inline-orbite-critical-path',
+    name: "inline-orbite-critical-path",
     // Nessun `apply: 'build'`: closeBundle gira solo in compilazione di suo,
     // ma configureServer serve in SVILUPPO — ed è l'unico posto da cui, mentre
     // si lavora, arriva l'apertura di Orbite.
     closeBundle() {
-      const dir = path.resolve(__dirname, 'dist/orbite');
+      const dir = path.resolve(__dirname, "dist/orbite");
       if (!fs.existsSync(dir)) return;
       // Minificato con esbuild prima di finire dentro il documento: 242 righe
       // scritte a mano, spazi e commenti compresi, sulla PRIMA richiesta.
       // Misurato: 1,5 kB compressi in meno.
-      const css = fs.readFileSync(path.join(dir, 'assets/css/style.css'), 'utf8');
-      const stile = esbuild.transformSync(css, { loader: 'css', minify: true }).code;
+      const css = fs.readFileSync(path.join(dir, "assets/css/style.css"), "utf8");
+      const stile = esbuild.transformSync(css, { loader: "css", minify: true }).code;
       // Solo l'apertura va dentro: è quella che disegna il marchio, e deve
       // girare al primo fotogramma.
-      const apertura = buildBundle('src/orbite/apertura.ts');
-      fs.writeFileSync(path.join(dir, 'index.html'), inHtml(createElement(PaginaOrbite, { stile, apertura })));
+      const apertura = buildBundle("src/orbite/apertura.ts");
+      fs.writeFileSync(path.join(dir, "index.html"), inHtml(createElement(PaginaOrbite, { stile, apertura })));
 
       // La scena resta un file a sé: pesa più dell'apertura, non serve per
       // disegnare la copertura, e tenerla fuori lascia il documento leggero.
@@ -57,12 +57,9 @@ function inlineOrbiteCriticalPath(): Plugin {
       // 2,8 kB compressi contro i 6,0 del file scritto a mano.
       // La cartella non esiste più fra i file statici — i sorgenti sono in
       // TypeScript — quindi va creata prima di scriverci dentro.
-      const jsDir = path.join(dir, 'assets/js');
+      const jsDir = path.join(dir, "assets/js");
       fs.mkdirSync(jsDir, { recursive: true });
-      fs.writeFileSync(
-        path.join(jsDir, 'orbits.js'),
-        buildBundle('src/orbite/scena.ts'),
-      );
+      fs.writeFileSync(path.join(jsDir, "orbits.js"), buildBundle("src/orbite/scena.ts"));
     },
 
     // In sviluppo il file non esiste su disco: si compila a ogni richiesta.
@@ -70,22 +67,22 @@ function inlineOrbiteCriticalPath(): Plugin {
     // pagina resterebbe coperta d'inchiostro per sempre.
     configureServer(server) {
       server.middlewares.use((req, res, next) => {
-        const p = req.url?.split('?')[0] ?? '';
+        const p = req.url?.split("?")[0] ?? "";
         if (/\/orbite\/(index\.html)?$/.test(p)) {
           // Riletta a ogni richiesta: una modifica si vede ricaricando.
-          server.ssrLoadModule('/src/orbite/Pagina.tsx').then((m) => {
-            res.setHeader('Content-Type', 'text/html; charset=utf-8');
+          server.ssrLoadModule("/src/orbite/Pagina.tsx").then((m) => {
+            res.setHeader("Content-Type", "text/html; charset=utf-8");
             res.end(inHtml(createElement(m.default)));
           }, next);
           return;
         }
-        const from = p.endsWith('/orbite/assets/js/intro.js')
-          ? 'src/orbite/apertura.ts'
-          : p.endsWith('/orbite/assets/js/orbits.js')
-            ? 'src/orbite/scena.ts'
+        const from = p.endsWith("/orbite/assets/js/intro.js")
+          ? "src/orbite/apertura.ts"
+          : p.endsWith("/orbite/assets/js/orbits.js")
+            ? "src/orbite/scena.ts"
             : null;
         if (!from) return next();
-        res.setHeader('Content-Type', 'text/javascript');
+        res.setHeader("Content-Type", "text/javascript");
         res.end(buildBundle(from));
       });
     },
@@ -112,11 +109,11 @@ const inHtml = (pagina: ReactElement) => `<!DOCTYPE html>${renderToStaticMarkup(
  */
 function inlineBootCover(): Plugin {
   return {
-    name: 'inline-boot-cover',
+    name: "inline-boot-cover",
     transformIndexHtml(html) {
       return html.replace(
         /<!-- ag-boot-script -->\s*<script><\/script>/,
-        `<!-- ag-boot-script --><script>${buildBundle('src/marchio/copertura.ts')}</script>`,
+        `<!-- ag-boot-script --><script>${buildBundle("src/marchio/copertura.ts")}</script>`,
       );
     },
   };
@@ -139,26 +136,26 @@ function buildBundle(entry: string): string {
   const out = esbuild.buildSync({
     entryPoints: [path.resolve(__dirname, entry)],
     bundle: true,
-    format: 'iife',
-    target: 'es2018',
+    format: "iife",
+    target: "es2018",
     minify: true,
-    legalComments: 'none',
+    legalComments: "none",
     write: false,
   });
   return out.outputFiles[0].text;
 }
 
-export default defineConfig(({mode}) => {
-  const env = loadEnv(mode, '.', '');
+export default defineConfig(({ mode }) => {
+  const env = loadEnv(mode, ".", "");
   return {
     // Base path. Root ('/') for the Cloud Run / custom-domain build; set
     // VITE_BASE=/AgoraCheck/ for the GitHub Pages project-site build.
-    base: process.env.VITE_BASE || env.VITE_BASE || '/',
+    base: process.env.VITE_BASE || env.VITE_BASE || "/",
     plugins: [react(), tailwindcss(), inlineBootCover(), inlineOrbiteCriticalPath()],
     define: {},
     resolve: {
       alias: {
-        '@': path.resolve(__dirname, '.'),
+        "@": path.resolve(__dirname, "."),
       },
     },
     build: {
@@ -178,21 +175,26 @@ export default defineConfig(({mode}) => {
       rollupOptions: {
         output: {
           manualChunks(id): string | undefined {
-            if (!id.includes('node_modules')) return undefined;
+            if (!id.includes("node_modules")) return undefined;
             // Il percorso è normalizzato perché su Windows i separatori sono
             // rovesciati e il confronto fallirebbe.
-            const p = id.replace(/\\/g, '/');
-            const inPkg = (name: string) =>
-              p.includes(`/node_modules/${name}/`);
+            const p = id.replace(/\\/g, "/");
+            const inPkg = (name: string) => p.includes(`/node_modules/${name}/`);
 
-            if (inPkg('react-dom') || inPkg('react') || inPkg('scheduler') || inPkg('react-router') || inPkg('react-router-dom')) {
-              return 'vendor-react';
+            if (
+              inPkg("react-dom") ||
+              inPkg("react") ||
+              inPkg("scheduler") ||
+              inPkg("react-router") ||
+              inPkg("react-router-dom")
+            ) {
+              return "vendor-react";
             }
-            if (inPkg('firebase') || inPkg('@firebase')) return 'vendor-firebase';
+            if (inPkg("firebase") || inPkg("@firebase")) return "vendor-firebase";
             // La libreria di animazione serve alla bacheca pubblica, non alla
             // schermata d'accesso: tenuta a parte, /dashboard non la scarica.
-            if (inPkg('motion') || inPkg('framer-motion') || inPkg('motion-dom') || inPkg('motion-utils')) {
-              return 'vendor-motion';
+            if (inPkg("motion") || inPkg("framer-motion") || inPkg("motion-dom") || inPkg("motion-utils")) {
+              return "vendor-motion";
             }
             return undefined;
           },
@@ -203,7 +205,7 @@ export default defineConfig(({mode}) => {
     server: {
       // HMR is disabled in AI Studio via DISABLE_HMR env var.
       // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
+      hmr: process.env.DISABLE_HMR !== "true",
     },
   };
 });

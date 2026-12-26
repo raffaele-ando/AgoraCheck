@@ -11,11 +11,30 @@ import { nomeAteneo, nomeZona, quando, SENZA_NOME } from "./parole";
 export function ChiScrive({ m }: { m: Messaggio }) {
   const { chiE, apri, completo } = useDati();
   const chi = chiE(m);
-  if (!completo) return <span className="chi"><span>{chi.instagram[0] && <b>@{chi.instagram[0]}</b>}<small>{quando(m.createdAt)}</small></span></span>;
+  if (!completo)
+    return (
+      <span className="chi">
+        <span>
+          {chi.instagram[0] && <b>@{chi.instagram[0]}</b>}
+          <small>{quando(m.createdAt)}</small>
+        </span>
+      </span>
+    );
   return (
-    <button type="button" className="chi" aria-label={`Chi ha scritto: ${chi.nome ?? SENZA_NOME}`} onClick={(e) => { e.stopPropagation(); apri({ p: chi.persona?.id ?? chi.profilo }); }}>
+    <button
+      type="button"
+      className="chi"
+      aria-label={`Chi ha scritto: ${chi.nome ?? SENZA_NOME}`}
+      onClick={(e) => {
+        e.stopPropagation();
+        apri({ p: chi.persona?.id ?? chi.profilo });
+      }}
+    >
       <Faccia nome={chi.nome} chiave={chi.persona?.profileIds[0] ?? chi.profilo} />
-      <span><b className="una-riga">{chi.nome ?? SENZA_NOME}</b><small>{quando(m.createdAt)}</small></span>
+      <span>
+        <b className="una-riga">{chi.nome ?? SENZA_NOME}</b>
+        <small>{quando(m.createdAt)}</small>
+      </span>
     </button>
   );
 }
@@ -29,15 +48,36 @@ export function Dettagli({ m }: { m: Messaggio }) {
   if (tipo === "sondaggio")
     return (
       <div className="dettagli">
-        <span><ChartNoAxesColumn size={16} aria-hidden />Sondaggio</span>
+        <span>
+          <ChartNoAxesColumn size={16} aria-hidden />
+          Sondaggio
+        </span>
         {!!m.pollOptions?.length && <span>{m.pollOptions.join(" · ")}</span>}
       </div>
     );
-  if (tipo === "ricerca" && !m.when?.trim() && !m.where?.trim()) return <p className="dettagli"><span><Search size={16} aria-hidden />Ricerca</span></p>;
+  if (tipo === "ricerca" && !m.when?.trim() && !m.where?.trim())
+    return (
+      <p className="dettagli">
+        <span>
+          <Search size={16} aria-hidden />
+          Ricerca
+        </span>
+      </p>
+    );
   return (
     <p className="dettagli">
-      {m.when?.trim() && <span><CalendarDays size={16} aria-hidden />{m.when}</span>}
-      {m.where?.trim() && <span><MapPin size={16} aria-hidden />{m.where}</span>}
+      {m.when?.trim() && (
+        <span>
+          <CalendarDays size={16} aria-hidden />
+          {m.when}
+        </span>
+      )}
+      {m.where?.trim() && (
+        <span>
+          <MapPin size={16} aria-hidden />
+          {m.where}
+        </span>
+      )}
     </p>
   );
 }
@@ -49,7 +89,11 @@ export function OpzioniAteneo({ ora }: { ora?: string }) {
       {ora && !note.includes(ora) && <option value={ora}>{nomeAteneo(ora)}</option>}
       {Object.entries(LOCATIONS).map(([citta, zone]) => (
         <optgroup key={citta} label={formatCity(citta)}>
-          {zone.map((z) => <option key={z} value={z}>{z === citta ? `${nomeZona(z)}, tutta la città` : nomeZona(z)}</option>)}
+          {zone.map((z) => (
+            <option key={z} value={z}>
+              {z === citta ? `${nomeZona(z)}, tutta la città` : nomeZona(z)}
+            </option>
+          ))}
         </optgroup>
       ))}
     </>
@@ -61,7 +105,13 @@ export function SceltaAteneo({ m }: { m: Messaggio }) {
   return Object.entries(LOCATIONS).map(([citta, zone]) => (
     <div key={citta} className="gruppo-zone">
       <h3>{formatCity(citta)}</h3>
-      <div className="scelte">{zone.map((z) => <Bottone key={z} onClick={() => void passa([m], "scegli", { ateneo: z })}>{z === citta ? "Tutta la città" : nomeZona(z)}</Bottone>)}</div>
+      <div className="scelte">
+        {zone.map((z) => (
+          <Bottone key={z} onClick={() => void passa([m], "scegli", { ateneo: z })}>
+            {z === citta ? "Tutta la città" : nomeZona(z)}
+          </Bottone>
+        ))}
+      </div>
     </div>
   ));
 }
@@ -70,7 +120,16 @@ export function QualeAteneo() {
   const { senzaAteneo: m, chiudiAteneo } = useDati();
   if (!m) return null;
   return (
-    <Domanda titolo="Di quale ateneo è?" dice="Il messaggio non indica un ateneo. Scegline uno per aggiungerlo al post Instagram di quell'ateneo." onChiudi={chiudiAteneo} piede={<Bottone tipo="nudo" onClick={chiudiAteneo}>Annulla</Bottone>}>
+    <Domanda
+      titolo="Di quale ateneo è?"
+      dice="Il messaggio non indica un ateneo. Scegline uno per aggiungerlo al post Instagram di quell'ateneo."
+      onChiudi={chiudiAteneo}
+      piede={
+        <Bottone tipo="nudo" onClick={chiudiAteneo}>
+          Annulla
+        </Bottone>
+      }
+    >
       <SceltaAteneo m={m} />
     </Domanda>
   );

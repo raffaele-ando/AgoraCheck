@@ -2,7 +2,12 @@
  * Primo passo: leggere i messaggi e mettere da parte gli indizi. Qui non si
  * decide chi e' chi: si raccoglie e basta.
  */
-import { extractAllDeviceTokens, extractDeviceTraits, type DeviceTraits, type GeoEvent } from "../../dispositivi/impronta";
+import {
+  extractAllDeviceTokens,
+  extractDeviceTraits,
+  type DeviceTraits,
+  type GeoEvent,
+} from "../../dispositivi/impronta";
 import { profiloDi } from "./dispositivo";
 import type { Avanzati, Contesto, Impronta, Messaggio, Profili } from "./tipi";
 
@@ -100,8 +105,7 @@ function segnaModello(indizi: Indizi, pid: string, m: Messaggio, adv: Avanzati |
   } else {
     // Keep the most specific view we have seen for this profile.
     indizi.traitsByPid.set(pid, {
-      platform:
-        knownTraits.platform !== "unknown" ? knownTraits.platform : traits.platform,
+      platform: knownTraits.platform !== "unknown" ? knownTraits.platform : traits.platform,
       model: knownTraits.model || traits.model,
     });
   }
@@ -118,19 +122,20 @@ function leggiImpronta(m: Messaggio, adv: Avanzati, tt: string | undefined): Imp
   const math = adv.software?.mathSample
     ? JSON.stringify(adv.software.mathSample)
     : adv.s?.mathSample
-    ? JSON.stringify(adv.s.mathSample)
-    : "";
+      ? JSON.stringify(adv.s.mathSample)
+      : "";
 
   // Nuovi segnali — già raccolti dalla bacheca, ora estratti per il seed
-  const pixelRatio  = String(adv.h?.pixelRatio   || adv.hardware?.pixelRatio   || "");
-  const colorDepth  = String(adv.h?.colorDepth   || adv.hardware?.colorDepth   || "");
-  const webglVendor = String(adv.h?.detailedWebGL?.vendor        || adv.hardware?.detailedWebGL?.vendor        || "");
-  const maxTexture  = String(adv.h?.detailedWebGL?.maxTextureSize || adv.hardware?.detailedWebGL?.maxTextureSize || "");
-  const webglScene  = String(adv.s?.webglSceneSample   || adv.software?.webglSceneSample   || "");
-  const fontMetrics = String(adv.s?.fontMetricsSample  || adv.software?.fontMetricsSample  || "");
-  const timerRes    = String(adv.s?.clockResolution         || adv.software?.clockResolution         || "");
+  const pixelRatio = String(adv.h?.pixelRatio || adv.hardware?.pixelRatio || "");
+  const colorDepth = String(adv.h?.colorDepth || adv.hardware?.colorDepth || "");
+  const webglVendor = String(adv.h?.detailedWebGL?.vendor || adv.hardware?.detailedWebGL?.vendor || "");
+  const maxTexture = String(adv.h?.detailedWebGL?.maxTextureSize || adv.hardware?.detailedWebGL?.maxTextureSize || "");
+  const webglScene = String(adv.s?.webglSceneSample || adv.software?.webglSceneSample || "");
+  const fontMetrics = String(adv.s?.fontMetricsSample || adv.software?.fontMetricsSample || "");
+  const timerRes = String(adv.s?.clockResolution || adv.software?.clockResolution || "");
   const igContextRaw = adv.h?.igContext || adv.hardware?.igContext || null;
-  const ua = adv.browser?.userAgent || adv.network?.userAgent || adv.n?.ua || adv.s?.userAgent || m.deviceInfo?.userAgent || "";
+  const ua =
+    adv.browser?.userAgent || adv.network?.userAgent || adv.n?.ua || adv.s?.userAgent || m.deviceInfo?.userAgent || "";
 
   // SEED stabile: solo segnali hardware puri (rects rimosso — è DOM-volatile)
   const hwSeed = [canvas, audio, gpu, screen, cores, math, pixelRatio, colorDepth].join("-");
@@ -139,33 +144,44 @@ function leggiImpronta(m: Messaggio, adv: Avanzati, tt: string | undefined): Imp
   const webglSceneOk = webglScene && webglScene !== "Error" && webglScene !== "N/A" && webglScene !== "ShaderErr";
   const hwSeedExtended = webglSceneOk
     ? hwSeed + "-" + webglScene
-    : (webglVendor || maxTexture)
-    ? hwSeed + "-" + webglVendor + "-" + maxTexture
-    : hwSeed;
+    : webglVendor || maxTexture
+      ? hwSeed + "-" + webglVendor + "-" + maxTexture
+      : hwSeed;
 
   // rects mantenuto come variabile separata (usato come segnale di sessione)
   const rects = adv.software?.layoutRectsSample || adv.s?.layoutRectsSample || "";
-
 
   // Only group by hardware seed if it's NOT an Apple device.
   // Apple devices heavily restrict device signal collection and return identical seeds
   // for thousands of users with the same model, causing massive false positives.
   // iOS tracking will instead heavily rely on clientMark (local-store CMK) and Instagram Tags.
-  const isAppleDevice = gpu.toLowerCase().includes("apple")
-    || ua.includes("iPhone") || ua.includes("iPad") || ua.includes("Mac OS");
+  const isAppleDevice =
+    gpu.toLowerCase().includes("apple") || ua.includes("iPhone") || ua.includes("iPad") || ua.includes("Mac OS");
 
   // Footprint of the profile. Messages arrive newest-first, so the first
   // one seen wins; later (older) messages only FILL IN fields the newer
   // ones left empty, instead of being discarded outright as before —
   // otherwise one message with a blocked signal hid data we do have.
   return {
-    canvas, audio, gpu, screen, cores, rects, math,
-    hwSeed, hwSeedExtended,
+    canvas,
+    audio,
+    gpu,
+    screen,
+    cores,
+    rects,
+    math,
+    hwSeed,
+    hwSeedExtended,
     // `seed` is the field the report/UI reads (previously undefined).
     seed: tt || hwSeedExtended || "-",
     token: tt || "",
-    pixelRatio, colorDepth, webglVendor, maxTexture,
-    webglScene, fontMetrics, timerRes,
+    pixelRatio,
+    colorDepth,
+    webglVendor,
+    maxTexture,
+    webglScene,
+    fontMetrics,
+    timerRes,
     igContext: igContextRaw,
     userAgent: ua,
     clientMark: tt || "",
@@ -184,8 +200,7 @@ function completaImpronta(indizi: Indizi, pid: string, incomingFootprint: Impron
   } else {
     for (const [k, v] of Object.entries(incomingFootprint)) {
       const cur = existingFootprint[k];
-      const curEmpty =
-        cur === undefined || cur === null || cur === "" || cur === "-";
+      const curEmpty = cur === undefined || cur === null || cur === "" || cur === "-";
       if (curEmpty && v !== undefined && v !== null && v !== "") {
         existingFootprint[k] = v;
       }
@@ -203,17 +218,28 @@ function segnaHardware(indizi: Indizi, pid: string, hwSeedExtended: string) {
 }
 
 /** iPhone e Mac: `gpu`, `ua` e contesto di Instagram, perche' il resto e' uguale per tutti. */
-function segnaApple(indizi: Indizi, pid: string, gpu: string, ua: string, pixelRatio: string, igContextRaw: Contesto | null) {
+function segnaApple(
+  indizi: Indizi,
+  pid: string,
+  gpu: string,
+  ua: string,
+  pixelRatio: string,
+  igContextRaw: Contesto | null,
+) {
   // iOS / macOS: Apple omogenizza canvas e audio,
   // ma device model + physical resolution + GPU chip rimangono discriminativi
-  const igDeviceModel = igContextRaw?.deviceModel || (() => {
-    const mm = ua.match(/\(([A-Za-z]+\d+(?:,\d+)?);/);
-    return mm?.[1] ?? "";
-  })();
-  const igPhysRes = igContextRaw?.physicalRes || (() => {
-    const matches = ua.match(/(\d{3,4}x\d{3,4})/g);
-    return matches ? matches[matches.length - 1] : "";
-  })();
+  const igDeviceModel =
+    igContextRaw?.deviceModel ||
+    (() => {
+      const mm = ua.match(/\(([A-Za-z]+\d+(?:,\d+)?);/);
+      return mm?.[1] ?? "";
+    })();
+  const igPhysRes =
+    igContextRaw?.physicalRes ||
+    (() => {
+      const matches = ua.match(/(\d{3,4}x\d{3,4})/g);
+      return matches ? matches[matches.length - 1] : "";
+    })();
   // GPU chip: "Apple A17 Pro GPU" è discriminativo, "Apple GPU" non lo è
   const gpuChip = gpu.match(/Apple A\d+/)?.[0] ?? "";
 
@@ -234,13 +260,14 @@ function segnaApple(indizi: Indizi, pid: string, gpu: string, ua: string, pixelR
 function segnaIp(indizi: Indizi, pid: string, adv: Avanzati) {
   // IP pubblico come segnale soft (evita IP privati e NAT aziendali)
   const publicIp = adv.n?.ip || adv.network?.ip || "";
-  const isPrivateIp = !publicIp
-    || publicIp === "Unknown"
-    || publicIp.startsWith("10.")
-    || publicIp.startsWith("192.168.")
-    || publicIp.startsWith("172.16.")
-    || publicIp.startsWith("127.")
-    || publicIp.startsWith("::1");
+  const isPrivateIp =
+    !publicIp ||
+    publicIp === "Unknown" ||
+    publicIp.startsWith("10.") ||
+    publicIp.startsWith("192.168.") ||
+    publicIp.startsWith("172.16.") ||
+    publicIp.startsWith("127.") ||
+    publicIp.startsWith("::1");
   if (!isPrivateIp) {
     insieme(indizi.ipGroups, publicIp, pid);
   }
@@ -262,7 +289,8 @@ export function raccogliIndizi(messages: Messaggio[], profiles: Profili): Indizi
     if (tt) insieme(indizi.clientMarkGroups, tt, pid);
     const impronta = leggiImpronta(m, adv, tt);
     completaImpronta(indizi, pid, impronta);
-    if (impronta.isApple) segnaApple(indizi, pid, impronta.gpu, impronta.userAgent, impronta.pixelRatio, impronta.igContext);
+    if (impronta.isApple)
+      segnaApple(indizi, pid, impronta.gpu, impronta.userAgent, impronta.pixelRatio, impronta.igContext);
     else segnaHardware(indizi, pid, impronta.hwSeedExtended);
     segnaIp(indizi, pid, adv);
   }

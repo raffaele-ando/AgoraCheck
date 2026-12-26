@@ -5,7 +5,13 @@ import { Avanti, Bottone, Nota } from "../../componenti";
 import { useNonSalvato, useStrumenti } from "../comune/strumenti";
 
 /** `leggi` dal database, `scrivi` di nuovo. `controlla` puo' correggere, o dire cosa non va. */
-export function useSalvataggio<T>(id: string, vuoto: T, leggi: () => Promise<T>, scrivi: (v: T) => Promise<unknown>, controlla?: (v: T) => { ok: T } | { male: string }) {
+export function useSalvataggio<T>(
+  id: string,
+  vuoto: T,
+  leggi: () => Promise<T>,
+  scrivi: (v: T) => Promise<unknown>,
+  controlla?: (v: T) => { ok: T } | { male: string },
+) {
   const { avvisa } = useStrumenti();
   const [valore, setValore] = useState(vuoto);
   const [salvato, setSalvato] = useState(vuoto);
@@ -14,7 +20,17 @@ export function useSalvataggio<T>(id: string, vuoto: T, leggi: () => Promise<T>,
   const [occupato, setOccupato] = useState(false);
   const prima = useRef(leggi);
   useEffect(() => {
-    prima.current().then((v) => { setValore(v); setSalvato(v); setLetto(true); }, (e) => { console.error(`Impostazioni non lette: ${id}`, e); setErrore("Impossibile leggere queste impostazioni. Ricarica la pagina."); });
+    prima.current().then(
+      (v) => {
+        setValore(v);
+        setSalvato(v);
+        setLetto(true);
+      },
+      (e) => {
+        console.error(`Impostazioni non lette: ${id}`, e);
+        setErrore("Impossibile leggere queste impostazioni. Ricarica la pagina.");
+      },
+    );
   }, [id]);
   const sporco = JSON.stringify(valore) !== JSON.stringify(salvato);
   const salva = async (): Promise<boolean> => {
@@ -41,16 +57,36 @@ export function useSalvataggio<T>(id: string, vuoto: T, leggi: () => Promise<T>,
     }
   };
   useNonSalvato(id, sporco, salva);
-  return { valore, setValore, letto, sporco, errore, occupato, salva: () => void salva(), scarta: () => { setValore(salvato); setErrore(""); } };
+  return {
+    valore,
+    setValore,
+    letto,
+    sporco,
+    errore,
+    occupato,
+    salva: () => void salva(),
+    scarta: () => {
+      setValore(salvato);
+      setErrore("");
+    },
+  };
 }
-export function Salva({ s }: { s: { sporco: boolean; errore: string; occupato: boolean; salva: () => void; scarta: () => void } }) {
+export function Salva({
+  s,
+}: {
+  s: { sporco: boolean; errore: string; occupato: boolean; salva: () => void; scarta: () => void };
+}) {
   return (
     <>
       {s.errore && <Nota tipo="male">{s.errore}</Nota>}
       {s.sporco && (
         <Avanti>
-          <Bottone tipo="nudo" icona={RotateCcw} onClick={s.scarta}>Annulla le modifiche</Bottone>
-          <Bottone tipo="pieno" grande icona={Save} occupato={s.occupato} onClick={s.salva}>Salva</Bottone>
+          <Bottone tipo="nudo" icona={RotateCcw} onClick={s.scarta}>
+            Annulla le modifiche
+          </Bottone>
+          <Bottone tipo="pieno" grande icona={Save} occupato={s.occupato} onClick={s.salva}>
+            Salva
+          </Bottone>
         </Avanti>
       )}
     </>

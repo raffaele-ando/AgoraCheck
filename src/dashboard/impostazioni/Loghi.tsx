@@ -9,11 +9,28 @@ import { nomeZona, ZONE } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";
 import { Salva, useSalvataggio } from "./Salva";
 
-interface Caricato { id: string; dataUrl: string }
+interface Caricato {
+  id: string;
+  dataUrl: string;
+}
 const BASE = ["default", "favicon", "brandmark_agora", ...ZONE.map((z) => `logo_${z}`)];
-const nomeLogo = (id: string) => (id === "default" ? "Logo principale" : id === "favicon" ? "Icona del browser" : id === "brandmark_agora" ? "Simbolo Agorà" : nomeZona(id.replace(/^logo_/, "")));
+const nomeLogo = (id: string) =>
+  id === "default"
+    ? "Logo principale"
+    : id === "favicon"
+      ? "Icona del browser"
+      : id === "brandmark_agora"
+        ? "Simbolo Agorà"
+        : nomeZona(id.replace(/^logo_/, ""));
 /** Il nome scritto nel database: lo legge anche la dashboard precedente, e resta il suo. */
-const nomeSalvato = (id: string) => (id === "default" ? "Logo Principale (Piattaforma Base)" : id === "favicon" ? "Favicon (Icona scheda browser)" : id === "brandmark_agora" ? "Brandmark Agorà (Quadrato)" : `Logo ${id.replace(/^logo_/, "")}`);
+const nomeSalvato = (id: string) =>
+  id === "default"
+    ? "Logo Principale (Piattaforma Base)"
+    : id === "favicon"
+      ? "Favicon (Icona scheda browser)"
+      : id === "brandmark_agora"
+        ? "Brandmark Agorà (Quadrato)"
+        : `Logo ${id.replace(/^logo_/, "")}`;
 
 const NORMALI = { zoneScale: 1, agoraScale: 1, customLogoScale: 1, spacing: 8 };
 const leggiGrandezze = async () => {
@@ -24,12 +41,13 @@ const scriviGrandezze = async (g: typeof NORMALI) => {
   await setDoc(doc(db, "settings", "logo_scales"), g);
   updateLogoScalesCache(g);
 };
-const comeTesto = (f: File) => new Promise<string>((si, no) => {
-  const r = new FileReader();
-  r.onload = () => si(String(r.result));
-  r.onerror = no;
-  r.readAsDataURL(f);
-});
+const comeTesto = (f: File) =>
+  new Promise<string>((si, no) => {
+    const r = new FileReader();
+    r.onload = () => si(String(r.result));
+    r.onerror = no;
+    r.readAsDataURL(f);
+  });
 
 export default function Loghi() {
   const { avvisa, chiedi } = useStrumenti();
@@ -43,7 +61,9 @@ export default function Loghi() {
     try {
       const w = await getDoc(doc(db, "settings", "whatsapp_links"));
       // Le zone aggiunte a mano fra i gruppi WhatsApp hanno anche loro un logo.
-      const altre = w.exists() ? Object.keys(w.data()).filter((k) => !k.startsWith("_") && k !== "default" && !ZONE.includes(k)) : [];
+      const altre = w.exists()
+        ? Object.keys(w.data()).filter((k) => !k.startsWith("_") && k !== "default" && !ZONE.includes(k))
+        : [];
       setPosti([...BASE, ...altre.map((z) => `logo_${z}`)]);
       const s = await getDocs(collection(db, "logos"));
       setLoghi(s.docs.map((d) => ({ id: d.id, dataUrl: (d.data() as { dataUrl?: string }).dataUrl ?? "" })));
@@ -65,7 +85,11 @@ export default function Loghi() {
       const nome = `${quale}.${f.name.split(".").pop() || "png"}`;
       let url = await uploadMedia(f, nome);
       if (!url) {
-        const r = await fetch("/api/upload-github", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ filename: nome, content: await comeTesto(f) }) });
+        const r = await fetch("/api/upload-github", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ filename: nome, content: await comeTesto(f) }),
+        });
         const risposta = (await r.json()) as { url?: string; error?: string };
         if (!r.ok || !risposta.url) throw new Error(risposta.error || "Caricamento non riuscito");
         url = risposta.url;
@@ -82,7 +106,16 @@ export default function Loghi() {
     }
   };
   const elimina = async (l: Caricato) => {
-    if (!(await chiedi({ kind: "distruttivo", title: `Eliminare «${nomeLogo(l.id)}»?`, consequence: "La bacheca userà il logo predefinito.", confirmLabel: "Elimina", classico: "Eliminare il logo?" }))) return;
+    if (
+      !(await chiedi({
+        kind: "distruttivo",
+        title: `Eliminare «${nomeLogo(l.id)}»?`,
+        consequence: "La bacheca userà il logo predefinito.",
+        confirmLabel: "Elimina",
+        classico: "Eliminare il logo?",
+      }))
+    )
+      return;
     try {
       await deleteDoc(doc(db, "logos", l.id));
       clearLogoCache();
@@ -97,27 +130,88 @@ export default function Loghi() {
   return (
     <>
       <Riquadro titolo="Carica un logo" dice="Il nuovo logo compare subito su tutto il sito.">
-        <Tendina piena nome="Quale logo" valore={quale} onCambia={setQuale} detto={nomeLogo(quale)}>{posti.map((p) => <option key={p} value={p}>{nomeLogo(p)}</option>)}</Tendina>
-        <Bottone tipo="lieve" icona={ImageUp} occupato={carico} onClick={() => file.current?.click()}>{carico ? "Caricamento…" : "Scegli l'immagine"}</Bottone>
-        <input ref={file} type="file" hidden accept="image/png, image/jpeg, image/svg+xml, image/webp" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void carica(f); }} />
-      </Riquadro>
-      {loghi === null ? <Attesa righe={1} alta={160} dice="Caricamento dei loghi…" /> : loghi.length > 0 && (
-        <div className="loghi">
-          {loghi.map((l) => (
-            <figure key={l.id} className="scheda">
-              <span className="scacchi"><img src={l.dataUrl} alt="" /></span>
-              <figcaption><span className="una-riga">{nomeLogo(l.id)}</span><Tondo icona={Trash2} nome={`Elimina ${nomeLogo(l.id)}`} onClick={() => void elimina(l)} /></figcaption>
-            </figure>
+        <Tendina piena nome="Quale logo" valore={quale} onCambia={setQuale} detto={nomeLogo(quale)}>
+          {posti.map((p) => (
+            <option key={p} value={p}>
+              {nomeLogo(p)}
+            </option>
           ))}
-        </div>
+        </Tendina>
+        <Bottone tipo="lieve" icona={ImageUp} occupato={carico} onClick={() => file.current?.click()}>
+          {carico ? "Caricamento…" : "Scegli l'immagine"}
+        </Bottone>
+        <input
+          ref={file}
+          type="file"
+          hidden
+          accept="image/png, image/jpeg, image/svg+xml, image/webp"
+          onChange={(e) => {
+            const f = e.target.files?.[0];
+            e.target.value = "";
+            if (f) void carica(f);
+          }}
+        />
+      </Riquadro>
+      {loghi === null ? (
+        <Attesa righe={1} alta={160} dice="Caricamento dei loghi…" />
+      ) : (
+        loghi.length > 0 && (
+          <div className="loghi">
+            {loghi.map((l) => (
+              <figure key={l.id} className="scheda">
+                <span className="scacchi">
+                  <img src={l.dataUrl} alt="" />
+                </span>
+                <figcaption>
+                  <span className="una-riga">{nomeLogo(l.id)}</span>
+                  <Tondo icona={Trash2} nome={`Elimina ${nomeLogo(l.id)}`} onClick={() => void elimina(l)} />
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        )
       )}
       <Riquadro titolo="Grandezze sulla bacheca">
-        <span className="scacchi grande" aria-hidden><Logo forceTextFallback fallbackText="ANTEPRIMA" className="w-56 h-20" /></span>
+        <span className="scacchi grande" aria-hidden>
+          <Logo forceTextFallback fallbackText="ANTEPRIMA" className="w-56 h-20" />
+        </span>
         <div className="cursori">
-          <Cursore nome="Nome della zona" detto={percento(g.valore.zoneScale)} valore={g.valore.zoneScale} min={0.5} max={2} passo={0.05} onCambia={(zoneScale) => cambia({ zoneScale })} />
-          <Cursore nome="Scritta Agorà" detto={percento(g.valore.agoraScale)} valore={g.valore.agoraScale} min={0.5} max={2} passo={0.05} onCambia={(agoraScale) => cambia({ agoraScale })} />
-          <Cursore nome="Distanza" detto={`${g.valore.spacing} px`} valore={g.valore.spacing} min={-20} max={40} passo={1} onCambia={(spacing) => cambia({ spacing })} />
-          <Cursore nome="Logo caricato" detto={percento(g.valore.customLogoScale)} valore={g.valore.customLogoScale} min={0.5} max={2} passo={0.05} onCambia={(customLogoScale) => cambia({ customLogoScale })} />
+          <Cursore
+            nome="Nome della zona"
+            detto={percento(g.valore.zoneScale)}
+            valore={g.valore.zoneScale}
+            min={0.5}
+            max={2}
+            passo={0.05}
+            onCambia={(zoneScale) => cambia({ zoneScale })}
+          />
+          <Cursore
+            nome="Scritta Agorà"
+            detto={percento(g.valore.agoraScale)}
+            valore={g.valore.agoraScale}
+            min={0.5}
+            max={2}
+            passo={0.05}
+            onCambia={(agoraScale) => cambia({ agoraScale })}
+          />
+          <Cursore
+            nome="Distanza"
+            detto={`${g.valore.spacing} px`}
+            valore={g.valore.spacing}
+            min={-20}
+            max={40}
+            passo={1}
+            onCambia={(spacing) => cambia({ spacing })}
+          />
+          <Cursore
+            nome="Logo caricato"
+            detto={percento(g.valore.customLogoScale)}
+            valore={g.valore.customLogoScale}
+            min={0.5}
+            max={2}
+            passo={0.05}
+            onCambia={(customLogoScale) => cambia({ customLogoScale })}
+          />
         </div>
       </Riquadro>
       <Salva s={g} />

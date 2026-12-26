@@ -18,14 +18,18 @@ export const leggi = (): { modello?: string; bozze: Record<string, Bozza> } => {
 };
 export const scrivi = (id: string, b: Bozza) => {
   const tutte = leggi();
-  const senza = (v: Valori): Valori => Object.fromEntries(Object.entries(v).filter(([, x]) => !(typeof x === "string" && x.startsWith("data:"))));
+  const senza = (v: Valori): Valori =>
+    Object.fromEntries(Object.entries(v).filter(([, x]) => !(typeof x === "string" && x.startsWith("data:"))));
   try {
     localStorage.setItem(CHIAVE, JSON.stringify({ modello: id, bozze: { ...tutte.bozze, [id]: b } }));
   } catch {
     try {
       localStorage.setItem(
         CHIAVE,
-        JSON.stringify({ modello: id, bozze: { ...tutte.bozze, [id]: { ...b, schede: b.schede.map(senza), progetto: senza(b.progetto) } } }),
+        JSON.stringify({
+          modello: id,
+          bozze: { ...tutte.bozze, [id]: { ...b, schede: b.schede.map(senza), progetto: senza(b.progetto) } },
+        }),
       );
     } catch {
       /* niente bozze: il resto funziona */
@@ -33,7 +37,11 @@ export const scrivi = (id: string, b: Bozza) => {
   }
 };
 export const iniziali = (m: Modello, ambito: "progetto" | "scheda"): Valori =>
-  Object.fromEntries(m.campi.filter((c) => (c.ambito ?? "scheda") === ambito && c.predefinito !== undefined).map((c) => [c.id, c.predefinito!]));
+  Object.fromEntries(
+    m.campi
+      .filter((c) => (c.ambito ?? "scheda") === ambito && c.predefinito !== undefined)
+      .map((c) => [c.id, c.predefinito!]),
+  );
 
 /** Le bozze con qualcosa dentro: il menu «Nuovo» le fa ritrovare. */
 export const modelliConBozza = (modelli: Modello[]): Set<string> => {
@@ -43,7 +51,9 @@ export const modelliConBozza = (modelli: Modello[]): Set<string> => {
       .filter((m) => {
         const b = bozze[m.id];
         const vuota = iniziali(m, "scheda");
-        return !!b && (b.schede.length > 1 || b.schede.some((v) => Object.entries(v).some(([k, x]) => x && x !== vuota[k])));
+        return (
+          !!b && (b.schede.length > 1 || b.schede.some((v) => Object.entries(v).some(([k, x]) => x && x !== vuota[k])))
+        );
       })
       .map((m) => m.id),
   );

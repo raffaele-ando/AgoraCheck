@@ -56,7 +56,13 @@ const FASCE = [
 export const NOMI_FASCE = FASCE.map((f) => f[0]);
 export const GIORNI = ["Lunedì", "Martedì", "Mercoledì", "Giovedì", "Venerdì", "Sabato", "Domenica"];
 
-export function calcola<M extends MessaggioFlusso>(messaggi: M[], visite: Visita[], periodo: Periodo, adesso: number, personaDi: (m: M) => string) {
+export function calcola<M extends MessaggioFlusso>(
+  messaggi: M[],
+  visite: Visita[],
+  periodo: Periodo,
+  adesso: number,
+  personaDi: (m: M) => string,
+) {
   const conData = messaggi.map((m) => ({ m, t: quando(m.createdAt) })).filter((x) => Number.isFinite(x.t));
   const visiteData = visite.map((v) => ({ v, t: quando(v.createdAt) })).filter((x) => Number.isFinite(x.t));
   const primoMessaggio = Math.min(...conData.map((x) => x.t));
@@ -69,9 +75,10 @@ export function calcola<M extends MessaggioFlusso>(messaggi: M[], visite: Visita
   /* ── Arrivano? ── */
   const quantiGiorni = Math.max(1, Math.round((mezzanotte(f.a) - f.da) / GIORNO) + 1);
   // Oltre due mesi un giorno e' un pelo: si va a settimane, e oltre l'anno a mesi.
-  const passo: "giorno" | "settimana" | "mese" = quantiGiorni > 400 ? "mese" : quantiGiorni > 62 ? "settimana" : "giorno";
+  const passo: "giorno" | "settimana" | "mese" =
+    quantiGiorni > 400 ? "mese" : quantiGiorni > 62 ? "settimana" : "giorno";
   const colonne: { da: number; a: number; n: number }[] = [];
-  for (let d = f.da; d <= f.a; ) {
+  for (let d = f.da; d <= f.a;) {
     let dopo: number;
     if (passo === "mese") {
       const x = new Date(d);
@@ -95,7 +102,9 @@ export function calcola<M extends MessaggioFlusso>(messaggi: M[], visite: Visita
     griglia[(d.getDay() + 6) % 7][FASCE.findIndex((k) => d.getHours() < k[2])]++;
   }
   let picco: { giorno: string; fascia: string; n: number } | null = null;
-  griglia.forEach((r, i) => r.forEach((n, j) => n > (picco?.n ?? 0) && (picco = { giorno: GIORNI[i], fascia: NOMI_FASCE[j], n })));
+  griglia.forEach((r, i) =>
+    r.forEach((n, j) => n > (picco?.n ?? 0) && (picco = { giorno: GIORNI[i], fascia: NOMI_FASCE[j], n })),
+  );
   // Si dice «soprattutto» solo se stacca le altre: con tre caselle pari e' un caso.
   const altre = griglia.flat().sort((a, b) => b - a)[1] ?? 0;
   if (picco && (picco as { n: number }).n < Math.max(3, altre * 1.3)) picco = null;

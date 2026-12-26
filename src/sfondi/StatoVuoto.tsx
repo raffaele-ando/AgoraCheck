@@ -15,14 +15,7 @@
  *   - archi a passo 9 pixel;
  *   - due colori: il neutro della pagina e l'accento.
  */
-type Scena =
-  | "messaggi"
-  | "risultati"
-  | "profili"
-  | "eventi"
-  | "loghi"
-  | "sfondo"
-  | "errore";
+type Scena = "messaggi" | "risultati" | "profili" | "eventi" | "loghi" | "sfondo" | "errore";
 
 const TERRA = 80;
 
@@ -39,7 +32,9 @@ const Archi = ({ raggi, cx, spalla, terra }: { raggi: number[]; cx?: number; spa
 );
 
 const Accento = ({ children }: { children: React.ReactNode }) => (
-  <g className="text-indigo-600 dark:text-indigo-500" stroke="currentColor">{children}</g>
+  <g className="text-indigo-600 dark:text-indigo-500" stroke="currentColor">
+    {children}
+  </g>
 );
 
 const SCENE: Record<Scena, React.ReactNode> = {
@@ -143,19 +138,21 @@ export default function StatoVuoto({ scena, titolo, children, azione, compatto, 
   return (
     <div
       className={`flex flex-col items-center text-center px-6 ${
-        compatto
-          ? "py-6"
-          : "py-12 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700"
+        compatto ? "py-6" : "py-12 bg-white dark:bg-gray-800 rounded-2xl border border-gray-200 dark:border-gray-700"
       } ${className}`}
     >
       <Disegno scena={scena} className={compatto ? "w-[90px] h-[66px]" : "w-[120px] h-[88px]"} />
       {titolo && (
-        <h3 className={`${compatto ? "text-[15px] mt-3" : "text-[19px] mt-6"} font-bold text-gray-900 dark:text-gray-100`}>
+        <h3
+          className={`${compatto ? "text-[15px] mt-3" : "text-[19px] mt-6"} font-bold text-gray-900 dark:text-gray-100`}
+        >
           {titolo}
         </h3>
       )}
       {children && (
-        <div className={`text-[13px] leading-relaxed text-gray-600 dark:text-gray-400 max-w-md ${titolo ? "mt-1" : "mt-3"}`}>
+        <div
+          className={`text-[13px] leading-relaxed text-gray-600 dark:text-gray-400 max-w-md ${titolo ? "mt-1" : "mt-3"}`}
+        >
           {children}
         </div>
       )}

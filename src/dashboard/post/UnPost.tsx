@@ -32,7 +32,10 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
   const [ordine, setOrdine] = useState<string[] | null>(null);
   const firma = tutte.map((m) => m.id).join();
   useEffect(() => setOrdine(null), [firma]);
-  const slide = useMemo(() => (ordine ? ordine.flatMap((id) => tutte.find((m) => m.id === id) ?? []) : tutte), [ordine, tutte]);
+  const slide = useMemo(
+    () => (ordine ? ordine.flatMap((id) => tutte.find((m) => m.id === id) ?? []) : tutte),
+    [ordine, tutte],
+  );
   const testi = useTestiSlide(slide);
   const [quale, setQuale] = useState<string | null>(null);
 
@@ -42,12 +45,28 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
   const indietro = { nome: "Torna ai post", fai: () => vai({ posto: "post" }) };
   const aggiungi = () => vai({ posto: "messages", resto: ["uno"] });
 
-  if (caricamento) return <div className="pagina"><Testata titolo={nomeAteneo(ateneo)} indietro={indietro} /><Attesa righe={2} alta={240} dice="Caricamento del post…" /></div>;
+  if (caricamento)
+    return (
+      <div className="pagina">
+        <Testata titolo={nomeAteneo(ateneo)} indietro={indietro} />
+        <Attesa righe={2} alta={240} dice="Caricamento del post…" />
+      </div>
+    );
   if (!p)
     return (
       <div className="pagina">
         <Testata titolo={nomeAteneo(ateneo)} indietro={indietro} />
-        <Vuoto icona={Images} titolo="Il post è vuoto" azioni={<Bottone icona={Plus} tipo="pieno" onClick={aggiungi}>Scegli i messaggi</Bottone>}>I messaggi che tieni compaiono qui.</Vuoto>
+        <Vuoto
+          icona={Images}
+          titolo="Il post è vuoto"
+          azioni={
+            <Bottone icona={Plus} tipo="pieno" onClick={aggiungi}>
+              Scegli i messaggi
+            </Bottone>
+          }
+        >
+          I messaggi che tieni compaiono qui.
+        </Vuoto>
       </div>
     );
 
@@ -62,27 +81,60 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
   };
   const inCopertina = async (m: Messaggio) => {
     const prima = slide.map((x) => ({ id: x.id, dati: comEra(x) }));
-    if (await scriviOrdine([m.id, ...slide.map((x) => x.id).filter((x) => x !== m.id)])) avvisa("È la nuova copertina", "ok", { label: "Annulla", run: () => void scriviRitocchi(prima) }, "ordine");
+    if (await scriviOrdine([m.id, ...slide.map((x) => x.id).filter((x) => x !== m.id)]))
+      avvisa("È la nuova copertina", "ok", { label: "Annulla", run: () => void scriviRitocchi(prima) }, "ordine");
   };
   const variante = colori.coloreDi(ateneo);
 
   return (
     <div className="pagina un-post-pagina">
-      <Testata titolo={nomeAteneo(ateneo)} sotto={`${p.slide.length} di ${MASSIMO_SLIDE} slide${p.attesa.length ? `, e ${p.attesa.length} per il prossimo post` : ""}`} indietro={indietro} />
+      <Testata
+        titolo={nomeAteneo(ateneo)}
+        sotto={`${p.slide.length} di ${MASSIMO_SLIDE} slide${p.attesa.length ? `, e ${p.attesa.length} per il prossimo post` : ""}`}
+        indietro={indietro}
+      />
       <ol className="passi">
         {TAPPE.map((t, k) => {
           const ora = TAPPE.findIndex((x) => x.id === passo);
           return (
             <li key={t.id}>
-              <button type="button" aria-current={t.id === passo ? "step" : undefined} className={k < ora ? "fatto" : ""} onClick={() => al(t.id)}>
-                <span>{k < ora ? <Check size={20} aria-hidden /> : <t.icona size={20} aria-hidden />}</span>{t.nome}
+              <button
+                type="button"
+                aria-current={t.id === passo ? "step" : undefined}
+                className={k < ora ? "fatto" : ""}
+                onClick={() => al(t.id)}
+              >
+                <span>{k < ora ? <Check size={20} aria-hidden /> : <t.icona size={20} aria-hidden />}</span>
+                {t.nome}
               </button>
             </li>
           );
         })}
       </ol>
-      {passo === "slide" && <TappaSlide slide={slide} valori={testi.valori} variante={variante} onOrdine={(o) => void scriviOrdine(o)} onRitocca={(m) => { if (m) setQuale(m.id); al("ritocca"); }} onAggiungi={aggiungi} />}
-      {passo === "ritocca" && <TappaRitocca ateneo={ateneo} slide={slide} testi={testi} quale={quale} onQuale={setQuale} onCopertina={(m) => void inCopertina(m)} onAvanti={() => al("pubblica")} />}
+      {passo === "slide" && (
+        <TappaSlide
+          slide={slide}
+          valori={testi.valori}
+          variante={variante}
+          onOrdine={(o) => void scriviOrdine(o)}
+          onRitocca={(m) => {
+            if (m) setQuale(m.id);
+            al("ritocca");
+          }}
+          onAggiungi={aggiungi}
+        />
+      )}
+      {passo === "ritocca" && (
+        <TappaRitocca
+          ateneo={ateneo}
+          slide={slide}
+          testi={testi}
+          quale={quale}
+          onQuale={setQuale}
+          onCopertina={(m) => void inCopertina(m)}
+          onAvanti={() => al("pubblica")}
+        />
+      )}
       {passo === "pubblica" && <TappaPubblica p={p} valori={testi.valori} variante={variante} fatti={fatti} />}
       {/* Qui e non nella tappa: cambiando tappa lo scaricamento continua. */}
       {fatti.fuoriScena}

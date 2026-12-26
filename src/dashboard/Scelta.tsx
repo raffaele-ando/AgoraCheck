@@ -22,8 +22,7 @@ type DashboardSkin = "classic" | "next";
 const STORAGE_KEY = "ac_dashboard_skin";
 const DEFAULT_SKIN: DashboardSkin = "next";
 
-const isSkin = (value: unknown): value is DashboardSkin =>
-  value === "classic" || value === "next";
+const isSkin = (value: unknown): value is DashboardSkin => value === "classic" || value === "next";
 
 /** Accetta i modi ragionevoli di scrivere la stessa cosa, non solo i due esatti. */
 const parseSkin = (raw: string | null): DashboardSkin | null => {
@@ -122,9 +121,7 @@ class SkinBoundary extends React.Component<
       <div className="min-h-[100dvh] flex items-center justify-center p-6 bg-gray-50 dark:bg-gray-900">
         <div className="max-w-md w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
           <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
-            {isNext
-              ? "La dashboard si è interrotta"
-              : "La dashboard si è interrotta"}
+            {isNext ? "La dashboard si è interrotta" : "La dashboard si è interrotta"}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
             {isNext
@@ -147,11 +144,7 @@ class SkinBoundary extends React.Component<
               Ricarica
             </button>
           </div>
-          {isNext && (
-            <p className="mt-4 text-xs text-gray-400 font-mono break-words">
-              {this.state.error.message}
-            </p>
-          )}
+          {isNext && <p className="mt-4 text-xs text-gray-400 font-mono break-words">{this.state.error.message}</p>}
         </div>
       </div>
     );
@@ -165,13 +158,7 @@ class SkinBoundary extends React.Component<
  * fedele dell'originale, senza una riga aggiunta, e il comando è identico
  * da qualunque dei due si parta.
  */
-function SkinSwitch({
-  skin,
-  onChoose,
-}: {
-  skin: DashboardSkin;
-  onChoose: (next: DashboardSkin) => void;
-}) {
+function SkinSwitch({ skin, onChoose }: { skin: DashboardSkin; onChoose: (next: DashboardSkin) => void }) {
   // Mostra sempre tutte e due le voci con quella attiva evidenziata.
   // Prima era una targhetta sola col nome del disegno in corso: si legge
   // come un pulsante che APPLICA quel disegno, non come l'indicazione di
@@ -221,9 +208,7 @@ export default function Dashboard() {
   return (
     <>
       <SkinBoundary skin={skin} onRecover={() => choose("classic")}>
-        <Suspense fallback={null}>
-          {skin === "classic" ? <DashboardClassic /> : <DashboardNext />}
-        </Suspense>
+        <Suspense fallback={null}>{skin === "classic" ? <DashboardClassic /> : <DashboardNext />}</Suspense>
       </SkinBoundary>
       {/* Nella nuova si torna indietro dalle Impostazioni: qui coprirebbe i suoi pulsanti. */}
       {skin === "classic" && <SkinSwitch skin={skin} onChoose={choose} />}

@@ -9,7 +9,9 @@ import { TOGLI, type Ritocco } from "../messaggi/messaggi";
 const PER_VOLTA = 500;
 
 /** Scrive tutti i ritocchi e dice quanti sono andati: in blocco puo' riuscire a meta'. */
-export async function scriviRitocchi(ritocchi: { id: string; dati: Ritocco | null }[]): Promise<{ fatti: number; falliti: number }> {
+export async function scriviRitocchi(
+  ritocchi: { id: string; dati: Ritocco | null }[],
+): Promise<{ fatti: number; falliti: number }> {
   let fatti = 0;
   let falliti = 0;
   for (let i = 0; i < ritocchi.length; i += PER_VOLTA) {
@@ -18,7 +20,11 @@ export async function scriviRitocchi(ritocchi: { id: string; dati: Ritocco | nul
     for (const { id, dati } of pezzo) {
       const rif = doc(db, "messages", id);
       if (dati === null) b.delete(rif);
-      else b.update(rif, Object.fromEntries(Object.entries(dati).map(([k, v]) => [k, v === TOGLI ? deleteField() : (v as {})])));
+      else
+        b.update(
+          rif,
+          Object.fromEntries(Object.entries(dati).map(([k, v]) => [k, v === TOGLI ? deleteField() : (v as {})])),
+        );
     }
     try {
       await b.commit();

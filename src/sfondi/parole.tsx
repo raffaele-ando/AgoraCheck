@@ -16,7 +16,9 @@ export const TIPI = {
 } as const;
 
 const Nuova = createContext(false);
-export const DashboardNuova = ({ children }: { children: ReactNode }) => <Nuova.Provider value={true}>{children}</Nuova.Provider>;
+export const DashboardNuova = ({ children }: { children: ReactNode }) => (
+  <Nuova.Provider value={true}>{children}</Nuova.Provider>
+);
 export function useParole() {
   const nuova = useContext(Nuova);
   return <T,>(classica: T, adesso: T): T => (nuova ? adesso : classica);

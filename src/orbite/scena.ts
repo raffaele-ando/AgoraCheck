@@ -118,8 +118,7 @@ declare global {
 
   /* ---------------------------------------------------------- geometria --- */
 
-  const clamp = (lo: number, v: number, hi: number) =>
-    v < lo ? lo : v > hi ? hi : v;
+  const clamp = (lo: number, v: number, hi: number) => (v < lo ? lo : v > hi ? hi : v);
   const hyp = (a: number, b: number) => Math.sqrt(a * a + b * b);
 
   // Ruota un vettore secondo l'inclinazione delle orbite.
@@ -127,8 +126,7 @@ declare global {
   const rotY = (x: number, y: number) => x * SIN_T + y * COS_T;
 
   /** Due riquadri centrati in (0,0) e (dx,dy) sono separati? */
-  const apart = (dx: number, dy: number, sumW: number, sumH: number) =>
-    Math.abs(dx) >= sumW || Math.abs(dy) >= sumH;
+  const apart = (dx: number, dy: number, sumW: number, sumH: number) => Math.abs(dx) >= sumW || Math.abs(dy) >= sumH;
 
   /**
    * n token equidistanti sullo stesso anello non si toccano mai?
@@ -136,13 +134,7 @@ declare global {
    * Bastano le coppie adiacenti: allontanandosi nell'indice entrambe le
    * componenti della distanza crescono, quindi il caso peggiore è quello.
    */
-  function fitsOnRing(
-    rx: number,
-    ry: number,
-    n: number,
-    w: number,
-    h: number,
-  ): boolean {
+  function fitsOnRing(rx: number, ry: number, n: number, w: number, h: number): boolean {
     if (n < 2) return true;
     const d = (2 * Math.PI) / n;
     const steps = 180;
@@ -155,13 +147,7 @@ declare global {
     return true;
   }
 
-  function capacity(
-    rx: number,
-    ry: number,
-    w: number,
-    h: number,
-    limit: number,
-  ): number {
+  function capacity(rx: number, ry: number, w: number, h: number, limit: number): number {
     let n = 1;
     while (n < limit && fitsOnRing(rx, ry, n + 1, w, h)) n++;
     return n;
@@ -202,9 +188,7 @@ declare global {
     const flagW = Math.round(chipH * 0.62);
     const flagH = Math.round(flagW / 1.5);
 
-    const logoW = Math.round(
-      portrait ? clamp(150, W * 0.52, 330) : clamp(190, W * 0.24, 420),
-    );
+    const logoW = Math.round(portrait ? clamp(150, W * 0.52, 330) : clamp(190, W * 0.24, 420));
     const logoH = logoW / LOGO_AR;
     const veilW = Math.round(logoW * 1.45);
     const veilH = Math.round(logoH * 1.6);
@@ -220,11 +204,7 @@ declare global {
     // della rotazione. Il raggio va ricavato da lì, altrimenti i token escono
     // dai bordi.
     const k = availY / availX;
-    const maxRx =
-      Math.min(
-        availX / hyp(COS_T, k * SIN_T),
-        availY / hyp(SIN_T, k * COS_T),
-      ) / grow;
+    const maxRx = Math.min(availX / hyp(COS_T, k * SIN_T), availY / hyp(SIN_T, k * COS_T)) / grow;
 
     return {
       W,
@@ -259,13 +239,7 @@ declare global {
     while (out.length < MAX_RINGS && rx >= minRx) {
       // Un'orbita che regge uno o due chip sembra un errore: meglio fermarsi e
       // lasciare lo spazio all'anello di sole bandiere, che è più piccolo.
-      const cap = capacity(
-        rx * g.shrink,
-        rx * k * g.shrink,
-        g.chipW,
-        g.chipH,
-        40,
-      );
+      const cap = capacity(rx * g.shrink, rx * k * g.shrink, g.chipW, g.chipH, 40);
       if (cap < 3) break;
       out.push({
         rx,
@@ -283,12 +257,7 @@ declare global {
       let next = rx - (g.chipW * 1.04 + MARGIN);
       while (
         next >= minRx &&
-        !ringsCompatible(
-          prev,
-          { rx: next * g.shrink, ry: next * k * g.shrink },
-          g.chipW + MARGIN,
-          g.chipH + MARGIN,
-        )
+        !ringsCompatible(prev, { rx: next * g.shrink, ry: next * k * g.shrink }, g.chipW + MARGIN, g.chipH + MARGIN)
       ) {
         next -= 4;
       }
@@ -299,33 +268,16 @@ declare global {
     // piccole, quindi entrano dove un chip non entrerebbe.
     if (out.length && out.length < MAX_RINGS && flags.length) {
       const last = out[out.length - 1];
-      const minRxFlag = Math.max(
-        g.flagW * 0.6,
-        (g.veilH / 2 + g.flagH / 2 + 4) / k,
-      );
+      const minRxFlag = Math.max(g.flagW * 0.6, (g.veilH / 2 + g.flagH / 2 + 4) / k);
       const sumW = (g.chipW + g.flagW) / 2 + MARGIN;
       const sumH = (g.chipH + g.flagH) / 2 + MARGIN;
       const guard = { rx: last.rx * g.shrink, ry: last.ry * g.shrink };
       let fx = last.rx - sumW;
-      while (
-        fx >= minRxFlag &&
-        !ringsCompatible(
-          guard,
-          { rx: fx * g.shrink, ry: fx * k * g.shrink },
-          sumW,
-          sumH,
-        )
-      ) {
+      while (fx >= minRxFlag && !ringsCompatible(guard, { rx: fx * g.shrink, ry: fx * k * g.shrink }, sumW, sumH)) {
         fx -= 4;
       }
       if (fx >= minRxFlag) {
-        const fcap = capacity(
-          fx * g.shrink,
-          fx * k * g.shrink,
-          g.flagW,
-          g.flagH,
-          40,
-        );
+        const fcap = capacity(fx * g.shrink, fx * k * g.shrink, g.flagW, g.flagH, 40);
         if (fcap >= 3) {
           out.push({
             rx: fx,
@@ -393,10 +345,7 @@ declare global {
       let ai = 0;
       let bi = 0;
       while (merged.length < r.take.length) {
-        if (
-          ai < a.length &&
-          (bi >= b.length || (ai + 0.5) / a.length <= (bi + 0.5) / b.length)
-        ) {
+        if (ai < a.length && (bi >= b.length || (ai + 0.5) / a.length <= (bi + 0.5) / b.length)) {
           merged.push(a[ai++]);
         } else {
           merged.push(b[bi++]);
@@ -473,10 +422,7 @@ declare global {
     // Il viewBox ha l'origine al centro della scena: le ellissi stanno in (0,0)
     // e basta trasformare il gruppo. Si aggiorna solo quando la scena cambia
     // dimensione, non a ogni fotogramma.
-    orbitsBox!.setAttribute(
-      "viewBox",
-      -g.W / 2 + " " + -g.H / 2 + " " + g.W + " " + g.H,
-    );
+    orbitsBox!.setAttribute("viewBox", -g.W / 2 + " " + -g.H / 2 + " " + g.W + " " + g.H);
     orbitEls.forEach((el, i) => {
       const r = rings[i];
       if (!r) {
@@ -493,31 +439,16 @@ declare global {
     render(elapsed);
   }
 
-  function place(
-    el: HTMLElement,
-    x: number,
-    y: number,
-    sc: number,
-    op: number,
-  ) {
+  function place(el: HTMLElement, x: number, y: number, sc: number, op: number) {
     el.style.transform =
-      "translate(-50%,-50%) translate3d(" +
-      x.toFixed(1) +
-      "px," +
-      y.toFixed(1) +
-      "px,0) scale(" +
-      sc.toFixed(3) +
-      ")";
+      "translate(-50%,-50%) translate3d(" + x.toFixed(1) + "px," + y.toFixed(1) + "px,0) scale(" + sc.toFixed(3) + ")";
     el.style.opacity = op.toFixed(3);
   }
 
   function render(t: number) {
     const breathe = 1 + BREATHE * Math.sin((t * 2 * Math.PI) / BREATHE_PERIOD);
 
-    orbitG!.setAttribute(
-      "transform",
-      "rotate(" + TILT + ") scale(" + breathe.toFixed(4) + ")",
-    );
+    orbitG!.setAttribute("transform", "rotate(" + TILT + ") scale(" + breathe.toFixed(4) + ")");
 
     for (let i = 0; i < slots.length; i++) {
       const s = slots[i];
@@ -531,9 +462,7 @@ declare global {
           s.cycle = cycle;
         } else if (cycle !== s.cycle) {
           s.fading = s.queue[s.index];
-          s.index =
-            (s.index + (cycle > s.cycle ? 1 : -1) + s.queue.length) %
-            s.queue.length;
+          s.index = (s.index + (cycle > s.cycle ? 1 : -1) + s.queue.length) % s.queue.length;
           s.fadeFrom = t;
           s.cycle = cycle;
           s.queue[s.index].hidden = false;

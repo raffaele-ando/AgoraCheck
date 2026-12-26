@@ -46,11 +46,11 @@ export const FORMATI: Record<string, Formato> = {
 /* --- I campi: cio' che chi pubblica riempie ogni volta --- */
 
 type TipoCampo =
-  | "testo"        // una riga
-  | "paragrafo"    // piu' righe
-  | "immagine"     // un file dal computer
+  | "testo" // una riga
+  | "paragrafo" // piu' righe
+  | "immagine" // un file dal computer
   | "colore"
-  | "scelta"       // fra opzioni dichiarate dal modello
+  | "scelta" // fra opzioni dichiarate dal modello
   | "numero"
   | "interruttore";
 

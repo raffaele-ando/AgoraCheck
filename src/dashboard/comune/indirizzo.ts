@@ -10,9 +10,23 @@
  */
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
-export const POSTI = ["home", "messages", "post", "profiles", "analytics", "settings", "carousel", "story_template"] as const;
+export const POSTI = [
+  "home",
+  "messages",
+  "post",
+  "profiles",
+  "analytics",
+  "settings",
+  "carousel",
+  "story_template",
+] as const;
 export type Posto = (typeof POSTI)[number];
-interface Luogo { posto: Posto; resto: string[]; m: string | null; p: string | null }
+interface Luogo {
+  posto: Posto;
+  resto: string[];
+  m: string | null;
+  p: string | null;
+}
 
 const sciogli = (s: string) => {
   try {
@@ -44,7 +58,11 @@ function scriviIndirizzo({ posto, resto, m, p }: Luogo): string {
 type Vai = (dove: Partial<Luogo> & { posto: Posto }, sostituisci?: boolean) => void;
 
 /** `trattieni` riceve il passaggio quando qualcosa non e' ancora salvato, e lo fa ripartire se si decide di uscire. */
-export function useIndirizzo(partenza: Posto, puo: (p: Posto) => boolean, trattieni: (riprendi: () => void) => boolean) {
+export function useIndirizzo(
+  partenza: Posto,
+  puo: (p: Posto) => boolean,
+  trattieni: (riprendi: () => void) => boolean,
+) {
   const leggi = useCallback(() => {
     const l = leggiIndirizzo(window.location.hash, partenza);
     return puo(l.posto) ? l : { posto: partenza, resto: [], m: null, p: null };
@@ -67,9 +85,16 @@ export function useIndirizzo(partenza: Posto, puo: (p: Posto) => boolean, tratti
       chiude.current = false;
       const l = leggi();
       const prima = adesso.current;
-      if ((l.posto !== prima.posto || l.resto.join() !== prima.resto.join()) && fermo.current(() => metti(l, "pushState")))
+      if (
+        (l.posto !== prima.posto || l.resto.join() !== prima.resto.join()) &&
+        fermo.current(() => metti(l, "pushState"))
+      )
         // Il browser si e' gia' spostato: lo si rimette dov'era, e si chiede.
-        return window.history.pushState({}, "", `${window.location.pathname}${window.location.search}${scriviIndirizzo(prima)}`);
+        return window.history.pushState(
+          {},
+          "",
+          `${window.location.pathname}${window.location.search}${scriviIndirizzo(prima)}`,
+        );
       setLuogo(l);
     };
     window.addEventListener("popstate", ascolta);
@@ -89,7 +114,8 @@ export function useIndirizzo(partenza: Posto, puo: (p: Posto) => boolean, tratti
       parti();
     };
     /** Un foglio sopra a dove si e'. */
-    const apri = (cosa: { m?: string | null; p?: string | null }) => metti({ ...adesso.current, ...cosa }, "pushState", true);
+    const apri = (cosa: { m?: string | null; p?: string | null }) =>
+      metti({ ...adesso.current, ...cosa }, "pushState", true);
     /** Chiude quello piu' in alto. Aperto da qui, e' un Indietro: due strade per lo stesso posto lo farebbero riaprire. */
     const chiudi = () => {
       const l = adesso.current;

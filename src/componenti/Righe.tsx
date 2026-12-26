@@ -25,13 +25,30 @@ type RigaBase = {
   className?: string;
   children: ReactNode;
 };
-type Comando = RigaBase & { href?: undefined; ferma?: undefined } & Omit<ButtonHTMLAttributes<HTMLButtonElement>, "type" | keyof RigaBase>;
+type Comando = RigaBase & { href?: undefined; ferma?: undefined } & Omit<
+    ButtonHTMLAttributes<HTMLButtonElement>,
+    "type" | keyof RigaBase
+  >;
 /** `fuori`: si apre in un'altra scheda. */
-type Collegamento = RigaBase & { href: string; fuori?: boolean; ferma?: undefined } & Omit<AnchorHTMLAttributes<HTMLAnchorElement>, "target" | "rel" | keyof RigaBase>;
+type Collegamento = RigaBase & { href: string; fuori?: boolean; ferma?: undefined } & Omit<
+    AnchorHTMLAttributes<HTMLAnchorElement>,
+    "target" | "rel" | keyof RigaBase
+  >;
 type Ferma = RigaBase & { ferma: true; href?: undefined } & Omit<HTMLAttributes<HTMLDivElement>, keyof RigaBase>;
 
 /** Una riga di `.righe`: si preme, porta altrove, o sta ferma. */
-export function Riga({ icona: I, grande, davanti, dopo, freccia, male, aCapo, className = "", children, ...p }: Comando | Collegamento | Ferma) {
+export function Riga({
+  icona: I,
+  grande,
+  davanti,
+  dopo,
+  freccia,
+  male,
+  aCapo,
+  className = "",
+  children,
+  ...p
+}: Comando | Collegamento | Ferma) {
   const classe = ["riga", male && "male", className].filter(Boolean).join(" ");
   const dentro = (
     <>
@@ -44,13 +61,25 @@ export function Riga({ icona: I, grande, davanti, dopo, freccia, male, aCapo, cl
   );
   if (p.href !== undefined) {
     const { fuori, ...a } = p;
-    return <a {...a} {...(fuori ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={classe}>{dentro}</a>;
+    return (
+      <a {...a} {...(fuori ? { target: "_blank", rel: "noopener noreferrer" } : {})} className={classe}>
+        {dentro}
+      </a>
+    );
   }
   if (p.ferma) {
     const { ferma: _, ...d } = p;
-    return <div {...d} className={classe}>{dentro}</div>;
+    return (
+      <div {...d} className={classe}>
+        {dentro}
+      </div>
+    );
   }
-  return <button {...(p as ButtonHTMLAttributes<HTMLButtonElement>)} type="button" className={classe}>{dentro}</button>;
+  return (
+    <button {...(p as ButtonHTMLAttributes<HTMLButtonElement>)} type="button" className={classe}>
+      {dentro}
+    </button>
+  );
 }
 
 /** Un titolo col suo contenuto. `minore` quando sta sotto a un altro titolo. */
@@ -64,7 +93,17 @@ export function Blocco({ titolo, minore, children }: { titolo?: ReactNode; minor
 }
 
 /** Una scheda con dei campi. Con `onInvia` e' un modulo, e Invio lo manda. */
-export function Riquadro({ titolo, dice, onInvia, className = "", children, ...p }: { titolo?: string; dice?: string; onInvia?: () => void; className?: string; children: ReactNode } & Omit<HTMLAttributes<HTMLElement>, "className" | "children">) {
+export function Riquadro({
+  titolo,
+  dice,
+  onInvia,
+  className = "",
+  children,
+  ...p
+}: { titolo?: string; dice?: string; onInvia?: () => void; className?: string; children: ReactNode } & Omit<
+  HTMLAttributes<HTMLElement>,
+  "className" | "children"
+>) {
   const classe = `scheda modulo ${className}`.trim();
   const dentro = (
     <>
@@ -73,18 +112,49 @@ export function Riquadro({ titolo, dice, onInvia, className = "", children, ...p
       {children}
     </>
   );
-  if (!onInvia) return <div {...p} className={classe}>{dentro}</div>;
-  return <form {...p} className={classe} noValidate onSubmit={(e: FormEvent) => { e.preventDefault(); onInvia(); }}>{dentro}</form>;
+  if (!onInvia)
+    return (
+      <div {...p} className={classe}>
+        {dentro}
+      </div>
+    );
+  return (
+    <form
+      {...p}
+      className={classe}
+      noValidate
+      onSubmit={(e: FormEvent) => {
+        e.preventDefault();
+        onInvia();
+      }}
+    >
+      {dentro}
+    </form>
+  );
 }
 
 /** Il passo successivo, sempre in vista in fondo alla pagina. */
-export const Avanti = ({ className = "", children }: { className?: string; children: ReactNode }) => <div className={`avanti ${className}`.trim()}>{children}</div>;
+export const Avanti = ({ className = "", children }: { className?: string; children: ReactNode }) => (
+  <div className={`avanti ${className}`.trim()}>{children}</div>
+);
 
 /** Il posto dove nascera' qualcosa, fra le copertine. */
-export function CartaVuota({ icona: I, titolo, dice, onClick }: { icona: LucideIcon; titolo: ReactNode; dice: string; onClick: () => void }) {
+export function CartaVuota({
+  icona: I,
+  titolo,
+  dice,
+  onClick,
+}: {
+  icona: LucideIcon;
+  titolo: ReactNode;
+  dice: string;
+  onClick: () => void;
+}) {
   return (
     <button type="button" className="copertina altra" onClick={onClick}>
-      <span><I size={28} aria-hidden /></span>
+      <span>
+        <I size={28} aria-hidden />
+      </span>
       <b>{titolo}</b>
       <small>{dice}</small>
     </button>

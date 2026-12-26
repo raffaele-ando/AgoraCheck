@@ -4,16 +4,29 @@
  * Una voce per riga: scripts/immagini/loghi-orbite.ts riscrive da qui i file e
  * le misure quando un logo cambia.
  */
-export interface Immagine { src: string; w: number; h: number; nome: string }
+export interface Immagine {
+  src: string;
+  w: number;
+  h: number;
+  nome: string;
+}
 /** `alto` e' quanto del chip occupa il logo: ognuno ha un peso ottico suo. */
-export interface Logo extends Immagine { alto: number }
+export interface Logo extends Immagine {
+  alto: number;
+}
 
 export const MARCHIO: Immagine = { src: "assets/img/agora-logo.webp", w: 990, h: 366, nome: "Agorà" };
 
 export const ATENEI: Logo[] = [
   { src: "assets/loghi/min/Polimi.webp", w: 131, h: 43, nome: "Politecnico di Milano", alto: 0.5 },
   { src: "assets/loghi/Bocconi.svg", w: 188, h: 40, nome: "Università Bocconi", alto: 0.4 },
-  { src: "assets/loghi/min/Unimi-positivo.webp", w: 193, h: 113, nome: "Università degli Studi di Milano — La Statale", alto: 0.62 },
+  {
+    src: "assets/loghi/min/Unimi-positivo.webp",
+    w: 193,
+    h: 113,
+    nome: "Università degli Studi di Milano — La Statale",
+    alto: 0.62,
+  },
   { src: "assets/loghi/min/Cattolica.webp", w: 189, h: 77, nome: "Università Cattolica del Sacro Cuore", alto: 0.52 },
   { src: "assets/loghi/LUISS-ufficiale.svg", w: 348, h: 64, nome: "LUISS Guido Carli", alto: 0.34 },
   { src: "assets/loghi/min/Polito.webp", w: 248, h: 109, nome: "Politecnico di Torino", alto: 0.56 },

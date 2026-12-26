@@ -81,9 +81,7 @@ async function resolveDatabaseId() {
   const config = readFileSync(new URL("../src/firebase.ts", import.meta.url), "utf8");
   const match = config.match(/databaseId:\s*"([^"]+)"/);
   if (!match) {
-    throw new Error(
-      "databaseId non trovato in src/firebase.ts: passalo con --database=<id>",
-    );
+    throw new Error("databaseId non trovato in src/firebase.ts: passalo con --database=<id>");
   }
   return match[1]!;
 }
@@ -108,9 +106,7 @@ async function run() {
   // La migrazione cancella i nomi vecchi: senza una copia di ciò che c'era
   // prima non si torna indietro. Scrivere senza rete richiede quindi di dirlo.
   if (apply && !backupPath && !process.argv.includes("--no-backup")) {
-    throw new Error(
-      "Con --apply serve --backup=<file> (o --no-backup per rinunciare al ripristino).",
-    );
+    throw new Error("Con --apply serve --backup=<file> (o --no-backup per rinunciare al ripristino).");
   }
 
   const { appendFileSync, writeFileSync } = await import("node:fs");
@@ -277,9 +273,7 @@ async function runRestore(backupPath: string) {
 const isMain = process.argv[1] && import.meta.url === `file://${process.argv[1]}`;
 if (isMain) {
   const restoreArg = process.argv.find((a) => a.startsWith("--restore="));
-  const task = restoreArg
-    ? runRestore(restoreArg.slice("--restore=".length))
-    : run();
+  const task = restoreArg ? runRestore(restoreArg.slice("--restore=".length)) : run();
   task.catch((err) => {
     console.error("Interrotto:", messaggioDi(err));
     process.exit(1);

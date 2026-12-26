@@ -38,13 +38,9 @@ const MAX_AGE = Math.round(1.1 * YEAR); // long-lived retention window
 const enc = new TextEncoder();
 
 async function hmac(secret: string, msg: string): Promise<string> {
-  const key = await crypto.subtle.importKey(
-    "raw",
-    enc.encode(secret),
-    { name: "HMAC", hash: "SHA-256" },
-    false,
-    ["sign"],
-  );
+  const key = await crypto.subtle.importKey("raw", enc.encode(secret), { name: "HMAC", hash: "SHA-256" }, false, [
+    "sign",
+  ]);
   const sig = await crypto.subtle.sign("HMAC", key, enc.encode(msg));
   return btoa(String.fromCharCode(...new Uint8Array(sig)))
     .replace(/\+/g, "-")
@@ -84,8 +80,7 @@ export default {
       let setCookie: string | null = null;
       if (!aid) {
         aid = crypto.randomUUID();
-        setCookie =
-          `${COOKIE}=${aid}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`;
+        setCookie = `${COOKIE}=${aid}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`;
         // Best-effort durable record.
         ctx.waitUntil(
           env.IDENTITY?.put(
@@ -133,8 +128,7 @@ export default {
     // --- /hb.gif : cache-validator persistence -------------------------------
     if (path === "/hb.gif") {
       const cookieAid = readCookie(req, COOKIE);
-      let aid: string | null =
-        cookieAid || req.headers.get("If-None-Match")?.replace(/"/g, "") || null;
+      let aid: string | null = cookieAid || req.headers.get("If-None-Match")?.replace(/"/g, "") || null;
       let setCookie: string | null = null;
       if (!aid) {
         aid = crypto.randomUUID();
@@ -145,9 +139,8 @@ export default {
       if (!cookieAid) {
         setCookie = `${COOKIE}=${aid}; Max-Age=${MAX_AGE}; Path=/; HttpOnly; Secure; SameSite=Lax`;
       }
-      const gif = Uint8Array.from(
-        atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"),
-        (c) => c.charCodeAt(0),
+      const gif = Uint8Array.from(atob("R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7"), (c) =>
+        c.charCodeAt(0),
       );
       const headers: Record<string, string> = {
         "Content-Type": "image/gif",

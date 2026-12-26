@@ -35,10 +35,7 @@ export const DEFAULT_LINK_CONFIG: LinkWidgetConfig = {
   diventano allora un ripiego vero e non un ramo irraggiungibile.
 */
 export const loadLinkConfigFromDB = async (): Promise<LinkWidgetConfig> => {
-  const data = await readDocDataSafe<LinkWidgetConfig>([
-    "settings",
-    "link_widget_config",
-  ]);
+  const data = await readDocDataSafe<LinkWidgetConfig>(["settings", "link_widget_config"]);
   return data ?? DEFAULT_LINK_CONFIG;
 };
 
@@ -54,10 +51,7 @@ export const saveLinkConfigToDB = async (config: LinkWidgetConfig) => {
 
 // ======= WHATSAPP SETTINGS ======= //
 export const loadWhatsappLinksFromDB = async (): Promise<Record<string, string>> => {
-  const data = await readDocDataSafe<Record<string, string>>([
-    "settings",
-    "whatsapp_links",
-  ]);
+  const data = await readDocDataSafe<Record<string, string>>(["settings", "whatsapp_links"]);
   return data ?? {};
 };
 
@@ -105,18 +99,16 @@ export const DEFAULT_EVENT_ITEM: EventItemConfig = {
   date: "Mar 17",
   url: "#",
   icon: "🪩",
-  backgroundImage: "https://images.unsplash.com/photo-1566737236500-c8ac43014a67?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80"
+  backgroundImage:
+    "https://images.unsplash.com/photo-1566737236500-c8ac43014a67?ixlib=rb-4.0.3&auto=format&fit=crop&w=100&q=80",
 };
 
 export const DEFAULT_EVENT_WIDGET_CONFIG: EventWidgetConfig = {
-  events: []
+  events: [],
 };
 
 export const loadEventWidgetConfigFromDB = async (): Promise<EventWidgetConfig> => {
-  const data = await readDocDataSafe<EventWidgetConfig>([
-    "settings",
-    "event_widget_config",
-  ]);
+  const data = await readDocDataSafe<EventWidgetConfig>(["settings", "event_widget_config"]);
   if (!data) return DEFAULT_EVENT_WIDGET_CONFIG;
 
   const events: EventItemConfig[] = data.events || [];

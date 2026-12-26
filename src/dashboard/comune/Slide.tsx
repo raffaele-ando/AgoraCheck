@@ -25,16 +25,35 @@ export const proporzione = (m: Modello) => {
   const f = FORMATI[m.formato] ?? FORMATI.storia;
   return `${f.larghezza} / ${f.altezza}`;
 };
-export function Slide({ modello, valori, variante, indice = 0 }: { modello: Modello; valori: Valori; variante: string; indice?: number }) {
+export function Slide({
+  modello,
+  valori,
+  variante,
+  indice = 0,
+}: {
+  modello: Modello;
+  valori: Valori;
+  variante: string;
+  indice?: number;
+}) {
   const [ref, larga] = useLarghezza<HTMLSpanElement>();
   return (
     <span ref={ref} aria-hidden className="slide" style={{ aspectRatio: proporzione(modello) }}>
-      {larga > 0 && <Tela modello={modello} valori={valori} variante={variante} larghezza={larga} indice={Math.min(indice, 19)} />}
+      {larga > 0 && (
+        <Tela modello={modello} valori={valori} variante={variante} larghezza={larga} indice={Math.min(indice, 19)} />
+      )}
     </span>
   );
 }
 /** Un messaggio com'e' sulla sua slide. */
 export function SlideDi({ m, indice }: { m: Messaggio; indice?: number }) {
   const { colori } = useDati();
-  return <Slide modello={tipoDi(m) === "sondaggio" ? sondaggio : spottedCarosello} valori={valoriDi(m)} variante={colori.coloreDi(ateneoDi(m))} indice={indice} />;
+  return (
+    <Slide
+      modello={tipoDi(m) === "sondaggio" ? sondaggio : spottedCarosello}
+      valori={valoriDi(m)}
+      variante={colori.coloreDi(ateneoDi(m))}
+      indice={indice}
+    />
+  );
 }

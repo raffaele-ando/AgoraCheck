@@ -10,9 +10,9 @@
  * Qui ci sono solo i dati: nessun import, nessuna dipendenza da React.
  */
 export const LOCATIONS: Record<string, string[]> = {
-  "MILANO": ["MILANO", "POLIMI", "HUNIMED", "BOCCONI", "UNIMI", "BICOCCA", "IULM", "UNISR", "CATTOLICA"],
-  "TORINO": ["TORINO", "UNITO", "POLITO"],
-  "GENOVA": ["GENOVA", "UNIGE"]
+  MILANO: ["MILANO", "POLIMI", "HUNIMED", "BOCCONI", "UNIMI", "BICOCCA", "IULM", "UNISR", "CATTOLICA"],
+  TORINO: ["TORINO", "UNITO", "POLITO"],
+  GENOVA: ["GENOVA", "UNIGE"],
 };
 
 export const CITIES = Object.keys(LOCATIONS);

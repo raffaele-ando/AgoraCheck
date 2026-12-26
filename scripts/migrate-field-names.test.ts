@@ -4,44 +4,47 @@ import { migrateAdvancedInfoString } from "./migrate-field-names";
 import { ADV_MAPS, migrateAdvancedInfo, migrateProfile, migrateVisit } from "../src/dati/nomiVecchi";
 
 /** Un oggetto di cui, dopo la migrazione, cambiano i nomi delle chiavi. */
-interface Ramo { [chiave: string]: Ramo }
+interface Ramo {
+  [chiave: string]: Ramo;
+}
 const ramo = (x: object) => x as unknown as Ramo;
 
 /** Un `advancedInfo` come lo scriveva il client prima della rinomina. */
-const legacyAdvancedInfo = () => ramo({
-  n: { ip: "1.2.3.4", localIp: "192.168.1.7", isp: "Vodafone", city: "Milano" },
-  h: {
-    gpu: "Apple A17",
-    mediaDevicesCount: 3,
-    gamepadsCount: 0,
-    gamepadsIds: [],
-    advancedSensors: "Accelerometer",
-    igMeta: { deviceModel: "iPhone14,5", physicalRes: "1170x2532", igInstallId: "590530890" },
-  },
-  s: {
-    canvasFingerprint: "abc",
-    audioFingerprint: "124.043",
-    mathFingerprint: { pi: 3.14 },
-    webglSceneFingerprint: "scene",
-    fontMetricsFingerprint: "fm",
-    timerResolution: "0.1",
-    clientRectsFingerprint: "rects",
-    fontsIdentified: ["Arial"],
-    botStatus: "Umano/Manuale",
-  },
-  b: {
-    keyStrokes: 42,
-    backspaces: 3,
-    rageClicks: 1,
-    mouseDistance: 900,
-    fieldFocusTimes: { lookingFor: 5000 },
-    autofillUsed: false,
-    typingProfile: { mean: 120 },
-    deviceOrientation: { alpha: 10, beta: 20, gamma: 30 },
-    ttv: "tok-123",
-  },
-  ids: { srv: "srv-tok", etag: "etag-tok" },
-});
+const legacyAdvancedInfo = () =>
+  ramo({
+    n: { ip: "1.2.3.4", localIp: "192.168.1.7", isp: "Vodafone", city: "Milano" },
+    h: {
+      gpu: "Apple A17",
+      mediaDevicesCount: 3,
+      gamepadsCount: 0,
+      gamepadsIds: [],
+      advancedSensors: "Accelerometer",
+      igMeta: { deviceModel: "iPhone14,5", physicalRes: "1170x2532", igInstallId: "590530890" },
+    },
+    s: {
+      canvasFingerprint: "abc",
+      audioFingerprint: "124.043",
+      mathFingerprint: { pi: 3.14 },
+      webglSceneFingerprint: "scene",
+      fontMetricsFingerprint: "fm",
+      timerResolution: "0.1",
+      clientRectsFingerprint: "rects",
+      fontsIdentified: ["Arial"],
+      botStatus: "Umano/Manuale",
+    },
+    b: {
+      keyStrokes: 42,
+      backspaces: 3,
+      rageClicks: 1,
+      mouseDistance: 900,
+      fieldFocusTimes: { lookingFor: 5000 },
+      autofillUsed: false,
+      typingProfile: { mean: 120 },
+      deviceOrientation: { alpha: 10, beta: 20, gamma: 30 },
+      ttv: "tok-123",
+    },
+    ids: { srv: "srv-tok", etag: "etag-tok" },
+  });
 
 test("advancedInfo: ogni vecchio nome diventa quello letto oggi", () => {
   const adv = legacyAdvancedInfo();
@@ -117,9 +120,7 @@ test("advancedInfo in base64: viene riscritto ancora in base64", () => {
   const b64 = Buffer.from(encodeURIComponent(json), "binary").toString("base64");
   const out = migrateAdvancedInfoString(b64) ?? "";
   assert.ok(!out.startsWith("{"), "resta base64");
-  const decoded = JSON.parse(
-    decodeURIComponent(Buffer.from(out, "base64").toString("binary")),
-  );
+  const decoded = JSON.parse(decodeURIComponent(Buffer.from(out, "base64").toString("binary")));
   assert.strictEqual(decoded.b.cmk, "tok-123");
   assert.strictEqual(decoded.s.canvasSample, "abc");
 });
@@ -143,11 +144,7 @@ test("profiles: le decisioni dell'operatore sopravvivono", () => {
     excludeFromAutoGrouping: true,
     linkedToProfileId: "DEV-123",
   });
-  assert.deepStrictEqual(deletes.sort(), [
-    "isolateFromAutoGrouping",
-    "manualMergeProfileId",
-    "suspects",
-  ]);
+  assert.deepStrictEqual(deletes.sort(), ["isolateFromAutoGrouping", "manualMergeProfileId", "suspects"]);
 
   // Già migrato: niente da fare.
   assert.deepStrictEqual(migrateProfile({ possibleAliases: ["a"] }), {

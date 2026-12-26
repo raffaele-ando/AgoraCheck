@@ -22,10 +22,7 @@
 import { INTRO_KEY } from "./chiaveApertura";
 
 try {
-  if (
-    sessionStorage.getItem(INTRO_KEY) === "1" ||
-    matchMedia("(prefers-reduced-motion: reduce)").matches
-  ) {
+  if (sessionStorage.getItem(INTRO_KEY) === "1" || matchMedia("(prefers-reduced-motion: reduce)").matches) {
     document.documentElement.className += " ag-booted";
   }
 } catch {

@@ -100,19 +100,52 @@ function TestoAdattivo({
   }, [testo, corpoPx, adatta, stile.fontWeight, stile.letterSpacing, stile.lineHeight, onNonEntra]);
 
   return (
-    <div ref={contenitore} style={{ width: "100%", height: "100%", display: "flex", flexDirection: "column", justifyContent: stile.justifyContent, overflow: "hidden" }}>
+    <div
+      ref={contenitore}
+      style={{
+        width: "100%",
+        height: "100%",
+        display: "flex",
+        flexDirection: "column",
+        justifyContent: stile.justifyContent,
+        overflow: "hidden",
+      }}
+    >
       {/* Il gemello invisibile su cui si misura: cambiare il corpo del
           testo vero a ogni tentativo farebbe lampeggiare la pagina. */}
       <div
         ref={misura}
         aria-hidden
-        style={{ ...stile, position: "absolute", visibility: "hidden", pointerEvents: "none", width: "100%", height: "auto", justifyContent: undefined, whiteSpace: "pre-wrap", overflowWrap: "anywhere" }}
+        style={{
+          ...stile,
+          position: "absolute",
+          visibility: "hidden",
+          pointerEvents: "none",
+          width: "100%",
+          height: "auto",
+          justifyContent: undefined,
+          whiteSpace: "pre-wrap",
+          overflowWrap: "anywhere",
+        }}
       >
         {testo}
       </div>
       {/* `anywhere`: una parola piu' larga del riquadro va a capo invece
           di costringere tutto il testo a rimpicciolirsi per starci. */}
-      <div data-scritta={chiave} style={{ ...stile, visibility: nascosto ? "hidden" : undefined, fontSize: `${corpo}px`, justifyContent: undefined, whiteSpace: "pre-wrap", overflowWrap: "anywhere", width: "100%" }}>{testo}</div>
+      <div
+        data-scritta={chiave}
+        style={{
+          ...stile,
+          visibility: nascosto ? "hidden" : undefined,
+          fontSize: `${corpo}px`,
+          justifyContent: undefined,
+          whiteSpace: "pre-wrap",
+          overflowWrap: "anywhere",
+          width: "100%",
+        }}
+      >
+        {testo}
+      </div>
     </div>
   );
 }
@@ -152,9 +185,7 @@ export function posizione(el: Elemento, larghezza: number, altezza: number): Rea
   return {
     position: "absolute",
     left: `${el.riquadro.x}%`,
-    top: el.riquadro.dalBasso
-      ? `${altezza - px(el.riquadro.y) - alto}px`
-      : `${px(el.riquadro.y)}px`,
+    top: el.riquadro.dalBasso ? `${altezza - px(el.riquadro.y) - alto}px` : `${px(el.riquadro.y)}px`,
     width: `${el.riquadro.larghezza}%`,
     height: `${alto}px`,
     transform: el.rotazione ? `rotate(${el.rotazione}deg)` : undefined,
@@ -163,10 +194,18 @@ export function posizione(el: Elemento, larghezza: number, altezza: number): Rea
 }
 
 function Testo({
-  el, valori, larghezza, altezza, nascosto, onNonEntra,
+  el,
+  valori,
+  larghezza,
+  altezza,
+  nascosto,
+  onNonEntra,
 }: {
   nascosto?: boolean;
-  el: ElementoTesto; valori: Valori; larghezza: number; altezza: number;
+  el: ElementoTesto;
+  valori: Valori;
+  larghezza: number;
+  altezza: number;
   onNonEntra?: (campo: string, entra: boolean) => void;
 }) {
   const testo = el.fisso ?? valore(valori, el.campo);
@@ -205,11 +244,28 @@ function Testo({
   );
 }
 
-function Immagine({ el, valori, larghezza, altezza }: { el: ElementoImmagine; valori: Valori; larghezza: number; altezza: number }) {
+function Immagine({
+  el,
+  valori,
+  larghezza,
+  altezza,
+}: {
+  el: ElementoImmagine;
+  valori: Valori;
+  larghezza: number;
+  altezza: number;
+}) {
   const src = el.fonte ?? valore(valori, el.campo);
   if (!src) return null;
   return (
-    <div style={{ ...posizione(el, larghezza, altezza), overflow: "hidden", borderRadius: el.raggio ? `${(el.raggio / 100) * larghezza}px` : undefined, opacity: opacita(el, valori, el.opacita) }}>
+    <div
+      style={{
+        ...posizione(el, larghezza, altezza),
+        overflow: "hidden",
+        borderRadius: el.raggio ? `${(el.raggio / 100) * larghezza}px` : undefined,
+        opacity: opacita(el, valori, el.opacita),
+      }}
+    >
       <img
         src={src}
         alt=""
@@ -230,7 +286,19 @@ function Immagine({ el, valori, larghezza, altezza }: { el: ElementoImmagine; va
  */
 const TRATTO = 5.05;
 const VUOTO = 0.85;
-function Tratteggiata({ el, colore, larghezza, altezza, opacita }: { el: ElementoForma; colore: string; larghezza: number; altezza: number; opacita?: number }) {
+function Tratteggiata({
+  el,
+  colore,
+  larghezza,
+  altezza,
+  opacita,
+}: {
+  el: ElementoForma;
+  colore: string;
+  larghezza: number;
+  altezza: number;
+  opacita?: number;
+}) {
   const px = (n: number) => (n / 100) * larghezza;
   const w = px(el.riquadro.larghezza);
   const h = px(el.riquadro.altezza);
@@ -244,10 +312,17 @@ function Tratteggiata({ el, colore, larghezza, altezza, opacita }: { el: Element
     return <path d={d} strokeDasharray={`0 ${v} ${t} 0`} />;
   };
   return (
-    <svg width={w} height={h} viewBox={`0 0 ${w} ${h}`} style={{ ...posizione(el, larghezza, altezza), opacity: opacita, display: "block" }}>
+    <svg
+      width={w}
+      height={h}
+      viewBox={`0 0 ${w} ${h}`}
+      style={{ ...posizione(el, larghezza, altezza), opacity: opacita, display: "block" }}
+    >
       <rect x={m} y={m} width={w - b} height={h - b} rx={r} fill={colore} />
       <g fill="none" stroke={el.coloreBordo ?? colore} strokeWidth={b}>
-        <path d={`M${m} ${m + r}A${r} ${r} 0 0 1 ${m + r} ${m}M${w - m - r} ${m}A${r} ${r} 0 0 1 ${w - m} ${m + r}M${w - m} ${h - m - r}A${r} ${r} 0 0 1 ${w - m - r} ${h - m}M${m + r} ${h - m}A${r} ${r} 0 0 1 ${m} ${h - m - r}`} />
+        <path
+          d={`M${m} ${m + r}A${r} ${r} 0 0 1 ${m + r} ${m}M${w - m - r} ${m}A${r} ${r} 0 0 1 ${w - m} ${m + r}M${w - m} ${h - m - r}A${r} ${r} 0 0 1 ${w - m - r} ${h - m}M${m + r} ${h - m}A${r} ${r} 0 0 1 ${m} ${h - m - r}`}
+        />
         {lato(`M${m + r} ${m}H${w - m - r}`, w - b - 2 * r)}
         {lato(`M${m + r} ${h - m}H${w - m - r}`, w - b - 2 * r)}
         {lato(`M${m} ${m + r}V${h - m - r}`, h - b - 2 * r)}
@@ -257,19 +332,35 @@ function Tratteggiata({ el, colore, larghezza, altezza, opacita }: { el: Element
   );
 }
 
-function Forma({ el, valori, larghezza, altezza }: { el: ElementoForma; valori: Valori; larghezza: number; altezza: number }) {
+function Forma({
+  el,
+  valori,
+  larghezza,
+  altezza,
+}: {
+  el: ElementoForma;
+  valori: Valori;
+  larghezza: number;
+  altezza: number;
+}) {
   const colore = el.campoColore ? valore(valori, el.campoColore) || el.colore : el.colore;
   if (el.bordo && el.tratteggiato)
-    return <Tratteggiata el={el} colore={colore} larghezza={larghezza} altezza={altezza} opacita={opacita(el, valori, el.opacita)} />;
+    return (
+      <Tratteggiata
+        el={el}
+        colore={colore}
+        larghezza={larghezza}
+        altezza={altezza}
+        opacita={opacita(el, valori, el.opacita)}
+      />
+    );
   return (
     <div
       style={{
         ...posizione(el, larghezza, altezza),
         background: el.sfumaA ? `linear-gradient(${el.angolo ?? 180}deg, ${colore}, ${el.sfumaA})` : colore,
         borderRadius: el.forma === "ellisse" ? "50%" : el.raggio ? `${(el.raggio / 100) * larghezza}px` : undefined,
-        border: el.bordo
-          ? `${(el.bordo / 100) * larghezza}px solid ${el.coloreBordo ?? colore}`
-          : undefined,
+        border: el.bordo ? `${(el.bordo / 100) * larghezza}px solid ${el.coloreBordo ?? colore}` : undefined,
         boxSizing: "border-box",
         opacity: opacita(el, valori, el.opacita),
       }}
@@ -282,7 +373,19 @@ function Forma({ el, valori, larghezza, altezza }: { el: ElementoForma; valori: 
  * sul bordo alto: acceso e spento hanno altezze diverse, e allineandoli
  * in alto la barra sembrerebbe scendere man mano che si avanza.
  */
-function Serie({ el, valori, indice, larghezza, altezza }: { el: ElementoSerie; valori: Valori; indice: number; larghezza: number; altezza: number }) {
+function Serie({
+  el,
+  valori,
+  indice,
+  larghezza,
+  altezza,
+}: {
+  el: ElementoSerie;
+  valori: Valori;
+  indice: number;
+  larghezza: number;
+  altezza: number;
+}) {
   const accesi =
     el.accesiDa === "indice"
       ? indice + 1
@@ -310,9 +413,7 @@ function Serie({ el, valori, indice, larghezza, altezza }: { el: ElementoSerie; 
   }
   // Il riquadro della serie e' sempre largo quanto il formato: cosi' le
   // percentuali dei segni sono le stesse del resto del modello.
-  return (
-    <div style={{ ...posizione(el, larghezza, altezza), left: 0, width: "100%" }}>{segni}</div>
-  );
+  return <div style={{ ...posizione(el, larghezza, altezza), left: 0, width: "100%" }}>{segni}</div>;
 }
 
 interface TelaProps {
@@ -348,7 +449,17 @@ export function elementiDi(modello: Modello, valori: Valori, variante?: string):
   });
 }
 
-export default function Tela({ modello, valori, variante, larghezza, indice = 0, mostraRiquadri, tela, nascosto, onNonEntra }: TelaProps) {
+export default function Tela({
+  modello,
+  valori,
+  variante,
+  larghezza,
+  indice = 0,
+  mostraRiquadri,
+  tela,
+  nascosto,
+  onNonEntra,
+}: TelaProps) {
   const fmt = FORMATI[modello.formato] ?? FORMATI.storia;
   const altezza = (larghezza / fmt.larghezza) * fmt.altezza;
 
@@ -371,11 +482,27 @@ export default function Tela({ modello, valori, variante, larghezza, indice = 0,
       {elementi.map((el) => {
         if (!visibile(el, valori)) return null;
         const bordo = mostraRiquadri ? (
-          <div key={`${el.id}-b`} style={{ ...posizione(el, larghezza, altezza), outline: "1px dashed rgba(99,102,241,.8)", pointerEvents: "none", zIndex: 999 }} />
+          <div
+            key={`${el.id}-b`}
+            style={{
+              ...posizione(el, larghezza, altezza),
+              outline: "1px dashed rgba(99,102,241,.8)",
+              pointerEvents: "none",
+              zIndex: 999,
+            }}
+          />
         ) : null;
         const disegno =
           el.tipo === "testo" ? (
-            <Testo key={el.id} nascosto={!!nascosto && (el.campo ?? el.scrive) === nascosto} el={el} valori={valori} larghezza={larghezza} altezza={altezza} onNonEntra={onNonEntra} />
+            <Testo
+              key={el.id}
+              nascosto={!!nascosto && (el.campo ?? el.scrive) === nascosto}
+              el={el}
+              valori={valori}
+              larghezza={larghezza}
+              altezza={altezza}
+              onNonEntra={onNonEntra}
+            />
           ) : el.tipo === "immagine" ? (
             <Immagine key={el.id} el={el} valori={valori} larghezza={larghezza} altezza={altezza} />
           ) : el.tipo === "serie" ? (

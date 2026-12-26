@@ -24,13 +24,23 @@ export interface Post<T> {
 const fai = <T extends MessaggioFlusso>(tipo: Post<T>["tipo"], id: string, ateneo: string, tutte: T[]): Post<T> => {
   const slide = tutte.slice(0, MASSIMO_SLIDE);
   const daScaricare = slide.filter((m) => !m.downloadedAt).length;
-  return { id, tipo, ateneo, slide, attesa: tutte.slice(MASSIMO_SLIDE), daScaricare, tappa: daScaricare ? "lavoro" : "pronto" };
+  return {
+    id,
+    tipo,
+    ateneo,
+    slide,
+    attesa: tutte.slice(MASSIMO_SLIDE),
+    daScaricare,
+    tappa: daScaricare ? "lavoro" : "pronto",
+  };
 };
 
 export function postDi<T extends MessaggioFlusso>(messaggi: T[]): Post<T>[] {
   return [
     ...caroselli(messaggi).map((c) => fai("carosello", c.ateneo || "-", c.ateneo, c.slide)),
-    ...messaggi.filter((m) => statoDi(m) === "scelto" && tipoDi(m) === "sondaggio").map((m) => fai("sondaggio", m.id, ateneoDi(m), [m])),
+    ...messaggi
+      .filter((m) => statoDi(m) === "scelto" && tipoDi(m) === "sondaggio")
+      .map((m) => fai("sondaggio", m.id, ateneoDi(m), [m])),
   ];
 }
 
@@ -40,16 +50,28 @@ const millis = (d: unknown): number => {
   const x = d as { toMillis?: () => number; seconds?: number };
   return x.toMillis?.() ?? (x.seconds ?? 0) * 1000;
 };
-interface PostUscito<T> { id: string; ateneo: string; come: Uscita; quando: number; slide: T[] }
+interface PostUscito<T> {
+  id: string;
+  ateneo: string;
+  come: Uscita;
+  quando: number;
+  slide: T[];
+}
 
 /** I pubblicati insieme: stesso ateneo, stesso modo, stesso minuto. */
 export function uscitiDi<T extends MessaggioFlusso>(messaggi: T[]): PostUscito<T>[] {
   const usciti: PostUscito<T>[] = [];
-  const presi = messaggi.filter((m) => statoDi(m) === "pubblicato").map((m) => ({ m, t: millis(m.publishedAt) })).sort((a, b) => b.t - a.t);
+  const presi = messaggi
+    .filter((m) => statoDi(m) === "pubblicato")
+    .map((m) => ({ m, t: millis(m.publishedAt) }))
+    .sort((a, b) => b.t - a.t);
   for (const { m, t } of presi) {
     const come = m.publishedAs ?? "altro";
     const ateneo = ateneoDi(m);
-    const suo = come === "carosello" ? usciti.find((u) => u.come === come && u.ateneo === ateneo && Math.abs(u.quando - t) < 60_000) : undefined;
+    const suo =
+      come === "carosello"
+        ? usciti.find((u) => u.come === come && u.ateneo === ateneo && Math.abs(u.quando - t) < 60_000)
+        : undefined;
     if (suo) suo.slide.push(m);
     else usciti.push({ id: m.id, ateneo, come, quando: t, slide: [m] });
   }

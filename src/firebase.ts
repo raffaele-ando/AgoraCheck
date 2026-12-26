@@ -29,23 +29,16 @@ const FALLBACK_CONFIG = {
 
 const firebaseConfig = {
   apiKey: import.meta.env.VITE_FIREBASE_API_KEY || FALLBACK_CONFIG.apiKey,
-  authDomain:
-    import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || FALLBACK_CONFIG.authDomain,
-  projectId:
-    import.meta.env.VITE_FIREBASE_PROJECT_ID || FALLBACK_CONFIG.projectId,
-  storageBucket:
-    import.meta.env.VITE_FIREBASE_STORAGE_BUCKET ||
-    FALLBACK_CONFIG.storageBucket,
-  messagingSenderId:
-    import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID ||
-    FALLBACK_CONFIG.messagingSenderId,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || FALLBACK_CONFIG.authDomain,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || FALLBACK_CONFIG.projectId,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || FALLBACK_CONFIG.storageBucket,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || FALLBACK_CONFIG.messagingSenderId,
   appId: import.meta.env.VITE_FIREBASE_APP_ID || FALLBACK_CONFIG.appId,
 };
 
 // The Firestore database id lives OUTSIDE firebaseConfig and must be passed as
 // the 3rd argument of initializeFirestore — it is NOT a valid FirebaseOptions key.
-const DATABASE_ID =
-  import.meta.env.VITE_FIREBASE_DATABASE_ID || FALLBACK_CONFIG.databaseId;
+const DATABASE_ID = import.meta.env.VITE_FIREBASE_DATABASE_ID || FALLBACK_CONFIG.databaseId;
 
 let app: FirebaseApp;
 let auth!: Auth;

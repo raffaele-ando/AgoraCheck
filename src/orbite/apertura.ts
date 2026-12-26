@@ -51,9 +51,7 @@ declare global {
   const svg = document.getElementById("portal-svg");
   const veil = document.getElementById("portal-veil");
   const plug = document.getElementById("portal-plug");
-  const barEls: Element[] = host
-    ? Array.from(host.querySelectorAll(".portal__bar"))
-    : [];
+  const barEls: Element[] = host ? Array.from(host.querySelectorAll(".portal__bar")) : [];
   if (!host || !svg || !veil || !plug || barEls.length !== ARCHES.length) return;
 
   function finish() {

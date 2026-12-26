@@ -44,7 +44,10 @@ declare module "playwright" {
     evaluate<T>(f: (e: HTMLElement) => T): Promise<T>;
     evaluateAll<T>(f: (e: HTMLElement[]) => T): Promise<T>;
   }
-  export interface Download { suggestedFilename(): string; path(): Promise<string> }
+  export interface Download {
+    suggestedFilename(): string;
+    path(): Promise<string>;
+  }
   export interface Page {
     goto(url: string): Promise<unknown>;
     goBack(): Promise<unknown>;
@@ -64,7 +67,11 @@ declare module "playwright" {
     on(e: "dialog", f: (d: { message(): string; dismiss(): Promise<void> }) => void): void;
     context(): BrowserContext;
     keyboard: { press(k: string): Promise<void>; type(t: string, o?: { delay?: number }): Promise<void> };
-    mouse: { move(x: number, y: number, o?: { steps?: number }): Promise<void>; down(): Promise<void>; up(): Promise<void> };
+    mouse: {
+      move(x: number, y: number, o?: { steps?: number }): Promise<void>;
+      down(): Promise<void>;
+      up(): Promise<void>;
+    };
     clock: { install(o: { time: Date }): Promise<void> };
     close(): Promise<void>;
   }
@@ -75,7 +82,14 @@ declare module "playwright" {
     addInitScript(s: { content: string }): Promise<void>;
     close(): Promise<void>;
   }
-  export interface Schermo { viewport?: { width: number; height: number }; deviceScaleFactor?: number; hasTouch?: boolean; isMobile?: boolean; permissions?: string[]; acceptDownloads?: boolean }
+  export interface Schermo {
+    viewport?: { width: number; height: number };
+    deviceScaleFactor?: number;
+    hasTouch?: boolean;
+    isMobile?: boolean;
+    permissions?: string[];
+    acceptDownloads?: boolean;
+  }
   export interface Browser {
     newPage(options?: Schermo): Promise<Page>;
     newContext(options?: Schermo): Promise<BrowserContext>;

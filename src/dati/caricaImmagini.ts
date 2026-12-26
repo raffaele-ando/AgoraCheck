@@ -10,10 +10,7 @@ const ENDPOINT = import.meta.env.VITE_MEDIA_UPLOAD_URL || "";
  * Upload a File/Blob (or a dataURL string) to R2 via the edge Worker.
  * Returns the public URL, or null if the endpoint is not configured / on error.
  */
-export async function uploadMedia(
-  input: File | Blob | string,
-  filename?: string,
-): Promise<string | null> {
+export async function uploadMedia(input: File | Blob | string, filename?: string): Promise<string | null> {
   if (!ENDPOINT) return null;
   try {
     let body: Blob;

@@ -1,9 +1,5 @@
 import React, { useState, useEffect } from "react";
-import {
-  getDoc,
-  getDocFromCache,
-  doc,
-} from "firebase/firestore";
+import { getDoc, getDocFromCache, doc } from "firebase/firestore";
 import {
   signInWithPopup,
   signInWithRedirect,
@@ -205,9 +201,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
     let settledFromCache = false;
     try {
       const cached = await Promise.all(
-        adminDocIds(user).map((id) =>
-          getDocFromCache(doc(db, "admins", id)).catch(() => null),
-        ),
+        adminDocIds(user).map((id) => getDocFromCache(doc(db, "admins", id)).catch(() => null)),
       );
       if (cached.some((snap) => snap?.exists())) {
         setIsAdmin(true);
@@ -223,20 +217,14 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       // Both lookups must tolerate failure independently: previously the uid
       // lookup had no .catch(), so a single permission error rejected the whole
       // Promise.all and denied an admin who matched on email.
-      const safe = (p: Promise<{ exists: () => boolean }>) =>
-        p.catch(() => ({ exists: () => false }));
+      const safe = (p: Promise<{ exists: () => boolean }>) => p.catch(() => ({ exists: () => false }));
 
-      const results = await Promise.all(
-        adminDocIds(user).map((id) => safe(getDoc(doc(db, "admins", id)))),
-      );
+      const results = await Promise.all(adminDocIds(user).map((id) => safe(getDoc(doc(db, "admins", id)))));
       const isUserAdmin = results.some((res) => res.exists());
       setIsAdmin(isUserAdmin);
     } catch (err) {
       const error = err as { code?: string; message?: string };
-      if (
-        error.code === "permission-denied" ||
-        error.message?.includes("Missing or insufficient permissions")
-      ) {
+      if (error.code === "permission-denied" || error.message?.includes("Missing or insufficient permissions")) {
         setIsAdmin(false);
       } else {
         console.error("Verification error", error);
@@ -269,13 +257,8 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       const error = err as { code?: string; message?: string };
       console.error("Login popup error:", error);
       if (error.code === "auth/unauthorized-domain") {
-        alert(
-          "Da questo indirizzo non si può accedere. Apri agora.theproject.world/dashboard.",
-        );
-      } else if (
-        error.code === "auth/cancelled-popup-request" ||
-        error.message?.includes("cancelled-popup-request")
-      ) {
+        alert("Da questo indirizzo non si può accedere. Apri agora.theproject.world/dashboard.");
+      } else if (error.code === "auth/cancelled-popup-request" || error.message?.includes("cancelled-popup-request")) {
         // Just ignore if they cancelled it.
       } else if (
         error.code === "auth/popup-blocked" ||
@@ -374,17 +357,17 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         <div className="ag-fade-in bg-[var(--ag-surface)] p-8 rounded-3xl shadow-xl max-w-md w-full text-center border border-[var(--ag-border)]">
           <Logo className="mb-8 w-48 h-16 mx-auto" />
           <h2 className="text-2xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso riservato</h2>
-          <p className="text-[var(--ag-muted)] mb-8">
-            Accedi con il tuo account amministratore.
-          </p>
+          <p className="text-[var(--ag-muted)] mb-8">Accedi con il tuo account amministratore.</p>
 
           {window.self !== window.top && (
             <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/40 border border-yellow-200 dark:border-yellow-800 rounded-xl text-yellow-800 dark:text-yellow-200 text-sm">
               <p className="font-semibold mb-2">Non riesci ad accedere?</p>
-              <p className="mb-3">L'accesso con Google potrebbe non funzionare dentro un altro sito. Apri la pagina in una nuova scheda.</p>
-              <a 
-                href={window.location.href} 
-                target="_blank" 
+              <p className="mb-3">
+                L'accesso con Google potrebbe non funzionare dentro un altro sito. Apri la pagina in una nuova scheda.
+              </p>
+              <a
+                href={window.location.href}
+                target="_blank"
                 rel="noopener noreferrer"
                 className="inline-block w-full py-2 px-4 bg-yellow-100 hover:bg-yellow-200 dark:bg-yellow-800 dark:hover:bg-yellow-700 rounded-lg text-center font-medium transition-colors"
               >
@@ -410,24 +393,24 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
                     marchio si confonderebbero con il fondo, ed è anche il
                     trattamento previsto dalle linee guida di Google. */}
                 <span className="w-7 h-7 -ml-1 rounded-lg bg-white flex items-center justify-center shrink-0">
-                <svg className="w-4 h-4" viewBox="0 0 24 24">
-                  <path
-                    fill="#4285F4"
-                    d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
-                  />
-                  <path
-                    fill="#34A853"
-                    d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
-                  />
-                  <path
-                    fill="#FBBC05"
-                    d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
-                  />
-                  <path
-                    fill="#EA4335"
-                    d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
-                  />
-                </svg>
+                  <svg className="w-4 h-4" viewBox="0 0 24 24">
+                    <path
+                      fill="#4285F4"
+                      d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z"
+                    />
+                    <path
+                      fill="#34A853"
+                      d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z"
+                    />
+                    <path
+                      fill="#FBBC05"
+                      d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z"
+                    />
+                    <path
+                      fill="#EA4335"
+                      d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z"
+                    />
+                  </svg>
                 </span>
                 <span>Accedi con Google</span>
               </>
@@ -456,9 +439,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
             Questo account non può aprire la dashboard. Accedi con un altro, o chiedi l'accesso a chi la gestisce.
           </p>
           {user?.email && (
-            <p className="text-xs font-mono text-[var(--ag-muted)] mb-6 break-all">
-              Account: {user.email}
-            </p>
+            <p className="text-xs font-mono text-[var(--ag-muted)] mb-6 break-all">Account: {user.email}</p>
           )}
           <div className="flex flex-col gap-3">
             <button

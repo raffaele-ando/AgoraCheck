@@ -6,7 +6,16 @@
  * e quindi un colore solo; il valore esatto si legge sopra ogni barra.
  */
 import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } from "react";
-import { browserDi, calcola, conta, GIORNI, NOMI_FASCE, sistemaDi, type Conti, type Periodo } from "../../messaggi/statistiche";
+import {
+  browserDi,
+  calcola,
+  conta,
+  GIORNI,
+  NOMI_FASCE,
+  sistemaDi,
+  type Conti,
+  type Periodo,
+} from "../../messaggi/statistiche";
 import { ChevronDown } from "lucide-react";
 import { useVisite } from "../../dati/useVisite";
 import { Attesa, Blocco, Viste } from "../../componenti";
@@ -35,7 +44,10 @@ const mese = new Intl.DateTimeFormat("it-IT", { month: "short", year: "2-digit" 
 export default function Statistiche() {
   const { recenti, persone, caricamento: leggo, vai } = useDati();
   const { avvisa } = useStrumenti();
-  const visite = useVisite(true, useCallback(() => avvisa("Impossibile leggere le visite. Ricarica la pagina.", "error"), [avvisa]));
+  const visite = useVisite(
+    true,
+    useCallback(() => avvisa("Impossibile leggere le visite. Ricarica la pagina.", "error"), [avvisa]),
+  );
   const caricamento = leggo || visite === null;
   const { esclusi, perProfilo } = persone;
   const messaggi = useMemo(() => recenti.filter((m) => !esclusi.has(profiloDi(m))), [recenti, esclusi]);
@@ -43,14 +55,22 @@ export default function Statistiche() {
   const personaDi = useCallback((m: Messaggio) => perProfilo.get(profiloDi(m))?.id ?? profiloDi(m), [perProfilo]);
   const [quale, setQuale] = useState("30");
   const periodo = PERIODI.find((p) => p.id === quale) ?? PERIODI[1]!;
-  const c = useMemo(() => calcola(messaggi, visite ?? [], periodo.valore, Date.now(), personaDi), [messaggi, visite, periodo, personaDi]);
+  const c = useMemo(
+    () => calcola(messaggi, visite ?? [], periodo.valore, Date.now(), personaDi),
+    [messaggi, visite, periodo, personaDi],
+  );
   const nome = (k: { da: number; a: number }) =>
     c.passo === "giorno" ? giorno(k.da) : c.passo === "mese" ? mese.format(k.da) : `${giorno(k.da)} – ${giorno(k.a)}`;
 
   return (
     <div className="pagina statistiche">
       <Testata titolo={PAGINE.analytics} indietro={{ nome: "Torna alla Home", fai: () => vai({ posto: "home" }) }}>
-        <Viste nome="Periodo" qui={quale} onScegli={setQuale} voci={PERIODI.map(({ id, testo }) => ({ id, nome: testo }))} />
+        <Viste
+          nome="Periodo"
+          qui={quale}
+          onScegli={setQuale}
+          voci={PERIODI.map(({ id, testo }) => ({ id, nome: testo }))}
+        />
       </Testata>
       {caricamento ? (
         <Attesa righe={3} alta={240} dice="Caricamento delle statistiche…" />
@@ -70,12 +90,19 @@ export default function Statistiche() {
                 <Colonne colonne={c.colonne.map((k) => ({ nome: nome(k), n: k.n }))} unita={c.passo} />
                 <div className="affianco">
                   <Blocco titolo="Per ateneo">
-                    <Barre righe={c.perAteneo.slice(0, 8).map((x) => ({ nome: nomeAteneo(x.ateneo), n: x.n }))} su={c.ricevuti} />
-                    {c.perAteneo.length > 8 && (
-                      <p>e altri {c.perAteneo.length - 8} atenei</p>
-                    )}
+                    <Barre
+                      righe={c.perAteneo.slice(0, 8).map((x) => ({ nome: nomeAteneo(x.ateneo), n: x.n }))}
+                      su={c.ricevuti}
+                    />
+                    {c.perAteneo.length > 8 && <p>e altri {c.perAteneo.length - 8} atenei</p>}
                   </Blocco>
-                  <Blocco titolo={c.picco ? `Quando: soprattutto ${c.picco.giorno.toLowerCase()} ${c.picco.fascia.toLowerCase()}` : "Quando"}>
+                  <Blocco
+                    titolo={
+                      c.picco
+                        ? `Quando: soprattutto ${c.picco.giorno.toLowerCase()} ${c.picco.fascia.toLowerCase()}`
+                        : "Quando"
+                    }
+                  >
                     <Griglia righe={c.griglia} />
                   </Blocco>
                 </div>
@@ -116,9 +143,15 @@ export default function Statistiche() {
             }
             nota={
               <>
-                {c.primaVisita && c.primaVisita > c.da + 86_400_000 && `Le visite si registrano dal ${giorno(c.primaVisita)}. `}
+                {c.primaVisita &&
+                  c.primaVisita > c.da + 86_400_000 &&
+                  `Le visite si registrano dal ${giorno(c.primaVisita)}. `}
                 Scegli quali visite contare nelle{" "}
-                <button type="button" className="collegamento" onClick={() => vai({ posto: "settings", resto: ["conteggi"] })}>
+                <button
+                  type="button"
+                  className="collegamento"
+                  onClick={() => vai({ posto: "settings", resto: ["conteggi"] })}
+                >
                   Impostazioni
                 </button>
                 .
@@ -142,7 +175,10 @@ export default function Statistiche() {
 
           {c.ricevuti > 0 && (
             <details className="scheda tecnici">
-              <summary>Dispositivi e browser usati<ChevronDown size={20} aria-hidden /></summary>
+              <summary>
+                Dispositivi e browser usati
+                <ChevronDown size={20} aria-hidden />
+              </summary>
               <div className="affianco">
                 <Blocco titolo="Sistema">
                   <Barre righe={conta(c.messaggi.map(sistemaDi))} su={c.ricevuti} />
@@ -159,7 +195,17 @@ export default function Statistiche() {
   );
 }
 
-function Domanda({ titolo, risposta, nota, children }: { titolo: string; risposta: string; nota?: ReactNode; children?: ReactNode }) {
+function Domanda({
+  titolo,
+  risposta,
+  nota,
+  children,
+}: {
+  titolo: string;
+  risposta: string;
+  nota?: ReactNode;
+  children?: ReactNode;
+}) {
   return (
     <section className="scheda risposta">
       <h2>{titolo}</h2>
@@ -175,7 +221,8 @@ function Confronto({ adesso, prima, dove }: { adesso: number; prima: number; dov
   if (d === 0) return <>Come {dove}.</>;
   return (
     <>
-      {quanti(Math.abs(d), "messaggio", "messaggi")} in {d > 0 ? "più" : "meno"} che {dove}, quando erano {numero(prima)}.
+      {quanti(Math.abs(d), "messaggio", "messaggi")} in {d > 0 ? "più" : "meno"} che {dove}, quando erano{" "}
+      {numero(prima)}.
     </>
   );
 }
@@ -192,21 +239,47 @@ function Colonne({ colonne, unita }: { colonne: { nome: string; n: number }[]; u
   const ogni = Math.max(1, Math.ceil(colonne.length / 6));
   return (
     <figure className="colonnine">
-      <figcaption aria-live="polite">{qui ? <><strong>{quanti(qui.n, "messaggio", "messaggi")}</strong>, {qui.nome}</> : `Messaggi per ${unita}`}</figcaption>
-      <div className="scala" aria-hidden>{tacche.map((t) => <span key={t}>{t}</span>)}</div>
+      <figcaption aria-live="polite">
+        {qui ? (
+          <>
+            <strong>{quanti(qui.n, "messaggio", "messaggi")}</strong>, {qui.nome}
+          </>
+        ) : (
+          `Messaggi per ${unita}`
+        )}
+      </figcaption>
+      <div className="scala" aria-hidden>
+        {tacche.map((t) => (
+          <span key={t}>{t}</span>
+        ))}
+      </div>
       <div className="campo-grafico" onMouseLeave={() => setSu(null)}>
-        {tacche.map((t) => <i key={t} aria-hidden style={{ bottom: `${(t / cima) * 100}%` }} />)}
+        {tacche.map((t) => (
+          <i key={t} aria-hidden style={{ bottom: `${(t / cima) * 100}%` }} />
+        ))}
         <ol>
           {colonne.map((c, i) => (
             <li key={i}>
-              <button type="button" className={su === i ? "su" : ""} onMouseEnter={() => setSu(i)} onFocus={() => setSu(i)} onBlur={() => setSu(null)} onClick={() => setSu(i)} aria-label={`${c.nome}: ${quanti(c.n, "messaggio", "messaggi")}`}>
+              <button
+                type="button"
+                className={su === i ? "su" : ""}
+                onMouseEnter={() => setSu(i)}
+                onFocus={() => setSu(i)}
+                onBlur={() => setSu(null)}
+                onClick={() => setSu(i)}
+                aria-label={`${c.nome}: ${quanti(c.n, "messaggio", "messaggi")}`}
+              >
                 <span style={{ height: `${(c.n / cima) * 100}%` }} />
               </button>
             </li>
           ))}
         </ol>
       </div>
-      <div className="date" aria-hidden>{colonne.map((c, i) => <span key={i}>{i % ogni === 0 && i + ogni / 2 <= colonne.length && <em>{c.nome.split(" – ")[0]}</em>}</span>)}</div>
+      <div className="date" aria-hidden>
+        {colonne.map((c, i) => (
+          <span key={i}>{i % ogni === 0 && i + ogni / 2 <= colonne.length && <em>{c.nome.split(" – ")[0]}</em>}</span>
+        ))}
+      </div>
     </figure>
   );
 }
@@ -219,8 +292,12 @@ function Barre({ righe, su }: { righe: { nome: string; n: number }[]; su: number
       {righe.map((r) => (
         <li key={r.nome}>
           <span className="a-capo">{r.nome}</span>
-          <i aria-hidden><b style={{ width: `${(r.n / max) * 100}%` }} /></i>
-          <span><strong>{numero(r.n)}</strong> <small>{percento(r.n, su)}</small></span>
+          <i aria-hidden>
+            <b style={{ width: `${(r.n / max) * 100}%` }} />
+          </i>
+          <span>
+            <strong>{numero(r.n)}</strong> <small>{percento(r.n, su)}</small>
+          </span>
         </li>
       ))}
     </ul>
@@ -235,12 +312,32 @@ function Griglia({ righe }: { righe: number[][] }) {
   const max = Math.max(1, ...righe.flat());
   return (
     <table className="calore">
-      <thead><tr><th />{NOMI_FASCE.map((f) => <th key={f} scope="col">{f}</th>)}</tr></thead>
+      <thead>
+        <tr>
+          <th />
+          {NOMI_FASCE.map((f) => (
+            <th key={f} scope="col">
+              {f}
+            </th>
+          ))}
+        </tr>
+      </thead>
       <tbody>
         {righe.map((r, i) => (
           <tr key={GIORNI[i]}>
-            <th scope="row" aria-label={GIORNI[i]}><abbr>{GIORNI[i]!.slice(0, 3)}</abbr><span>{GIORNI[i]}</span></th>
-            {r.map((n, j) => <td key={j} className={n / max > 0.45 ? "pieno" : ""} style={{ "--q": `${n ? intensita(n / max) : 0}%` } as CSSProperties}>{n}</td>)}
+            <th scope="row" aria-label={GIORNI[i]}>
+              <abbr>{GIORNI[i]!.slice(0, 3)}</abbr>
+              <span>{GIORNI[i]}</span>
+            </th>
+            {r.map((n, j) => (
+              <td
+                key={j}
+                className={n / max > 0.45 ? "pieno" : ""}
+                style={{ "--q": `${n ? intensita(n / max) : 0}%` } as CSSProperties}
+              >
+                {n}
+              </td>
+            ))}
           </tr>
         ))}
       </tbody>
@@ -254,12 +351,26 @@ function Campi({ conti }: { conti: Conti }) {
   const chi = conti.campi.find((x) => x.fermi === peggiore);
   if (!conti.campi.some((x) => x.fermi || x.secondi)) return null;
   return (
-    <Blocco titolo={peggiore > 0 && chi ? `Chi non invia si ferma soprattutto su «${chi.nome}»` : "Dettaglio per campo"}>
+    <Blocco
+      titolo={peggiore > 0 && chi ? `Chi non invia si ferma soprattutto su «${chi.nome}»` : "Dettaglio per campo"}
+    >
       <table className="campi-persi">
-        <thead><tr><th scope="col">Campo</th><th scope="col">Abbandonano qui</th><th scope="col">Tempo medio</th></tr></thead>
+        <thead>
+          <tr>
+            <th scope="col">Campo</th>
+            <th scope="col">Abbandonano qui</th>
+            <th scope="col">Tempo medio</th>
+          </tr>
+        </thead>
         <tbody>
           {conti.campi.map((x) => (
-            <tr key={x.nome}><th scope="row">{x.nome}</th><td>{numero(x.fermi)}</td><td>{x.secondi === null ? "—" : `${x.secondi.toLocaleString("it-IT", { maximumFractionDigits: 1 })} s`}</td></tr>
+            <tr key={x.nome}>
+              <th scope="row">{x.nome}</th>
+              <td>{numero(x.fermi)}</td>
+              <td>
+                {x.secondi === null ? "—" : `${x.secondi.toLocaleString("it-IT", { maximumFractionDigits: 1 })} s`}
+              </td>
+            </tr>
           ))}
         </tbody>
       </table>

@@ -26,7 +26,10 @@ export const TOGLI = "«togli»" as const;
 export type Ritocco = Record<string, unknown>;
 
 /** Un momento: come lo da' Firestore, come lo salvava la bacheca di una volta, o gia' una data. */
-export interface Istante { toDate?: () => Date; seconds?: number }
+export interface Istante {
+  toDate?: () => Date;
+  seconds?: number;
+}
 export type Momento = Date | Istante | number | string | null;
 
 export interface MessaggioFlusso {
@@ -77,8 +80,7 @@ export function tipoDi(m: MessaggioFlusso): Tipo {
  * L'ateneo di un messaggio: la zona, o la citta' se la zona non c'e'. E' la
  * chiave dei caroselli, che sono uno per ateneo.
  */
-export const ateneoDi = (m: { city?: string; area?: string }): string =>
-  (m.area || m.city || "").trim().toUpperCase();
+export const ateneoDi = (m: { city?: string; area?: string }): string => (m.area || m.city || "").trim().toUpperCase();
 
 /** Citta' e zona da scrivere quando si sceglie un ateneo da un elenco. */
 export function luogoDi(ateneo: string): { city: string; area: string } {
@@ -129,8 +131,16 @@ export function ritoccoPer(p: Passaggio, chi: string, come?: Uscita): Ritocco {
 }
 
 const DEL_FLUSSO = [
-  "isArchived", "isValidatedForCarousel", "isFirstSlideOfCarousel", "carouselOrder",
-  "chosenAt", "chosenBy", "downloadedAt", "publishedAt", "publishedBy", "publishedAs",
+  "isArchived",
+  "isValidatedForCarousel",
+  "isFirstSlideOfCarousel",
+  "carouselOrder",
+  "chosenAt",
+  "chosenBy",
+  "downloadedAt",
+  "publishedAt",
+  "publishedBy",
+  "publishedAs",
 ] as const;
 
 /** Cio' che rimette un messaggio esattamente com'era: e' «Annulla». */
@@ -150,7 +160,8 @@ export const MASSIMO_SLIDE = 20;
 export function caroselli<T extends MessaggioFlusso>(messaggi: T[]): { ateneo: string; slide: T[] }[] {
   const per = new Map<string, T[]>();
   for (const m of messaggi)
-    if (statoDi(m) === "scelto" && tipoDi(m) !== "sondaggio") per.set(ateneoDi(m), [...(per.get(ateneoDi(m)) ?? []), m]);
+    if (statoDi(m) === "scelto" && tipoDi(m) !== "sondaggio")
+      per.set(ateneoDi(m), [...(per.get(ateneoDi(m)) ?? []), m]);
   return [...per]
     .map(([ateneo, slide]) => ({ ateneo, slide: slide.sort(confrontaSlide) }))
     .sort((a, b) => b.slide.length - a.slide.length || a.ateneo.localeCompare(b.ateneo));
@@ -179,7 +190,11 @@ export function corrisponde(m: MessaggioFlusso, cerca: string): boolean {
 }
 
 const secondi = (d: Momento | undefined): number =>
-  !d ? 0 : typeof (d as Istante).seconds === "number" ? (d as Required<Istante>).seconds : new Date((d as Istante).toDate ? (d as Required<Istante>).toDate() : (d as Date)).getTime() / 1000 || 0;
+  !d
+    ? 0
+    : typeof (d as Istante).seconds === "number"
+      ? (d as Required<Istante>).seconds
+      : new Date((d as Istante).toDate ? (d as Required<Istante>).toDate() : (d as Date)).getTime() / 1000 || 0;
 
 /** I pubblicati dall'ultimo uscito, gli altri dall'ultimo arrivato. */
 export function ordina<T extends MessaggioFlusso>(lista: T[], stato: Stato | "tutti"): T[] {

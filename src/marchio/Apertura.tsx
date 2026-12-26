@@ -100,14 +100,7 @@ const UNIT = builder(1, 0, 0);
 const ARCH_D = ARCHES.map((a) => archPath(a, UNIT));
 const DOOR_D = doorPath(UNIT);
 
-export function Portal({
-  open,
-  onDone,
-  onComposed,
-  onVeiled,
-  fadeIn,
-  veil,
-}: PortalProps) {
+export function Portal({ open, onDone, onComposed, onVeiled, fadeIn, veil }: PortalProps) {
   const svgRef = useRef<SVGSVGElement>(null);
   const veilRef = useRef<SVGPathElement>(null);
   const markRef = useRef<SVGGElement>(null);
@@ -129,10 +122,7 @@ export function Portal({
 
   useEffect(() => {
     // Chi ha chiesto meno animazioni non deve attraversare nessuna porta.
-    if (
-      typeof matchMedia === "function" &&
-      matchMedia("(prefers-reduced-motion: reduce)").matches
-    ) {
+    if (typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches) {
       onDoneRef.current?.();
       return;
     }
@@ -187,8 +177,7 @@ export function Portal({
         lastH = H;
       }
 
-      const openProgress =
-        openedAt === null ? 0 : clamp01((elapsed - openedAt) / T_OPEN);
+      const openProgress = openedAt === null ? 0 : clamp01((elapsed - openedAt) / T_OPEN);
 
       // Ancoraggio e scale arrivano dal modulo condiviso: sono esattamente le
       // stesse formule che usa Orbite, quindi il marchio che lascia questa
@@ -242,10 +231,7 @@ export function Portal({
       // crescita si rimpicciolisce un disegno più grande (nitido), alla posa si
       // è esattamente 1:1, e solo nell'apertura si ingrandisce — quando gli
       // archi corrono fuori schermo e nessuno li guarda più.
-      markEl.setAttribute(
-        "transform",
-        `translate(${n2(px)} ${n2(py)}) scale(${s})`,
-      );
+      markEl.setAttribute("transform", `translate(${n2(px)} ${n2(py)}) scale(${s})`);
 
       // Il velo si ridisegna SOLO mentre la porta si apre.
       //
@@ -265,10 +251,7 @@ export function Portal({
       // finché la posa non è finita il vano non si muove e ridisegnarlo
       // sarebbe un ridipingere l'intero schermo per nulla.
       if (openProgress > 0) {
-        veilEl.setAttribute(
-          "d",
-          `M-1 -1H${W + 1}V${H + 1}H-1Z` + doorPath(builder(s, px, py)),
-        );
+        veilEl.setAttribute("d", `M-1 -1H${W + 1}V${H + 1}H-1Z` + doorPath(builder(s, px, py)));
       } else if (W !== lastVeilW || H !== lastVeilH) {
         veilEl.setAttribute("d", `M-1 -1H${W + 1}V${H + 1}H-1Z`);
         lastVeilW = W;
@@ -322,10 +305,7 @@ export function Portal({
 
       // Ultimo tratto: dissolvenza di sicurezza, se restasse un angolo scoperto.
       if (openedAt !== null && openProgress > 0.82) {
-        veilEl.setAttribute(
-          "opacity",
-          clamp01((1 - openProgress) / 0.18).toFixed(3),
-        );
+        veilEl.setAttribute("opacity", clamp01((1 - openProgress) / 0.18).toFixed(3));
       }
 
       if (openedAt !== null && openProgress >= 1) {
@@ -366,12 +346,7 @@ export function Portal({
         viewBox="0 0 100 100"
         preserveAspectRatio="none"
       >
-        <path
-          ref={veilRef}
-          fill={veil ?? VEIL_INK}
-          fillRule="evenodd"
-          opacity={fadeIn ? 0 : 1}
-        />
+        <path ref={veilRef} fill={veil ?? VEIL_INK} fillRule="evenodd" opacity={fadeIn ? 0 : 1} />
         {/*
           Marchio e tappo tornano DENTRO l'SVG del velo.
 

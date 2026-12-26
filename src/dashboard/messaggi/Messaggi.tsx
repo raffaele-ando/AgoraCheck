@@ -39,12 +39,30 @@ export default function Messaggi() {
       <header className="sopra">
         <h1>Messaggi</h1>
         {vista === "uno" && atenei.length > 1 && (
-          <Tendina icona={School} nome="Di quale ateneo" valore={ateneo} onCambia={setAteneo} detto={ateneo ? nomeAteneo(ateneo) : "Ateneo"}>
+          <Tendina
+            icona={School}
+            nome="Di quale ateneo"
+            valore={ateneo}
+            onCambia={setAteneo}
+            detto={ateneo ? nomeAteneo(ateneo) : "Ateneo"}
+          >
             <option value="">Tutti gli atenei</option>
-            {atenei.map((a) => <option key={a} value={a}>{nomeAteneo(a)}</option>)}
+            {atenei.map((a) => (
+              <option key={a} value={a}>
+                {nomeAteneo(a)}
+              </option>
+            ))}
           </Tendina>
         )}
-        <Viste nome="Come leggere i messaggi" qui={vista} onScegli={scegli} voci={[{ id: "uno", nome: "Uno alla volta", icona: Layers }, { id: "elenco", nome: "Elenco", icona: LayoutList }]} />
+        <Viste
+          nome="Come leggere i messaggi"
+          qui={vista}
+          onScegli={scegli}
+          voci={[
+            { id: "uno", nome: "Uno alla volta", icona: Layers },
+            { id: "elenco", nome: "Elenco", icona: LayoutList },
+          ]}
+        />
       </header>
       {vista === "uno" ? <UnoAllaVolta ateneo={ateneo} /> : <Elenco ateneo={ateneo} onAteneo={setAteneo} />}
     </div>

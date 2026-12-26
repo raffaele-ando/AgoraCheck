@@ -16,7 +16,18 @@
  */
 import type { Modello } from "../tipi";
 import {
-  CORPO_TESTO, CREMA, arcoSopra, campoAteneo, esito, etichetta, firmaStoria, mezzeRighe, riga, testata, MARCHIO_CHIARO } from "../marchio";
+  CORPO_TESTO,
+  CREMA,
+  arcoSopra,
+  campoAteneo,
+  esito,
+  etichetta,
+  firmaStoria,
+  mezzeRighe,
+  riga,
+  testata,
+  MARCHIO_CHIARO,
+} from "../marchio";
 
 export const risultati: Modello = {
   id: "risultati",
@@ -29,7 +40,13 @@ export const risultati: Modello = {
     campoAteneo,
     { id: "quando", nome: "Quando", tipo: "testo", esempio: "30 maggio", gruppo: "Spotted" },
     { id: "dove", nome: "Dove", tipo: "testo", esempio: "Pegli", gruppo: "Spotted" },
-    { id: "messaggio", nome: "Messaggio", tipo: "paragrafo", esempio: "Gruppo di ragazzi in panda bianca", gruppo: "Spotted" },
+    {
+      id: "messaggio",
+      nome: "Messaggio",
+      tipo: "paragrafo",
+      esempio: "Gruppo di ragazzi in panda bianca",
+      gruppo: "Spotted",
+    },
     { id: "esito1", nome: "Primo esito", tipo: "paragrafo", esempio: "Si sono trovati!", gruppo: "Risultati" },
     { id: "esito2", nome: "Secondo esito (facoltativo)", tipo: "paragrafo", gruppo: "Risultati" },
   ],
@@ -59,14 +76,24 @@ export const risultati: Modello = {
   varianti: [
     { id: "crema", nome: "Crema" },
     {
-      id: "inchiostro", nome: "Inchiostro", fondo: "#1c1b1a",
+      id: "inchiostro",
+      nome: "Inchiostro",
+      fondo: "#1c1b1a",
       ritocchi: {
         ...MARCHIO_CHIARO,
-        ateneo: { colore: CREMA }, quando: { colore: CREMA }, dove: { colore: CREMA },
-        messaggio: { colore: CREMA }, esito1: { colore: CREMA }, esito2: { colore: CREMA },
-        mez1: { colore: "#2b2927" }, mez2: { colore: "#2b2927" }, riq1: { colore: "#2b2927" },
-        "esito1-riq": { colore: "#24221f" }, "esito2-riq": { colore: "#24221f" },
-        "esito1-num": { colore: "#3b3733" }, "esito2-num": { colore: "#3b3733" },
+        ateneo: { colore: CREMA },
+        quando: { colore: CREMA },
+        dove: { colore: CREMA },
+        messaggio: { colore: CREMA },
+        esito1: { colore: CREMA },
+        esito2: { colore: CREMA },
+        mez1: { colore: "#2b2927" },
+        mez2: { colore: "#2b2927" },
+        riq1: { colore: "#2b2927" },
+        "esito1-riq": { colore: "#24221f" },
+        "esito2-riq": { colore: "#24221f" },
+        "esito1-num": { colore: "#3b3733" },
+        "esito2-num": { colore: "#3b3733" },
       },
     },
   ],

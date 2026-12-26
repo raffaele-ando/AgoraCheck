@@ -39,9 +39,7 @@ const FALLBACK_LOGO_URL = `${import.meta.env.BASE_URL}agora-logo.png`;
  */
 const normalizeLogoUrl = (url: string | null): string | null => {
   if (!url) return url;
-  const m = url.match(
-    /^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^?]+)/i,
-  );
+  const m = url.match(/^https?:\/\/github\.com\/([^/]+)\/([^/]+)\/blob\/([^?]+)/i);
   if (!m) return url;
   return `https://raw.githubusercontent.com/${m[1]}/${m[2]}/${m[3]}`;
 };
@@ -61,8 +59,8 @@ const LS_SCALES_KEY = "agora_logo_scales";
 const readStoredLogo = (name: string): string | null | undefined => {
   try {
     const raw = localStorage.getItem(LS_LOGO_PREFIX + name);
-    if (raw === null) return undefined;   // mai memorizzato
-    return raw === "" ? null : raw;       // memorizzato come "assente"
+    if (raw === null) return undefined; // mai memorizzato
+    return raw === "" ? null : raw; // memorizzato come "assente"
   } catch {
     return undefined;
   }
@@ -93,7 +91,12 @@ try {
 } catch {}
 
 /** Quanto sono grandi le scritte e il logo sulla bacheca. */
-interface Grandezze { zoneScale: number; agoraScale: number; customLogoScale: number; spacing: number }
+interface Grandezze {
+  zoneScale: number;
+  agoraScale: number;
+  customLogoScale: number;
+  spacing: number;
+}
 let scalesCache: Grandezze | null = null;
 const scalesListeners = new Set<(scales: Grandezze) => void>();
 
@@ -105,7 +108,7 @@ const fetchLogoScales = async () => {
     const stored = localStorage.getItem(LS_SCALES_KEY);
     if (stored) {
       scalesCache = JSON.parse(stored);
-      scalesListeners.forEach(cb => cb(scalesCache!));
+      scalesListeners.forEach((cb) => cb(scalesCache!));
     }
   } catch {}
   // Anche questa lettura passa dalla versione con scadenza: era l'ultima che
@@ -125,15 +128,14 @@ const fetchLogoScales = async () => {
   try {
     localStorage.setItem(LS_SCALES_KEY, JSON.stringify(scalesCache));
   } catch {}
-  scalesListeners.forEach(cb => cb(scalesCache!));
+  scalesListeners.forEach((cb) => cb(scalesCache!));
   return scalesCache;
 };
 
 export const updateLogoScalesCache = (newScales: Grandezze) => {
   scalesCache = newScales;
-  scalesListeners.forEach(cb => cb(scalesCache!));
+  scalesListeners.forEach((cb) => cb(scalesCache!));
 };
-
 
 export const clearLogoCache = () => {
   revalidated.clear();
@@ -145,7 +147,7 @@ export const clearLogoCache = () => {
   for (const key in logoCache) {
     logoCache[key] = null;
     if (listeners[key]) {
-      listeners[key].forEach(cb => cb(null));
+      listeners[key].forEach((cb) => cb(null));
     }
     delete logoCache[key];
   }
@@ -204,22 +206,36 @@ const fetchLogo = async (name: string): Promise<string | null> => {
   return cached !== undefined ? cached : promise;
 };
 
-export function Logo({ className, logoName = "default", fallbackText, forceTextFallback = false }: { className?: string; logoName?: string; fallbackText?: string, forceTextFallback?: boolean }) {
+export function Logo({
+  className,
+  logoName = "default",
+  fallbackText,
+  forceTextFallback = false,
+}: {
+  className?: string;
+  logoName?: string;
+  fallbackText?: string;
+  forceTextFallback?: boolean;
+}) {
   const [url, setUrl] = useState<string | null>(logoCache[logoName] || null);
   const [defaultUrl, setDefaultUrl] = useState<string | null>(logoCache["default"] || null);
   const [agoraUrl, setAgoraUrl] = useState<string | null>(logoCache["agora_soltanto"] || null);
-  
-  const isImmediate = (logoName in logoCache);
+
+  const isImmediate = logoName in logoCache;
   const [loading, setLoading] = useState(!isImmediate);
   const [failed, setFailed] = useState(isImmediate && !logoCache[logoName]);
   const [timeoutText, setTimeoutText] = useState(false);
   /** Attesa esaurita: si smette di mostrare il segnaposto grigio. */
   const [gaveUp, setGaveUp] = useState(false);
-  const [scales, setScales] = useState<Grandezze>(scalesCache || { zoneScale: 1, agoraScale: 1, customLogoScale: 1, spacing: 8 });
+  const [scales, setScales] = useState<Grandezze>(
+    scalesCache || { zoneScale: 1, agoraScale: 1, customLogoScale: 1, spacing: 8 },
+  );
 
   useEffect(() => {
     let mounted = true;
-    const updateScales = (newScales: Grandezze) => { if (mounted) setScales(newScales); };
+    const updateScales = (newScales: Grandezze) => {
+      if (mounted) setScales(newScales);
+    };
     scalesListeners.add(updateScales);
     fetchLogoScales();
     return () => {
@@ -230,7 +246,7 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
 
   useEffect(() => {
     let mounted = true;
-    
+
     // reset state
     setUrl(logoCache[logoName] || null);
     setFailed(false);
@@ -257,8 +273,8 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
       ? null
       : setTimeout(() => {
           if (!mounted || logoName in logoCache) return;
-          setTimeoutText(true);   // usato quando c'è un testo di ripiego
-          setGaveUp(true);        // ...e negli altri casi: mostra il marchio
+          setTimeoutText(true); // usato quando c'è un testo di ripiego
+          setGaveUp(true); // ...e negli altri casi: mostra il marchio
         }, 1200);
 
     const cb = (newUrl: string | null) => {
@@ -266,7 +282,10 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
       setUrl(newUrl);
       setLoading(false);
       if (!newUrl) setFailed(true);
-      else { setFailed(false); setTimeoutText(false); }
+      else {
+        setFailed(false);
+        setTimeoutText(false);
+      }
     };
 
     if (!listeners[logoName]) listeners[logoName] = new Set();
@@ -283,9 +302,13 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
 
   useEffect(() => {
     let mounted = true;
-    const cbDef = (u: string|null) => { if (mounted) setDefaultUrl(u); };
-    const cbAgo = (u: string|null) => { if (mounted) setAgoraUrl(u); };
-    
+    const cbDef = (u: string | null) => {
+      if (mounted) setDefaultUrl(u);
+    };
+    const cbAgo = (u: string | null) => {
+      if (mounted) setAgoraUrl(u);
+    };
+
     if (!listeners["default"]) listeners["default"] = new Set();
     if (!listeners["agora_soltanto"]) listeners["agora_soltanto"] = new Set();
     listeners["default"].add(cbDef);
@@ -298,18 +321,18 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
       mounted = false;
       listeners["default"]?.delete(cbDef);
       listeners["agora_soltanto"]?.delete(cbAgo);
-    }
+    };
   }, []);
 
   const hasSizing = className && (className.includes("w-") || className.includes("h-"));
-  
+
   const showTextFallback = forceTextFallback || (!url && fallbackText && (failed || timeoutText));
-  
+
   let finalSrc = url;
   if (!url && failed && !fallbackText) {
-      finalSrc = defaultUrl;
+    finalSrc = defaultUrl;
   }
-  
+
   const isActuallyFailing = !finalSrc && !showTextFallback;
 
   // Il segnaposto dura al massimo il tempo della resa (gaveUp). Prima la
@@ -318,47 +341,81 @@ export function Logo({ className, logoName = "default", fallbackText, forceTextF
   // perché non rifiuta — il rettangolo grigio restava lì per sempre. È il
   // riquadro vuoto al posto del logo nella schermata d'accesso.
   if (loading && !gaveUp && !finalSrc && !showTextFallback) {
-    return <div className={cn("flex items-center justify-center animate-pulse bg-[var(--ag-surface-2)] rounded-lg", className, hasSizing ? "" : "w-56 h-20 md:w-64 md:h-24")} />
+    return (
+      <div
+        className={cn(
+          "flex items-center justify-center animate-pulse bg-[var(--ag-surface-2)] rounded-lg",
+          className,
+          hasSizing ? "" : "w-56 h-20 md:w-64 md:h-24",
+        )}
+      />
+    );
   }
 
   return (
     <div className={cn("flex items-center justify-center select-none", className)}>
-      <div className={cn("relative flex items-center justify-center", hasSizing ? "w-full h-full" : "w-56 h-20 md:w-64 md:h-24")}>
-         {(!showTextFallback || (!forceTextFallback && (url || finalSrc))) && finalSrc && !forceTextFallback && (
-            <img 
-               src={finalSrc}
-               alt="Logo"
-               className={cn("w-full h-full object-contain z-10 dark:invert", showTextFallback ? "hidden" : "block")}
-               style={{ transform: `scale(${scales.customLogoScale})`, transformOrigin: "center" }}
-               onError={() => setFailed(true)}
-            />
-         )}
-         
-         {isActuallyFailing && !forceTextFallback && (
-            <img
-               src={FALLBACK_LOGO_URL}
-               alt="Fallback Logo"
-               className="w-full h-full object-contain z-10 dark:invert opacity-70"
-               style={{ transform: `scale(${scales.customLogoScale})`, transformOrigin: "center" }}
-            />
-         )}
-         
-         {(showTextFallback && (!url || forceTextFallback)) && (
-            <div className="absolute inset-0 flex flex-col items-center justify-center" style={{ gap: `${scales.spacing ?? 8}px` }}>
-              <h1 style={{ fontFamily: 'var(--font-spartan)', transform: `scale(${scales.zoneScale})`, transformOrigin: "center bottom" }} className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black dark:text-white leading-none text-center z-10 m-0">
-                {fallbackText}
-               </h1>
-               <div style={{ transform: `scale(${scales.agoraScale})`, transformOrigin: "center top", display: "flex", justifyContent: "center" }}>
-                 {agoraUrl || defaultUrl ? (
-                    <img src={agoraUrl || defaultUrl!} alt="Agorà" className="h-2 sm:h-2.5 md:h-3 object-contain dark:invert opacity-80" />
-                 ) : (
-                    <h1 className="text-[9px] sm:text-[10px] md:text-[11px] font-black tracking-widest text-[#DC5F00] leading-none text-center m-0 p-0">
-                      AGORÀ
-                    </h1>
-                 )}
-               </div>
+      <div
+        className={cn(
+          "relative flex items-center justify-center",
+          hasSizing ? "w-full h-full" : "w-56 h-20 md:w-64 md:h-24",
+        )}
+      >
+        {(!showTextFallback || (!forceTextFallback && (url || finalSrc))) && finalSrc && !forceTextFallback && (
+          <img
+            src={finalSrc}
+            alt="Logo"
+            className={cn("w-full h-full object-contain z-10 dark:invert", showTextFallback ? "hidden" : "block")}
+            style={{ transform: `scale(${scales.customLogoScale})`, transformOrigin: "center" }}
+            onError={() => setFailed(true)}
+          />
+        )}
+
+        {isActuallyFailing && !forceTextFallback && (
+          <img
+            src={FALLBACK_LOGO_URL}
+            alt="Fallback Logo"
+            className="w-full h-full object-contain z-10 dark:invert opacity-70"
+            style={{ transform: `scale(${scales.customLogoScale})`, transformOrigin: "center" }}
+          />
+        )}
+
+        {showTextFallback && (!url || forceTextFallback) && (
+          <div
+            className="absolute inset-0 flex flex-col items-center justify-center"
+            style={{ gap: `${scales.spacing ?? 8}px` }}
+          >
+            <h1
+              style={{
+                fontFamily: "var(--font-spartan)",
+                transform: `scale(${scales.zoneScale})`,
+                transformOrigin: "center bottom",
+              }}
+              className="text-2xl sm:text-3xl md:text-4xl font-black tracking-tighter text-black dark:text-white leading-none text-center z-10 m-0"
+            >
+              {fallbackText}
+            </h1>
+            <div
+              style={{
+                transform: `scale(${scales.agoraScale})`,
+                transformOrigin: "center top",
+                display: "flex",
+                justifyContent: "center",
+              }}
+            >
+              {agoraUrl || defaultUrl ? (
+                <img
+                  src={agoraUrl || defaultUrl!}
+                  alt="Agorà"
+                  className="h-2 sm:h-2.5 md:h-3 object-contain dark:invert opacity-80"
+                />
+              ) : (
+                <h1 className="text-[9px] sm:text-[10px] md:text-[11px] font-black tracking-widest text-[#DC5F00] leading-none text-center m-0 p-0">
+                  AGORÀ
+                </h1>
+              )}
             </div>
-         )}
+          </div>
+        )}
       </div>
     </div>
   );

@@ -61,7 +61,12 @@ export function useMessaggi(completo: boolean, tuttaLaStoria: boolean) {
     // Chi ha l'accesso limitato non li vede.
     if (!completo) return;
     return onSnapshot(
-      query(collection(db, "messages"), where("publishedAt", ">", new Date(0)), orderBy("publishedAt", "desc"), limit(300)),
+      query(
+        collection(db, "messages"),
+        where("publishedAt", ">", new Date(0)),
+        orderBy("publishedAt", "desc"),
+        limit(300),
+      ),
       (s) => setPubblicati(s.docs.map(leggiMessaggio)),
       (e) => console.error("Pubblicati non letti", e),
     );
@@ -87,5 +92,14 @@ export function useMessaggi(completo: boolean, tuttaLaStoria: boolean) {
   }, []);
 
   const altri = recenti.length >= quanti && quanti < TETTO;
-  return { recenti, tenuti, tutti, caricamento, errore, cerca, /** Ce ne sono di piu' vecchi. */ altri, leggiAltri: () => setQuanti((n) => Math.min(TETTO, n * 4)) };
+  return {
+    recenti,
+    tenuti,
+    tutti,
+    caricamento,
+    errore,
+    cerca,
+    /** Ce ne sono di piu' vecchi. */ altri,
+    leggiAltri: () => setQuanti((n) => Math.min(TETTO, n * 4)),
+  };
 }

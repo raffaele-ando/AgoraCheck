@@ -39,7 +39,10 @@ const Blocco = ({ titolo, voci }: { titolo: string; voci: Voce[] }) => {
       <h4>{titolo}</h4>
       <dl className="voci">
         {piene.map(([nome, valore, intero]) => (
-          <div key={nome}><dt>{nome}</dt><dd title={intero}>{leggi(valore)}</dd></div>
+          <div key={nome}>
+            <dt>{nome}</dt>
+            <dd title={intero}>{leggi(valore)}</dd>
+          </div>
         ))}
       </dl>
     </section>
@@ -86,7 +89,13 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
           <Blocco
             titolo="Hardware"
             voci={[
-              ["GPU", gl?.renderer || h.gpu, gl ? `${leggi(gl.vendor)} · trama massima ${leggi(gl.maxTextureSize)} · ${leggi(gl.extensionsCount)} estensioni` : undefined],
+              [
+                "GPU",
+                gl?.renderer || h.gpu,
+                gl
+                  ? `${leggi(gl.vendor)} · trama massima ${leggi(gl.maxTextureSize)} · ${leggi(gl.extensionsCount)} estensioni`
+                  : undefined,
+              ],
               ["Core del processore", h.cores],
               ["RAM", con(h.ram, "GB")],
               ["Schermo", h.screen],
@@ -111,12 +120,26 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
               ["Tasti premuti", c.keyEvents],
               ["Tempo fra un tasto e l'altro", con(c.keyPaceMs, "ms")],
               ["Correzioni", c.corrections],
-              ["Campi compilati", c.fieldDurations ? tempi.length : undefined, tempi.map(([k, v]) => `${k}: ${Number(v) / 1000} s`).join(", ")],
+              [
+                "Campi compilati",
+                c.fieldDurations ? tempi.length : undefined,
+                tempi.map(([k, v]) => `${k}: ${Number(v) / 1000} s`).join(", "),
+              ],
               ["Uscite dal campo", c.blurCount],
-              ["Incolla, copia, taglia", [c.pastes, c.copies, c.cuts].some((x) => x !== undefined) ? `${c.pastes || 0}, ${c.copies || 0}, ${c.cuts || 0}` : undefined],
+              [
+                "Incolla, copia, taglia",
+                [c.pastes, c.copies, c.cuts].some((x) => x !== undefined)
+                  ? `${c.pastes || 0}, ${c.copies || 0}, ${c.cuts || 0}`
+                  : undefined,
+              ],
               ["Compilazione automatica", c.fieldAutoFilled],
               ...(c.orientationSample
-                ? ([["Inclinazione", `α ${leggi(c.orientationSample.alpha)}°, β ${leggi(c.orientationSample.beta)}°, γ ${leggi(c.orientationSample.gamma)}°`]] as Voce[])
+                ? ([
+                    [
+                      "Inclinazione",
+                      `α ${leggi(c.orientationSample.alpha)}°, β ${leggi(c.orientationSample.beta)}°, γ ${leggi(c.orientationSample.gamma)}°`,
+                    ],
+                  ] as Voce[])
                 : []),
             ]}
           />
@@ -131,7 +154,11 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
               ["Colori", s.advancedMedia?.colorGamut],
               ["Automazione", s.automationSignal],
               ["Navigazione privata", s.incognito],
-              ["Memoria usata", memoria ? `${memoria.usedJSHeapSize} di ${memoria.totalJSHeapSize}` : s.performanceMemory, memoria ? `Limite ${memoria.jsHeapSizeLimit}` : undefined],
+              [
+                "Memoria usata",
+                memoria ? `${memoria.usedJSHeapSize} di ${memoria.totalJSHeapSize}` : s.performanceMemory,
+                memoria ? `Limite ${memoria.jsHeapSizeLimit}` : undefined,
+              ],
               ["Archiviazione", s.storage],
               ["Lettore PDF", s.pdfViewerEnabled],
               ["Richiesta di non essere tracciato", s.doNotTrack],

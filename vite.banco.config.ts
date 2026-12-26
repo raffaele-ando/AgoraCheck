@@ -23,6 +23,13 @@ export default defineConfig({
   build: {
     outDir: qui("dist-banco"),
     emptyOutDir: true,
-    rollupOptions: { input: { app: qui("scripts/banco/index.html"), bacheca: qui("scripts/banco/bacheca.html"), classica: qui("scripts/banco/classica.html"), catalogo: qui("scripts/banco/catalogo.html") } },
+    rollupOptions: {
+      input: {
+        app: qui("scripts/banco/index.html"),
+        bacheca: qui("scripts/banco/bacheca.html"),
+        classica: qui("scripts/banco/classica.html"),
+        catalogo: qui("scripts/banco/catalogo.html"),
+      },
+    },
   },
 });

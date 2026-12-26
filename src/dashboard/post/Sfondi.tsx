@@ -27,8 +27,24 @@ export default function Sfondi({ quale }: { quale: "carousel" | "story_template"
   };
   return (
     <div className="pagina">
-      <Testata titolo={PAGINE[quale]} sotto="Da finire" indietro={{ nome: "Torna ai post", fai: () => vai({ posto: "post" }) }} />
-      <DashboardNuova><div className="ac-next">{quale === "carousel" ? <Carosello variant="next" validatedMessages={tenuti.filter((m) => statoDi(m) === "scelto")} onUnvalidateMessage={togli} /> : <Storie />}</div></DashboardNuova>
+      <Testata
+        titolo={PAGINE[quale]}
+        sotto="Da finire"
+        indietro={{ nome: "Torna ai post", fai: () => vai({ posto: "post" }) }}
+      />
+      <DashboardNuova>
+        <div className="ac-next">
+          {quale === "carousel" ? (
+            <Carosello
+              variant="next"
+              validatedMessages={tenuti.filter((m) => statoDi(m) === "scelto")}
+              onUnvalidateMessage={togli}
+            />
+          ) : (
+            <Storie />
+          )}
+        </div>
+      </DashboardNuova>
     </div>
   );
 }

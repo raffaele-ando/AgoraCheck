@@ -33,8 +33,14 @@ export type NomeSchermo = keyof typeof SCHERMI;
 
 export const accendi = (): Promise<Browser> => chromium.launch();
 export async function apri(b: Browser, s: NomeSchermo, hash: string, cerca = "", tema = "light"): Promise<Page> {
-  const c = await b.newContext({ ...SCHERMI[s], permissions: ["clipboard-read", "clipboard-write"], acceptDownloads: true });
-  await c.addInitScript((t: string) => { if (!localStorage.getItem("theme")) localStorage.setItem("theme", t); }, tema);
+  const c = await b.newContext({
+    ...SCHERMI[s],
+    permissions: ["clipboard-read", "clipboard-write"],
+    acceptDownloads: true,
+  });
+  await c.addInitScript((t: string) => {
+    if (!localStorage.getItem("theme")) localStorage.setItem("theme", t);
+  }, tema);
   // tsx lascia questo aiuto nelle funzioni che girano nella pagina.
   await c.addInitScript({ content: "globalThis.__name = (f) => f" });
   const p = await c.newPage();
@@ -48,13 +54,23 @@ export async function apri(b: Browser, s: NomeSchermo, hash: string, cerca = "",
 
 export type Scrittura = [operazione: string, raccolta: string, id: string, dati: Record<string, unknown> | undefined];
 export const scritture = (p: Page, raccolta = "messages") =>
-  p.evaluate((r: string) => (globalThis as unknown as { __scritture: Scrittura[] }).__scritture.filter((x) => x[1] === r), raccolta);
+  p.evaluate(
+    (r: string) => (globalThis as unknown as { __scritture: Scrittura[] }).__scritture.filter((x) => x[1] === r),
+    raccolta,
+  );
 export const ultima = async (p: Page, raccolta?: string) => (await scritture(p, raccolta)).at(-1)?.[3] ?? {};
-export const ok = (c: unknown, m: string) => { if (!c) throw new Error(m); };
+export const ok = (c: unknown, m: string) => {
+  if (!c) throw new Error(m);
+};
 export const at = (p: Page, ms = 450) => p.waitForTimeout(ms);
 /** Un comando in vista, col suo nome. */
-export const b = (p: Page | Locator, name: string | RegExp) => p.getByRole("button", { name, exact: typeof name === "string" }).filter({ visible: true }).first();
-export const linguetta = (p: Page, name: string | RegExp) => p.getByRole("tab", { name }).filter({ visible: true }).first();
+export const b = (p: Page | Locator, name: string | RegExp) =>
+  p
+    .getByRole("button", { name, exact: typeof name === "string" })
+    .filter({ visible: true })
+    .first();
+export const linguetta = (p: Page, name: string | RegExp) =>
+  p.getByRole("tab", { name }).filter({ visible: true }).first();
 export const menu = (p: Page, name: string | RegExp) => p.locator(".barra").getByRole("button", { name }).click();
 export const testo = (p: Page) => p.evaluate(() => document.body.innerText);
 export const foglio = (p: Page) => p.getByRole("dialog").last();
@@ -69,13 +85,19 @@ export async function prova(cosa: string, prove: Prova[], schermi: NomeSchermo[]
   let male = 0;
   const lavora = async () => {
     for (let c = coda.shift(); c; c = coda.shift()) {
-      const { s, x: [nome, dove, fai, cerca] } = c;
+      const {
+        s,
+        x: [nome, dove, fai, cerca],
+      } = c;
       const errori: string[] = [];
       let p: Page | undefined;
       try {
         p = await apri(browser, s, dove, cerca);
         p.on("pageerror", (e) => errori.push(`errore in pagina: ${e.message}`));
-        p.on("dialog", (d) => { errori.push(`finestra del browser: ${d.message()}`); void d.dismiss(); });
+        p.on("dialog", (d) => {
+          errori.push(`finestra del browser: ${d.message()}`);
+          void d.dismiss();
+        });
         await fai(p, s);
       } catch (e) {
         errori.push((e as Error).message.replace(/\s+/g, " ").slice(0, 260));

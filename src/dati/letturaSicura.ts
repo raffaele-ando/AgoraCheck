@@ -1,10 +1,4 @@
-import {
-  doc,
-  getDoc,
-  getDocFromCache,
-  type DocumentData,
-  type DocumentSnapshot,
-} from "firebase/firestore";
+import { doc, getDoc, getDocFromCache, type DocumentData, type DocumentSnapshot } from "firebase/firestore";
 import { db } from "../firebase";
 
 /**
@@ -76,10 +70,7 @@ async function readDocSafe(
 }
 
 /** Comodità: i dati del documento, o null. Non solleva mai. */
-export async function readDocDataSafe<T = DocumentData>(
-  path: [string, string],
-  timeoutMs?: number,
-): Promise<T | null> {
+export async function readDocDataSafe<T = DocumentData>(path: [string, string], timeoutMs?: number): Promise<T | null> {
   const { snap } = await readDocSafe(path, timeoutMs);
   return snap && snap.exists() ? (snap.data() as T) : null;
 }

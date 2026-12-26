@@ -24,8 +24,11 @@ export default function DaModello({ modello }: { modello: Modello }) {
   const [b, setB] = useState<Bozza>(() => {
     const x = leggi().bozze[modello.id];
     return {
-      variante: x && modello.varianti?.some((v) => v.id === x.variante) ? x.variante : modello.varianti?.[0]?.id ?? "",
-      schede: x?.schede?.length ? x.schede.map((s) => ({ ...iniziali(modello, "scheda"), ...s })) : [iniziali(modello, "scheda")],
+      variante:
+        x && modello.varianti?.some((v) => v.id === x.variante) ? x.variante : (modello.varianti?.[0]?.id ?? ""),
+      schede: x?.schede?.length
+        ? x.schede.map((s) => ({ ...iniziali(modello, "scheda"), ...s }))
+        : [iniziali(modello, "scheda")],
       progetto: { ...iniziali(modello, "progetto"), ...x?.progetto },
     };
   });
@@ -51,7 +54,11 @@ export default function DaModello({ modello }: { modello: Modello }) {
   const sposta = (di: number) => {
     const o = chiavi.map((_, i) => i);
     [o[qui], o[qui + di]] = [o[qui + di]!, o[qui]!];
-    metti(o.map((i) => b.schede[i]!), o.map((i) => chiavi[i]!), qui + di);
+    metti(
+      o.map((i) => b.schede[i]!),
+      o.map((i) => chiavi[i]!),
+      qui + di,
+    );
   };
   const daProgetto = new Set(modello.campi.filter((c) => c.ambito === "progetto").map((c) => c.id));
   const slide = b.schede.map((v, i) => ({ chiave: chiavi[i]!, valori: { ...b.progetto, ...v } }));
@@ -59,7 +66,11 @@ export default function DaModello({ modello }: { modello: Modello }) {
   const occupato = immagini.occupato(modello.id);
   return (
     <div className="pagina un-post-pagina">
-      <Testata titolo={modello.nome.replace(" — ", ", ")} sotto={modello.descrizione} indietro={{ nome: "Torna ai post", fai: () => vai({ posto: "post" }) }} />
+      <Testata
+        titolo={modello.nome.replace(" — ", ", ")}
+        sotto={modello.descrizione}
+        indietro={{ nome: "Torna ai post", fai: () => vai({ posto: "post" }) }}
+      />
       <Ritocca
         modello={modello}
         variante={b.variante}
@@ -67,24 +78,86 @@ export default function DaModello({ modello }: { modello: Modello }) {
         slide={slide}
         qui={qui}
         onQui={setQui}
-        onCampo={(k, c, v) => setB((x) => (daProgetto.has(c) ? { ...x, progetto: { ...x.progetto, [c]: v } } : { ...x, schede: x.schede.map((s, i) => (chiavi[i] === k ? { ...s, [c]: v } : s)) }))}
+        onCampo={(k, c, v) =>
+          setB((x) =>
+            daProgetto.has(c)
+              ? { ...x, progetto: { ...x.progetto, [c]: v } }
+              : { ...x, schede: x.schede.map((s, i) => (chiavi[i] === k ? { ...s, [c]: v } : s)) },
+          )
+        }
       >
         {(i) => (
           <>
-            {modello.multiplo && b.schede.length < MASSIMO_SLIDE && <Bottone icona={Plus} tipo="lieve" onClick={() => metti([...b.schede, iniziali(modello, "scheda")], [...chiavi, nuovaChiave()], b.schede.length)}>Aggiungi una slide</Bottone>}
+            {modello.multiplo && b.schede.length < MASSIMO_SLIDE && (
+              <Bottone
+                icona={Plus}
+                tipo="lieve"
+                onClick={() =>
+                  metti([...b.schede, iniziali(modello, "scheda")], [...chiavi, nuovaChiave()], b.schede.length)
+                }
+              >
+                Aggiungi una slide
+              </Bottone>
+            )}
             {slide.length > 1 && (
               <>
-                <Bottone icona={ArrowLeft} disabled={i === 0} onClick={() => sposta(-1)}>Sposta prima</Bottone>
-                <Bottone icona={ArrowRight} disabled={i === slide.length - 1} onClick={() => sposta(1)}>Sposta dopo</Bottone>
-                <Bottone icona={Trash2} onClick={() => { metti(b.schede.filter((_, j) => j !== i), chiavi.filter((_, j) => j !== i), i); conRitorno(`Slide ${i + 1} eliminata`); }}>Elimina la slide</Bottone>
+                <Bottone icona={ArrowLeft} disabled={i === 0} onClick={() => sposta(-1)}>
+                  Sposta prima
+                </Bottone>
+                <Bottone icona={ArrowRight} disabled={i === slide.length - 1} onClick={() => sposta(1)}>
+                  Sposta dopo
+                </Bottone>
+                <Bottone
+                  icona={Trash2}
+                  onClick={() => {
+                    metti(
+                      b.schede.filter((_, j) => j !== i),
+                      chiavi.filter((_, j) => j !== i),
+                      i,
+                    );
+                    conRitorno(`Slide ${i + 1} eliminata`);
+                  }}
+                >
+                  Elimina la slide
+                </Bottone>
               </>
             )}
-            {scritto && <Bottone tipo="nudo" icona={RotateCcw} onClick={() => { metti([iniziali(modello, "scheda")], [nuovaChiave()], 0); conRitorno("Bozza svuotata"); }}>Svuota la bozza</Bottone>}
+            {scritto && (
+              <Bottone
+                tipo="nudo"
+                icona={RotateCcw}
+                onClick={() => {
+                  metti([iniziali(modello, "scheda")], [nuovaChiave()], 0);
+                  conRitorno("Bozza svuotata");
+                }}
+              >
+                Svuota la bozza
+              </Bottone>
+            )}
           </>
         )}
       </Ritocca>
       <Avanti>
-        <Bottone grande tipo="pieno" icona={Download} occupato={!!occupato} onClick={() => void immagini.crea({ chi: modello.id, modello, variante: b.variante, base: `${b.progetto.ateneo ?? ""} ${modello.id}`, cose: slide.map((s, indice) => ({ valori: s.valori, indice })) }, () => {})}>{occupato ?? (slide.length > 1 ? `Scarica ${slide.length} slide` : "Scarica")}</Bottone>
+        <Bottone
+          grande
+          tipo="pieno"
+          icona={Download}
+          occupato={!!occupato}
+          onClick={() =>
+            void immagini.crea(
+              {
+                chi: modello.id,
+                modello,
+                variante: b.variante,
+                base: `${b.progetto.ateneo ?? ""} ${modello.id}`,
+                cose: slide.map((s, indice) => ({ valori: s.valori, indice })),
+              },
+              () => {},
+            )
+          }
+        >
+          {occupato ?? (slide.length > 1 ? `Scarica ${slide.length} slide` : "Scarica")}
+        </Bottone>
       </Avanti>
       {immagini.fuoriScena}
     </div>

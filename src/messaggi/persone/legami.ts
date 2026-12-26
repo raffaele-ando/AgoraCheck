@@ -8,29 +8,45 @@ import type { Indizi } from "./indizi";
 import type { Profili } from "./tipi";
 
 const CONF = {
-  TOKEN_UNION:  1.00,  // token persistente condiviso: deterministico
-  MANUAL:       1.00,  // merge manuale: definitivo
-  CLIENT_MARK:  0.98,  // stesso session token: quasi definitivo
-  IG_TAG:       0.88,  // stesso handle Instagram: forte
+  TOKEN_UNION: 1.0, // token persistente condiviso: deterministico
+  MANUAL: 1.0, // merge manuale: definitivo
+  CLIENT_MARK: 0.98, // stesso session token: quasi definitivo
+  IG_TAG: 0.88, // stesso handle Instagram: forte
   // --- segnali CORROBORANTI: non collegano mai da soli (vedi sotto) ---
-  HW_ANDROID:   0.45,
-  IG_TAIL:      0.35,
-  HW_IOS:       0.20,
-  IP_PUBLIC:    0.12,
+  HW_ANDROID: 0.45,
+  IG_TAIL: 0.35,
+  HW_IOS: 0.2,
+  IP_PUBLIC: 0.12,
 } as const;
 
 const LINK_THRESHOLD = 0.55;
 // Una coppia sostenuta SOLO da segnali corroboranti non viene mai unita in
 // automatico: viene proposta all'operatore (vedi mergeSuggestions).
-const SUGGEST_THRESHOLD = 0.40;
+const SUGGEST_THRESHOLD = 0.4;
 const CONTESTED_HANDLE_MAX = 3; // handle claimed by >3 devices => contested
 
 /** `linking`: puo' unire da sola. */
-interface Prova { conf: number; label: string; linking: boolean }
-type Aggiungi = (u: string, v: string, reasonKey: string, label: string, confidence: number, opts: { linking: boolean; deviceLevel: boolean }) => void;
+interface Prova {
+  conf: number;
+  label: string;
+  linking: boolean;
+}
+type Aggiungi = (
+  u: string,
+  v: string,
+  reasonKey: string,
+  label: string,
+  confidence: number,
+  opts: { linking: boolean; deviceLevel: boolean },
+) => void;
 
 /** Due dispositivi che forse sono di una persona sola, ma le prove non bastano. */
-export interface CoppiaProposta { a: string; b: string; confidence: number; reasons: string[] }
+export interface CoppiaProposta {
+  a: string;
+  b: string;
+  confidence: number;
+  reasons: string[];
+}
 export interface Legami {
   /** Per ogni dispositivo, quelli a cui e' legato. */
   adj: Map<string, Set<string>>;
@@ -132,7 +148,13 @@ const handleOwnership = (indizi: Indizi, pid: string, tag: string): number => {
 };
 
 /** Lo stesso nome utente Instagram. */
-function daNomiInstagram(addSignal: Aggiungi, nodi: string[], profiles: Profili, indizi: Indizi, tagsDi: (id: string) => string[]) {
+function daNomiInstagram(
+  addSignal: Aggiungi,
+  nodi: string[],
+  profiles: Profili,
+  indizi: Indizi,
+  tagsDi: (id: string) => string[],
+) {
   const tagGroups = new Map<string, string[]>();
   for (const n of nodi) {
     const prof = profiles[n];
@@ -157,11 +179,7 @@ function daNomiInstagram(addSignal: Aggiungi, nodi: string[], profiles: Profili,
         const label =
           ownership >= 0.999
             ? "Stesso nome utente Instagram, @" + tag
-            : "Stesso nome utente Instagram, @" +
-              tag +
-              ", nel " +
-              Math.round(ownership * 100) +
-              "% dei suoi messaggi";
+            : "Stesso nome utente Instagram, @" + tag + ", nel " + Math.round(ownership * 100) + "% dei suoi messaggi";
         addSignal(
           distinct[i],
           distinct[j],
@@ -213,14 +231,10 @@ function daSessioni(addSignal: Aggiungi, indizi: Indizi) {
     const pids = Array.from(pidsSet);
     for (let i = 0; i < pids.length; i++)
       for (let j = i + 1; j < pids.length; j++)
-        addSignal(
-          pids[i],
-          pids[j],
-          "clientmark",
-          "Stessa sessione del browser",
-          CONF.CLIENT_MARK,
-          { linking: true, deviceLevel: true },
-        );
+        addSignal(pids[i], pids[j], "clientmark", "Stessa sessione del browser", CONF.CLIENT_MARK, {
+          linking: true,
+          deviceLevel: true,
+        });
   }
 }
 
@@ -308,15 +322,38 @@ function decidi(nodi: string[], edgeSignals: Map<string, Map<string, Prova>>): L
   return { adj, edgeReasons, suggestedPairs };
 }
 
-export function trovaLegami(nodi: string[], profiles: Profili, indizi: Indizi, tagsDi: (id: string) => string[]): Legami {
+export function trovaLegami(
+  nodi: string[],
+  profiles: Profili,
+  indizi: Indizi,
+  tagsDi: (id: string) => string[],
+): Legami {
   const insieme = new Set(nodi);
   const { addSignal, edgeSignals } = registroProve(insieme, profiles, indizi);
   daNomiInstagram(addSignal, nodi, profiles, indizi, tagsDi);
   daCodici(addSignal, indizi);
   daSessioni(addSignal, indizi);
-  daIndizioDebole(addSignal, indizi.hwGroups, "hw_android", () => "Stesso modello di telefono Android o computer e stesse caratteristiche", CONF.HW_ANDROID);
-  daIndizioDebole(addSignal, indizi.hwGroupsiOS, "hw_ios", () => "Stesso modello di iPhone e stesse caratteristiche", CONF.HW_IOS);
-  daIndizioDebole(addSignal, indizi.igTailIdGroups, "ig_tail", () => "Stesso identificativo dell'app di Instagram", CONF.IG_TAIL);
+  daIndizioDebole(
+    addSignal,
+    indizi.hwGroups,
+    "hw_android",
+    () => "Stesso modello di telefono Android o computer e stesse caratteristiche",
+    CONF.HW_ANDROID,
+  );
+  daIndizioDebole(
+    addSignal,
+    indizi.hwGroupsiOS,
+    "hw_ios",
+    () => "Stesso modello di iPhone e stesse caratteristiche",
+    CONF.HW_IOS,
+  );
+  daIndizioDebole(
+    addSignal,
+    indizi.igTailIdGroups,
+    "ig_tail",
+    () => "Stesso identificativo dell'app di Instagram",
+    CONF.IG_TAIL,
+  );
   daIndizioDebole(addSignal, indizi.ipGroups, "ip_public", (ip) => "Stesso indirizzo IP, " + ip, CONF.IP_PUBLIC);
   daUnioniAMano(addSignal, insieme, profiles);
   return decidi(nodi, edgeSignals);

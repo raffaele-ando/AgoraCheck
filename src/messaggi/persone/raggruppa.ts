@@ -5,7 +5,10 @@ import { raccogliIndizi, type Indizi } from "./indizi";
 import { trovaLegami, type CoppiaProposta, type Legami } from "./legami";
 import { NON_IDENTIFICATO, type Impronta, type Messaggio, type Persona, type Profili, type Proposta } from "./tipi";
 
-interface Dubbio { confidence: number; reasons: string[] }
+interface Dubbio {
+  confidence: number;
+  reasons: string[];
+}
 
 /** I gruppi: chi e' legato a chi, anche passando da un altro. */
 function gruppiDi(nodes: string[], adj: Legami["adj"]): string[][] {
@@ -40,9 +43,7 @@ function gruppiDi(nodes: string[], adj: Legami["adj"]): string[][] {
  */
 function dubbiFraGruppi(components: string[][], suggestedPairs: CoppiaProposta[]): Map<number, Map<number, Dubbio>> {
   const compIndexByPid = new Map<string, number>();
-  components.forEach((comp, idx) =>
-    comp.forEach((p) => compIndexByPid.set(p, idx)),
-  );
+  components.forEach((comp, idx) => comp.forEach((p) => compIndexByPid.set(p, idx)));
   const suggestionsByComp = new Map<number, Map<number, Dubbio>>();
   for (const s of suggestedPairs) {
     const ia = compIndexByPid.get(s.a);
@@ -66,14 +67,18 @@ function dubbiFraGruppi(components: string[][], suggestedPairs: CoppiaProposta[]
 /**
  * Suggerimenti verso altri macro-profili, ordinati per confidenza.
  */
-function proposteDi(comp: string[], compIdx: number, components: string[][], macroIdByIndex: string[], suggestionsByComp: Map<number, Map<number, Dubbio>>, profiles: Profili): Proposta[] {
-  const compSuggestions =
-    suggestionsByComp.get(compIdx) ?? new Map<number, Dubbio>();
+function proposteDi(
+  comp: string[],
+  compIdx: number,
+  components: string[][],
+  macroIdByIndex: string[],
+  suggestionsByComp: Map<number, Map<number, Dubbio>>,
+  profiles: Profili,
+): Proposta[] {
+  const compSuggestions = suggestionsByComp.get(compIdx) ?? new Map<number, Dubbio>();
   const dismissed = new Set<string>();
   comp.forEach((p) => {
-    (profiles[p]?.dismissedMatches || []).forEach((d: string) =>
-      dismissed.add(d),
-    );
+    (profiles[p]?.dismissedMatches || []).forEach((d: string) => dismissed.add(d));
   });
   return Array.from(compSuggestions.entries())
     .map(([otherIdx, info]) => ({
@@ -90,14 +95,18 @@ function proposteDi(comp: string[], compIdx: number, components: string[][], mac
 }
 
 /** Tutto di una persona, dai suoi dispositivi e dai loro messaggi. */
-function componi(comp: string[], messages: Messaggio[], profiles: Profili, tagsDi: (id: string) => string[], edgeReasons: Legami["edgeReasons"], deviceFootprints: Indizi["deviceFootprints"], suggestions: Proposta[]): Persona {
+function componi(
+  comp: string[],
+  messages: Messaggio[],
+  profiles: Profili,
+  tagsDi: (id: string) => string[],
+  edgeReasons: Legami["edgeReasons"],
+  deviceFootprints: Indizi["deviceFootprints"],
+  suggestions: Proposta[],
+): Persona {
   const id = comp.join("_");
-  const compMsgs = messages.filter((m) =>
-    comp.includes(profiloDi(m)),
-  );
-  const names = comp
-    .map((p) => profiles[p]?.name)
-    .filter(Boolean) as string[];
+  const compMsgs = messages.filter((m) => comp.includes(profiloDi(m)));
+  const names = comp.map((p) => profiles[p]?.name).filter(Boolean) as string[];
   let name = NON_IDENTIFICATO;
   if (names.length > 0) {
     name = Array.from(new Set(names)).join(" & ");
@@ -110,22 +119,17 @@ function componi(comp: string[], messages: Messaggio[], profiles: Profili, tagsD
   comp.forEach((p) => {
     tagsDi(p).forEach((t) => instagrams.add(t));
   });
-  const mostRecentMsg = compMsgs.sort(
-    (a, b) =>
-      (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0),
-  )[0];
+  const mostRecentMsg = compMsgs.sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0))[0];
   const totalTime = compMsgs.reduce((acc, curr) => {
     const s = curr.parsedAdvanced?.behavior?.sessionTimeSeconds;
     return acc + (typeof s === "number" ? s : 0);
   }, 0);
   const lastIp = mostRecentMsg
-    ? mostRecentMsg.parsedAdvanced?.network?.ip ||
-      mostRecentMsg.parsedAdvanced?.n?.ip ||
-      ""
+    ? mostRecentMsg.parsedAdvanced?.network?.ip || mostRecentMsg.parsedAdvanced?.n?.ip || ""
     : "";
   const linkReasons: Record<string, string[]> = {};
-  comp.forEach(p1 => {
-    comp.forEach(p2 => {
+  comp.forEach((p1) => {
+    comp.forEach((p2) => {
       if (p1 !== p2) {
         const key = [p1, p2].sort().join("|");
         if (edgeReasons.has(key)) {
@@ -136,7 +140,7 @@ function componi(comp: string[], messages: Messaggio[], profiles: Profili, tagsD
   });
 
   const compFootprints: Record<string, Impronta> = {};
-  comp.forEach(p => {
+  comp.forEach((p) => {
     if (deviceFootprints.has(p)) {
       compFootprints[p] = deviceFootprints.get(p)!;
     }
@@ -145,9 +149,7 @@ function componi(comp: string[], messages: Messaggio[], profiles: Profili, tagsD
   // Un macro-profilo è affidabile solo se OGNI profilo che lo compone
   // deriva da un token. Se anche uno solo proviene da un seed hardware
   // legacy, potrebbe aggregare persone diverse: va segnalato.
-  const isLegacyIdentity = comp.some(
-    (p) => getProfileIdConfidence(p) === "legacy",
-  );
+  const isLegacyIdentity = comp.some((p) => getProfileIdConfidence(p) === "legacy");
 
   return {
     id,
@@ -183,9 +185,5 @@ export function raggruppa(messages: Messaggio[], profiles: Profili): Persona[] {
       const suggestions = proposteDi(comp, compIdx, components, macroIdByIndex, suggestionsByComp, profiles);
       return componi(comp, messages, profiles, tagsDi, edgeReasons, indizi.deviceFootprints, suggestions);
     })
-    .sort(
-      (a, b) =>
-        (b.suggestions.length > 0 ? 1 : 0) - (a.suggestions.length > 0 ? 1 : 0) ||
-        b.msgCount - a.msgCount,
-    );
+    .sort((a, b) => (b.suggestions.length > 0 ? 1 : 0) - (a.suggestions.length > 0 ? 1 : 0) || b.msgCount - a.msgCount);
 }

@@ -17,7 +17,16 @@ import { formatArea, LOCATIONS } from "../../dati/atenei";
 import { statoDi, tipoDi, type MessaggioFlusso, type Uscita } from "../../messaggi/messaggi";
 import type { StatoVisto } from "../../componenti";
 
-export const PAGINE = { home: "Home", messages: "Messaggi", post: "Post", profiles: "Persone", analytics: "Statistiche", settings: "Impostazioni", carousel: "Post con i tuoi sfondi", story_template: "Storie con i tuoi sfondi" } as const;
+export const PAGINE = {
+  home: "Home",
+  messages: "Messaggi",
+  post: "Post",
+  profiles: "Persone",
+  analytics: "Statistiche",
+  settings: "Impostazioni",
+  carousel: "Post con i tuoi sfondi",
+  story_template: "Storie con i tuoi sfondi",
+} as const;
 export const TIPI = { spotted: "Spotted", ricerca: "Ricerca", sondaggio: "Sondaggio" } as const;
 export const USCITE: Record<Uscita, string> = { carosello: "Post", storia: "Storia", altro: "Pubblicato" };
 export const VUOTO = "—";

@@ -3,7 +3,18 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { arrayUnion, collection, doc, onSnapshot, writeBatch } from "firebase/firestore";
 import { db } from "../firebase";
 import { leggiProfilo } from "./nomiVecchi";
-import { coppieDi, esclusiDi, instagramPerProfilo, profiloDi, pulisciTag, raggruppa, type Messaggio, type Persona, type Profili, type Profilo } from "../messaggi/persone";
+import {
+  coppieDi,
+  esclusiDi,
+  instagramPerProfilo,
+  profiloDi,
+  pulisciTag,
+  raggruppa,
+  type Messaggio,
+  type Persona,
+  type Profili,
+  type Profilo,
+} from "../messaggi/persone";
 
 export function usePersone(messaggi: Messaggio[]) {
   const [profili, setProfili] = useState<Profili>({});
@@ -29,7 +40,10 @@ export function usePersone(messaggi: Messaggio[]) {
   useSincronizza(messaggi, profili, letti && !errore);
 
   const persone = useMemo(() => raggruppa(messaggi, profili), [messaggi, profili]);
-  const perProfilo = useMemo(() => new Map(persone.flatMap((p) => p.profileIds.map((id): [string, Persona] => [id, p]))), [persone]);
+  const perProfilo = useMemo(
+    () => new Map(persone.flatMap((p) => p.profileIds.map((id): [string, Persona] => [id, p]))),
+    [persone],
+  );
   const instagram = useMemo(() => instagramPerProfilo(messaggi, profili), [messaggi, profili]);
   const coppie = useMemo(() => coppieDi(persone), [persone]);
   const esclusi = useMemo(() => esclusiDi(persone, profili), [persone, profili]);
@@ -59,7 +73,11 @@ function useSincronizza(messaggi: Messaggio[], profili: Profili, pronti: boolean
         const chiave = `${id}-${tag}`;
         if (id === "UNKNOWN" || fatti.current.has(chiave)) continue;
         const p = ultimi.current[id];
-        const noti = [...(p?.customInstagrams ?? []).map(pulisciTag), ...(p?.instagram ? [pulisciTag(p.instagram)] : []), ...(p?.removedInstagrams ?? [])];
+        const noti = [
+          ...(p?.customInstagrams ?? []).map(pulisciTag),
+          ...(p?.instagram ? [pulisciTag(p.instagram)] : []),
+          ...(p?.removedInstagrams ?? []),
+        ];
         if (noti.includes(tag)) {
           fatti.current.add(chiave);
           continue;
@@ -70,7 +88,8 @@ function useSincronizza(messaggi: Messaggio[], profili: Profili, pronti: boolean
       if (!daScrivere.size) return;
       try {
         const b = writeBatch(db);
-        for (const [id, tag] of daScrivere) b.set(doc(db, "profiles", id), { customInstagrams: arrayUnion(...tag) }, { merge: true });
+        for (const [id, tag] of daScrivere)
+          b.set(doc(db, "profiles", id), { customInstagrams: arrayUnion(...tag) }, { merge: true });
         await b.commit();
         chiavi.forEach((k) => fatti.current.add(k));
       } catch (e) {

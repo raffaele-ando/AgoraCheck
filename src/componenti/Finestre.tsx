@@ -23,16 +23,40 @@ const suAvviso = (e: Event) => {
   if (t instanceof Element && (t.closest(".avvisi") || !t.isConnected)) e.preventDefault();
 };
 
-export function Foglio({ titolo, onChiudi, indietro, accanto, piede, children }: { titolo: string; onChiudi: () => void; /** Sotto c'e' un altro foglio. */ indietro?: boolean; accanto?: ReactNode; piede?: ReactNode; children: ReactNode }) {
+export function Foglio({
+  titolo,
+  onChiudi,
+  indietro,
+  accanto,
+  piede,
+  children,
+}: {
+  titolo: string;
+  onChiudi: () => void;
+  /** Sotto c'e' un altro foglio. */ indietro?: boolean;
+  accanto?: ReactNode;
+  piede?: ReactNode;
+  children: ReactNode;
+}) {
   const radice = useContext(Radice);
   return (
     <Dialogo.Root open onOpenChange={(si) => !si && onChiudi()}>
       <Dialogo.Portal container={radice}>
         <Dialogo.Overlay className="velo" />
-        <Dialogo.Content className="foglio" aria-describedby={undefined} onInteractOutside={suAvviso} onOpenAutoFocus={(e) => { e.preventDefault(); (e.currentTarget as HTMLElement).focus(); }}>
+        <Dialogo.Content
+          className="foglio"
+          aria-describedby={undefined}
+          onInteractOutside={suAvviso}
+          onOpenAutoFocus={(e) => {
+            e.preventDefault();
+            (e.currentTarget as HTMLElement).focus();
+          }}
+        >
           <header>
             <Tondo icona={indietro ? ArrowLeft : X} nome={indietro ? "Indietro" : "Chiudi"} onClick={onChiudi} />
-            <Dialogo.Title asChild><h2 className="una-riga">{titolo}</h2></Dialogo.Title>
+            <Dialogo.Title asChild>
+              <h2 className="una-riga">{titolo}</h2>
+            </Dialogo.Title>
             {accanto}
           </header>
           <div className="corpo">{children}</div>
@@ -42,14 +66,33 @@ export function Foglio({ titolo, onChiudi, indietro, accanto, piede, children }:
     </Dialogo.Root>
   );
 }
-export function Domanda({ titolo, dice, children, piede, onChiudi }: { titolo: string; dice?: ReactNode; children?: ReactNode; piede?: ReactNode; onChiudi: () => void }) {
+export function Domanda({
+  titolo,
+  dice,
+  children,
+  piede,
+  onChiudi,
+}: {
+  titolo: string;
+  dice?: ReactNode;
+  children?: ReactNode;
+  piede?: ReactNode;
+  onChiudi: () => void;
+}) {
   const radice = useContext(Radice);
   return (
     <Dialogo.Root open onOpenChange={(si) => !si && onChiudi()}>
       <Dialogo.Portal container={radice}>
         <Dialogo.Overlay className="velo alto" />
-        <Dialogo.Content className="domanda" aria-describedby={undefined} onOpenAutoFocus={suTesto} onInteractOutside={suAvviso}>
-          <Dialogo.Title asChild><h2 className="a-capo">{titolo}</h2></Dialogo.Title>
+        <Dialogo.Content
+          className="domanda"
+          aria-describedby={undefined}
+          onOpenAutoFocus={suTesto}
+          onInteractOutside={suAvviso}
+        >
+          <Dialogo.Title asChild>
+            <h2 className="a-capo">{titolo}</h2>
+          </Dialogo.Title>
           {dice && <p>{dice}</p>}
           {children}
           {piede && <footer>{piede}</footer>}
@@ -58,8 +101,25 @@ export function Domanda({ titolo, dice, children, piede, onChiudi }: { titolo: s
     </Dialogo.Root>
   );
 }
-interface VoceMenu { nome: string; icona?: LucideIcon; coda?: string; fai: () => void; pericolo?: boolean; /** Una riga sopra, a dividere. */ stacca?: boolean }
-export function Menu({ voci, children, verso = "end", onApri }: { voci: VoceMenu[]; children: ReactNode; verso?: "start" | "end"; onApri?: () => void }) {
+interface VoceMenu {
+  nome: string;
+  icona?: LucideIcon;
+  coda?: string;
+  fai: () => void;
+  pericolo?: boolean;
+  /** Una riga sopra, a dividere. */ stacca?: boolean;
+}
+export function Menu({
+  voci,
+  children,
+  verso = "end",
+  onApri,
+}: {
+  voci: VoceMenu[];
+  children: ReactNode;
+  verso?: "start" | "end";
+  onApri?: () => void;
+}) {
   const radice = useContext(Radice);
   return (
     <Tendina.Root onOpenChange={(si) => si && onApri?.()}>

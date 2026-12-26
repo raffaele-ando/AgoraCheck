@@ -41,8 +41,20 @@
  */
 import type { Modello } from "../tipi";
 import {
-  CARATTERE_TESTO, CORPO_MINORE, CORPO_TESTO, CREMA, INCHIOSTRO,
-  PIENO_LARGHEZZA, PIENO_X, RIQUADRO, campoAteneo, etichetta, firma, testataAgora, MARCHIO_CHIARO } from "../marchio";
+  CARATTERE_TESTO,
+  CORPO_MINORE,
+  CORPO_TESTO,
+  CREMA,
+  INCHIOSTRO,
+  PIENO_LARGHEZZA,
+  PIENO_X,
+  RIQUADRO,
+  campoAteneo,
+  etichetta,
+  firma,
+  testataAgora,
+  MARCHIO_CHIARO,
+} from "../marchio";
 
 export const divulgativo: Modello = {
   id: "divulgativo",
@@ -54,11 +66,26 @@ export const divulgativo: Modello = {
   campi: [
     campoAteneo,
     {
-      id: "occhiello", nome: "Occhiello", tipo: "testo",
-      predefinito: "LO SAPEVI?", gruppo: "Post",
+      id: "occhiello",
+      nome: "Occhiello",
+      tipo: "testo",
+      predefinito: "LO SAPEVI?",
+      gruppo: "Post",
     },
-    { id: "titolo", nome: "Titolo", tipo: "paragrafo", esempio: "La biblioteca del Leonardo resta aperta fino alle 23", gruppo: "Post" },
-    { id: "testo", nome: "Testo", tipo: "paragrafo", esempio: "Dal lunedì al venerdì, anche in sessione.", gruppo: "Post" },
+    {
+      id: "titolo",
+      nome: "Titolo",
+      tipo: "paragrafo",
+      esempio: "La biblioteca del Leonardo resta aperta fino alle 23",
+      gruppo: "Post",
+    },
+    {
+      id: "testo",
+      nome: "Testo",
+      tipo: "paragrafo",
+      esempio: "Dal lunedì al venerdì, anche in sessione.",
+      gruppo: "Post",
+    },
     { id: "foto", nome: "Immagine (facoltativa)", tipo: "immagine", gruppo: "Post" },
     { id: "fonte", nome: "Fonte (facoltativa)", tipo: "testo", esempio: "polimi.it", gruppo: "Post" },
   ],
@@ -75,43 +102,71 @@ export const divulgativo: Modello = {
        un post senza immagine ha semplicemente piu' aria in alto, invece
        di avere tutto il resto in un posto diverso. */
     {
-      id: "foto", tipo: "immagine", campo: "foto",
+      id: "foto",
+      tipo: "immagine",
+      campo: "foto",
       riquadro: { x: PIENO_X, y: 38, larghezza: PIENO_LARGHEZZA, altezza: 28 },
-      riempimento: "cover", raggio: 2.7, seCampo: "foto",
+      riempimento: "cover",
+      raggio: 2.7,
+      seCampo: "foto",
     },
 
     /* Il titolo: riquadro pieno a tutta larghezza. */
     {
-      id: "riq-titolo", tipo: "forma",
+      id: "riq-titolo",
+      tipo: "forma",
       riquadro: { x: PIENO_X, y: 71.56, larghezza: PIENO_LARGHEZZA, altezza: 16.25 },
-      colore: RIQUADRO, raggio: 2.7,
+      colore: RIQUADRO,
+      raggio: 2.7,
     },
     {
-      id: "titolo", tipo: "testo", campo: "titolo",
+      id: "titolo",
+      tipo: "testo",
+      campo: "titolo",
       riquadro: { x: PIENO_X + 3, y: 74.6, larghezza: PIENO_LARGHEZZA - 6, altezza: 10.25 },
-      corpo: CORPO_TESTO, peso: 700, colore: INCHIOSTRO,
-      famiglia: CARATTERE_TESTO, interlinea: 1.25, verticale: "center",
+      corpo: CORPO_TESTO,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_TESTO,
+      interlinea: 1.25,
+      verticale: "center",
     },
 
     /* Il testo, uno spazio di sistema piu' sotto. */
     {
-      id: "riq-testo", tipo: "forma",
+      id: "riq-testo",
+      tipo: "forma",
       riquadro: { x: PIENO_X, y: 93.37, larghezza: PIENO_LARGHEZZA, altezza: 16.25 },
-      colore: RIQUADRO, raggio: 2.7, seCampo: "testo",
+      colore: RIQUADRO,
+      raggio: 2.7,
+      seCampo: "testo",
     },
     {
-      id: "testo", tipo: "testo", campo: "testo",
+      id: "testo",
+      tipo: "testo",
+      campo: "testo",
       riquadro: { x: PIENO_X + 3, y: 96.0, larghezza: PIENO_LARGHEZZA - 6, altezza: 11.0 },
-      corpo: CORPO_MINORE, peso: 700, colore: INCHIOSTRO,
-      famiglia: CARATTERE_TESTO, interlinea: 1.4, verticale: "center", seCampo: "testo",
+      corpo: CORPO_MINORE,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_TESTO,
+      interlinea: 1.4,
+      verticale: "center",
+      seCampo: "testo",
     },
 
     /* La fonte: piccola, allineata al bordo dei riquadri. */
     {
-      id: "fonte", tipo: "testo", campo: "fonte",
+      id: "fonte",
+      tipo: "testo",
+      campo: "fonte",
       riquadro: { x: PIENO_X, y: 113.9, larghezza: PIENO_LARGHEZZA, altezza: 4.38 },
-      corpo: CORPO_MINORE * 0.78, peso: 700, colore: "#6b6660",
-      famiglia: CARATTERE_TESTO, adatta: false, seCampo: "fonte",
+      corpo: CORPO_MINORE * 0.78,
+      peso: 700,
+      colore: "#6b6660",
+      famiglia: CARATTERE_TESTO,
+      adatta: false,
+      seCampo: "fonte",
     },
 
     ...firma(),
@@ -120,7 +175,9 @@ export const divulgativo: Modello = {
   varianti: [
     { id: "crema", nome: "Crema" },
     {
-      id: "inchiostro", nome: "Inchiostro", fondo: "#1c1b1a",
+      id: "inchiostro",
+      nome: "Inchiostro",
+      fondo: "#1c1b1a",
       ritocchi: {
         ...MARCHIO_CHIARO,
         ateneo: { colore: CREMA },

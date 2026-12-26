@@ -110,17 +110,31 @@ interface PostoTestata {
 export function testata(posto: PostoTestata): Elemento[] {
   return [
     {
-      id: "ateneo", tipo: "testo", campo: "ateneo",
+      id: "ateneo",
+      tipo: "testo",
+      campo: "ateneo",
       riquadro: { x: 10, y: posto.ateneo, larghezza: 80, altezza: 11.25 },
-      corpo: 9.74, peso: 700, colore: INCHIOSTRO,
-      famiglia: CARATTERE_ATENEO, spaziatura: SPAZIATURA_ATENEO,
-      allineamento: "center", maiuscolo: true, adatta: true,
+      corpo: 9.74,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_ATENEO,
+      spaziatura: SPAZIATURA_ATENEO,
+      allineamento: "center",
+      maiuscolo: true,
+      adatta: true,
     },
     {
-      id: "spotted", tipo: "testo", fisso: "Spotted",
+      id: "spotted",
+      tipo: "testo",
+      fisso: "Spotted",
       riquadro: { x: 10, y: posto.spotted, larghezza: 80, altezza: 6.25 },
-      corpo: 4.31, peso: 400, colore: ARANCIO, corsivo: true,
-      famiglia: CARATTERE_SPOTTED, allineamento: "center", adatta: false,
+      corpo: 4.31,
+      peso: 400,
+      colore: ARANCIO,
+      corsivo: true,
+      famiglia: CARATTERE_SPOTTED,
+      allineamento: "center",
+      adatta: false,
     },
   ];
 }
@@ -140,14 +154,23 @@ export function testataAgora(y: number, corpo = CORPO_ATENEO): Elemento[] {
   const capPc = corpo * 0.661; // le maiuscole di League Spartan
   return [
     {
-      id: "ateneo", tipo: "testo", campo: "ateneo",
+      id: "ateneo",
+      tipo: "testo",
+      campo: "ateneo",
       riquadro: { x: 10, y, larghezza: 80, altezza: corpo * 1.25 },
-      corpo, peso: 700, colore: INCHIOSTRO,
-      famiglia: CARATTERE_ATENEO, spaziatura: SPAZIATURA_ATENEO,
-      allineamento: "center", maiuscolo: true, adatta: true,
+      corpo,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_ATENEO,
+      spaziatura: SPAZIATURA_ATENEO,
+      allineamento: "center",
+      maiuscolo: true,
+      adatta: true,
     },
     {
-      id: "marchio-testata", tipo: "immagine", fonte: "/studio/agora.png",
+      id: "marchio-testata",
+      tipo: "immagine",
+      fonte: "/studio/agora.png",
       riquadro: {
         x: 50 - (capPc * 0.619 * (2292 / 712)) / 2,
         y: y + corpo * 1.1,
@@ -176,13 +199,21 @@ export function etichetta(
   // nella colonna delle icone, accanto a cio' che annuncia.
   return [
     {
-      id, tipo: "testo", ...testo,
+      id,
+      tipo: "testo",
+      ...testo,
       riquadro: { x: COLONNA_ICONE - 0.1, y, larghezza: 50, altezza: 5 },
-      corpo: CORPO_ETICHETTA, peso: 400, colore: ARANCIO,
-      famiglia: CARATTERE_ETICHETTA, maiuscolo: true, adatta: false,
+      corpo: CORPO_ETICHETTA,
+      peso: 400,
+      colore: ARANCIO,
+      famiglia: CARATTERE_ETICHETTA,
+      maiuscolo: true,
+      adatta: false,
     },
     {
-      id: `${id}-ic`, tipo: "immagine", fonte: `/studio/${icona}.png`,
+      id: `${id}-ic`,
+      tipo: "immagine",
+      fonte: `/studio/${icona}.png`,
       riquadro: { x: COLONNA_ICONE - 0.1, y: y + 5.6, larghezza: 9.6, altezza: 9.6 },
       riempimento: "contain",
     },
@@ -225,15 +256,33 @@ export function firma(come: ComeFirmare = {}): Elemento[] {
    */
   return [
     ...(marchio
-      ? [{
-          id: "marchio", tipo: "immagine" as const, fonte: "/studio/agora.png",
-          riquadro: { x: 40.5, y, larghezza: 15.9, altezza: 3.8, dalBasso: true },
-          riempimento: "contain" as const,
-        }]
+      ? [
+          {
+            id: "marchio",
+            tipo: "immagine" as const,
+            fonte: "/studio/agora.png",
+            riquadro: { x: 40.5, y, larghezza: 15.9, altezza: 3.8, dalBasso: true },
+            riempimento: "contain" as const,
+          },
+        ]
       : []),
-    ...([["bollo1", "a", 0, 0], ["bollo2", "b", 12, 0], ["bollo3", "c", 6, 7]] as const).map(([id, file, destra, giu]): Elemento => ({
-      id, tipo: "immagine", fonte: `/studio/pallini-blu-${file}.png`,
-      riquadro: { x: px + destra * MODULO, y: y + 1.744 - giu * MODULO, larghezza: PALLINO, altezza: PALLINO, dalBasso: true },
+    ...(
+      [
+        ["bollo1", "a", 0, 0],
+        ["bollo2", "b", 12, 0],
+        ["bollo3", "c", 6, 7],
+      ] as const
+    ).map(([id, file, destra, giu]): Elemento => ({
+      id,
+      tipo: "immagine",
+      fonte: `/studio/pallini-blu-${file}.png`,
+      riquadro: {
+        x: px + destra * MODULO,
+        y: y + 1.744 - giu * MODULO,
+        larghezza: PALLINO,
+        altezza: PALLINO,
+        dalBasso: true,
+      },
       riempimento: "contain",
     })),
   ];
@@ -247,7 +296,9 @@ export const firmaStoria = (come: ComeFirmare = {}): Elemento[] => firma({ y: 8.
 
 /** L'arco del marchio sopra la testata: c'e' nei risultati. */
 export const arcoSopra: Elemento = {
-  id: "arco", tipo: "immagine", fonte: "/studio/arco.png",
+  id: "arco",
+  tipo: "immagine",
+  fonte: "/studio/arco.png",
   riquadro: { x: 46.4, y: 1.99, larghezza: 7.22, altezza: 7.22 },
   riempimento: "contain",
 };
@@ -270,25 +321,34 @@ export function riga(
 ): Elemento[] {
   return [
     {
-      id: `riq${n}`, tipo: "forma",
+      id: `riq${n}`,
+      tipo: "forma",
       riquadro: { x: 22.95, y, larghezza: 67.03, altezza },
-      colore: RIQUADRO, raggio: 2.7,
+      colore: RIQUADRO,
+      raggio: 2.7,
       // Se la riga e' facoltativa sparisce TUTTA, riquadro compreso.
       // Prima spariva solo l'icona e restava un riquadro beige vuoto in
       // fondo a ogni storia senza link: si vedeva in ogni esportazione.
       ...(opzionale ? { seCampo: campo } : {}),
     },
     {
-      id: `ic${n}`, tipo: "immagine", fonte: `/studio/${icona}.png`,
+      id: `ic${n}`,
+      tipo: "immagine",
+      fonte: `/studio/${icona}.png`,
       riquadro: { x: 8.8, y: y + 2.4, larghezza: 9.5, altezza: 9.5 },
       riempimento: "contain",
       ...(opzionale ? { seCampo: campo } : {}),
     },
     {
-      id: campo, tipo: "testo", campo,
+      id: campo,
+      tipo: "testo",
+      campo,
       riquadro: { x: 26, y: y + 3.3, larghezza: 60, altezza: altezza - 6.6 },
-      corpo, peso: 700, colore: INCHIOSTRO,
-      famiglia: CARATTERE_TESTO, interlinea: 1.35,
+      corpo,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_TESTO,
+      interlinea: 1.35,
       verticale: altezza < 25 ? "center" : "flex-start",
       ...(opzionale ? { seCampo: campo } : {}),
     },
@@ -333,19 +393,29 @@ export function mezzeRighe(
 ): Elemento[] {
   const fai = (x: number, n: number, p: { icona: string; campo: string }): Elemento[] => [
     {
-      id: `mez${n}-ic`, tipo: "immagine", fonte: `/studio/${p.icona}.png`,
+      id: `mez${n}-ic`,
+      tipo: "immagine",
+      fonte: `/studio/${p.icona}.png`,
       riquadro: { x: x + 1, y: y - 11.8, larghezza: 9.6, altezza: 9.6 },
       riempimento: "contain",
     },
     {
-      id: `mez${n}`, tipo: "forma",
+      id: `mez${n}`,
+      tipo: "forma",
       riquadro: { x, y, larghezza: MEZZA_LARGHEZZA, altezza: RIGA_ALTEZZA },
-      colore: RIQUADRO, raggio: 2.7,
+      colore: RIQUADRO,
+      raggio: 2.7,
     },
     {
-      id: p.campo, tipo: "testo", campo: p.campo,
+      id: p.campo,
+      tipo: "testo",
+      campo: p.campo,
       riquadro: { x: x + 3, y: y + 5.7, larghezza: MEZZA_LARGHEZZA - 6, altezza: RIGA_ALTEZZA - 11.4 },
-      corpo, peso: 700, colore: INCHIOSTRO, famiglia: CARATTERE_TESTO, verticale: "center",
+      corpo,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_TESTO,
+      verticale: "center",
     },
   ];
   return [...fai(sinistra ? MEZZA_SINISTRA : 0, 1, sinistra), ...fai(MEZZA_DESTRA, 2, destra)];
@@ -362,41 +432,68 @@ export function mezzeRighe(
 export function esito(n: number, y: number, campo: string, corpo: number): Elemento[] {
   return [
     {
-      id: `${campo}-riq`, tipo: "forma",
+      id: `${campo}-riq`,
+      tipo: "forma",
       riquadro: { x: RIQUADRI_X, y, larghezza: RIQUADRI_LARGHEZZA, altezza: 27.13 },
-      colore: ESITO_FONDO, bordo: 0.82, coloreBordo: ARANCIO, tratteggiato: true, raggio: 2.7, seCampo: campo,
+      colore: ESITO_FONDO,
+      bordo: 0.82,
+      coloreBordo: ARANCIO,
+      tratteggiato: true,
+      raggio: 2.7,
+      seCampo: campo,
     },
     {
       // Le cifre di Open Sans sono alte 0,714 del corpo: 35,1 fa 25,1, cioe'
       // l'interno del riquadro da filo a filo.
-      id: `${campo}-num`, tipo: "testo", fisso: String(n),
+      id: `${campo}-num`,
+      tipo: "testo",
+      fisso: String(n),
       // L'1 ha piu' aria a sinistra del 2: senza rientrarlo non sono in fila.
       riquadro: { x: RIQUADRI_X - (n === 1 ? 1.1 : 0.55), y: y - 5.05, larghezza: 24, altezza: 36 },
-      corpo: 35.1, peso: 700, colore: ESITO_NUMERO, interlinea: 1,
-      famiglia: CARATTERE_TESTO, adatta: false, seCampo: campo,
+      corpo: 35.1,
+      peso: 700,
+      colore: ESITO_NUMERO,
+      interlinea: 1,
+      famiglia: CARATTERE_TESTO,
+      adatta: false,
+      seCampo: campo,
     },
     {
-      id: campo, tipo: "testo", campo,
+      id: campo,
+      tipo: "testo",
+      campo,
       riquadro: { x: RIQUADRI_X + 3, y: y + 5.3, larghezza: RIQUADRI_LARGHEZZA - 6, altezza: 16.5 },
-      corpo, peso: 700, colore: INCHIOSTRO, famiglia: CARATTERE_TESTO,
-      verticale: "center", seCampo: campo,
+      corpo,
+      peso: 700,
+      colore: INCHIOSTRO,
+      famiglia: CARATTERE_TESTO,
+      verticale: "center",
+      seCampo: campo,
     },
   ];
 }
 
 /** La barra dell'avanzamento del carosello: venti segni, misurati. */
 export const barraCarosello: Elemento = {
-  id: "barra", tipo: "serie",
+  id: "barra",
+  tipo: "serie",
   riquadro: { x: 0, y: 15.29, larghezza: 100, altezza: 4.19 },
-  quanti: 20, accesiDa: "indice", inizio: 3.03, passo: 4.72,
+  quanti: 20,
+  accesiDa: "indice",
+  inizio: 3.03,
+  passo: 4.72,
   acceso: { larghezza: 4.17, altezza: 100, colore: ARANCIO },
   spento: { larghezza: 4.17, altezza: 40, colore: ARANCIO_SPENTO },
 };
 
 /** L'ateneo: lo stesso per tutto il carosello, scritto una volta. */
 export const campoAteneo = {
-  id: "ateneo", nome: "Ateneo", tipo: "testo" as const,
-  predefinito: "POLIMI", ambito: "progetto" as const, gruppo: "Il progetto",
+  id: "ateneo",
+  nome: "Ateneo",
+  tipo: "testo" as const,
+  predefinito: "POLIMI",
+  ambito: "progetto" as const,
+  gruppo: "Il progetto",
   esempio: "POLIMI, BOCCONI, IULM…",
 };
 
@@ -406,7 +503,11 @@ export const campoAteneo = {
  */
 export const MARCHIO_CHIARO = Object.fromEntries(
   [
-    ["arco", "arco-crema"], ["marchio", "agora-crema"], ["marchio-testata", "agora-crema"],
-    ["bollo1", "pallini-a-crema"], ["bollo2", "pallini-b-crema"], ["bollo3", "pallini-c-crema"],
+    ["arco", "arco-crema"],
+    ["marchio", "agora-crema"],
+    ["marchio-testata", "agora-crema"],
+    ["bollo1", "pallini-a-crema"],
+    ["bollo2", "pallini-b-crema"],
+    ["bollo3", "pallini-c-crema"],
   ].map(([id, file]) => [id, { fonte: `/studio/${file}.png` }]),
 );

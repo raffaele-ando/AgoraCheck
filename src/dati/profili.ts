@@ -9,7 +9,8 @@ import { profiloDi, pulisciTag, type Messaggio, type Persona, type Profili } fro
 
 const rif = (id: string) => doc(db, "profiles", id);
 /** Aggiunge al profilo, e lascia stare il resto. */
-const aggiungi = (id: string, dati: Record<string, unknown>) => setDoc(rif(id), senzaNomiVecchi(dati, deleteField()), { merge: true });
+const aggiungi = (id: string, dati: Record<string, unknown>) =>
+  setDoc(rif(id), senzaNomiVecchi(dati, deleteField()), { merge: true });
 const suTutti = async (ids: string[], dati: (id: string) => Record<string, unknown>) => {
   const b = writeBatch(db);
   for (const id of ids) b.set(rif(id), senzaNomiVecchi(dati(id), deleteField()), { merge: true });
@@ -29,7 +30,8 @@ export async function unisci(resta: Persona, altre: Persona[], profili: Profili)
   await suTutti(ids, () => ({ linkedToProfileId: resta.profileIds[0], excludeFromAutoGrouping: false }));
   return legamiDi(ids, profili);
 }
-export const nonSonoLaStessa = (p: Persona, chiave: string) => setDoc(rif(p.profileIds[0]!), { dismissedMatches: arrayUnion(chiave) }, { merge: true });
+export const nonSonoLaStessa = (p: Persona, chiave: string) =>
+  setDoc(rif(p.profileIds[0]!), { dismissedMatches: arrayUnion(chiave) }, { merge: true });
 export async function scollega(id: string, profili: Profili) {
   await aggiungi(id, { excludeFromAutoGrouping: true, linkedToProfileId: deleteField() });
   return legamiDi([id], profili);
@@ -37,11 +39,20 @@ export async function scollega(id: string, profili: Profili) {
 export const riunisci = (id: string) => aggiungi(id, { excludeFromAutoGrouping: false });
 export const escludi = (ids: string[], fuori: boolean) => suTutti(ids, () => ({ ignoredFromAnalytics: fuori }));
 
-const elenco = (t: string) => t.split(",").map((s) => s.trim()).filter(Boolean);
+const elenco = (t: string) =>
+  t
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
 /** Il nome utente, anche se si incolla l'indirizzo intero della pagina. */
 const soloTag = (t: string) => pulisciTag(t.toLowerCase().replace(/^(https?:\/\/)?(www\.)?instagram\.com\//, ""));
 
-export async function salvaProfilo(id: string, testi: { nome: string; alias: string; instagram: string }, profili: Profili, messaggi: Messaggio[]) {
+export async function salvaProfilo(
+  id: string,
+  testi: { nome: string; alias: string; instagram: string },
+  profili: Profili,
+  messaggi: Messaggio[],
+) {
   const p = profili[id];
   const tag = elenco(testi.instagram).map(soloTag).filter(Boolean);
   const prima = new Set([...(p?.customInstagrams ?? []), ...(p?.instagram ? [pulisciTag(p.instagram)] : [])]);

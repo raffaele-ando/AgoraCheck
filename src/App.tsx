@@ -52,8 +52,8 @@ function DynamicBrand() {
           const faviconDataUrl = logoDoc.data().dataUrl;
           let link = document.querySelector("link[rel~='icon']") as HTMLLinkElement;
           if (!link) {
-            link = document.createElement('link');
-            link.rel = 'icon';
+            link = document.createElement("link");
+            link.rel = "icon";
             document.head.appendChild(link);
           }
           link.href = faviconDataUrl;
@@ -261,16 +261,22 @@ export default function App() {
       <BrowserRouter basename={import.meta.env.BASE_URL}>
         <Routes>
           <Route path="/" element={homeRoute} />
-          <Route path="/video" element={
-            <Suspense fallback={<div className="min-h-screen bg-black" />}>
-              <VideoPresentation />
-            </Suspense>
-          } />
-          <Route path="/video2" element={
-            <Suspense fallback={<div className="min-h-screen bg-black" />}>
-              <Video2 />
-            </Suspense>
-          } />
+          <Route
+            path="/video"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-black" />}>
+                <VideoPresentation />
+              </Suspense>
+            }
+          />
+          <Route
+            path="/video2"
+            element={
+              <Suspense fallback={<div className="min-h-screen bg-black" />}>
+                <Video2 />
+              </Suspense>
+            }
+          />
           <Route path="/:param1" element={homeRoute} />
           <Route path="/:param1/:param2" element={homeRoute} />
           <Route path="/:param1/:param2/:param3" element={homeRoute} />

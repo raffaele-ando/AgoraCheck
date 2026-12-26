@@ -7,14 +7,9 @@ export const INIZIO_DISPOSITIVO = "Browser e dispositivo: ";
 
 /** I dati tecnici di una persona, messi insieme da tutti i suoi messaggi. */
 export function datiDi(persona: Persona, messages: Messaggio[]) {
-  const msgs = messages.filter((m) =>
-    persona.profileIds.includes(profiloDi(m)),
-  );
-  const sortedMsgs = [...msgs].sort(
-    (a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0),
-  );
-  const oldest =
-    sortedMsgs[sortedMsgs.length - 1]?.createdAt?.toDate() || null;
+  const msgs = messages.filter((m) => persona.profileIds.includes(profiloDi(m)));
+  const sortedMsgs = [...msgs].sort((a, b) => (b.createdAt?.toMillis() || 0) - (a.createdAt?.toMillis() || 0));
+  const oldest = sortedMsgs[sortedMsgs.length - 1]?.createdAt?.toDate() || null;
   const newest = sortedMsgs[0]?.createdAt?.toDate() || null;
   const hardwareSignals = new Set<string>();
   const clientMarks = new Set<string>();
@@ -30,29 +25,13 @@ export function datiDi(persona: Persona, messages: Messaggio[]) {
       const gpu = adv.hardware?.gpu || adv.h?.gpu || adv.h?.g || "";
       const screen = adv.hardware?.screen || adv.h?.screen || adv.h?.s || "";
       const cpu = adv.hardware?.cores || adv.h?.cores || adv.h?.c || "";
-      const mem =
-        adv.hardware?.memory ||
-        adv.h?.memory ||
-        adv.h?.m ||
-        adv.hardware?.ram ||
-        adv.h?.ram ||
-        "";
-      const canvas =
-        adv.software?.canvasSample ||
-        adv.s?.canvasSample ||
-        adv.s?.c ||
-        "";
-      const audio =
-        adv.software?.audioSample ||
-        adv.s?.audioSample ||
-        adv.s?.a ||
-        "";
+      const mem = adv.hardware?.memory || adv.h?.memory || adv.h?.m || adv.hardware?.ram || adv.h?.ram || "";
+      const canvas = adv.software?.canvasSample || adv.s?.canvasSample || adv.s?.c || "";
+      const audio = adv.software?.audioSample || adv.s?.audioSample || adv.s?.a || "";
       const mathSampleFlag = adv.software?.mathSample?.pi ? "disponibile" : "";
-      const extraSensors =
-        adv.hardware?.extraSensors || adv.h?.extraSensors || "";
-      const rectsId =
-        adv.software?.layoutRectsSample || adv.s?.layoutRectsSample || "";
-        
+      const extraSensors = adv.hardware?.extraSensors || adv.h?.extraSensors || "";
+      const rectsId = adv.software?.layoutRectsSample || adv.s?.layoutRectsSample || "";
+
       if (gpu) hardwareSignals.add(`GPU: ${gpu}`);
       if (screen) hardwareSignals.add(`Schermo: ${screen}`);
       if (cpu) hardwareSignals.add(`CPU: ${cpu} core`);
@@ -61,10 +40,8 @@ export function datiDi(persona: Persona, messages: Messaggio[]) {
       if (audio) hardwareSignals.add(`Impronta audio: ${audio}`);
       if (mathSampleFlag) hardwareSignals.add(`Impronta di calcolo: ${mathSampleFlag}`);
       if (rectsId) hardwareSignals.add(`Impronta del layout: ${rectsId}`);
-      if (extraSensors)
-        hardwareSignals.add(`Sensori: ${extraSensors}`);
-      const sessionTime =
-        adv.behavior?.sessionTimeSeconds ?? adv.b?.sessionTimeSeconds;
+      if (extraSensors) hardwareSignals.add(`Sensori: ${extraSensors}`);
+      const sessionTime = adv.behavior?.sessionTimeSeconds ?? adv.b?.sessionTimeSeconds;
       if (typeof sessionTime === "number") totalSessionTime += sessionTime;
       const ip = adv.network?.ip || adv.n?.ip;
       if (ip) ipAddresses.add(ip);
@@ -76,18 +53,14 @@ export function datiDi(persona: Persona, messages: Messaggio[]) {
       if (incognito) automationSignals.add(`Navigazione privata: ${incognito}`);
       const perms = adv.software?.permissions || adv.s?.permissions;
       if (perms)
-        permissionsList.add(
-          `Posizione: ${perms.geolocation}, camera: ${perms.camera}, microfono: ${perms.microphone}`,
-        );
+        permissionsList.add(`Posizione: ${perms.geolocation}, camera: ${perms.camera}, microfono: ${perms.microphone}`);
       const storage = adv.software?.storage || adv.s?.storage;
       if (storage) storageInfo.add(`Archiviazione: ${storage}`);
       const tt = adv.behavior?.cmk || adv.b?.cmk || adv.b?.clientMark;
       if (tt) clientMarks.add(tt);
     }
     if (m.deviceInfo?.userAgent) {
-      hardwareSignals.add(
-        `${INIZIO_DISPOSITIVO}${m.deviceInfo.userAgent}`
-      );
+      hardwareSignals.add(`${INIZIO_DISPOSITIVO}${m.deviceInfo.userAgent}`);
     }
   });
   return {

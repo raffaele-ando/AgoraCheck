@@ -1,70 +1,383 @@
 /* Il telaio e cio' che ogni pagina ha in comune: menu, testata, griglia. */
 .ds {
-  .telaio { height: 100%; display: flex; flex-direction: column-reverse; }
-  .telaio > main { flex: 1; min-height: 0; overflow-y: auto; overscroll-behavior: contain; display: flex; flex-direction: column; }
-  .barra {
-    flex: none; display: flex; background: var(--sup); box-shadow: 0 -1px 0 var(--filo); padding: 8px 8px max(12px, env(safe-area-inset-bottom)); z-index: 2;
-    & > .marchio, &:not(.corta) > .ultimo { display: none; }
-    & > button { flex: 1; display: grid; justify-items: center; gap: 4px; font-size: var(--t1); color: var(--testo2); }
-    & > button > span { position: relative; width: 64px; height: 36px; display: grid; place-items: center; border-radius: var(--r3); }
-    @media (hover: hover) { & > button:hover > span { background: var(--sup2); } }
-    & > [aria-current] { color: var(--testo); font-weight: var(--forte); }
-    & > [aria-current] > span { background: var(--acc) !important; color: var(--su-acc); }
-    & em { position: absolute; top: -2px; left: 36px; background: var(--nuovo); color: var(--sup); font-size: var(--t1); line-height: 20px; min-width: 24px; padding: 0 4px; border-radius: var(--r3); text-align: center; font-weight: var(--forte); box-shadow: 0 0 0 2px var(--sup); }
+  .telaio {
+    height: 100%;
+    display: flex;
+    flex-direction: column-reverse;
   }
-  .marchio { display: block; width: 80px; & img { object-position: left; } }
-  .solo-telefono { display: flex; justify-content: space-between; align-items: center; margin-bottom: -12px; & > .tondo { margin-right: -12px; } }
+  .telaio > main {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    display: flex;
+    flex-direction: column;
+  }
+  .barra {
+    flex: none;
+    display: flex;
+    background: var(--sup);
+    box-shadow: 0 -1px 0 var(--filo);
+    padding: 8px 8px max(12px, env(safe-area-inset-bottom));
+    z-index: 2;
+    & > .marchio,
+    &:not(.corta) > .ultimo {
+      display: none;
+    }
+    & > button {
+      flex: 1;
+      display: grid;
+      justify-items: center;
+      gap: 4px;
+      font-size: var(--t1);
+      color: var(--testo2);
+    }
+    & > button > span {
+      position: relative;
+      width: 64px;
+      height: 36px;
+      display: grid;
+      place-items: center;
+      border-radius: var(--r3);
+    }
+    @media (hover: hover) {
+      & > button:hover > span {
+        background: var(--sup2);
+      }
+    }
+    & > [aria-current] {
+      color: var(--testo);
+      font-weight: var(--forte);
+    }
+    & > [aria-current] > span {
+      background: var(--acc) !important;
+      color: var(--su-acc);
+    }
+    & em {
+      position: absolute;
+      top: -2px;
+      left: 36px;
+      background: var(--nuovo);
+      color: var(--sup);
+      font-size: var(--t1);
+      line-height: 20px;
+      min-width: 24px;
+      padding: 0 4px;
+      border-radius: var(--r3);
+      text-align: center;
+      font-weight: var(--forte);
+      box-shadow: 0 0 0 2px var(--sup);
+    }
+  }
+  .marchio {
+    display: block;
+    width: 80px;
+    & img {
+      object-position: left;
+    }
+  }
+  .solo-telefono {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: -12px;
+    & > .tondo {
+      margin-right: -12px;
+    }
+  }
 
-  .pagina { width: 100%; max-width: 1312px; margin: 0 auto; padding: 20px var(--margine) 40px; display: flex; flex-direction: column; gap: 24px; flex: 1 0 auto; & > * { flex: none; } & > .vuoto { flex: 1; } }
-  .pagina > section { display: grid; gap: 16px; }
-  .testata { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; & > div:first-of-type { flex: 1 1 0; min-width: min-content; } & > .tondo + div { flex-basis: 0; min-width: min(200px, 70%); } & p { color: var(--testo2); font-size: var(--t2); margin-top: 4px; } }
-  .ancora { display: flex; justify-content: center; gap: 8px; &:empty { display: none; } }
-  .due-bottoni { display: flex; flex-wrap: wrap; gap: 8px; }
+  .pagina {
+    width: 100%;
+    max-width: 1312px;
+    margin: 0 auto;
+    padding: 20px var(--margine) 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    flex: 1 0 auto;
+    & > * {
+      flex: none;
+    }
+    & > .vuoto {
+      flex: 1;
+    }
+  }
+  .pagina > section {
+    display: grid;
+    gap: 16px;
+  }
+  .testata {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 16px;
+    & > div:first-of-type {
+      flex: 1 1 0;
+      min-width: min-content;
+    }
+    & > .tondo + div {
+      flex-basis: 0;
+      min-width: min(200px, 70%);
+    }
+    & p {
+      color: var(--testo2);
+      font-size: var(--t2);
+      margin-top: 4px;
+    }
+  }
+  .ancora {
+    display: flex;
+    justify-content: center;
+    gap: 8px;
+    &:empty {
+      display: none;
+    }
+  }
+  .due-bottoni {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+  }
 
   /* la slide */
-  .slide { display: block; width: 100%; border-radius: 8px; overflow: hidden; background: #f4ead9; box-shadow: 0 0 0 1px rgb(24 24 27 / 0.08); }
-  .mini { display: grid; place-items: center; width: 56px; aspect-ratio: 3 / 4; flex: none; border-radius: 8px; color: var(--testo2); box-shadow: inset 0 0 0 1.5px var(--filo); overflow: hidden; & > .slide { max-height: 100%; } }
+  .slide {
+    display: block;
+    width: 100%;
+    border-radius: 8px;
+    overflow: hidden;
+    background: #f4ead9;
+    box-shadow: 0 0 0 1px rgb(24 24 27 / 0.08);
+  }
+  .mini {
+    display: grid;
+    place-items: center;
+    width: 56px;
+    aspect-ratio: 3 / 4;
+    flex: none;
+    border-radius: 8px;
+    color: var(--testo2);
+    box-shadow: inset 0 0 0 1.5px var(--filo);
+    overflow: hidden;
+    & > .slide {
+      max-height: 100%;
+    }
+  }
 
   /* chi ha scritto */
-  .chi { display: flex; gap: 12px; align-items: center; min-height: var(--basso); border-radius: var(--r3); padding-right: 12px; & > span:last-child { display: grid; font-size: var(--t2); line-height: 1.25; } }
-  @media (hover: hover) { button.chi:hover b { text-decoration: underline; text-underline-offset: 3px; } }
+  .chi {
+    display: flex;
+    gap: 12px;
+    align-items: center;
+    min-height: var(--basso);
+    border-radius: var(--r3);
+    padding-right: 12px;
+    & > span:last-child {
+      display: grid;
+      font-size: var(--t2);
+      line-height: 1.25;
+    }
+  }
+  @media (hover: hover) {
+    button.chi:hover b {
+      text-decoration: underline;
+      text-underline-offset: 3px;
+    }
+  }
 
   /* copertine */
-  .copertine, .griglia-slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--passo); align-items: start; }
-  .copertina { display: flex; flex-direction: column; padding: 8px; border-radius: var(--r2); transition: transform 0.15s; @media (hover: hover) { &:hover { transform: translateY(-4px); } } & > .slide { border-radius: var(--r1); } & > span:last-child { display: grid; gap: 8px; padding: 12px 8px 8px; justify-items: start; & > small { font-size: var(--t2); } & > .avanza { width: 100%; } } & .segno { margin-left: -4px; } }
+  .copertine,
+  .griglia-slide {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--passo);
+    align-items: start;
+  }
+  .copertina {
+    display: flex;
+    flex-direction: column;
+    padding: 8px;
+    border-radius: var(--r2);
+    transition: transform 0.15s;
+    @media (hover: hover) {
+      &:hover {
+        transform: translateY(-4px);
+      }
+    }
+    & > .slide {
+      border-radius: var(--r1);
+    }
+    & > span:last-child {
+      display: grid;
+      gap: 8px;
+      padding: 12px 8px 8px;
+      justify-items: start;
+      & > small {
+        font-size: var(--t2);
+      }
+      & > .avanza {
+        width: 100%;
+      }
+    }
+    & .segno {
+      margin-left: -4px;
+    }
+  }
 
-  .si-porta { cursor: grab; touch-action: manipulation; }
-  .in-viaggio { opacity: 0.35; }
-  .portata { box-shadow: var(--o2); rotate: 2deg; cursor: grabbing; }
+  .si-porta {
+    cursor: grab;
+    touch-action: manipulation;
+  }
+  .in-viaggio {
+    opacity: 0.35;
+  }
+  .portata {
+    box-shadow: var(--o2);
+    rotate: 2deg;
+    cursor: grabbing;
+  }
 
   /* dati tecnici */
-  .tecnici { font-size: var(--t1); & > summary { min-height: var(--alto); display: flex; align-items: center; justify-content: space-between; gap: 12px; cursor: pointer; list-style: none; font-size: var(--t2); font-weight: var(--forte); &::-webkit-details-marker { display: none; } } &[open] > summary > svg { rotate: 180deg; } & .blocchi { display: grid; gap: 20px; } }
-  .voci { & > div { display: grid; grid-template-columns: 128px minmax(0, 1fr); gap: 12px; padding: 4px 0; } & dt { color: var(--testo2); } & dd { overflow-wrap: anywhere; } }
+  .tecnici {
+    font-size: var(--t1);
+    & > summary {
+      min-height: var(--alto);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      cursor: pointer;
+      list-style: none;
+      font-size: var(--t2);
+      font-weight: var(--forte);
+      &::-webkit-details-marker {
+        display: none;
+      }
+    }
+    &[open] > summary > svg {
+      rotate: 180deg;
+    }
+    & .blocchi {
+      display: grid;
+      gap: 20px;
+    }
+  }
+  .voci {
+    & > div {
+      display: grid;
+      grid-template-columns: 128px minmax(0, 1fr);
+      gap: 12px;
+      padding: 4px 0;
+    }
+    & dt {
+      color: var(--testo2);
+    }
+    & dd {
+      overflow-wrap: anywhere;
+    }
+  }
 }
 @container (min-width: 600px) {
-  .ds { .copertine, .griglia-slide { grid-template-columns: repeat(3, minmax(0, 1fr)); } .avanti > .grande { flex: none; } }
+  .ds {
+    .copertine,
+    .griglia-slide {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    .avanti > .grande {
+      flex: none;
+    }
+  }
 }
 @container (min-width: 900px) {
   .ds {
-    .telaio { flex-direction: row; }
-    .barra { flex-direction: column; width: 104px; padding: 24px 8px 16px; gap: 12px; box-shadow: 1px 0 0 var(--filo); overflow-y: auto; & > .marchio { display: block; margin: 0 auto 20px; } & > button { flex: none; } &:not(.corta) > .ultimo, &.corta > .ultimo { display: grid; margin-top: auto; } }
-    .solo-telefono { display: none; }
-    .pagina { padding-block: 32px 64px; gap: 32px; }
-    .avanti { margin: auto 0 -64px; padding: 20px 0 24px; background: none; pointer-events: none; & > * { pointer-events: auto; } }
-    .copertine, .griglia-slide { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    .telaio {
+      flex-direction: row;
+    }
+    .barra {
+      flex-direction: column;
+      width: 104px;
+      padding: 24px 8px 16px;
+      gap: 12px;
+      box-shadow: 1px 0 0 var(--filo);
+      overflow-y: auto;
+      & > .marchio {
+        display: block;
+        margin: 0 auto 20px;
+      }
+      & > button {
+        flex: none;
+      }
+      &:not(.corta) > .ultimo,
+      &.corta > .ultimo {
+        display: grid;
+        margin-top: auto;
+      }
+    }
+    .solo-telefono {
+      display: none;
+    }
+    .pagina {
+      padding-block: 32px 64px;
+      gap: 32px;
+    }
+    .avanti {
+      margin: auto 0 -64px;
+      padding: 20px 0 24px;
+      background: none;
+      pointer-events: none;
+      & > * {
+        pointer-events: auto;
+      }
+    }
+    .copertine,
+    .griglia-slide {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
   }
 }
 @container (min-width: 1200px) {
-  .ds { .copertine, .griglia-slide { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+  .ds {
+    .copertine,
+    .griglia-slide {
+      grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+  }
 }
 /* Il telefono girato e' largo e basso: il menu va di lato, come sul computer. */
 @container (min-width: 600px) and (max-height: 500px) {
   .ds {
-    .telaio { flex-direction: row; }
-    .barra { flex-direction: column; justify-content: space-evenly; width: 88px; padding: 8px 4px; box-shadow: 1px 0 0 var(--filo); overflow-y: auto; & > button { flex: none; } }
-    .pagina { padding-block: 16px 24px; gap: 16px; }
-    .solo-telefono { margin-bottom: 0; }
-    .avanti { position: static; margin: auto 0 0; padding: 8px 0 0; background: none; }
-    .avanti.tre-scelte { position: sticky; bottom: 0; margin-bottom: -24px; padding: 12px 0; background: var(--sfondo); }
+    .telaio {
+      flex-direction: row;
+    }
+    .barra {
+      flex-direction: column;
+      justify-content: space-evenly;
+      width: 88px;
+      padding: 8px 4px;
+      box-shadow: 1px 0 0 var(--filo);
+      overflow-y: auto;
+      & > button {
+        flex: none;
+      }
+    }
+    .pagina {
+      padding-block: 16px 24px;
+      gap: 16px;
+    }
+    .solo-telefono {
+      margin-bottom: 0;
+    }
+    .avanti {
+      position: static;
+      margin: auto 0 0;
+      padding: 8px 0 0;
+      background: none;
+    }
+    .avanti.tre-scelte {
+      position: sticky;
+      bottom: 0;
+      margin-bottom: -24px;
+      padding: 12px 0;
+      background: var(--sfondo);
+    }
   }
 }

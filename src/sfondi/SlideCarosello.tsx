@@ -238,7 +238,10 @@ function Riga({
 
         <div className="min-w-0 flex-1 h-full flex flex-col sm:flex-row sm:items-center justify-center gap-1 sm:gap-4">
           <div className="min-w-0 flex-1 pr-11 sm:pr-0 flex flex-col justify-center">
-            <p className="text-[13px] leading-snug font-semibold text-gray-900 dark:text-gray-100 line-clamp-3" title={m.lookingFor}>
+            <p
+              className="text-[13px] leading-snug font-semibold text-gray-900 dark:text-gray-100 line-clamp-3"
+              title={m.lookingFor}
+            >
               {m.lookingFor}
             </p>
             {(m.when || m.where) && (
@@ -274,10 +277,22 @@ function Riga({
                 <span className="sm:hidden">In copertina</span>
               </button>
             )}
-            <button onClick={() => onSposta(i - 1)} disabled={i === 0} aria-label="Sposta su" title="Sposta su" className={tasto}>
+            <button
+              onClick={() => onSposta(i - 1)}
+              disabled={i === 0}
+              aria-label="Sposta su"
+              title="Sposta su"
+              className={tasto}
+            >
               <IcApri className="w-4 h-4 rotate-180" />
             </button>
-            <button onClick={() => onSposta(i + 1)} disabled={i === ultimo} aria-label="Sposta giù" title="Sposta giù" className={tasto}>
+            <button
+              onClick={() => onSposta(i + 1)}
+              disabled={i === ultimo}
+              aria-label="Sposta giù"
+              title="Sposta giù"
+              className={tasto}
+            >
               <IcApri className="w-4 h-4" />
             </button>
             <button

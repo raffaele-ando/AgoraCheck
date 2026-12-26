@@ -48,7 +48,9 @@ export function useTestiSlide(messaggi: ConSlide[]) {
   };
   const corretto = (m: ConSlide) => ["quando", "dove", "messaggio"].some((c) => con(m).slideTesti?.[c] !== undefined);
   const ripristina = (m: ConSlide) => {
-    const testi = Object.fromEntries(Object.entries(con(m).slideTesti ?? {}).filter(([c]) => !["quando", "dove", "messaggio"].includes(c)));
+    const testi = Object.fromEntries(
+      Object.entries(con(m).slideTesti ?? {}).filter(([c]) => !["quando", "dove", "messaggio"].includes(c)),
+    );
     const b = { testi, esito: bozze[m.id]?.esito };
     setBozze((x) => ({ ...x, [m.id]: b }));
     salva(b, m.id);
