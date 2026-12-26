@@ -1,0 +1,28 @@
+name: Controlli
+
+# Avvisa se una modifica rompe qualcosa. Non pubblica e non blocca niente:
+# il sito lo compila Cloudflare per conto suo.
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+# Una modifica nuova sullo stesso ramo rende inutile il controllo di prima.
+concurrency:
+  group: controlli-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  controlli:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npm run controlli

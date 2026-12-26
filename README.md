@@ -15,6 +15,8 @@ npm install
 npm run dev        # server di sviluppo
 npm run lint       # controllo dei tipi
 npm test           # le prove delle regole
+npm run formato    # manda a capo e allinea il codice
+npm run controlli  # tutto cio' che GitHub controlla a ogni modifica
 npm run build      # compilazione per la produzione
 ```
 
@@ -73,6 +75,13 @@ confondono.
 e pacchetti che non usa nessuno, e cartelle che dipendono da quelle sbagliate.
 
 **I file si spostano, i nomi dei dati no.** Vedi [docs/backup.md](docs/backup.md).
+
+## Controlli
+
+A ogni modifica GitHub lancia `npm run controlli`: formato, tipi, prove delle
+regole, ordine, contratto dei dati e stile. Se qualcosa non va compare una croce
+rossa sulla modifica. **Avvisa e basta**: Cloudflare pubblica per conto suo. Le
+prove col browser si lanciano a mano: [docs/dashboard.md](docs/dashboard.md).
 
 ## Pubblicazione
 

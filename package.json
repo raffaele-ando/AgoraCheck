@@ -10,6 +10,8 @@
     "clean": "rm -rf dist",
     "lint": "tsc --noEmit",
     "test": "tsx --test \"src/**/*.test.ts\" \"scripts/*.test.ts\"",
+    "formato": "prettier --write .",
+    "controlli": "prettier --check . && npm run lint && npm test && tsx scripts/banco/prove/ordine.ts && tsx scripts/banco/prove/contratto.ts && tsx scripts/banco/prove/sistema.ts",
     "build:video": "remotion render src/video/remotion.tsx Video out.mp4"
   },
   "dependencies": {
