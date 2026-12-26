@@ -3,7 +3,7 @@ import { collection, deleteDoc, doc, getDoc, getDocs, setDoc } from "firebase/fi
 import { ImageUp, Trash2 } from "lucide-react";
 import { db } from "../../firebase";
 import { clearLogoCache, Logo, updateLogoScalesCache } from "../../components/ui/Logo";
-import { Attesa, Bottone, Cursore, Tendina, Tondo } from "../../ds";
+import { Attesa, Bottone, Cursore, Riquadro, Tendina, Tondo } from "../../ds";
 import { uploadMedia } from "../../utils/media";
 import { nomeZona, ZONE } from "../comune/parole";
 import { useStrumenti } from "../comune/strumenti";
@@ -96,13 +96,11 @@ export default function Loghi() {
   const percento = (n: number) => `${Math.round(n * 100)}%`;
   return (
     <>
-      <div className="scheda modulo">
-        <h3>Carica un logo</h3>
-        <p>Il nuovo logo compare subito su tutto il sito.</p>
+      <Riquadro titolo="Carica un logo" dice="Il nuovo logo compare subito su tutto il sito.">
         <Tendina piena nome="Quale logo" valore={quale} onCambia={setQuale} detto={nomeLogo(quale)}>{posti.map((p) => <option key={p} value={p}>{nomeLogo(p)}</option>)}</Tendina>
         <Bottone tipo="lieve" icona={ImageUp} occupato={carico} onClick={() => file.current?.click()}>{carico ? "Caricamento…" : "Scegli l'immagine"}</Bottone>
         <input ref={file} type="file" hidden accept="image/png, image/jpeg, image/svg+xml, image/webp" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void carica(f); }} />
-      </div>
+      </Riquadro>
       {loghi === null ? <Attesa righe={1} alta={160} dice="Caricamento dei loghi…" /> : loghi.length > 0 && (
         <div className="loghi">
           {loghi.map((l) => (
@@ -113,8 +111,7 @@ export default function Loghi() {
           ))}
         </div>
       )}
-      <div className="scheda modulo">
-        <h3>Grandezze sulla bacheca</h3>
+      <Riquadro titolo="Grandezze sulla bacheca">
         <span className="scacchi grande" aria-hidden><Logo forceTextFallback fallbackText="ANTEPRIMA" className="w-56 h-20" /></span>
         <div className="cursori">
           <Cursore nome="Nome della zona" detto={percento(g.valore.zoneScale)} valore={g.valore.zoneScale} min={0.5} max={2} passo={0.05} onCambia={(zoneScale) => cambia({ zoneScale })} />
@@ -122,7 +119,7 @@ export default function Loghi() {
           <Cursore nome="Distanza" detto={`${g.valore.spacing} px`} valore={g.valore.spacing} min={-20} max={40} passo={1} onCambia={(spacing) => cambia({ spacing })} />
           <Cursore nome="Logo caricato" detto={percento(g.valore.customLogoScale)} valore={g.valore.customLogoScale} min={0.5} max={2} passo={0.05} onCambia={(customLogoScale) => cambia({ customLogoScale })} />
         </div>
-      </div>
+      </Riquadro>
       <Salva s={g} />
     </>
   );

@@ -2,7 +2,7 @@ import { useEffect, useState } from "react";
 import { collection, deleteDoc, doc, getDocs, setDoc } from "firebase/firestore";
 import { Trash2, UserRoundPlus } from "lucide-react";
 import { db } from "../../firebase";
-import { Bottone, Campo, Faccia, Nota, Tondo } from "../../ds";
+import { Bottone, Campo, Faccia, Nota, Riga, Riquadro, Tondo } from "../../ds";
 import { useStrumenti } from "../comune/strumenti";
 
 export default function Accessi() {
@@ -41,12 +41,12 @@ export default function Accessi() {
   };
   return (
     <>
-      <form className="scheda modulo" noValidate onSubmit={(e) => { e.preventDefault(); void aggiungi(); }}>
+      <Riquadro onInvia={() => void aggiungi()}>
         <Campo nome="Email della persona da aggiungere" type="email" autoComplete="off" valore={nuovo} onCambia={(v) => { setNuovo(v); setErrore(""); }} placeholder="nome@gmail.com" aiuto="Può leggere, scartare ed eliminare i messaggi. Non vede post, persone, statistiche e impostazioni." />
         {errore && <Nota tipo="male">{errore}</Nota>}
         <Bottone invia tipo="lieve" icona={UserRoundPlus} disabled={!nuovo.trim()}>Dai l'accesso</Bottone>
-      </form>
-      {chi && (chi.length ? <div className="righe">{chi.map((e) => <div key={e} className="riga"><Faccia nome={e} chiave={e} /><span className="mezzo a-capo">{e}</span><Tondo icona={Trash2} nome={`Togli l'accesso a ${e}`} onClick={() => void togli(e)} /></div>)}</div> : <Nota>Nessun altro ha accesso.</Nota>)}
+      </Riquadro>
+      {chi && (chi.length ? <div className="righe">{chi.map((e) => <Riga key={e} ferma aCapo davanti={<Faccia nome={e} chiave={e} />} dopo={<Tondo icona={Trash2} nome={`Togli l'accesso a ${e}`} onClick={() => void togli(e)} />}>{e}</Riga>)}</div> : <Nota>Nessun altro ha accesso.</Nota>)}
     </>
   );
 }

@@ -9,7 +9,7 @@ import { useCallback, useMemo, useState, type CSSProperties, type ReactNode } fr
 import { browserDi, calcola, conta, GIORNI, NOMI_FASCE, sistemaDi, type Conti, type Periodo } from "../../flusso/statistiche";
 import { ChevronDown } from "lucide-react";
 import { useVisite } from "../../dati/useVisite";
-import { Attesa, Viste } from "../../ds";
+import { Attesa, Blocco, Viste } from "../../ds";
 import { profiloDi, type Messaggio } from "../../flusso/persone";
 import { useDati } from "../comune/contesto";
 import { giorno, nomeAteneo, numero, PAGINE, quanti } from "../comune/parole";
@@ -169,9 +169,6 @@ function Domanda({ titolo, risposta, nota, children }: { titolo: string; rispost
     </section>
   );
 }
-const Blocco = ({ titolo, children }: { titolo: string; children: ReactNode }) => (
-  <div className="blocco"><h3>{titolo}</h3>{children}</div>
-);
 
 function Confronto({ adesso, prima, dove }: { adesso: number; prima: number; dove: string }) {
   const d = adesso - prima;
@@ -257,8 +254,7 @@ function Campi({ conti }: { conti: Conti }) {
   const chi = conti.campi.find((x) => x.fermi === peggiore);
   if (!conti.campi.some((x) => x.fermi || x.secondi)) return null;
   return (
-    <div className="blocco">
-      <h3>{peggiore > 0 && chi ? `Chi non invia si ferma soprattutto su «${chi.nome}»` : "Dettaglio per campo"}</h3>
+    <Blocco titolo={peggiore > 0 && chi ? `Chi non invia si ferma soprattutto su «${chi.nome}»` : "Dettaglio per campo"}>
       <table className="campi-persi">
         <thead><tr><th scope="col">Campo</th><th scope="col">Abbandonano qui</th><th scope="col">Tempo medio</th></tr></thead>
         <tbody>
@@ -267,6 +263,6 @@ function Campi({ conti }: { conti: Conti }) {
           ))}
         </tbody>
       </table>
-    </div>
+    </Blocco>
   );
 }

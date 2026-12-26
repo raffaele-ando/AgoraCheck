@@ -1,7 +1,7 @@
 /* Il salvataggio, uguale in ogni pannello: compare quando c'e' qualcosa da salvare. */
 import { useEffect, useRef, useState } from "react";
 import { RotateCcw, Save } from "lucide-react";
-import { Bottone, Nota } from "../../ds";
+import { Avanti, Bottone, Nota } from "../../ds";
 import { useNonSalvato, useStrumenti } from "../comune/strumenti";
 
 /** `leggi` dal database, `scrivi` di nuovo. `controlla` puo' correggere, o dire cosa non va. */
@@ -48,10 +48,10 @@ export function Salva({ s }: { s: { sporco: boolean; errore: string; occupato: b
     <>
       {s.errore && <Nota tipo="male">{s.errore}</Nota>}
       {s.sporco && (
-        <div className="avanti">
+        <Avanti>
           <Bottone tipo="nudo" icona={RotateCcw} onClick={s.scarta}>Annulla le modifiche</Bottone>
           <Bottone tipo="pieno" grande icona={Save} occupato={s.occupato} onClick={s.salva}>Salva</Bottone>
-        </div>
+        </Avanti>
       )}
     </>
   );

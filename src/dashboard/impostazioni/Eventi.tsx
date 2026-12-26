@@ -1,5 +1,5 @@
 import { CalendarDays, Plus, Trash2 } from "lucide-react";
-import { Bottone, Campo, Interruttore, Tendina, Vuoto } from "../../ds";
+import { Bottone, Campo, Interruttore, Riquadro, Tendina, Vuoto } from "../../ds";
 import { DEFAULT_EVENT_WIDGET_CONFIG, loadEventWidgetConfigFromDB, saveEventWidgetConfigToDB, type EventItemConfig, type EventWidgetConfig } from "../../data/settings";
 import { nomeZona, ZONE } from "../comune/parole";
 import { Salva, useSalvataggio } from "./Salva";
@@ -19,7 +19,7 @@ export default function Eventi() {
     <>
       {s.letto && events.length === 0 && <Vuoto icona={CalendarDays} titolo="Nessun evento" azioni={aggiungi}>Gli eventi che aggiungi compaiono in cima alla bacheca.</Vuoto>}
       {events.map((e) => (
-        <div key={e.id} className="scheda modulo evento" data-evento={e.id}>
+        <Riquadro key={e.id} className="evento" data-evento={e.id}>
           <Interruttore nome={e.title || "Evento"} spiega={e.enabled ? "Visibile in bacheca." : "Nascosto."} acceso={e.enabled} onCambia={() => cambia(e.id, { enabled: !e.enabled })} />
           <Campo nome="Titolo" valore={e.title} onCambia={(title) => cambia(e.id, { title })} />
           <Campo nome="Sottotitolo" valore={e.subtitle} onCambia={(subtitle) => cambia(e.id, { subtitle })} />
@@ -31,7 +31,7 @@ export default function Eventi() {
           <Campo nome="Link" type="url" inputMode="url" valore={e.url} onCambia={(url) => cambia(e.id, { url })} placeholder="https://…" />
           <Campo nome="Indirizzo dell'immagine di sfondo" type="url" inputMode="url" valore={e.backgroundImage} onCambia={(backgroundImage) => cambia(e.id, { backgroundImage })} placeholder="https://…" />
           <Bottone icona={Trash2} onClick={() => metti(events.filter((x) => x.id !== e.id))}>Elimina l'evento</Bottone>
-        </div>
+        </Riquadro>
       ))}
       {events.length > 0 && aggiungi}
       <Salva s={s} />

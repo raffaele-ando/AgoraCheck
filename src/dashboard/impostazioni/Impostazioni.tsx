@@ -1,6 +1,7 @@
 /* Impostazioni: un elenco di sezioni, e quella aperta accanto. */
 import { type ReactNode } from "react";
-import { CalendarDays, ChartNoAxesColumn, ChevronRight, CircleUserRound, Image, MessagesSquare, Tag, Users, type LucideIcon } from "lucide-react";
+import { CalendarDays, ChartNoAxesColumn, CircleUserRound, Image, MessagesSquare, Tag, Users, type LucideIcon } from "lucide-react";
+import { Blocco, Riga } from "../../ds";
 import { useLarghezza } from "../comune/Slide";
 import { useDati } from "../comune/contesto";
 import { PAGINE } from "../comune/parole";
@@ -49,16 +50,15 @@ export default function Impostazioni() {
         {elenco && completo && (
           <nav aria-label="Sezioni">
             {GRUPPI.map((g) => (
-              <section key={g.nome} className="blocco">
-                <h3>{g.nome}</h3>
+              <Blocco key={g.nome} titolo={g.nome}>
                 <div className="righe">
                   {g.voci.map((v) => (
-                    <button key={v.id} type="button" className="riga" aria-current={qui?.id === v.id ? "page" : undefined} onClick={() => vai({ posto: "settings", resto: [v.id] })}>
-                      <v.icona size={20} aria-hidden /><span className="mezzo">{v.nome}{!accanto && <small>{v.dice}</small>}</span>{!accanto && <ChevronRight size={20} aria-hidden />}
-                    </button>
+                    <Riga key={v.id} icona={v.icona} freccia={!accanto} aria-current={qui?.id === v.id ? "page" : undefined} onClick={() => vai({ posto: "settings", resto: [v.id] })}>
+                      {v.nome}{!accanto && <small>{v.dice}</small>}
+                    </Riga>
                   ))}
                 </div>
-              </section>
+              </Blocco>
             ))}
           </nav>
         )}

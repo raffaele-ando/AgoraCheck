@@ -1,7 +1,7 @@
 /* Una storia fatta da un messaggio: com'e' cominciata, o com'e' finita. */
 import { useEffect, useRef, useState } from "react";
 import { CircleCheck, Download, Images, Link2, MessageCircle, PartyPopper, RotateCcw } from "lucide-react";
-import { Attesa, Bottone, Nota, Viste, Vuoto } from "../../ds";
+import { Attesa, Avanti, Bottone, Nota, Viste, Vuoto } from "../../ds";
 import { ateneoDi, scaricato, statoDi, tipoDi } from "../../flusso/messaggi";
 import { scriviRitocchi } from "../../flusso/scrivi";
 import { modelloPerId } from "../../studio/modelli";
@@ -57,11 +57,11 @@ export default function Storia({ id, risultati }: { id: string; risultati: boole
           </>
         )}
       </Ritocca>
-      <div className="avanti">
+      <Avanti>
         {pronta && <small>Scaricata {quando(m.downloadedAt as Date)}</small>}
         <Bottone grande tipo={pronta ? "tenue" : "pieno"} icona={Download} occupato={!!occupato} onClick={() => void immagini.crea({ chi: m.id, modello, variante: colori.coloreDi(ateneo), base: `${nomeAteneo(ateneo)} ${modello.id}`, cose: [{ valori: testi.valori(m), indice: 0 }] }, () => siSegna && void scriviRitocchi([{ id: m.id, dati: scaricato() }]))}>{occupato ?? (pronta ? "Scarica di nuovo" : "Scarica")}</Bottone>
         {pronta && <Bottone grande tipo="pieno" icona={CircleCheck} onClick={() => void passa([m], "pubblica", { come: "storia" }).then((si) => si && vai({ posto: "post" }))}>Segna come pubblicata</Bottone>}
-      </div>
+      </Avanti>
       {immagini.fuoriScena}
       {link && <LinkInstagram zona={m} onChiudi={() => setLink(false)} />}
     </div>

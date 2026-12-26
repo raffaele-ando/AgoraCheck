@@ -1,7 +1,7 @@
 import { ExternalLink, History, LogOut } from "lucide-react";
 import { signOut } from "firebase/auth";
 import { auth } from "../../firebase";
-import { Faccia, Interruttore } from "../../ds";
+import { Faccia, Interruttore, Riga } from "../../ds";
 import { useDati } from "../comune/contesto";
 import { useTema } from "../telaio/tema";
 
@@ -10,11 +10,11 @@ export default function Account() {
   const [scuro, cambia] = useTema();
   return (
     <div className="righe">
-      <div className="riga"><Faccia nome={chiSono || null} chiave={chiSono} /><span className="mezzo"><b className="a-capo">{chiSono || "Senza account"}</b><small>{completo ? "Accesso completo" : "Accesso limitato: leggi, scarti ed elimini i messaggi"}</small></span></div>
+      <Riga ferma davanti={<Faccia nome={chiSono || null} chiave={chiSono} />}><b className="a-capo">{chiSono || "Senza account"}</b><small>{completo ? "Accesso completo" : "Accesso limitato: leggi, scarti ed elimini i messaggi"}</small></Riga>
       <Interruttore nome="Tema scuro" spiega={scuro ? "Acceso." : "Spento."} acceso={scuro} onCambia={cambia} />
-      <a className="riga" href="/" target="_blank" rel="noopener"><ExternalLink size={20} aria-hidden /><span className="mezzo">Apri la bacheca pubblica</span></a>
-      <a className="riga" href="?ui=classic"><History size={20} aria-hidden /><span className="mezzo">Apri la dashboard precedente</span></a>
-      <button type="button" className="riga male" onClick={() => void signOut(auth)}><LogOut size={20} aria-hidden /><span className="mezzo">Esci</span></button>
+      <Riga icona={ExternalLink} fuori href="/">Apri la bacheca pubblica</Riga>
+      <Riga icona={History} href="?ui=classic">Apri la dashboard precedente</Riga>
+      <Riga icona={LogOut} male onClick={() => void signOut(auth)}>Esci</Riga>
     </div>
   );
 }

@@ -1,7 +1,7 @@
 /* Tutto di un messaggio, sopra a qualunque pagina. */
 import { useEffect, useRef, useState } from "react";
-import { AtSign, Check, CircleCheck, ChevronDown, ChevronRight, Copy, Images, PartyPopper, School, Trash2, Undo2, Unlink, X } from "lucide-react";
-import { Bottone, Campo, Faccia, Foglio, Segno, Tendina } from "../../ds";
+import { AtSign, Check, CircleCheck, ChevronDown, Copy, Images, PartyPopper, School, Trash2, Undo2, Unlink, X } from "lucide-react";
+import { Blocco, Bottone, Campo, Faccia, Foglio, Riga, Segno, Tendina } from "../../ds";
 import { ateneoDi, statoDi, tipoDi } from "../../flusso/messaggi";
 import type { Messaggio } from "../../flusso/persone";
 import { useDati } from "../comune/contesto";
@@ -67,21 +67,19 @@ function Aperto({ m }: { m: Messaggio }) {
     );
   return (
     <Foglio titolo={TIPI[tipo]} onChiudi={chiudi} accanto={<Segno stato={visto} />} piede={piede}>
-      <section className="blocco">
+      <Blocco>
         <p className="lettura a-capo">{m.lookingFor}</p>
         <Dettagli m={m} />
         <small>Arrivato il {dataPiena(m.createdAt)}</small>
-      </section>
+      </Blocco>
       {(completo || chi.instagram.length > 0) && (
         <div className="righe">
           {completo && (
-            <button type="button" className="riga" onClick={() => apri({ p: chi.persona?.id ?? chi.profilo })}>
-              <Faccia nome={chi.nome} chiave={chi.persona?.profileIds[0] ?? chi.profilo} />
-              <span className="mezzo"><small>Chi ha scritto</small><b className="a-capo">{chi.nome ?? SENZA_NOME}</b></span>
-              <ChevronRight size={20} aria-hidden />
-            </button>
+            <Riga davanti={<Faccia nome={chi.nome} chiave={chi.persona?.profileIds[0] ?? chi.profilo} />} freccia onClick={() => apri({ p: chi.persona?.id ?? chi.profilo })}>
+              <small>Chi ha scritto</small><b className="a-capo">{chi.nome ?? SENZA_NOME}</b>
+            </Riga>
           )}
-          {chi.instagram.map((t) => <a key={t} className="riga" href={`https://instagram.com/${t}`} target="_blank" rel="noopener noreferrer"><AtSign size={20} aria-hidden /><span className="mezzo a-capo">{t}</span></a>)}
+          {chi.instagram.map((t) => <Riga key={t} icona={AtSign} aCapo fuori href={`https://instagram.com/${t}`}>{t}</Riga>)}
         </div>
       )}
       <div className="campo">
@@ -93,19 +91,18 @@ function Aperto({ m }: { m: Messaggio }) {
       </div>
       {tipo !== "sondaggio" && (stato !== "nuovo" || esito) && <Campo nome="Com'è finita" icona={PartyPopper} righe={1} valore={esito} onCambia={(t) => { setEsito(t); salva(t, m.id); }} placeholder="Per esempio: si sono trovati" />}
       {completo && (
-        <section className="blocco">
-          <h3>{stato === "nuovo" ? "Anteprima della slide" : "La slide"}</h3>
+        <Blocco titolo={stato === "nuovo" ? "Anteprima della slide" : "La slide"}>
           <div className="meta-larghezza"><SlideDi m={m} /></div>
-        </section>
+        </Blocco>
       )}
       <div className="righe">
-        {completo && <button type="button" className="riga" onClick={() => storia("storia")}><Images size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Crea la storia del sondaggio" : "Crea una storia per Instagram"}</span></button>}
-        {completo && stato !== "pubblicato" && (m.resolution || tipo === "sondaggio") && <button type="button" className="riga" onClick={() => storia("risultati")}><PartyPopper size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Crea la storia dei risultati" : "Crea la storia «Com'è finita»"}</span></button>}
-        {completo && stato !== "pubblicato" && <button type="button" className="riga" onClick={() => void decidi("pubblica")}><CircleCheck size={20} aria-hidden /><span className="mezzo">Segna come pubblicato</span></button>}
-        {stato === "pubblicato" && <button type="button" className="riga" onClick={() => void decidi("nuovo")}><Undo2 size={20} aria-hidden /><span className="mezzo">Rimetti fra i nuovi</span></button>}
-        <button type="button" className="riga" onClick={() => void copia(m.lookingFor ?? "", "Testo copiato")}><Copy size={20} aria-hidden /><span className="mezzo">Copia il testo</span></button>
-        {completo && m.profileGroupId && <button type="button" className="riga" onClick={() => void d.togliDalGruppo(m)}><Unlink size={20} aria-hidden /><span className="mezzo">Separa da questa persona</span></button>}
-        <button type="button" className="riga male" onClick={() => void d.elimina([m])}><Trash2 size={20} aria-hidden /><span className="mezzo">Elimina</span></button>
+        {completo && <Riga icona={Images} onClick={() => storia("storia")}>{tipo === "sondaggio" ? "Crea la storia del sondaggio" : "Crea una storia per Instagram"}</Riga>}
+        {completo && stato !== "pubblicato" && (m.resolution || tipo === "sondaggio") && <Riga icona={PartyPopper} onClick={() => storia("risultati")}>{tipo === "sondaggio" ? "Crea la storia dei risultati" : "Crea la storia «Com'è finita»"}</Riga>}
+        {completo && stato !== "pubblicato" && <Riga icona={CircleCheck} onClick={() => void decidi("pubblica")}>Segna come pubblicato</Riga>}
+        {stato === "pubblicato" && <Riga icona={Undo2} onClick={() => void decidi("nuovo")}>Rimetti fra i nuovi</Riga>}
+        <Riga icona={Copy} onClick={() => void copia(m.lookingFor ?? "", "Testo copiato")}>Copia il testo</Riga>
+        {completo && m.profileGroupId && <Riga icona={Unlink} onClick={() => void d.togliDalGruppo(m)}>Separa da questa persona</Riga>}
+        <Riga icona={Trash2} male onClick={() => void d.elimina([m])}>Elimina</Riga>
       </div>
       {completo && (
         <details className="tecnici">

@@ -3,7 +3,7 @@ import { useEffect, useMemo, useState } from "react";
 import { doc, getDoc } from "firebase/firestore";
 import { ChartNoAxesColumn, ChevronRight, CircleCheck, Play, Plus, Settings, Users } from "lucide-react";
 import { db } from "../../firebase";
-import { Attesa, Avanza, Segno, Tondo } from "../../ds";
+import { Attesa, Avanza, CartaVuota, Riga, Segno, Tondo } from "../../ds";
 import { MASSIMO_SLIDE } from "../../flusso/messaggi";
 import { calcola } from "../../flusso/statistiche";
 import { profiloDi } from "../../flusso/persone";
@@ -45,9 +45,9 @@ export default function Home() {
                 </button>
               ))}
               {post.length > pochi.length ? (
-                <button type="button" className="copertina altra" onClick={() => vai({ posto: "post" })}><span><ChevronRight size={28} aria-hidden /></span><b>Altri {post.length - pochi.length}</b><small>Vedi tutti i post</small></button>
+                <CartaVuota icona={ChevronRight} titolo={<>Altri {post.length - pochi.length}</>} dice="Vedi tutti i post" onClick={() => vai({ posto: "post" })} />
               ) : (
-                <button type="button" className="copertina altra" onClick={() => vai({ posto: "messages", resto: ["uno"] })}><span><Plus size={28} aria-hidden /></span><b>Inizia un post</b><small>Tieni un messaggio</small></button>
+                <CartaVuota icona={Plus} titolo="Inizia un post" dice="Tieni un messaggio" onClick={() => vai({ posto: "messages", resto: ["uno"] })} />
               )}
             </div>
           </section>
@@ -66,11 +66,9 @@ export default function Home() {
           )}
           <div className="righe">
             {persone.coppie.length > 0 && (
-              <button type="button" className="riga" onClick={() => vai({ posto: "profiles" })}>
-                <Users size={24} aria-hidden />
-                <span className="mezzo"><b>{persone.coppie.length === 1 ? "Due profili potrebbero essere la stessa persona" : `${persone.coppie.length} coppie di profili potrebbero essere la stessa persona`}</b><small>Confrontale e decidi se unirle</small></span>
-                <ChevronRight size={20} aria-hidden />
-              </button>
+              <Riga icona={Users} grande freccia onClick={() => vai({ posto: "profiles" })}>
+                <b>{persone.coppie.length === 1 ? "Due profili potrebbero essere la stessa persona" : `${persone.coppie.length} coppie di profili potrebbero essere la stessa persona`}</b><small>Confrontale e decidi se unirle</small>
+              </Riga>
             )}
             <Settimana />
           </div>
@@ -98,13 +96,9 @@ function Settimana() {
   const dove = c.perAteneo.filter((a) => a.ateneo).slice(0, 2).map((a) => nomeAteneo(a.ateneo)).join(" e ");
   const confronto = c.prima ? (c.ricevuti > c.prima ? "Più della settimana precedente. " : c.ricevuti < c.prima ? "Meno della settimana precedente. " : "Come la settimana precedente. ") : "";
   return (
-    <button type="button" className="riga" onClick={() => vai({ posto: "analytics" })}>
-      <ChartNoAxesColumn size={24} aria-hidden />
-      <span className="mezzo">
-        <b>{c.ricevuti ? `${almeno ? "Più di " : ""}${quanti(c.ricevuti, "messaggio", "messaggi")} negli ultimi 7 giorni` : "Nessun messaggio negli ultimi 7 giorni"}</b>
-        <small>{c.ricevuti ? `${confronto}${dove ? `La maggior parte arriva da ${dove}.` : ""}` : "Vedi l'andamento dei mesi scorsi."}{totale ? ` Totale: ${numero(totale)}.` : ""}</small>
-      </span>
-      <ChevronRight size={20} aria-hidden />
-    </button>
+    <Riga icona={ChartNoAxesColumn} grande freccia onClick={() => vai({ posto: "analytics" })}>
+      <b>{c.ricevuti ? `${almeno ? "Più di " : ""}${quanti(c.ricevuti, "messaggio", "messaggi")} negli ultimi 7 giorni` : "Nessun messaggio negli ultimi 7 giorni"}</b>
+      <small>{c.ricevuti ? `${confronto}${dove ? `La maggior parte arriva da ${dove}.` : ""}` : "Vedi l'andamento dei mesi scorsi."}{totale ? ` Totale: ${numero(totale)}.` : ""}</small>
+    </Riga>
   );
 }

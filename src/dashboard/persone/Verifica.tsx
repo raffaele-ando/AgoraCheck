@@ -2,7 +2,7 @@
 import { useState } from "react";
 import { CircleCheck, Clock, Merge, Split } from "lucide-react";
 import * as scrivi from "../../dati/profili";
-import { Bottone, Faccia, Vuoto } from "../../ds";
+import { Avanti, Bottone, Faccia, Vuoto } from "../../ds";
 import { ateneoDi } from "../../flusso/messaggi";
 import { profiloDi, type Coppia, type Messaggio, type Persona } from "../../flusso/persone";
 import { parseUserAgent } from "../../utils/userAgent";
@@ -83,11 +83,11 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
           </div>
         ))}
       </div>
-      <div className="avanti tre-scelte">
+      <Avanti className="tre-scelte">
         <Bottone tipo="nudo" icona={Clock} onClick={() => setSaltate((s) => [...s, chiave(c)])}>Decidi dopo</Bottone>
         <Bottone grande icona={Split} onClick={() => void separa()}>Sono due persone</Bottone>
         <Bottone grande tipo="pieno" icona={Merge} onClick={() => void unisci()}>Unisci</Bottone>
-      </div>
+      </Avanti>
     </section>
   );
 }

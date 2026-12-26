@@ -19,8 +19,6 @@
   .pagina > section { display: grid; gap: 16px; }
   .testata { display: flex; flex-wrap: wrap; align-items: center; gap: 12px 16px; & > div:first-of-type { flex: 1 1 0; min-width: min-content; } & > .tondo + div { flex-basis: 0; min-width: min(200px, 70%); } & p { color: var(--testo2); font-size: var(--t2); margin-top: 4px; } }
   .ancora { display: flex; justify-content: center; gap: 8px; &:empty { display: none; } }
-  .avanti { position: sticky; bottom: 0; z-index: 3; display: flex; align-items: center; justify-content: flex-end; gap: 8px; padding: 20px var(--margine) 16px; margin: auto calc(var(--margine) * -1) -40px; background: linear-gradient(transparent, var(--sfondo) 28%); & > .grande { flex: 1; } & > small { font-size: var(--t2); } }
-  .blocco { display: grid; gap: 12px; }
   .due-bottoni { display: flex; flex-wrap: wrap; gap: 8px; }
 
   /* la slide */
@@ -34,7 +32,6 @@
   /* copertine */
   .copertine, .griglia-slide { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--passo); align-items: start; }
   .copertina { display: flex; flex-direction: column; padding: 8px; border-radius: var(--r2); transition: transform 0.15s; @media (hover: hover) { &:hover { transform: translateY(-4px); } } & > .slide { border-radius: var(--r1); } & > span:last-child { display: grid; gap: 8px; padding: 12px 8px 8px; justify-items: start; & > small { font-size: var(--t2); } & > .avanza { width: 100%; } } & .segno { margin-left: -4px; } }
-  .copertina.altra { align-self: stretch; min-height: 200px; align-items: center; justify-content: center; text-align: center; gap: 4px; padding: 16px; box-shadow: inset 0 0 0 2px var(--filo); & > span { width: 56px; height: 56px; padding: 0; border-radius: var(--r3); background: var(--acc-lieve); color: var(--su-lieve); display: grid; place-items: center; margin-bottom: 8px; } }
 
   .si-porta { cursor: grab; touch-action: manipulation; }
   .in-viaggio { opacity: 0.35; }

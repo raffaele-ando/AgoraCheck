@@ -29,6 +29,9 @@ for (const f of [...file("src/ds"), ...file("src/dashboard")]) {
     righe.forEach((r, i) => {
       const c = r.match(/className="([^"]*)"/)?.[1];
       if (c && /\b(text-(sm|lg|\[|gray|white)|bg-(gray|white|indigo)|rounded-|p[xy]?-\d|m[tblrxy]?-\d|dark:|next:|flex-1)/.test(c)) segna(f, i + 1, `classe fuori dal sistema «${c}»`);
+      // I pezzi che si ripetono hanno un componente: Riga, Avanti, Riquadro, Blocco, CartaVuota.
+      const amano = /src\/dashboard/.test(f) && r.match(/className=[{"`]+(riga|avanti|scheda modulo|blocco|copertina altra)["` ]/)?.[1];
+      if (amano) segna(f, i + 1, `«${amano}» scritta a mano: c'e' un componente in src/ds/Pezzi.tsx`);
       if (/AcIcons|react-icons/.test(r)) segna(f, i + 1, "icona di un'altra famiglia");
     });
 }

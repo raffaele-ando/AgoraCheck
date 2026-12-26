@@ -2,7 +2,7 @@
 import { useMemo, useState } from "react";
 import { AtSign, ChartNoAxesColumn, Copy, Download, MessageCircle, Merge, Pencil, Smartphone, Unlink, UserRound, Waypoints, type LucideIcon, Cpu } from "lucide-react";
 import * as scrivi from "../../dati/profili";
-import { Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Segno, Viste, Vuoto } from "../../ds";
+import { Blocco, Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Riga, Segno, Viste, Vuoto } from "../../ds";
 import { datiDi, INIZIO_DISPOSITIVO, profiloDi, rapporto, type DatiPersona, type Persona } from "../../flusso/persone";
 import { parseUserAgent } from "../../utils/userAgent";
 import { useDati } from "../comune/contesto";
@@ -78,15 +78,14 @@ function Aperta({ p }: { p: Persona }) {
         <div><h3 className="a-capo">{nomeDi(p)}</h3><p>{quanti(dati.messages.length, "messaggio", "messaggi")}, {quanti(p.profileIds.length, "dispositivo", "dispositivi")}</p>{p.possibleAliases.length > 0 && <p>Forse {p.possibleAliases.join(", ")}</p>}</div>
       </header>
       {p.isLegacyIdentity && <Nota>Potrebbero essere persone diverse: nei dati più vecchi due telefoni uguali sembrano lo stesso.</Nota>}
-      {p.instagrams.length > 0 && <div className="righe">{p.instagrams.map((t) => <a key={t} className="riga" href={`https://instagram.com/${t}`} target="_blank" rel="noopener noreferrer"><AtSign size={20} aria-hidden /><span className="mezzo a-capo">{t}</span></a>)}</div>}
+      {p.instagrams.length > 0 && <div className="righe">{p.instagrams.map((t) => <Riga key={t} icona={AtSign} aCapo fuori href={`https://instagram.com/${t}`}>{t}</Riga>)}</div>}
       <Viste stile="linguette" nome="Cosa vedere" qui={qui} onScegli={setVista} voci={viste} />
       {qui === "messaggi" && (dati.messages.length ? (
         <div className="righe">
           {dati.messages.map((m) => (
-            <button key={m.id} type="button" className="riga messaggio-suo" disabled={!m.lookingFor} onClick={() => apri({ m: m.id, p: null })}>
-              <span className="mezzo"><span className="a-capo quattro-righe">{m.lookingFor || "Solo una visita, nessun messaggio"}</span><small>{quando(m.createdAt)}{m.resolution ? `. ${m.resolution}` : ""}</small></span>
-              {m.lookingFor && <Segno stato={statoVisto(m)} />}
-            </button>
+            <Riga key={m.id} className="messaggio-suo" disabled={!m.lookingFor} dopo={m.lookingFor && <Segno stato={statoVisto(m)} />} onClick={() => apri({ m: m.id, p: null })}>
+              <span className="a-capo quattro-righe">{m.lookingFor || "Solo una visita, nessun messaggio"}</span><small>{quando(m.createdAt)}{m.resolution ? `. ${m.resolution}` : ""}</small>
+            </Riga>
           ))}
         </div>
       ) : <Vuoto icona={MessageCircle} titolo="Nessun messaggio" />)}
@@ -117,14 +116,14 @@ function Aperta({ p }: { p: Persona }) {
               </section>
             );
           })}
-          <div className="righe"><button type="button" className="riga" onClick={() => void prova(() => scrivi.escludi(p.profileIds, !fuori), fuori ? "Ora conta nelle statistiche" : "Ora non conta nelle statistiche", "Impossibile salvare.")}><ChartNoAxesColumn size={20} aria-hidden /><span className="mezzo">{fuori ? "Includi questa persona nelle statistiche" : "Escludi questa persona dalle statistiche"}</span></button></div>
+          <div className="righe"><Riga icona={ChartNoAxesColumn} onClick={() => void prova(() => scrivi.escludi(p.profileIds, !fuori), fuori ? "Ora conta nelle statistiche" : "Ora non conta nelle statistiche", "Impossibile salvare.")}>{fuori ? "Includi questa persona nelle statistiche" : "Escludi questa persona dalle statistiche"}</Riga></div>
         </>
       )}
       {qui === "perche" && (
         <>
           {Object.entries(p.linkReasons).map(([coppia, motivi]) => {
             const [a = "", b = ""] = coppia.split("|");
-            return <section key={coppia} className="blocco"><h4 className="a-capo">{comeSiChiama(a)} e {comeSiChiama(b)}</h4><ul className="motivi">{motivi.map((r) => <li key={r} className="a-capo">{r}</li>)}</ul></section>;
+            return <Blocco key={coppia} minore titolo={<>{comeSiChiama(a)} e {comeSiChiama(b)}</>}><ul className="motivi">{motivi.map((r) => <li key={r} className="a-capo">{r}</li>)}</ul></Blocco>;
           })}
           <div className="due-bottoni">
             <Bottone icona={Copy} onClick={() => void copia(perche(), "Copiato")}>Copia</Bottone>
@@ -206,11 +205,9 @@ function Unisci({ p, onChiudi }: { p: Persona; onChiudi: () => void }) {
       <Cerca valore={cerca} onCambia={setCerca} testo="Cerca un nome o @instagram" />
       <div className="da-scegliere">
         {lista.slice(0, 50).map((x) => (
-          <button key={x.id} type="button" role="checkbox" aria-checked={presi.includes(x.id)} className="riga" onClick={() => setPresi((l) => (l.includes(x.id) ? l.filter((k) => k !== x.id) : [...l, x.id]))}>
-            <Faccia nome={conNome(x) ? x.name : null} chiave={x.profileIds[0]!} />
-            <span className="mezzo"><b className="una-riga">{nomeDi(x)}</b><small className="una-riga">{x.instagrams[0] ? `@${x.instagrams[0]}, ` : ""}{quanti(x.msgCount, "messaggio", "messaggi")}</small></span>
-            <i aria-hidden />
-          </button>
+          <Riga key={x.id} role="checkbox" aria-checked={presi.includes(x.id)} davanti={<Faccia nome={conNome(x) ? x.name : null} chiave={x.profileIds[0]!} />} dopo={<i aria-hidden />} onClick={() => setPresi((l) => (l.includes(x.id) ? l.filter((k) => k !== x.id) : [...l, x.id]))}>
+            <b className="una-riga">{nomeDi(x)}</b><small className="una-riga">{x.instagrams[0] ? `@${x.instagrams[0]}, ` : ""}{quanti(x.msgCount, "messaggio", "messaggi")}</small>
+          </Riga>
         ))}
         {!lista.length && <p>Nessuna persona trovata.</p>}
         {lista.length > 50 && <p>Altre {lista.length - 50} non sono in elenco. Cercale per nome.</p>}

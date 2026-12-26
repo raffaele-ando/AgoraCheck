@@ -1,7 +1,7 @@
 /* Persone: chi scrive. Prima i dubbi — due che forse sono uno — poi tutte. */
 import { useMemo, useState } from "react";
-import { ArrowDownUp, ChevronRight, CircleHelp, Plus, UserRound, Users } from "lucide-react";
-import { Attesa, Bottone, Cerca, Faccia, Tendina, Viste, Vuoto } from "../../ds";
+import { ArrowDownUp, CircleHelp, Plus, UserRound, Users } from "lucide-react";
+import { Attesa, Bottone, Cerca, Faccia, Riga, Tendina, Viste, Vuoto } from "../../ds";
 import { NON_IDENTIFICATO, type Persona } from "../../flusso/persone";
 import { useDati } from "../comune/contesto";
 import { numero, PAGINE, quando, quanti, SENZA_NOME } from "../comune/parole";
@@ -48,16 +48,18 @@ export default function Persone() {
           {lista.length ? (
             <div className="righe">
               {lista.slice(0, quante).map((p) => (
-                <button key={p.id} type="button" className="riga" data-persona={p.id} onClick={() => apri({ p: p.id })}>
-                  <Faccia nome={conNome(p) ? p.name : null} chiave={p.profileIds[0]!} />
-                  <span className="mezzo">
-                    <b className="una-riga">{nomeDi(p)}{p.instagrams[0] && !conNome(p) ? `, @${p.instagrams[0]}` : ""}</b>
-                    <small className="una-riga">{p.mostRecentMsg?.lookingFor ?? (p.instagrams.length ? p.instagrams.map((t) => `@${t}`).join(", ") : "Nessun messaggio")}</small>
-                    <small className="quanti">{quanti(p.msgCount, "messaggio", "messaggi")}{p.mostRecentMsg ? `, ${quando(p.mostRecentMsg.createdAt)}` : ""}</small>
-                  </span>
-                  <em><span>{quanti(p.msgCount, "messaggio", "messaggi")}</span>{p.mostRecentMsg && <small>{quando(p.mostRecentMsg.createdAt)}</small>}</em>
-                  <ChevronRight size={20} aria-hidden />
-                </button>
+                <Riga
+                  key={p.id}
+                  data-persona={p.id}
+                  davanti={<Faccia nome={conNome(p) ? p.name : null} chiave={p.profileIds[0]!} />}
+                  dopo={<em><span>{quanti(p.msgCount, "messaggio", "messaggi")}</span>{p.mostRecentMsg && <small>{quando(p.mostRecentMsg.createdAt)}</small>}</em>}
+                  freccia
+                  onClick={() => apri({ p: p.id })}
+                >
+                  <b className="una-riga">{nomeDi(p)}{p.instagrams[0] && !conNome(p) ? `, @${p.instagrams[0]}` : ""}</b>
+                  <small className="una-riga">{p.mostRecentMsg?.lookingFor ?? (p.instagrams.length ? p.instagrams.map((t) => `@${t}`).join(", ") : "Nessun messaggio")}</small>
+                  <small className="quanti">{quanti(p.msgCount, "messaggio", "messaggi")}{p.mostRecentMsg ? `, ${quando(p.mostRecentMsg.createdAt)}` : ""}</small>
+                </Riga>
               ))}
             </div>
           ) : (

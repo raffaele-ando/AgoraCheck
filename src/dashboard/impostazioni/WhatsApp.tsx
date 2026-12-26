@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ChevronDown, Plus, Trash2 } from "lucide-react";
-import { Bottone, Campo, Tondo } from "../../ds";
+import { Bottone, Campo, Riquadro, Tondo } from "../../ds";
 import { loadWhatsappLinksFromDB, saveWhatsappLinksToDB } from "../../data/settings";
 import { nomeZona, ZONE } from "../comune/parole";
 import { Salva, useSalvataggio } from "./Salva";
@@ -33,14 +33,11 @@ export default function WhatsApp() {
   };
   return (
     <>
-      <div className="scheda modulo">
-        <h3>Testo sulla bacheca</h3>
+      <Riquadro titolo="Testo sulla bacheca">
         <Campo nome="Titolo" valore={s.valore._title ?? ""} onCambia={(v) => metti("_title", v)} placeholder="Gruppo WhatsApp" />
         <Campo nome="Sottotitolo" valore={s.valore._subtitle ?? ""} onCambia={(v) => metti("_subtitle", v)} placeholder="Entra nel gruppo WhatsApp {zona}" aiuto={<>Scrivi <b>{"{zona}"}</b> dove vuoi il nome della zona. Compare così: «di PoliMi».</>} />
-      </div>
-      <div className="scheda modulo">
-        <h3>Il link di ogni zona</h3>
-        <p>Le zone senza link usano quello di «Tutte le altre zone».</p>
+      </Riquadro>
+      <Riquadro titolo="Il link di ogni zona" dice="Le zone senza link usano quello di «Tutte le altre zone».">
         {zone.map((z) => (
           <div key={z} className="con-cestino">
             <Campo nome={nomeZona(z)} inputMode="url" valore={s.valore[z] ?? ""} onCambia={(v) => metti(z, v)} placeholder="https://chat.whatsapp.com/…" />
@@ -52,7 +49,7 @@ export default function WhatsApp() {
           <Campo nome="Aggiungi una zona" valore={nuova} onCambia={setNuova} placeholder="Napoli Centro" />
           <Bottone invia icona={Plus} disabled={!nuova.trim()}>Aggiungi</Bottone>
         </form>
-      </div>
+      </Riquadro>
       <Salva s={s} />
     </>
   );

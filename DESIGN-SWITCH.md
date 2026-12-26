@@ -6,7 +6,7 @@ messaggi reali senza migrare niente e senza rischiare niente.
 
 ## Come si passa dall'una all'altra
 
-**Il modo semplice.** Dalla nuova: Impostazioni → Il tuo account → *Torna alla
+**Il modo semplice.** Dalla nuova: Impostazioni → Il tuo account → *Apri la
 dashboard precedente*. Dalla precedente: il commutatore in basso a destra. La
 scelta resta memorizzata nel browser.
 
@@ -18,7 +18,7 @@ Funziona anche se il disegno nuovo si rompe del tutto, perché la scelta viene
 letta *prima* di disegnare qualunque cosa. `?ui=next` riporta al nuovo.
 
 Se il disegno nuovo va in errore, compare comunque una schermata con il
-pulsante «Torna al disegno precedente»: non serve ricordarsi il parametro.
+pulsante «Apri la dashboard precedente»: non serve ricordarsi il parametro.
 
 ## I file
 
@@ -36,6 +36,10 @@ Le due pagine sono caricate separatamente: si scarica solo quella che guardi.
   accanto. Ogni componente, in ogni stato, si vede in
   `scripts/banco/catalogo.html`; `scripts/banco/prove/sistema.ts` boccia misure
   e colori scritti altrove.
+- **Cosa diventa un componente:** ciò che compare in tre o più punti con la
+  stessa forma, ciò che fa qualcosa di suo, e i pezzi così lunghi che si
+  capiscono meglio con un nome. Un titolo o un paragrafo restano HTML. I pezzi
+  comuni sono in `src/ds/Pezzi.tsx`, e `sistema.ts` boccia chi li ricopia.
 - **Ogni lavoro ha un posto solo.** Home per orientarsi, Messaggi per decidere,
   Post per seguirli e finirli, Persone per sapere chi scrive.
 - **Le prove** sono in `scripts/banco/prove/`: come si lanciano è scritto in

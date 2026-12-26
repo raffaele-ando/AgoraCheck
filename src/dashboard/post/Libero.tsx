@@ -4,7 +4,7 @@
  */
 import { useEffect, useRef, useState } from "react";
 import { ArrowLeft, ArrowRight, Download, Plus, RotateCcw, Trash2 } from "lucide-react";
-import { Bottone } from "../../ds";
+import { Avanti, Bottone } from "../../ds";
 import { MASSIMO_SLIDE } from "../../flusso/messaggi";
 import type { Modello, Valori } from "../../studio/tipi";
 import { useDati } from "../comune/contesto";
@@ -83,9 +83,9 @@ export default function Libero({ modello }: { modello: Modello }) {
           </>
         )}
       </Ritocca>
-      <div className="avanti">
+      <Avanti>
         <Bottone grande tipo="pieno" icona={Download} occupato={!!occupato} onClick={() => void immagini.crea({ chi: modello.id, modello, variante: b.variante, base: `${b.progetto.ateneo ?? ""} ${modello.id}`, cose: slide.map((s, indice) => ({ valori: s.valori, indice })) }, () => {})}>{occupato ?? (slide.length > 1 ? `Scarica ${slide.length} slide` : "Scarica")}</Bottone>
-      </div>
+      </Avanti>
       {immagini.fuoriScena}
     </div>
   );
