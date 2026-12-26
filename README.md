@@ -14,6 +14,7 @@ Serve Node.js.
 npm install
 npm run dev        # server di sviluppo
 npm run lint       # controllo dei tipi
+npm test           # le prove delle regole
 npm run build      # compilazione per la produzione
 ```
 
@@ -24,56 +25,53 @@ nulla. Si possono comunque sovrascrivere con le variabili `VITE_FIREBASE_*`.
 
 ## Struttura
 
+Una cartella per ogni parte del sito.
+
 ```
 src/
-  App.tsx              rotte e apertura del marchio all'avvio
-  firebase.ts          inizializzazione di Firebase (database CON NOME, non "(default)")
-  index.css            palette, tema chiaro/scuro, animazioni condivise
+  main.tsx, App.tsx    ingresso e rotte
+  firebase.ts          Firebase (database CON NOME, non "(default)")
+  index.css            palette, tema chiaro e scuro, animazioni condivise
 
-  components/
-    ui/                pezzi riusabili senza dominio proprio
-                       Logo, Portal (l'apertura del marchio), Squircle, ErrorBoundary
-    board/             la bacheca pubblica
-                       Board.tsx è la schermata che vedono tutti
-    dashboard/         area riservata: moderazione, impostazioni, template storie
+  bacheca/             la pagina che vedono tutti: Schermata.tsx, e Bacheca.tsx che invia
+  dashboard/           l'area riservata, una cartella per pagina
+                       Accesso.tsx fa entrare, Scelta.tsx apre la nuova o la Classica
+  classica/            la dashboard precedente, congelata
+  sfondi/              i due strumenti coi tuoi sfondi, usati da tutte e due
+  componenti/          i mattoni della dashboard: pulsanti, campi, righe, fogli
+  studio/              le slide per Instagram: modelli, disegno, scaricamento
 
-  data/                dati e accesso a Firestore, senza interfaccia
-    locations.ts       città e atenei serviti, con i nomi come vanno mostrati
-    settings.ts        configurazioni salvate: link WhatsApp, widget eventi
+  messaggi/            le regole, senza schermate ne' database: stati, persone, post, statistiche
+  dati/                tutto cio' che legge e scrive: messaggi, profili, impostazioni, atenei
+  dispositivi/         il riconoscimento dei dispositivi
 
-  pages/               una per rotta: Home, Dashboard, Video, VideoExport
+  marchio/             il logo e l'apertura animata
   orbite/              la pagina di /orbite/, che diventa HTML in compilazione
-  hooks/               hook React condivisi
-  utils/               funzioni pure e accessi a basso livello
-                       identity/profiling sono il riconoscimento del dispositivo
+  video/               le due pagine video
 
-public/
-  orbite/              stile e immagini di Agorà Orbite (la pagina è in src/orbite)
-  favicon.svg          marchio per la scheda del browser
-  icon-maskable.svg    marchio per l'icona dell'applicazione (Android la maschera)
-  icon-*.png           generati da icon-maskable.svg, vedi scripts/
-
-scripts/               strumenti da eseguire a mano, non in compilazione
-cloudflare/            worker per la persistenza dell'identificativo
-legal/                 informativa privacy e condizioni d'uso
+public/                file serviti cosi' come sono: non cambiano nome
+scripts/               strumenti da lanciare a mano; banco/ e' il banco di prova
+cloudflare/            il Worker che conserva l'identificativo e le immagini
+docs/                  dashboard, testi e loghi, backup
+legal/                 bozze di informativa e condizioni d'uso
+design-archive/        i progetti originali di Orbite
 ```
 
-### Due regole che spiegano la disposizione
+### Le regole
 
-**I dati non dipendono da chi li mostra.** `data/` non importa niente da
-`components/`. Prima i caricatori delle configurazioni stavano dentro la
-schermata delle impostazioni, e la bacheca pubblica — che ha bisogno solo di
-leggere i link di WhatsApp — si portava dietro l'intero pannello di
-amministrazione: 35 kB di moduli e pulsanti scaricati da ogni visitatore.
+**I dati non dipendono da chi li mostra.** `messaggi/` e `dati/` non importano
+niente dalle schermate. Cosi' la bacheca, che legge solo i link di WhatsApp,
+non si porta dietro la dashboard.
 
-**Il nome dice cosa c'è dentro, non da dove viene.** `NewTheme.tsx` era la
-bacheca, `HeaderVariations.tsx` era l'elenco degli atenei, `Video2.tsx` era
-l'esportazione del video: nomi rimasti da versioni precedenti che costringevano
-ad aprire il file per sapere cosa fosse.
+**Il nome dice cosa c'è dentro.** Cartelle in italiano, componenti con la
+maiuscola, funzioni con la minuscola, la prova accanto al file che prova. Mai
+due nomi uguali con maiuscole diverse nella stessa cartella: su Mac e Windows si
+confondono.
+
+**I file si spostano, i nomi dei dati no.** Vedi [docs/backup.md](docs/backup.md).
 
 ## Pubblicazione
 
-Il sito si pubblica su GitHub Pages **solo da `main`**: l'ambiente
-`github-pages` accetta il solo ramo predefinito, quindi da un ramo di lavoro la
-compilazione riesce e la pubblicazione fallisce. Vedi
-`.github/workflows/deploy-pages.yml`.
+Il sito `agora.theproject.world` lo pubblica **Cloudflare** a ogni modifica di
+`main` (`wrangler.jsonc`). Sugli altri rami compila e basta. Da `main` parte
+anche la copia su GitHub Pages (`.github/workflows/deploy-pages.yml`).

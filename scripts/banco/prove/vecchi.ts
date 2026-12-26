@@ -18,11 +18,13 @@ const leggi = async (p: Page, passo?: Passo) => { await passo?.(p); await at(p, 
 
 const browser = await accendi();
 let uguali = 0;
-await Promise.all(DOVE.map(async ([nome, hash, passo]) => {
+const coda = [...DOVE];
+await Promise.all(Array.from({ length: 3 }, async () => { for (let x = coda.shift(); x; x = coda.shift()) {
+  const [nome, hash, passo] = x;
   const [oggi, prima] = await Promise.all(["?tecnici", "?vecchi"].map(async (q) => { const p = await apri(browser, "computer", hash, q); const t = await leggi(p, passo); await p.context().close(); return t; }));
   if (oggi === prima && oggi!.length > 80) uguali++;
   else { let i = 0; while (oggi![i] === prima![i]) i++; console.log(`KO  ${nome} | oggi «${oggi!.slice(i, i + 60)}» | prima «${prima!.slice(i, i + 60)}»`); }
-}));
+} }));
 await browser.close();
 console.log(`copia vecchia: ${uguali} schermate uguali su ${DOVE.length}`);
 

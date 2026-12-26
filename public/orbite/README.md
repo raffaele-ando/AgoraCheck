@@ -42,7 +42,7 @@ tutto. Su desktop 1440×900 vengono fuori 3 orbite e 20 posizioni; su un telefon
 390×844 due orbite (atenei fuori, bandiere dentro) e 14 posizioni.
 
 Le sovrapposizioni non sono stimate a occhio. `fitsOnRing` e `ringsCompatible`
-in `src/brand/orbiteScene.ts` verificano numericamente che due riquadri non si
+in `src/orbite/scena.ts` verificano numericamente che due riquadri non si
 incontrino mai, campionando tutte le posizioni relative possibili; il layout
 scarta i raggi che non superano la verifica. Un'orbita che reggerebbe meno di
 tre token viene eliminata.
@@ -218,12 +218,12 @@ alla radice: restano nel repository come riferimento, ma non nel sito.
 Lo stile è qui, in `assets/css/style.css`. Il JavaScript no: è TypeScript, e
 sta nell'applicazione.
 
-    src/brand/portal.ts        geometria, tempi e matematica della porta
-    src/brand/orbiteIntro.ts   l'apertura: la porta del marchio scopre il sito
-    src/brand/orbiteScene.ts   il motore delle orbite
+    src/marchio/geometriaPorta.ts        geometria, tempi e matematica della porta
+    src/orbite/apertura.ts   l'apertura: la porta del marchio scopre il sito
+    src/orbite/scena.ts   il motore delle orbite
 
 Il motivo è la porta. La stessa animazione esiste anche sulla bacheca
-(`src/components/ui/Portal.tsx`), perché il passaggio fra i due siti è un solo
+(`src/marchio/Portal.tsx`), perché il passaggio fra i due siti è un solo
 movimento tagliato a metà: si compone di là e si apre di qua. Finché erano due
 copie di codice tenute allineate da un commento, si sono scollate davvero — i
 tempi erano 620/300/900 da una parte e 780/240/1120 dall'altra, e infatti le
