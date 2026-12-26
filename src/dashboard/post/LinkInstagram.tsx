@@ -22,12 +22,12 @@ export default function LinkInstagram({ zona, onChiudi }: { zona?: Messaggio; on
   const dominio = config.domain?.replace(/^https?:\/\//, "") || "agora.theproject.world";
   const link = new URL(`https://${dominio}${nome === "Tutta la città" ? `/${slug(formatCity(city))}/${modo}` : `/${slug(formatCity(city))}/${slug(nome)}/${modo}`}`).toString();
   return (
-    <Domanda titolo="Link per la storia" dice="Porta alla bacheca, già sulla zona scelta." onChiudi={onChiudi} piede={<Bottone tipo="nudo" onClick={onChiudi}>Chiudi</Bottone>}>
+    <Domanda titolo="Link per la storia" dice="Apre la bacheca pubblica nella zona scelta." onChiudi={onChiudi} piede={<Bottone tipo="nudo" onClick={onChiudi}>Chiudi</Bottone>}>
       <Tendina piena nome="Zona" valore={area} onCambia={setArea} detto={nomeAteneo(area)}><OpzioniAteneo ora={area} /></Tendina>
       <Tendina piena nome="Pagina" valore={modo} onCambia={setModo} detto={modo === "sondaggio" ? "Sondaggio" : "Spotted"}><option value="spotted">Spotted</option><option value="sondaggio">Sondaggio</option></Tendina>
       <p className="link-pronto a-capo">{link.split(/(?<=[^/]\/)/).map((x, i) => <Fragment key={i}>{x}<wbr /></Fragment>)}</p>
       <Bottone tipo="pieno" icona={Copy} onClick={() => void copia(link, "Link copiato")}>Copia il link</Bottone>
-      <Bottone icona={Tag} onClick={() => void copia(config.tagline, "Etichetta copiata")}>Copia l'etichetta «{config.tagline || "…"}»</Bottone>
+      <Bottone icona={Tag} onClick={() => void copia(config.tagline, "Testo copiato")}>Copia il testo «{config.tagline || "…"}»</Bottone>
     </Domanda>
   );
 }

@@ -35,6 +35,9 @@
   :focus-visible { outline: 3px solid var(--acc); outline-offset: 2px; }
   [hidden] { display: none !important; }
   .solo-lettore { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  /* Dove manca spazio si vede la parola corta; quella intera la dice il lettore di schermo. */
+  .breve { display: none; }
+  @container (max-width: 599px) { .breve { display: inline; } .esteso { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); } }
   .a-capo { overflow-wrap: anywhere; white-space: pre-wrap; }
   .una-riga { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 

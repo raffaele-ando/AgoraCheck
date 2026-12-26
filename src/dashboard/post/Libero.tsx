@@ -76,10 +76,10 @@ export default function Libero({ modello }: { modello: Modello }) {
               <>
                 <Bottone icona={ArrowLeft} disabled={i === 0} onClick={() => sposta(-1)}>Sposta prima</Bottone>
                 <Bottone icona={ArrowRight} disabled={i === slide.length - 1} onClick={() => sposta(1)}>Sposta dopo</Bottone>
-                <Bottone icona={Trash2} onClick={() => { metti(b.schede.filter((_, j) => j !== i), chiavi.filter((_, j) => j !== i), i); conRitorno(`Slide ${i + 1} tolta`); }}>Togli la slide</Bottone>
+                <Bottone icona={Trash2} onClick={() => { metti(b.schede.filter((_, j) => j !== i), chiavi.filter((_, j) => j !== i), i); conRitorno(`Slide ${i + 1} eliminata`); }}>Elimina la slide</Bottone>
               </>
             )}
-            {scritto && <Bottone tipo="nudo" icona={RotateCcw} onClick={() => { metti([iniziali(modello, "scheda")], [nuovaChiave()], 0); conRitorno("Bozza svuotata"); }}>Ricomincia</Bottone>}
+            {scritto && <Bottone tipo="nudo" icona={RotateCcw} onClick={() => { metti([iniziali(modello, "scheda")], [nuovaChiave()], 0); conRitorno("Bozza svuotata"); }}>Svuota la bozza</Bottone>}
           </>
         )}
       </Ritocca>

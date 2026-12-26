@@ -22,7 +22,7 @@ export function useTestiSlide(messaggi: ConSlide[]) {
     const dati: Record<string, unknown> = { slideTesti: Object.keys(d.testi).length ? d.testi : TOGLI };
     if (d.esito !== undefined) dati.resolution = d.esito.trim() || TOGLI;
     const { falliti } = await scriviRitocchi([{ id, dati }]);
-    if (falliti) avvisa("Non sono riuscito a salvare il testo. Riprova.", "error", undefined, "slide");
+    if (falliti) avvisa("Impossibile salvare il testo. Riprova.", "error", undefined, "slide");
   }, 700);
 
   const con = (m: ConSlide): ConSlide => {

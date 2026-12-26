@@ -44,7 +44,7 @@ export default function Messaggi() {
             {atenei.map((a) => <option key={a} value={a}>{nomeAteneo(a)}</option>)}
           </Tendina>
         )}
-        <Viste nome="Come leggerli" qui={vista} onScegli={scegli} voci={[{ id: "uno", nome: "Uno alla volta", icona: Layers }, { id: "elenco", nome: "Elenco", icona: LayoutList }]} />
+        <Viste nome="Come leggere i messaggi" qui={vista} onScegli={scegli} voci={[{ id: "uno", nome: "Uno alla volta", icona: Layers }, { id: "elenco", nome: "Elenco", icona: LayoutList }]} />
       </header>
       {vista === "uno" ? <UnoAllaVolta ateneo={ateneo} /> : <Elenco ateneo={ateneo} onAteneo={setAteneo} />}
     </div>

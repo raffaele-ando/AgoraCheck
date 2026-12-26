@@ -6,7 +6,7 @@ export default function Etichetta() {
   const s = useSalvataggio("etichetta", DEFAULT_LINK_CONFIG, loadLinkConfigFromDB, saveLinkConfigToDB);
   return (
     <>
-      <div className="scheda modulo"><Campo nome="Etichetta" valore={s.valore.tagline} onCambia={(tagline) => s.setValore({ ...s.valore, tagline })} aiuto="La copi insieme al link quando fai una storia." /></div>
+      <div className="scheda modulo"><Campo nome="Testo" valore={s.valore.tagline} onCambia={(tagline) => s.setValore({ ...s.valore, tagline })} aiuto="Si legge sul link che aggiungi alle storie. Lo copi insieme al link." /></div>
       <Salva s={s} />
     </>
   );

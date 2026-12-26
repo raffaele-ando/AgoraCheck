@@ -76,13 +76,13 @@ export default function Loghi() {
       avvisa("Logo caricato", "ok");
     } catch (e) {
       console.error("Logo non caricato", e);
-      avvisa("Non sono riuscito a caricare il logo. Prova con un'immagine più leggera.", "error");
+      avvisa("Impossibile caricare il logo. Prova con un'immagine più leggera.", "error");
     } finally {
       setCarico(false);
     }
   };
   const elimina = async (l: Caricato) => {
-    if (!(await chiedi({ kind: "distruttivo", title: `Eliminare «${nomeLogo(l.id)}»?`, consequence: "La bacheca torna subito a quello normale.", confirmLabel: "Elimina", classico: "Eliminare il logo?" }))) return;
+    if (!(await chiedi({ kind: "distruttivo", title: `Eliminare «${nomeLogo(l.id)}»?`, consequence: "La bacheca userà il logo predefinito.", confirmLabel: "Elimina", classico: "Eliminare il logo?" }))) return;
     try {
       await deleteDoc(doc(db, "logos", l.id));
       clearLogoCache();
@@ -90,7 +90,7 @@ export default function Loghi() {
       avvisa("Logo eliminato", "ok");
     } catch (e) {
       console.error("Logo non eliminato", e);
-      avvisa("Non sono riuscito a eliminare il logo. Riprova.", "error");
+      avvisa("Impossibile eliminare il logo. Riprova.", "error");
     }
   };
   const percento = (n: number) => `${Math.round(n * 100)}%`;
@@ -98,12 +98,12 @@ export default function Loghi() {
     <>
       <div className="scheda modulo">
         <h3>Carica un logo</h3>
-        <p>Vale subito, su tutto il sito.</p>
+        <p>Il nuovo logo compare subito su tutto il sito.</p>
         <Tendina piena nome="Quale logo" valore={quale} onCambia={setQuale} detto={nomeLogo(quale)}>{posti.map((p) => <option key={p} value={p}>{nomeLogo(p)}</option>)}</Tendina>
-        <Bottone tipo="lieve" icona={ImageUp} occupato={carico} onClick={() => file.current?.click()}>{carico ? "Carico…" : "Scegli l'immagine"}</Bottone>
+        <Bottone tipo="lieve" icona={ImageUp} occupato={carico} onClick={() => file.current?.click()}>{carico ? "Caricamento…" : "Scegli l'immagine"}</Bottone>
         <input ref={file} type="file" hidden accept="image/png, image/jpeg, image/svg+xml, image/webp" onChange={(e) => { const f = e.target.files?.[0]; e.target.value = ""; if (f) void carica(f); }} />
       </div>
-      {loghi === null ? <Attesa righe={1} alta={160} dice="Carico i loghi" /> : loghi.length > 0 && (
+      {loghi === null ? <Attesa righe={1} alta={160} dice="Caricamento dei loghi…" /> : loghi.length > 0 && (
         <div className="loghi">
           {loghi.map((l) => (
             <figure key={l.id} className="scheda">

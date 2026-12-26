@@ -20,10 +20,10 @@ export default function Sfondi({ quale }: { quale: "carousel" | "story_template"
   const togli = async (id: string) => {
     const scrivi = (v: boolean) => scriviRitocchi([{ id, dati: { isValidatedForCarousel: v } }]);
     if ((await scrivi(false)).falliti) {
-      avvisa("Non sono riuscito a toglierlo. Riprova.", "error");
+      avvisa("Impossibile togliere il messaggio dal post. Riprova.", "error");
       return;
     }
-    avvisa("Tolto dal carosello", "ok", { label: "Annulla", run: () => void scrivi(true) });
+    avvisa("Tolto dal post", "ok", { label: "Annulla", run: () => void scrivi(true) });
   };
   return (
     <div className="pagina">

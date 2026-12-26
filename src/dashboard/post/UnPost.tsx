@@ -48,12 +48,12 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
   const indietro = { nome: "Torna ai post", fai: () => vai({ posto: "post" }) };
   const aggiungi = () => vai({ posto: "messages", resto: ["uno"] });
 
-  if (caricamento) return <div className="pagina"><Testata titolo={nomeAteneo(ateneo)} indietro={indietro} /><Attesa righe={2} alta={240} dice="Carico il post" /></div>;
+  if (caricamento) return <div className="pagina"><Testata titolo={nomeAteneo(ateneo)} indietro={indietro} /><Attesa righe={2} alta={240} dice="Caricamento del post…" /></div>;
   if (!p)
     return (
       <div className="pagina">
         <Testata titolo={nomeAteneo(ateneo)} indietro={indietro} />
-        <Vuoto icona={Images} titolo="Il post è vuoto" azioni={<Bottone icona={Plus} tipo="pieno" onClick={aggiungi}>Scegli i messaggi</Bottone>}>Tieni qualche messaggio e lo trovi qui.</Vuoto>
+        <Vuoto icona={Images} titolo="Il post è vuoto" azioni={<Bottone icona={Plus} tipo="pieno" onClick={aggiungi}>Scegli i messaggi</Bottone>}>I messaggi che tieni compaiono qui.</Vuoto>
       </div>
     );
 
@@ -61,7 +61,7 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
     setOrdine(nuovo);
     if ((await scriviRitocchi(posizioni(slide, nuovo))).falliti) {
       setOrdine(null);
-      avvisa("Non sono riuscito a salvare l'ordine. Riprova.", "error", undefined, "ordine");
+      avvisa("Impossibile salvare l'ordine. Riprova.", "error", undefined, "ordine");
       return false;
     }
     return true;
@@ -132,17 +132,17 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
                   {testi.corretto(m) && (
                     <>
                       <Nota>Cambia solo la slide: il messaggio ricevuto resta com'è.</Nota>
-                      <Bottone icona={RotateCcw} onClick={() => testi.ripristina(m)}>Rimetti il testo di prima</Bottone>
+                      <Bottone icona={RotateCcw} onClick={() => testi.ripristina(m)}>Ripristina il testo originale</Bottone>
                     </>
                   )}
                   {i > 0 && <Bottone icona={Star} onClick={() => void inCopertina(m)}>Usa come copertina</Bottone>}
                   <Bottone icona={UserRound} onClick={() => apri({ m: m.id })}>Vedi il messaggio</Bottone>
-                  <Bottone icona={Undo2} onClick={() => void passa([m], "nuovo", { detto: "Tolta dal post, il messaggio è fra i nuovi" })}>Togli dal post</Bottone>
+                  <Bottone icona={Undo2} onClick={() => void passa([m], "nuovo", { detto: "Slide tolta. Il messaggio torna fra i nuovi." })}>Togli dal post</Bottone>
                 </>
               );
             }}
           </Ritocca>
-          <div className="avanti"><Bottone tipo="pieno" grande icona={Send} onClick={() => al("pubblica")}>Vai a pubblicare</Bottone></div>
+          <div className="avanti"><Bottone tipo="pieno" grande icona={Send} onClick={() => al("pubblica")}>Scarica e pubblica</Bottone></div>
         </>
       )}
       {passo === "pubblica" && (
@@ -153,7 +153,7 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
               <span>{p.tappa === "pronto" ? <Check size={20} aria-hidden /> : 1}</span>
               <div>
                 <h3>Scarica le immagini</h3>
-                <p>{p.tappa === "pronto" ? `${quanti(p.slide.length, "slide scaricata", "slide scaricate")}, ${quando(ultimo)}.` : scaricate ? `${quanti(p.daScaricare, "slide è nuova", "slide sono nuove")} dall'ultima volta: scaricale di nuovo tutte, perché i numeri sono cambiati.` : `${quanti(p.slide.length, "slide", "slide")}, già nell'ordine giusto.`}</p>
+                <p>{p.tappa === "pronto" ? `${quanti(p.slide.length, "slide scaricata", "slide scaricate")}, ${quando(ultimo)}.` : scaricate ? `Hai aggiunto ${quanti(p.daScaricare, "slide", "slide")}. Scarica di nuovo tutto il post: la numerazione è cambiata.` : `${quanti(p.slide.length, "slide", "slide")}, già nell'ordine giusto.`}</p>
                 <Bottone tipo={p.tappa === "pronto" ? "tenue" : "pieno"} icona={Download} occupato={!!occupato} onClick={() => void fatti.scarica(p, valori)}>{occupato ?? (p.tappa === "pronto" ? "Scarica di nuovo" : p.slide.length === 1 ? "Scarica la slide" : `Scarica ${p.slide.length} slide`)}</Bottone>
               </div>
             </li>
@@ -161,16 +161,16 @@ export default function UnPost({ ateneo, passo: chiesto }: { ateneo: string; pas
               <span>2</span>
               <div>
                 <h3>Caricale su Instagram</h3>
-                <p>Questo lo fai tu. Se ne fai anche una storia, qui c'è il link da metterci.</p>
+                <p>Carica le immagini dall'app di Instagram. Se fai anche una storia, aggiungi questo link.</p>
                 <Bottone icona={Link2} onClick={() => setLink(true)}>Link per la storia</Bottone>
               </div>
             </li>
             <li>
               <span>3</span>
               <div>
-                <h3>Segna che è uscito</h3>
-                <p>Così i messaggi non restano fra quelli da fare.</p>
-                <Bottone tipo={p.tappa === "pronto" ? "pieno" : "tenue"} icona={CircleCheck} disabled={!scaricate} onClick={() => void fatti.pubblica(p).then((si) => si && vai({ posto: "post" }))}>L'ho pubblicato</Bottone>
+                <h3>Segna il post come pubblicato</h3>
+                <p>Fallo dopo averlo caricato su Instagram: i messaggi passano fra i pubblicati.</p>
+                <Bottone tipo={p.tappa === "pronto" ? "pieno" : "tenue"} icona={CircleCheck} disabled={!scaricate} onClick={() => void fatti.pubblica(p).then((si) => si && vai({ posto: "post" }))}>Segna come pubblicato</Bottone>
               </div>
             </li>
           </ol>
@@ -190,7 +190,7 @@ export function Ordinabili({ ids, onOrdine, children }: { ids: string[]; onOrdin
       sensors={sensori}
       collisionDetection={closestCenter}
       onDragEnd={({ active, over }) => over && active.id !== over.id && onOrdine(arrayMove(ids, ids.indexOf(String(active.id)), ids.indexOf(String(over.id))))}
-      accessibility={{ screenReaderInstructions: { draggable: "Premi spazio per prenderla, le frecce per spostarla, spazio per lasciarla." } }}
+      accessibility={{ screenReaderInstructions: { draggable: "Premi Spazio per prendere la slide, le frecce per spostarla, di nuovo Spazio per lasciarla." } }}
     >
       <SortableContext items={ids} strategy={rectSortingStrategy}>{children}</SortableContext>
     </DndContext>

@@ -28,7 +28,7 @@ export default function Storia({ id, risultati }: { id: string; risultati: boole
   const immagini = useImmagini();
   const [link, setLink] = useState(false);
   const indietro = { nome: "Torna ai post", fai: () => vai({ posto: "post" }) };
-  if (!m) return <div className="pagina"><Testata titolo="Storia" indietro={indietro} />{nonCe ? <Vuoto icona={Images} titolo="Questo messaggio non c'è più" /> : <Attesa righe={1} alta={480} dice="Carico la storia" />}</div>;
+  if (!m) return <div className="pagina"><Testata titolo="Storia" indietro={indietro} />{nonCe ? <Vuoto icona={Images} titolo="Questo messaggio non c'è più" /> : <Attesa righe={1} alta={480} dice="Caricamento della storia…" />}</div>;
 
   const sondaggio = tipoDi(m) === "sondaggio";
   const modello = modelloPerId(sondaggio ? (risultati ? "risultati-sondaggio" : "sondaggio") : risultati ? "risultati" : "spotted-storia") ?? spottedStoria;
@@ -41,7 +41,7 @@ export default function Storia({ id, risultati }: { id: string; risultati: boole
   return (
     <div className="pagina un-post-pagina">
       <Testata titolo="Storia" sotto={nomeAteneo(ateneo)} indietro={indietro}>
-        <Viste nome="Cosa racconta" qui={risultati ? "risultati" : "storia"} onScegli={(v) => vai({ posto: "post", resto: [v, id] }, true)} voci={[{ id: "storia", nome: sondaggio ? "Il sondaggio" : "Lo spotted", icona: MessageCircle }, { id: "risultati", nome: sondaggio ? "I risultati" : "Com'è finita", icona: PartyPopper }]} />
+        <Viste nome="Tipo di storia" qui={risultati ? "risultati" : "storia"} onScegli={(v) => vai({ posto: "post", resto: [v, id] }, true)} voci={[{ id: "storia", nome: sondaggio ? "Sondaggio" : "Spotted", icona: MessageCircle }, { id: "risultati", nome: sondaggio ? "Risultati" : "Com'è finita", icona: PartyPopper }]} />
       </Testata>
       <Ritocca key={modello.id} modello={modello} variante={colori.coloreDi(ateneo)} onVariante={(v) => colori.cambia(ateneo, v)} slide={[{ chiave: m.id, valori: testi.valori(m) }]} qui={0} onQui={() => {}} onCampo={(k, c, v) => testi.cambia(k, c, v)}>
         {() => (
@@ -49,7 +49,7 @@ export default function Storia({ id, risultati }: { id: string; risultati: boole
             {testi.corretto(m) && (
               <>
                 <Nota>Cambia solo la slide: il messaggio ricevuto resta com'è.</Nota>
-                <Bottone icona={RotateCcw} onClick={() => testi.ripristina(m)}>Rimetti il testo di prima</Bottone>
+                <Bottone icona={RotateCcw} onClick={() => testi.ripristina(m)}>Ripristina il testo originale</Bottone>
               </>
             )}
             <Bottone icona={MessageCircle} onClick={() => apri({ m: m.id })}>Vedi il messaggio</Bottone>
@@ -60,7 +60,7 @@ export default function Storia({ id, risultati }: { id: string; risultati: boole
       <div className="avanti">
         {pronta && <small>Scaricata {quando(m.downloadedAt as Date)}</small>}
         <Bottone grande tipo={pronta ? "tenue" : "pieno"} icona={Download} occupato={!!occupato} onClick={() => void immagini.crea({ chi: m.id, modello, variante: colori.coloreDi(ateneo), base: `${nomeAteneo(ateneo)} ${modello.id}`, cose: [{ valori: testi.valori(m), indice: 0 }] }, () => siSegna && void scriviRitocchi([{ id: m.id, dati: scaricato() }]))}>{occupato ?? (pronta ? "Scarica di nuovo" : "Scarica")}</Bottone>
-        {pronta && <Bottone grande tipo="pieno" icona={CircleCheck} onClick={() => void passa([m], "pubblica", { come: "storia" }).then((si) => si && vai({ posto: "post" }))}>L'ho pubblicata</Bottone>}
+        {pronta && <Bottone grande tipo="pieno" icona={CircleCheck} onClick={() => void passa([m], "pubblica", { come: "storia" }).then((si) => si && vai({ posto: "post" }))}>Segna come pubblicata</Bottone>}
       </div>
       {immagini.fuoriScena}
       {link && <LinkInstagram zona={m} onChiudi={() => setLink(false)} />}

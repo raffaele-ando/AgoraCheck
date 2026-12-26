@@ -3,7 +3,7 @@ import { useMemo, useState } from "react";
 import { AtSign, ChartNoAxesColumn, Copy, Download, MessageCircle, Merge, Pencil, Smartphone, Unlink, UserRound, Waypoints, type LucideIcon, Cpu } from "lucide-react";
 import * as scrivi from "../../dati/profili";
 import { Bottone, Campo, Cerca, Domanda, Faccia, Foglio, Nota, Segno, Viste, Vuoto } from "../../ds";
-import { datiDi, profiloDi, rapporto, type DatiPersona, type Persona } from "../../flusso/persone";
+import { datiDi, INIZIO_DISPOSITIVO, profiloDi, rapporto, type DatiPersona, type Persona } from "../../flusso/persone";
 import { parseUserAgent } from "../../utils/userAgent";
 import { useDati } from "../comune/contesto";
 import { dataPiena, quando, quanti, SENZA_NOME, statoVisto, VUOTO } from "../comune/parole";
@@ -34,7 +34,7 @@ export default function FoglioPersona() {
   const p = persone.find((x) => x.id === id) ?? perProfilo.get(id) ?? persone.find((x) => id.split("_").some((k) => x.profileIds.includes(k)));
   if (p) return <Aperta key={p.profileIds[0]} p={p} />;
   if (caricamento) return null;
-  return <Foglio titolo="Persona" indietro={!!luogo.m} onChiudi={chiudi}><Vuoto icona={UserRound} titolo="Non la trovo più">Forse è stata unita a un'altra, o i suoi messaggi sono stati eliminati.</Vuoto></Foglio>;
+  return <Foglio titolo="Persona" indietro={!!luogo.m} onChiudi={chiudi}><Vuoto icona={UserRound} titolo="Questa persona non c'è più">Forse è stata unita a un'altra, o i suoi messaggi sono stati eliminati.</Vuoto></Foglio>;
 }
 
 function Aperta({ p }: { p: Persona }) {
@@ -51,7 +51,7 @@ function Aperta({ p }: { p: Persona }) {
   const prova = async (fai: () => Promise<unknown>, fatto: string, no: string) => {
     try {
       const come = await fai();
-      avvisa(fatto, "ok", typeof come === "function" ? { label: "Annulla", run: () => void (come as () => Promise<void>)().catch(() => avvisa("Non sono riuscito ad annullare. Riprova.", "error")) } : undefined, "persone");
+      avvisa(fatto, "ok", typeof come === "function" ? { label: "Annulla", run: () => void (come as () => Promise<void>)().catch(() => avvisa("Impossibile annullare. Riprova.", "error")) } : undefined, "persone");
     } catch (e) {
       console.error(no, e);
       avvisa(`${no} Riprova.`, "error");
@@ -77,7 +77,7 @@ function Aperta({ p }: { p: Persona }) {
         <Faccia grande nome={conNome(p) ? p.name : null} chiave={p.profileIds[0]!} />
         <div><h3 className="a-capo">{nomeDi(p)}</h3><p>{quanti(dati.messages.length, "messaggio", "messaggi")}, {quanti(p.profileIds.length, "dispositivo", "dispositivi")}</p>{p.possibleAliases.length > 0 && <p>Forse {p.possibleAliases.join(", ")}</p>}</div>
       </header>
-      {p.isLegacyIdentity && <Nota>Potrebbero essere persone diverse: i dati sono vecchi, e telefoni uguali si confondono.</Nota>}
+      {p.isLegacyIdentity && <Nota>Potrebbero essere persone diverse: nei dati più vecchi due telefoni uguali sembrano lo stesso.</Nota>}
       {p.instagrams.length > 0 && <div className="righe">{p.instagrams.map((t) => <a key={t} className="riga" href={`https://instagram.com/${t}`} target="_blank" rel="noopener noreferrer"><AtSign size={20} aria-hidden /><span className="mezzo a-capo">{t}</span></a>)}</div>}
       <Viste stile="linguette" nome="Cosa vedere" qui={qui} onScegli={setVista} voci={viste} />
       {qui === "messaggi" && (dati.messages.length ? (
@@ -100,24 +100,24 @@ function Aperta({ p }: { p: Persona }) {
                 <Smartphone size={24} aria-hidden />
                 <div>
                   <h4 className="a-capo">{x?.name || dispositivoDi(suoi[0]?.deviceInfo?.userAgent) || SENZA_NOME}</h4>
-                  <small className="a-capo">{[x?.name && dispositivoDi(suoi[0]?.deviceInfo?.userAgent), quanti(suoi.length, "messaggio", "messaggi"), x?.ignoredFromAnalytics && "fuori dalle statistiche"].filter(Boolean).join(" · ")}</small>
+                  <small className="a-capo">{[x?.name && dispositivoDi(suoi[0]?.deviceInfo?.userAgent), quanti(suoi.length, "messaggio", "messaggi"), x?.ignoredFromAnalytics && "escluso dalle statistiche"].filter(Boolean).join(" · ")}</small>
                   <small className="codice a-capo">{id}</small>
                 </div>
                 <div className="comandi-dispositivo">
                   <Bottone icona={Pencil} onClick={() => setCambia(id)}>Modifica</Bottone>
                   {p.profileIds.length > 1 ? (
                     <>
-                      <Bottone icona={Unlink} onClick={() => void prova(() => scrivi.scollega(id, profili), "Dispositivo staccato", "Non sono riuscito a staccarlo.")}>Non è suo</Bottone>
-                      <Bottone icona={ChartNoAxesColumn} onClick={() => void prova(() => scrivi.escludi([id], !x?.ignoredFromAnalytics), x?.ignoredFromAnalytics ? "Di nuovo nelle statistiche" : "Fuori dalle statistiche", "Non sono riuscito a salvare.")}>{x?.ignoredFromAnalytics ? "Conta di nuovo" : "Non contare"}</Bottone>
+                      <Bottone icona={Unlink} onClick={() => void prova(() => scrivi.scollega(id, profili), "Dispositivo separato", "Impossibile separare il dispositivo.")}>Separa da questa persona</Bottone>
+                      <Bottone icona={ChartNoAxesColumn} onClick={() => void prova(() => scrivi.escludi([id], !x?.ignoredFromAnalytics), x?.ignoredFromAnalytics ? "Ora conta nelle statistiche" : "Ora non conta nelle statistiche", "Impossibile salvare.")}>{x?.ignoredFromAnalytics ? "Includi nelle statistiche" : "Escludi dalle statistiche"}</Bottone>
                     </>
                   ) : (
-                    (x?.excludeFromAutoGrouping || x?.linkedToProfileId) && <Bottone icona={Merge} onClick={() => void prova(() => scrivi.riunisci(id), "Si riunisce da solo ai suoi", "Non sono riuscito a salvare.")}>Riunisci in automatico</Bottone>
+                    (x?.excludeFromAutoGrouping || x?.linkedToProfileId) && <Bottone icona={Merge} onClick={() => void prova(() => scrivi.riunisci(id), "Unione automatica attiva", "Impossibile salvare.")}>Consenti l'unione automatica</Bottone>
                   )}
                 </div>
               </section>
             );
           })}
-          <div className="righe"><button type="button" className="riga" onClick={() => void prova(() => scrivi.escludi(p.profileIds, !fuori), fuori ? "Di nuovo nelle statistiche" : "Fuori dalle statistiche", "Non sono riuscito a salvare.")}><ChartNoAxesColumn size={20} aria-hidden /><span className="mezzo">{fuori ? "Conta di nuovo nelle statistiche" : "Non contare questa persona nelle statistiche"}</span></button></div>
+          <div className="righe"><button type="button" className="riga" onClick={() => void prova(() => scrivi.escludi(p.profileIds, !fuori), fuori ? "Ora conta nelle statistiche" : "Ora non conta nelle statistiche", "Impossibile salvare.")}><ChartNoAxesColumn size={20} aria-hidden /><span className="mezzo">{fuori ? "Includi questa persona nelle statistiche" : "Escludi questa persona dalle statistiche"}</span></button></div>
         </>
       )}
       {qui === "perche" && (
@@ -145,7 +145,7 @@ function Aperta({ p }: { p: Persona }) {
 function Tecnici({ p, dati }: { p: Persona; dati: DatiPersona }) {
   const { persone: { profili } } = useDati();
   const Voci = ({ voci }: { voci: [string, unknown][] }) => <dl className="voci">{voci.map(([n, v]) => <div key={n}><dt>{n}</dt><dd>{v ? String(v) : VUOTO}</dd></div>)}</dl>;
-  const segnali = dati.hardwareSignals.map((s) => (s.startsWith("Browser/Device: ") ? `${dispositivoDi(s.slice(16)) || "Dispositivo non riconosciuto"}: ${s.slice(16)}` : s));
+  const segnali = dati.hardwareSignals.map((s) => (s.startsWith(INIZIO_DISPOSITIVO) ? `${dispositivoDi(s.slice(INIZIO_DISPOSITIVO.length)) || "Dispositivo non riconosciuto"}: ${s.slice(INIZIO_DISPOSITIVO.length)}` : s));
   return (
     <div className="tecnici">
       <div className="blocchi">
@@ -155,7 +155,7 @@ function Tecnici({ p, dati }: { p: Persona; dati: DatiPersona }) {
         {dati.automationSignals.length + dati.permissionsList.length + dati.storageInfo.length > 0 && <section><h4>Browser</h4><ul>{[...dati.automationSignals, ...dati.permissionsList, ...dati.storageInfo].map((s) => <li key={s} className="a-capo">{s}</li>)}</ul></section>}
         {p.profileIds.map((id) => {
           const f = p.compFootprints[id];
-          const voci = f ? ([["Sessione", f.clientMark], ["Schermo", f.screen], ["GPU", f.gpu], ["Core CPU", f.cores], ["Canvas", f.canvas], ["Audio", f.audio], ["Riquadri", f.rects], ["Calcolo", f.math], ["Impronta", f.seed]] as [string, unknown][]).filter(([, x]) => x && /[^-\s]/.test(String(x))) : [];
+          const voci = f ? ([["Sessione", f.clientMark], ["Schermo", f.screen], ["GPU", f.gpu], ["Core del processore", f.cores], ["Impronta grafica", f.canvas], ["Impronta audio", f.audio], ["Impronta del layout", f.rects], ["Impronta di calcolo", f.math], ["Impronta completa", f.seed]] as [string, unknown][]).filter(([, x]) => x && /[^-\s]/.test(String(x))) : [];
           return voci.length ? <section key={id}><h4 className="a-capo">{profili[id]?.name || id}</h4><Voci voci={voci} /></section> : null;
         })}
       </div>
@@ -173,11 +173,11 @@ function ModificaDispositivo({ id, onChiudi }: { id: string; onChiudi: () => voi
       <form className="modulo" onSubmit={(e) => {
         e.preventDefault();
         setSalvo(true);
-        scrivi.salvaProfilo(id, t, profili, recenti).then(() => { avvisa("Salvato", "ok"); onChiudi(); }, (x) => { console.error("Persona non salvata", x); setSalvo(false); avvisa("Non sono riuscito a salvare. Riprova.", "error"); });
+        scrivi.salvaProfilo(id, t, profili, recenti).then(() => { avvisa("Salvato", "ok"); onChiudi(); }, (x) => { console.error("Persona non salvata", x); setSalvo(false); avvisa("Impossibile salvare. Riprova.", "error"); });
       }}>
         <Campo autoFocus nome="Nome" valore={t.nome} onCambia={(nome) => setT({ ...t, nome })} placeholder="Ragazzo coi capelli ricci" />
         <Campo nome="Potrebbe essere" valore={t.alias} onCambia={(alias) => setT({ ...t, alias })} placeholder="Mario Rossi, Luigi Bianchi" aiuto="Nomi non ancora sicuri, separati da virgola." />
-        <Campo nome="Instagram" valore={t.instagram} onCambia={(instagram) => setT({ ...t, instagram })} placeholder="mario.rossi, luigi99" autoCapitalize="none" autoCorrect="off" aiuto="Separati da virgola, senza @." />
+        <Campo nome="Instagram" valore={t.instagram} onCambia={(instagram) => setT({ ...t, instagram })} placeholder="mario.rossi, luigi99" autoCapitalize="none" autoCorrect="off" aiuto="Nomi utente separati da virgola, senza @." />
         <footer><Bottone tipo="nudo" onClick={onChiudi}>Annulla</Bottone><Bottone invia tipo="pieno" occupato={salvo}>Salva</Bottone></footer>
       </form>
     </Domanda>
@@ -194,15 +194,15 @@ function Unisci({ p, onChiudi }: { p: Persona; onChiudi: () => void }) {
     const altre = persone.filter((x) => presi.includes(x.id));
     try {
       const come = await scrivi.unisci(p, altre, profili);
-      avvisa(`${quanti(altre.length, "persona unita", "persone unite")} a «${nomeDi(p)}»`, "ok", { label: "Annulla", run: () => void come().catch(() => avvisa("Non sono riuscito ad annullare. Riprova.", "error")) }, "persone");
+      avvisa(`${quanti(altre.length, "persona unita", "persone unite")} a «${nomeDi(p)}»`, "ok", { label: "Annulla", run: () => void come().catch(() => avvisa("Impossibile annullare. Riprova.", "error")) }, "persone");
       onChiudi();
     } catch (e) {
       console.error("Unione non riuscita", e);
-      avvisa("Non sono riuscito a unirle. Riprova.", "error");
+      avvisa("Impossibile unire le persone. Riprova.", "error");
     }
   };
   return (
-    <Domanda titolo={`Chi altro è «${nomeDi(p)}»?`} dice="Chi scegli diventa un suo dispositivo, e prende il suo nome." onChiudi={onChiudi} piede={<><Bottone tipo="nudo" onClick={onChiudi}>Annulla</Bottone><Bottone tipo="pieno" icona={Merge} disabled={!presi.length} onClick={() => void vai()}>{presi.length ? `Unisci ${quanti(presi.length, "persona", "persone")}` : "Unisci"}</Bottone></>}>
+    <Domanda titolo={`Unisci altre persone a «${nomeDi(p)}»`} dice="Le persone scelte prendono questo nome." onChiudi={onChiudi} piede={<><Bottone tipo="nudo" onClick={onChiudi}>Annulla</Bottone><Bottone tipo="pieno" icona={Merge} disabled={!presi.length} onClick={() => void vai()}>{presi.length ? `Unisci ${quanti(presi.length, "persona", "persone")}` : "Unisci"}</Bottone></>}>
       <Cerca valore={cerca} onCambia={setCerca} testo="Cerca un nome o @instagram" />
       <div className="da-scegliere">
         {lista.slice(0, 50).map((x) => (
@@ -212,8 +212,8 @@ function Unisci({ p, onChiudi }: { p: Persona; onChiudi: () => void }) {
             <i aria-hidden />
           </button>
         ))}
-        {!lista.length && <p>Nessuno.</p>}
-        {lista.length > 50 && <p>E altre {lista.length - 50}: cercale per nome.</p>}
+        {!lista.length && <p>Nessuna persona trovata.</p>}
+        {lista.length > 50 && <p>Altre {lista.length - 50} non sono in elenco. Cercale per nome.</p>}
       </div>
     </Domanda>
   );

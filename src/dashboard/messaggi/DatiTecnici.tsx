@@ -9,15 +9,25 @@ type Voce = [string, unknown, string?];
 
 /** Vuoti e sinonimi di vuoto finiscono tutti nello stesso segno. */
 const NIENTE = ["Unknown", "Sconosciuta", "Sconosciuto", "Nascosto/Non Supportato", "N/A", "undefined"];
+/** Cio' che la bacheca salva in inglese quando il browser non risponde. */
+const IN_ITALIANO: Record<string, string> = {
+  "Blocked/Timeout": "Bloccato",
+  "Blocked/Unsupported": "Bloccato",
+  "Not Supported": "Non disponibile",
+  Unspecified: "Non indicato",
+  Suspended: "Sospeso",
+  Error: "Errore",
+  "N/A (Error)": "Errore",
+};
 const leggi = (v: unknown): string => {
   if (v === true) return "Sì";
   if (v === false) return "No";
   if (v === undefined || v === null || v === "" || NIENTE.includes(String(v))) return VUOTO;
-  return typeof v === "object" ? JSON.stringify(v) : String(v);
+  return typeof v === "object" ? JSON.stringify(v) : (IN_ITALIANO[String(v)] ?? String(v));
 };
 /** Un numero con la sua unita', o il trattino: mai «undefined ms». */
 const con = (v: unknown, unita: string) => (leggi(v) === VUOTO ? VUOTO : `${v} ${unita}`);
-const corta = (v: unknown) => (v ? `${String(v).slice(0, 10)}…` : VUOTO);
+const corta = (v: unknown) => (IN_ITALIANO[String(v)] ? leggi(v) : v ? `${String(v).slice(0, 10)}…` : VUOTO);
 const PERMESSI: Record<string, string> = { granted: "concesso", denied: "negato", prompt: "da chiedere" };
 const permesso = (v: unknown) => PERMESSI[String(v)] ?? leggi(v);
 
@@ -69,7 +79,7 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
               ["Provenienza", r.referer],
               ["Connessione", r.connectionType],
               ["Velocità", con(r.downlink, "Mbit/s")],
-              ["Ritardo", con(r.rtt, "ms")],
+              ["Latenza", con(r.rtt, "ms")],
               ["Risparmio dati", r.saveData],
             ]}
           />
@@ -77,7 +87,7 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
             titolo="Hardware"
             voci={[
               ["GPU", gl?.renderer || h.gpu, gl ? `${leggi(gl.vendor)} · trama massima ${leggi(gl.maxTextureSize)} · ${leggi(gl.extensionsCount)} estensioni` : undefined],
-              ["Core CPU", h.cores],
+              ["Core del processore", h.cores],
               ["RAM", con(h.ram, "GB")],
               ["Schermo", h.screen],
               ["Densità", con(h.pixelRatio, "x")],
@@ -97,9 +107,9 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
               ["Pagina letta", con(c.maxScrollDepth, "%")],
               ["Clic", c.clicks],
               ["Clic ripetuti", c.repeatClicks],
-              ["Strada del puntatore", con(c.pointerDistance, "px")],
+              ["Distanza percorsa dal puntatore", con(c.pointerDistance, "px")],
               ["Tasti premuti", c.keyEvents],
-              ["Ritmo dei tasti", con(c.keyPaceMs, "ms")],
+              ["Tempo fra un tasto e l'altro", con(c.keyPaceMs, "ms")],
               ["Correzioni", c.corrections],
               ["Campi compilati", c.fieldDurations ? tempi.length : undefined, tempi.map(([k, v]) => `${k}: ${Number(v) / 1000} s`).join(", ")],
               ["Uscite dal campo", c.blurCount],
@@ -124,7 +134,7 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
               ["Memoria usata", memoria ? `${memoria.usedJSHeapSize} di ${memoria.totalJSHeapSize}` : s.performanceMemory, memoria ? `Limite ${memoria.jsHeapSizeLimit}` : undefined],
               ["Archiviazione", s.storage],
               ["Lettore PDF", s.pdfViewerEnabled],
-              ["Non tracciare", s.doNotTrack],
+              ["Richiesta di non essere tracciato", s.doNotTrack],
             ]}
           />
           <Blocco
@@ -141,10 +151,10 @@ export default function DatiTecnici({ m }: { m: Messaggio }) {
           <Blocco
             titolo="Impronte"
             voci={[
-              ["Canvas", corta(s.canvasSample), s.canvasSample],
-              ["Audio", corta(s.audioSample), s.audioSample],
-              ["Riquadri", corta(s.layoutRectsSample), s.layoutRectsSample],
-              ["Calcolo", s.mathSample],
+              ["Impronta grafica", corta(s.canvasSample), s.canvasSample],
+              ["Impronta audio", corta(s.audioSample), s.audioSample],
+              ["Impronta del layout", corta(s.layoutRectsSample), s.layoutRectsSample],
+              ["Impronta di calcolo", s.mathSample],
               ["Caratteri", s.fontsDetected?.length, s.fontsDetected?.join(", ")],
               ["Estensioni", s.plugins ? `${s.plugins.split(",").slice(0, 3).join(", ")}…` : "", s.plugins],
             ]}

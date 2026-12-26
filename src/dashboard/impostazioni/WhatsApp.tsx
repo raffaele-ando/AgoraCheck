@@ -17,7 +17,7 @@ function controlla(l: Link): { ok: Link } | { male: string } {
   );
   // Finisce su un pulsante della bacheca: se non e' un collegamento, chi lo preme non arriva da nessuna parte.
   const sbagliati = Object.entries(ok).filter(([k, v]) => !k.startsWith("_") && !/^https?:\/\/[^\s/]+\.[^\s]+$/.test(v)).map(([k]) => nomeZona(k));
-  return sbagliati.length ? { male: `Non sembrano indirizzi web: ${sbagliati.join(", ")}. Devono cominciare con https://` } : { ok };
+  return sbagliati.length ? { male: `Questi link non sono validi: ${sbagliati.join(", ")}. Devono cominciare con https://` } : { ok };
 }
 export default function WhatsApp() {
   const s = useSalvataggio<Link>("whatsapp", {}, loadWhatsappLinksFromDB, saveWhatsappLinksToDB, controlla);
@@ -34,17 +34,17 @@ export default function WhatsApp() {
   return (
     <>
       <div className="scheda modulo">
-        <h3>Cosa c'è scritto</h3>
-        <Campo nome="Titolo" valore={s.valore._title ?? ""} onCambia={(v) => metti("_title", v)} placeholder="Unisciti alla nostra Community di {zona}" />
-        <Campo nome="Sottotitolo" valore={s.valore._subtitle ?? ""} onCambia={(v) => metti("_subtitle", v)} placeholder="Entra nel Gruppo WhatsApp di {zona}" aiuto={<>Scrivi <b>{"{zona}"}</b> dove vuoi che compaia il nome della zona.</>} />
+        <h3>Testo sulla bacheca</h3>
+        <Campo nome="Titolo" valore={s.valore._title ?? ""} onCambia={(v) => metti("_title", v)} placeholder="Gruppo WhatsApp" />
+        <Campo nome="Sottotitolo" valore={s.valore._subtitle ?? ""} onCambia={(v) => metti("_subtitle", v)} placeholder="Entra nel gruppo WhatsApp {zona}" aiuto={<>Scrivi <b>{"{zona}"}</b> dove vuoi il nome della zona. Compare così: «di PoliMi».</>} />
       </div>
       <div className="scheda modulo">
         <h3>Il link di ogni zona</h3>
-        <p>Dove manca vale quello di «Tutte le altre zone».</p>
+        <p>Le zone senza link usano quello di «Tutte le altre zone».</p>
         {zone.map((z) => (
           <div key={z} className="con-cestino">
             <Campo nome={nomeZona(z)} inputMode="url" valore={s.valore[z] ?? ""} onCambia={(v) => metti(z, v)} placeholder="https://chat.whatsapp.com/…" />
-            {aggiunte.includes(z) && <Tondo icona={Trash2} nome={`Togli ${nomeZona(z)}`} onClick={() => s.setValore(Object.fromEntries(Object.entries(s.valore).filter(([k]) => k !== z)))} />}
+            {aggiunte.includes(z) && <Tondo icona={Trash2} nome={`Elimina ${nomeZona(z)}`} onClick={() => s.setValore(Object.fromEntries(Object.entries(s.valore).filter(([k]) => k !== z)))} />}
           </div>
         ))}
         {!tutte && <Bottone icona={ChevronDown} onClick={() => setTutte(true)}>Mostra tutte le {NOTE.length + aggiunte.length} zone</Bottone>}

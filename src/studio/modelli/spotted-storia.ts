@@ -30,7 +30,7 @@ const elementi = (v: Valori) => [
 export const spottedStoria: Modello = {
   id: "spotted-storia",
   nome: "Spotted — storia",
-  descrizione: "Lo spotted a tutta altezza, con il link al carosello.",
+  descrizione: "Lo spotted a tutta altezza, con il link al post.",
   formato: "storia",
   fondo: CREMA,
 

@@ -77,7 +77,7 @@ export default function SlideCarosello(p: SlideCaroselloProps) {
         ))}
       </ol>
 
-      <Reorder.Group axis="y" values={ordine} onReorder={setBozza} aria-label="Messaggi, in ordine di uscita">
+      <Reorder.Group axis="y" values={ordine} onReorder={setBozza} aria-label="Messaggi, in ordine di pubblicazione">
         {ordine.map((id, i) => {
           const m = perId.get(id);
           if (!m) return null;
@@ -154,8 +154,8 @@ function Posizione({
           uno sfondo sbagliato non si toglieva piu'. */}
       <button
         onClick={onTogli}
-        aria-label={`Rimuovi lo sfondo ${n + 1}`}
-        title="Rimuovi lo sfondo"
+        aria-label={`Togli lo sfondo ${n + 1}`}
+        title="Togli lo sfondo"
         className="absolute -top-2 -right-2 after:absolute after:-inset-2 w-7 h-7 rounded-full border border-gray-300 dark:border-gray-600 bg-white dark:bg-gray-800 text-gray-700 dark:text-gray-200 hover:text-red-700 dark:hover:text-red-400 flex items-center justify-center shadow-sm"
       >
         <IcChiudi className="w-3.5 h-3.5" />
@@ -282,8 +282,8 @@ function Riga({
             </button>
             <button
               onClick={onRimuovi}
-              aria-label="Rimuovi dal carosello"
-              title="Rimuovi dal carosello"
+              aria-label="Togli dal post"
+              title="Togli dal post"
               className={`${tasto} max-sm:absolute max-sm:top-1 max-sm:right-0 sm:ml-3 hover:text-red-700 dark:hover:text-red-400`}
             >
               <IcElimina className="w-4 h-4" />

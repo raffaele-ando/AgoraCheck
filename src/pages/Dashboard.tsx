@@ -123,12 +123,12 @@ class SkinBoundary extends React.Component<
         <div className="max-w-md w-full bg-white dark:bg-gray-800 border border-gray-200 dark:border-gray-700 rounded-2xl p-6 shadow-sm">
           <h1 className="text-lg font-bold text-gray-900 dark:text-gray-100 mb-1">
             {isNext
-              ? "Il disegno nuovo si è interrotto"
+              ? "La dashboard si è interrotta"
               : "La dashboard si è interrotta"}
           </h1>
           <p className="text-sm text-gray-600 dark:text-gray-400 mb-5">
             {isNext
-              ? "I tuoi dati non sono stati toccati. Puoi tornare al disegno precedente e continuare a lavorare."
+              ? "I dati non sono cambiati. Ricarica la pagina, o continua dalla dashboard precedente."
               : this.state.error.message}
           </p>
           <div className="flex items-center gap-2">
@@ -137,7 +137,7 @@ class SkinBoundary extends React.Component<
                 onClick={this.props.onRecover}
                 className="px-4 py-2 rounded-xl bg-gray-900 dark:bg-gray-100 text-white dark:text-gray-900 text-sm font-bold"
               >
-                Torna al disegno precedente
+                Apri la dashboard precedente
               </button>
             )}
             <button

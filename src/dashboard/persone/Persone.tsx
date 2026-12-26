@@ -36,7 +36,7 @@ export default function Persone() {
         <Viste nome="Cosa guardare" qui={vista} onScegli={setScelta} voci={[{ id: "dubbi", nome: "Da verificare", icona: CircleHelp, quanti: coppie.length }, { id: "tutte", nome: "Tutte", icona: Users, quanti: persone.length }]} />
       </Testata>
       {caricamento ? (
-        <Attesa righe={5} alta={72} dice="Carico le persone" />
+        <Attesa righe={5} alta={72} dice="Caricamento delle persone…" />
       ) : vista === "dubbi" ? (
         <Verifica onTutte={() => setScelta("tutte")} onDecisa={() => setScelta("dubbi")} />
       ) : (
@@ -61,7 +61,7 @@ export default function Persone() {
               ))}
             </div>
           ) : (
-            <Vuoto icona={UserRound} titolo={cerca ? "Nessuna persona" : "Ancora nessuno"} azioni={cerca ? <Bottone onClick={() => setCerca("")}>Cancella la ricerca</Bottone> : undefined}>{cerca ? `Nessuno si chiama «${cerca.trim()}».` : "Compaiono qui quando arrivano i messaggi."}</Vuoto>
+            <Vuoto icona={UserRound} titolo={cerca ? "Nessuna persona" : "Nessuna persona, per ora"} azioni={cerca ? <Bottone onClick={() => setCerca("")}>Cancella la ricerca</Bottone> : undefined}>{cerca ? `Nessuno si chiama «${cerca.trim()}».` : "Le persone compaiono qui quando arrivano i messaggi."}</Vuoto>
           )}
           {lista.length > quante && <div className="ancora"><Bottone icona={Plus} onClick={() => setQuante((n) => n + A_VOLTA)}>Mostra altre {numero(Math.min(A_VOLTA, lista.length - quante))}</Bottone></div>}
         </>

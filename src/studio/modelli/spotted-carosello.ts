@@ -33,7 +33,7 @@ const elementi = (v: Valori) => [barraCarosello, ...testata({ ateneo: 1.59, spot
 
 export const spottedCarosello: Modello = {
   id: "spotted-carosello",
-  nome: "Spotted — carosello",
+  nome: "Spotted — post",
   descrizione: "Uno spotted per slide: quando, dove e il messaggio. La barra si numera da sola.",
   formato: "post",
   fondo: CREMA,

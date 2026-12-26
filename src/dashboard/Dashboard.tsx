@@ -114,7 +114,7 @@ export default function Dashboard() {
           {fermo && (
             <Domanda
               titolo="Ci sono modifiche non salvate"
-              dice="Se esci adesso vanno perse."
+              dice="Se esci adesso, le perdi."
               onChiudi={() => setFermo(null)}
               piede={
                 <>
@@ -154,7 +154,7 @@ function Pagina() {
   if ((errore && !tutti.length) || (caricamento && fermo)) return <main ref={main}><><h1 className="solo-lettore">Dashboard</h1><NonArrivano rifiutati={errore} /></></main>;
   return (
     <main ref={main} data-posto={luogo.posto}>
-      <Suspense fallback={<div className="pagina"><Attesa righe={3} alta={160} dice="Carico la pagina" /></div>}>
+      <Suspense fallback={<div className="pagina"><Attesa righe={3} alta={160} dice="Caricamento della pagina…" /></div>}>
         {luogo.posto === "home" && <Home />}
         {luogo.posto === "messages" && <Messaggi />}
         {luogo.posto === "post" && <Post />}
@@ -167,7 +167,7 @@ function Pagina() {
   );
 }
 
-/** I dati non arrivano: si dice perche', e cosa fare. */
+/** Impossibile caricare i dati: si dice perche', e cosa fare. */
 function NonArrivano({ rifiutati }: { rifiutati: boolean }) {
   const [offline, setOffline] = useState(navigator.onLine === false);
   useEffect(() => {
@@ -180,12 +180,12 @@ function NonArrivano({ rifiutati }: { rifiutati: boolean }) {
     };
   }, []);
   const ricarica = <Bottone tipo="pieno" icona={RefreshCw} onClick={() => window.location.reload()}>Ricarica</Bottone>;
-  if (rifiutati) return <Vuoto icona={TriangleAlert} titolo="Non riesco a leggere i dati" azioni={<>{ricarica}<Bottone icona={LogOut} onClick={() => void signOut(auth)}>Esci</Bottone></>}>Di solito vuol dire che l'accesso è scaduto: esci, rientra e riprova.</Vuoto>;
-  if (offline) return <Vuoto icona={WifiOff} titolo="Sei senza connessione" azioni={ricarica}>Riparte da sola appena torna la rete.</Vuoto>;
+  if (rifiutati) return <Vuoto icona={TriangleAlert} titolo="Impossibile leggere i dati" azioni={<>{ricarica}<Bottone icona={LogOut} onClick={() => void signOut(auth)}>Esci</Bottone></>}>Di solito l'accesso è scaduto. Esci, accedi di nuovo e riprova.</Vuoto>;
+  if (offline) return <Vuoto icona={WifiOff} titolo="Sei senza connessione" azioni={ricarica}>La dashboard riparte quando torna la connessione.</Vuoto>;
   return (
     <Vuoto
       icona={CloudOff}
-      titolo="I dati non arrivano"
+      titolo="Impossibile caricare i dati"
       azioni={
         <>
           {ricarica}
@@ -202,12 +202,12 @@ function NonArrivano({ rifiutati }: { rifiutati: boolean }) {
               window.location.reload();
             }}
           >
-            Svuota la memoria e ricarica
+            Cancella i dati temporanei e ricarica
           </Bottone>
         </>
       }
     >
-      La rete c'è, ma il database non risponde. Se usi un blocco della pubblicità, spegnilo su questa pagina.
+      La connessione funziona, ma il database non risponde. Se usi un blocco della pubblicità, disattivalo per questa pagina.
     </Vuoto>
   );
 }

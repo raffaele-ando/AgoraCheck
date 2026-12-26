@@ -17,8 +17,8 @@ export const gruppo: Modello = {
 
   campi: [
     campoAteneo,
-    { id: "occhiello", nome: "Occhiello", tipo: "testo", predefinito: "SPOTTED, eventi ed altro.", gruppo: "Testo" },
-    { id: "invito", nome: "Invito", tipo: "testo", predefinito: "Entra nel Gruppo Whatsapp!", gruppo: "Testo" },
+    { id: "occhiello", nome: "Occhiello", tipo: "testo", predefinito: "SPOTTED, eventi e altro.", gruppo: "Testo" },
+    { id: "invito", nome: "Invito", tipo: "testo", predefinito: "Entra nel Gruppo WhatsApp!", gruppo: "Testo" },
   ],
 
   elementi: [

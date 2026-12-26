@@ -325,7 +325,7 @@ export default function StoryTemplateConfig() {
       })
       .catch((err) => {
         console.warn("Salvataggio configurazione fallito", err);
-        avvisa("Non sono riuscito a salvare la posizione dei testi", "error");
+        avvisa(t("Non sono riuscito a salvare la posizione dei testi", "Impossibile salvare la posizione dei testi. Riprova."), "error");
       });
   });
 
@@ -389,7 +389,7 @@ export default function StoryTemplateConfig() {
               setTimeout(() => setSavedStatus(false), 2000);
             } catch (err) {
               console.warn("Could not save image to Firestore", err);
-              avvisa(t("Errore durante il salvataggio o immagine ancora troppo grande per il database.", "Non sono riuscito a salvare lo sfondo. Prova con un'immagine più leggera."), "error");
+              avvisa(t("Errore durante il salvataggio o immagine ancora troppo grande per il database.", "Impossibile salvare lo sfondo. Prova con un'immagine più leggera."), "error");
             }
           }
         };
@@ -407,18 +407,18 @@ export default function StoryTemplateConfig() {
       await clearImageFromDB(zona, modo);
       setSavedStatus(true);
       setTimeout(() => setSavedStatus(false), 2000);
-      avvisa("Sfondo rimosso", "ok", prima ? {
+      avvisa(t("Sfondo rimosso", "Sfondo tolto"), "ok", prima ? {
         label: "Annulla",
         run: () => {
           saveImageToDB(prima, zona, modo)
             .then(() => setBackgroundImage((c) => (zonaRef.current === `${zona}|${modo}` ? prima : c)))
-            .catch(() => avvisa("Non sono riuscito ad annullare", "error"));
+            .catch(() => avvisa(t("Non sono riuscito ad annullare", "Impossibile annullare. Riprova."), "error"));
         },
       } : undefined);
     } catch (err) {
       console.warn("Rimozione sfondo fallita", err);
       setBackgroundImage(prima);
-      avvisa("Non sono riuscito a rimuovere lo sfondo", "error");
+      avvisa(t("Non sono riuscito a rimuovere lo sfondo", "Impossibile togliere lo sfondo. Riprova."), "error");
     }
   };
 
@@ -536,7 +536,7 @@ export default function StoryTemplateConfig() {
           due file di linguette uguali, una sopra l'altra, si confondevano. */}
       <div className="hidden next:flex items-center justify-between gap-4 min-h-11 md:min-h-9 next:mb-6">
         <p className="min-w-0 text-[13px] text-gray-600 dark:text-gray-300">
-          {viewMode === "gallery" ? "Quali zone hanno uno sfondo, e per quale modello." : "Sfondi e posizione dei testi delle storie."}
+          {viewMode === "gallery" ? "Gli sfondi caricati, per zona e per modello." : "Sfondi e posizione dei testi delle storie."}
         </p>
         <div className="shrink-0 flex items-center gap-3">
           {savedStatus && <span className="text-[12px] font-semibold text-emerald-700 dark:text-emerald-400">Salvato</span>}
@@ -837,9 +837,9 @@ export default function StoryTemplateConfig() {
                   <button 
                     onClick={clearTemplate}
                     className="p-3 next:min-h-11 next:md:min-h-9 next:py-0 next:text-[13px] next:rounded-lg text-red-500 bg-red-50 hover:bg-red-100 dark:bg-red-900/20 dark:hover:bg-red-900/40 rounded-xl transition-colors"
-                    title="Rimuovi sfondo"
+                    title={t("Rimuovi sfondo", "Togli lo sfondo")}
                   >
-                    <span className="font-bold">Rimuovi</span>
+                    <span className="font-bold">{t("Rimuovi", "Togli")}</span>
                   </button>
                 )}
               </div>
@@ -930,7 +930,7 @@ export default function StoryTemplateConfig() {
 
                   <div className="grid grid-cols-2 gap-4 next:items-end next:pt-4 pt-2 border-t border-gray-200 dark:border-gray-700">
                     <div>
-                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{t("Dimensione Base Font (px)", "Corpo massimo")}</label>
+                      <label className="block text-[12px] font-semibold text-gray-500 mb-1 dark:text-gray-400">{t("Dimensione Base Font (px)", "Grandezza massima del testo")}</label>
                       <input
                         type="number"
                         min="16" max="250"
@@ -999,7 +999,7 @@ export default function StoryTemplateConfig() {
             </div>
             
             <p className="text-[12px] text-gray-500 mt-4 text-center next:text-left dark:text-gray-400">
-              {t("Queste impostazioni vengono salvate automaticamente per essere utilizzate all'esportazione di un messaggio specifico.", "Si salva da solo.")}
+              {t("Queste impostazioni vengono salvate automaticamente per essere utilizzate all'esportazione di un messaggio specifico.", "Le modifiche si salvano in automatico.")}
             </p>
           </div>
         </div>

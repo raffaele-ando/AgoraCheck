@@ -81,7 +81,7 @@ export default function Ritocca({ modello, variante, onVariante, slide, qui, onQ
       </div>
       <div className={`attrezzi ${campi.some((c) => c.tipo === "numero") ? "a-coppie" : ""}`} ref={attrezzi}>
         <h2><Type size={20} aria-hidden />Testi</h2>
-        {stretto && <Nota>Il testo è lungo: sulla slide esce più piccolo.</Nota>}
+        {stretto && <Nota>Il testo è lungo, quindi sulla slide appare più piccolo.</Nota>}
         {campi.map((c, i) => {
           // Un testo seguito dalla sua percentuale le sta accanto.
           const lato = c.tipo === "numero" ? "stretto" : campi[i + 1]?.tipo === "numero" ? "largo" : "";

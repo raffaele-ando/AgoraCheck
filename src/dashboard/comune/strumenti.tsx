@@ -51,7 +51,7 @@ export function useCopia() {
       return true;
     } catch (e) {
       console.warn("Copia non riuscita", e);
-      avvisa("Il browser non mi lascia copiare. Selezionalo a mano.", "error");
+      avvisa("Il browser ha bloccato la copia. Seleziona il testo e copialo.", "error");
       return false;
     }
   };

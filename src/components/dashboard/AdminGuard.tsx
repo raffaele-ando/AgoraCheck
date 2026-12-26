@@ -272,7 +272,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
       console.error("Login popup error:", error);
       if (error.code === "auth/unauthorized-domain") {
         alert(
-          "Il dominio da cui stai accedendo non è autorizzato in Firebase. Aggiungilo nella console Firebase (Authentication, Settings, Authorized domains).",
+          "Da questo indirizzo non si può accedere. Apri agora.theproject.world/dashboard.",
         );
       } else if (
         error.code === "auth/cancelled-popup-request" ||
@@ -307,11 +307,11 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           }
           console.error("Redirect sign-in failed:", redirectErr);
           alert(
-            "Il browser ha bloccato l'accesso con Google. Togli il blocco dei popup, o prova con un altro browser.",
+            "Il browser ha bloccato l'accesso con Google. Consenti le finestre a comparsa per questo sito, o usa un altro browser.",
           );
         }
       } else {
-        alert("Accesso non riuscito. Riprova; se continua, usa un altro browser.");
+        alert("Accesso non riuscito. Riprova. Se succede ancora, usa un altro browser.");
       }
     } finally {
       setIsLoggingIn(false);
@@ -330,10 +330,10 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
         <div className="ag-wait" role="status" aria-label="Caricamento" />
         {isStuck && (
           <div className="text-center text-sm text-[var(--ag-muted)] px-4 max-w-sm mt-4">
-            Il controllo dell'accesso sta impiegando più del previsto.
+            L'accesso richiede più tempo del solito.
             {window.self !== window.top
-              ? " La pagina è dentro un iframe: aprila in una nuova scheda."
-              : " Ricarica la pagina; se il problema persiste, esci e rifai il login."}
+              ? " La pagina è aperta dentro un altro sito. Aprila in una nuova scheda."
+              : " Ricarica la pagina. Se non basta, esci e accedi di nuovo."}
             <div className="flex gap-2 justify-center mt-4">
               <button
                 onClick={() => window.location.reload()}
@@ -383,7 +383,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           {window.self !== window.top && (
             <div className="mb-6 p-4 bg-yellow-50 dark:bg-yellow-900/40 border border-yellow-200 dark:border-yellow-800 rounded-xl text-yellow-800 dark:text-yellow-200 text-sm">
               <p className="font-semibold mb-2">Non riesci ad accedere?</p>
-              <p className="mb-3">Qui dentro l'accesso con Google può non funzionare. Apri la pagina in una nuova scheda.</p>
+              <p className="mb-3">L'accesso con Google potrebbe non funzionare dentro un altro sito. Apri la pagina in una nuova scheda.</p>
               <a 
                 href={window.location.href} 
                 target="_blank" 
@@ -455,7 +455,7 @@ export function AdminGuard({ children }: { children: React.ReactNode }) {
           </div>
           <h2 className="text-xl font-bold mb-2 text-[var(--ag-text-strong)]">Accesso negato</h2>
           <p className="text-[var(--ag-muted)] mb-2">
-            Questo account non ha i permessi per la dashboard.
+            Questo account non può aprire la dashboard. Accedi con un altro, o chiedi l'accesso a chi la gestisce.
           </p>
           {user?.email && (
             <p className="text-xs font-mono text-[var(--ag-muted)] mb-6 break-all">

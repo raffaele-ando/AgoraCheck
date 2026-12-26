@@ -14,7 +14,7 @@ export function useSalvataggio<T>(id: string, vuoto: T, leggi: () => Promise<T>,
   const [occupato, setOccupato] = useState(false);
   const prima = useRef(leggi);
   useEffect(() => {
-    prima.current().then((v) => { setValore(v); setSalvato(v); setLetto(true); }, (e) => { console.error(`Impostazioni non lette: ${id}`, e); setErrore("Non riesco a leggere queste impostazioni. Ricarica la pagina."); });
+    prima.current().then((v) => { setValore(v); setSalvato(v); setLetto(true); }, (e) => { console.error(`Impostazioni non lette: ${id}`, e); setErrore("Impossibile leggere queste impostazioni. Ricarica la pagina."); });
   }, [id]);
   const sporco = JSON.stringify(valore) !== JSON.stringify(salvato);
   const salva = async (): Promise<boolean> => {
@@ -34,7 +34,7 @@ export function useSalvataggio<T>(id: string, vuoto: T, leggi: () => Promise<T>,
       return true;
     } catch (e) {
       console.error(`Impostazioni non salvate: ${id}`, e);
-      setErrore("Non sono riuscito a salvare. Controlla la connessione e riprova.");
+      setErrore("Impossibile salvare. Controlla la connessione e riprova.");
       return false;
     } finally {
       setOccupato(false);
@@ -49,7 +49,7 @@ export function Salva({ s }: { s: { sporco: boolean; errore: string; occupato: b
       {s.errore && <Nota tipo="male">{s.errore}</Nota>}
       {s.sporco && (
         <div className="avanti">
-          <Bottone tipo="nudo" icona={RotateCcw} onClick={s.scarta}>Lascia com'era</Bottone>
+          <Bottone tipo="nudo" icona={RotateCcw} onClick={s.scarta}>Annulla le modifiche</Bottone>
           <Bottone tipo="pieno" grande icona={Save} occupato={s.occupato} onClick={s.salva}>Salva</Bottone>
         </div>
       )}

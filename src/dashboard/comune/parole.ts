@@ -5,7 +5,11 @@
  * - maiuscola solo all'inizio; citazioni fra «»; puntini con …; vuoto con —
  * - «Tieni» e «Scarta» per i messaggi, «Togli» toglie da qui e basta,
  *   «Elimina» cancella per sempre
+ * - un messaggio finisce su Instagram, come post o come storia
+ * - il sito non parla di se': «Impossibile salvare», non «Non sono riuscito»
  * - un errore dice cos'e' successo e cosa fare; il testo tecnico va in console
+ * - il pulsante dice cosa succede quando lo premi
+ * Le controlla scripts/banco/prove/parole.ts.
  */
 import { format } from "date-fns";
 import { it } from "date-fns/locale";
@@ -13,9 +17,9 @@ import { formatArea, LOCATIONS } from "../../data/locations";
 import { statoDi, tipoDi, type MessaggioFlusso, type Uscita } from "../../flusso/messaggi";
 import type { StatoVisto } from "../../ds";
 
-export const PAGINE = { home: "Home", messages: "Messaggi", post: "Post", profiles: "Persone", analytics: "Statistiche", settings: "Impostazioni", carousel: "Carosello coi tuoi sfondi", story_template: "Storie coi tuoi sfondi" } as const;
+export const PAGINE = { home: "Home", messages: "Messaggi", post: "Post", profiles: "Persone", analytics: "Statistiche", settings: "Impostazioni", carousel: "Post con i tuoi sfondi", story_template: "Storie con i tuoi sfondi" } as const;
 export const TIPI = { spotted: "Spotted", ricerca: "Ricerca", sondaggio: "Sondaggio" } as const;
-export const USCITE: Record<Uscita, string> = { carosello: "Carosello", storia: "Storia", altro: "Pubblicato" };
+export const USCITE: Record<Uscita, string> = { carosello: "Post", storia: "Storia", altro: "Pubblicato" };
 export const VUOTO = "—";
 export const SENZA_NOME = "Senza nome";
 

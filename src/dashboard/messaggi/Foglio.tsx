@@ -54,16 +54,16 @@ function Aperto({ m }: { m: Messaggio }) {
   const piede =
     stato === "nuovo" || stato === "archiviato" ? (
       <>
-        {stato === "nuovo" ? <Bottone icona={X} largo onClick={() => void decidi("archivia")}>Scarta</Bottone> : <Bottone icona={Undo2} largo onClick={() => void decidi("nuovo")}>Fra i nuovi</Bottone>}
+        {stato === "nuovo" ? <Bottone icona={X} largo onClick={() => void decidi("archivia")}>Scarta</Bottone> : <Bottone icona={Undo2} largo onClick={() => void decidi("nuovo")}>Rimetti fra i nuovi</Bottone>}
         {completo && <Bottone icona={Check} tipo="pieno" largo onClick={() => void decidi("scegli")}>Tieni</Bottone>}
       </>
     ) : stato === "scelto" ? (
       <>
         <Bottone icona={Undo2} largo onClick={() => void decidi("nuovo")}>Togli dal post</Bottone>
-        <Bottone icona={Images} tipo="pieno" largo onClick={() => (tipo === "sondaggio" ? storia("storia") : vai({ posto: "post", resto: [ateneo || "-"] }))}>Apri il post</Bottone>
+        <Bottone icona={Images} tipo="pieno" largo onClick={() => (tipo === "sondaggio" ? storia("storia") : vai({ posto: "post", resto: [ateneo || "-"] }))}>{tipo === "sondaggio" ? "Apri la storia" : "Apri il post"}</Bottone>
       </>
     ) : (
-      completo && <Bottone icona={PartyPopper} tipo="pieno" largo onClick={() => storia("risultati")}>{tipo === "sondaggio" ? "Storia coi risultati" : "Storia: com'è finita"}</Bottone>
+      completo && <Bottone icona={PartyPopper} tipo="pieno" largo onClick={() => storia("risultati")}>{tipo === "sondaggio" ? "Crea la storia dei risultati" : "Crea la storia «Com'è finita»"}</Bottone>
     );
   return (
     <Foglio titolo={TIPI[tipo]} onChiudi={chiudi} accanto={<Segno stato={visto} />} piede={piede}>
@@ -91,20 +91,20 @@ function Aperto({ m }: { m: Messaggio }) {
           <OpzioniAteneo ora={ateneo} />
         </Tendina>
       </div>
-      {tipo !== "sondaggio" && (stato !== "nuovo" || esito) && <Campo nome="Com'è finita?" icona={PartyPopper} righe={1} valore={esito} onCambia={(t) => { setEsito(t); salva(t, m.id); }} placeholder="Per esempio: si sono trovati" />}
+      {tipo !== "sondaggio" && (stato !== "nuovo" || esito) && <Campo nome="Com'è finita" icona={PartyPopper} righe={1} valore={esito} onCambia={(t) => { setEsito(t); salva(t, m.id); }} placeholder="Per esempio: si sono trovati" />}
       {completo && (
         <section className="blocco">
-          <h3>{stato === "nuovo" ? "Come verrebbe" : "La slide"}</h3>
+          <h3>{stato === "nuovo" ? "Anteprima della slide" : "La slide"}</h3>
           <div className="meta-larghezza"><SlideDi m={m} /></div>
         </section>
       )}
       <div className="righe">
-        {completo && <button type="button" className="riga" onClick={() => storia("storia")}><Images size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Fai la storia del sondaggio" : "Fanne una storia"}</span></button>}
-        {completo && stato !== "pubblicato" && (m.resolution || tipo === "sondaggio") && <button type="button" className="riga" onClick={() => storia("risultati")}><PartyPopper size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Storia coi risultati" : "Storia: com'è finita"}</span></button>}
-        {completo && stato !== "pubblicato" && <button type="button" className="riga" onClick={() => void decidi("pubblica")}><CircleCheck size={20} aria-hidden /><span className="mezzo">Segna pubblicato</span></button>}
+        {completo && <button type="button" className="riga" onClick={() => storia("storia")}><Images size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Crea la storia del sondaggio" : "Crea una storia per Instagram"}</span></button>}
+        {completo && stato !== "pubblicato" && (m.resolution || tipo === "sondaggio") && <button type="button" className="riga" onClick={() => storia("risultati")}><PartyPopper size={20} aria-hidden /><span className="mezzo">{tipo === "sondaggio" ? "Crea la storia dei risultati" : "Crea la storia «Com'è finita»"}</span></button>}
+        {completo && stato !== "pubblicato" && <button type="button" className="riga" onClick={() => void decidi("pubblica")}><CircleCheck size={20} aria-hidden /><span className="mezzo">Segna come pubblicato</span></button>}
         {stato === "pubblicato" && <button type="button" className="riga" onClick={() => void decidi("nuovo")}><Undo2 size={20} aria-hidden /><span className="mezzo">Rimetti fra i nuovi</span></button>}
         <button type="button" className="riga" onClick={() => void copia(m.lookingFor ?? "", "Testo copiato")}><Copy size={20} aria-hidden /><span className="mezzo">Copia il testo</span></button>
-        {completo && m.profileGroupId && <button type="button" className="riga" onClick={() => void d.togliDalGruppo(m)}><Unlink size={20} aria-hidden /><span className="mezzo">Togli dal gruppo</span></button>}
+        {completo && m.profileGroupId && <button type="button" className="riga" onClick={() => void d.togliDalGruppo(m)}><Unlink size={20} aria-hidden /><span className="mezzo">Separa da questa persona</span></button>}
         <button type="button" className="riga male" onClick={() => void d.elimina([m])}><Trash2 size={20} aria-hidden /><span className="mezzo">Elimina</span></button>
       </div>
       {completo && (

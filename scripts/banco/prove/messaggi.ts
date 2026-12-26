@@ -18,7 +18,7 @@ const trascina = async (p: Page, x: number) => {
 
 void prova("messaggi", [
   ["dieci decisioni, dieci tocchi", "home", async (p) => {
-    await b(p, /Comincia/).click(); await at(p); const n = await restano(p); let tocchi = 0;
+    await b(p, /da leggere.*Leggi/).click(); await at(p); const n = await restano(p); let tocchi = 0;
     for (let i = 0; i < 10; i++) {
       await pollice(p, i % 2 ? "Scarta" : "Tieni"); tocchi++; await at(p, 520);
       if (await p.getByRole("dialog").count()) { await b(foglio(p), "PoliMi").click(); tocchi++; await at(p, 450); }
@@ -69,29 +69,29 @@ void prova("messaggi", [
   }],
   ["cercare guarda in ogni stato, anche per nome", "messages", async (p) => {
     await elenco(p); const c = p.getByLabel("Cerca nei messaggi"); await c.fill("calvino"); await at(p, 300); ok((await p.locator("[data-carta]").count()) === 1 && /Pubblicato/.test(await carta(p, 0).innerText()), "calvino"); await c.fill("sara m"); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 5, "per nome");
-    await c.fill("zzz"); await at(p, 300); ok(/Non trovo «zzz»/.test(await testo(p)), "vuoto"); await b(p, "Togli i filtri").click(); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 10, "filtri");
+    await c.fill("zzz"); await at(p, 300); ok(/Nessun messaggio contiene «zzz»/.test(await testo(p)), "vuoto"); await b(p, "Togli i filtri").click(); await at(p, 300); ok((await p.locator("[data-carta]").count()) > 10, "filtri");
   }],
   ["molti insieme, e annulla", "messages", async (p) => {
     await elenco(p); const n = await conta(p, "Nuovi"); await b(p, "Seleziona").click(); for (const i of [2, 3, 4]) await carta(p, i).locator(".testo").click(); await b(p.locator(".scelti"), "Tieni").click(); await at(p, 700); ok((await conta(p, "Nuovi")) === n - 3 && /3 messaggi tenuti/.test(await testo(p)), "tieni");
     await b(p.locator(".avviso"), "Annulla").click(); await at(p, 700); ok((await conta(p, "Nuovi")) === n, "annulla");
   }],
   ["molti insieme: altro, e della stessa persona", "messages", async (p) => {
-    await elenco(p); await b(p, "Seleziona").click(); for (const i of [0, 1]) await carta(p, i).locator(".testo").click(); await b(p.locator(".scelti"), "Altro").click(); await p.getByRole("menuitem", { name: "Sono della stessa persona" }).click(); await at(p, 300); await p.getByLabel("Come si chiama").fill("Quella del treno"); await b(foglio(p), "Mettili insieme").click(); await at(p, 700); const w = (await scritture(p)).filter((x) => x[3]?.profileGroupId === "Quella del treno"); ok(w.length === 2, `${w.length}`);
+    await elenco(p); await b(p, "Seleziona").click(); for (const i of [0, 1]) await carta(p, i).locator(".testo").click(); await b(p.locator(".scelti"), "Altro").click(); await p.getByRole("menuitem", { name: "Unisci in una persona" }).click(); await at(p, 300); await p.getByLabel("Nome della persona").fill("Quella del treno"); await b(foglio(p), "Unisci").click(); await at(p, 700); const w = (await scritture(p)).filter((x) => x[3]?.profileGroupId === "Quella del treno"); ok(w.length === 2, `${w.length}`);
   }],
   ["il foglio: esito, ateneo, e chi ha scritto", "messages?m=p2", async (p) => {
-    await foglio(p).getByLabel("Com'è finita?").fill("Un caffè"); await at(p, 1100); ok((await ultima(p)).resolution === "Un caffè", "esito"); await foglio(p).getByLabel("Ateneo", { exact: true }).selectOption("UNIMI"); await at(p); ok((await ultima(p)).area === "UNIMI", "ateneo");
-    await foglio(p).getByRole("button", { name: /Chi ha scritto/ }).click(); await at(p); ok(/dispositiv/.test(await foglio(p).innerText()), "persona"); await b(foglio(p), "Indietro").click(); await at(p); ok(/Un caffè/.test(await foglio(p).getByLabel("Com'è finita?").inputValue()), "non torna al messaggio");
+    await foglio(p).getByLabel("Com'è finita").fill("Un caffè"); await at(p, 1100); ok((await ultima(p)).resolution === "Un caffè", "esito"); await foglio(p).getByLabel("Ateneo", { exact: true }).selectOption("UNIMI"); await at(p); ok((await ultima(p)).area === "UNIMI", "ateneo");
+    await foglio(p).getByRole("button", { name: /Chi ha scritto/ }).click(); await at(p); ok(/dispositiv/.test(await foglio(p).innerText()), "persona"); await b(foglio(p), "Indietro").click(); await at(p); ok(/Un caffè/.test(await foglio(p).getByLabel("Com'è finita").inputValue()), "non torna al messaggio");
   }],
-  ["l'esito lasciato subito non si perde", "messages?m=p2", async (p) => { await foglio(p).getByLabel("Com'è finita?").fill("Si sono visti"); await b(foglio(p), "Chiudi").click(); await at(p, 700); ok((await ultima(p)).resolution === "Si sono visti", "perso"); }],
+  ["l'esito lasciato subito non si perde", "messages?m=p2", async (p) => { await foglio(p).getByLabel("Com'è finita").fill("Si sono visti"); await b(foglio(p), "Chiudi").click(); await at(p, 700); ok((await ultima(p)).resolution === "Si sono visti", "perso"); }],
   ["dal foglio: tieni, segna pubblicato, elimina", "messages", async (p) => {
     await elenco(p); await carta(p, 2).locator(".testo").click(); await at(p); await b(foglio(p), "Tieni").click(); await at(p, 700); ok((await ultima(p)).isValidatedForCarousel && !(await p.getByRole("dialog").count()), "tieni");
-    await carta(p, 2).locator(".testo").click(); await at(p); await b(foglio(p), "Segna pubblicato").click(); await at(p, 700); ok((await ultima(p)).publishedAt, "pubblicato");
+    await carta(p, 2).locator(".testo").click(); await at(p); await b(foglio(p), "Segna come pubblicato").click(); await at(p, 700); ok((await ultima(p)).publishedAt, "pubblicato");
     await carta(p, 2).locator(".testo").click(); await at(p); await b(foglio(p), "Elimina").click(); await at(p, 300); await b(foglio(p), "Annulla").click(); await at(p, 300); ok((await scritture(p)).length === 2, "ha eliminato lo stesso"); await b(foglio(p), "Elimina").click(); await at(p, 300); await b(foglio(p), "Elimina").click(); await at(p, 700); ok((await scritture(p)).at(-1)![0] === "delete" && !(await p.getByRole("dialog").count()), "elimina");
   }],
   ["Indietro chiude il foglio, non la pagina", "messages", async (p) => { await elenco(p); await carta(p, 1).locator(".testo").click(); await at(p); await p.goBack(); await at(p); ok(!(await p.getByRole("dialog").count()) && /#messages/.test(p.url()), p.url()); }],
   ["i collegamenti di prima aprono la cosa giusta", "messages/p1", async (p) => { ok(/Calvino/.test(await foglio(p).innerText()), "foglio"); await b(foglio(p), "Chiudi").click(); await at(p, 300); ok(!/p1/.test(p.url()), p.url()); }],
   ["un messaggio che non c'e' piu' lo dice", "messages?m=boh", async (p) => ok(/non c'è più/.test(await testo(p)), "zitto")],
-  ["il database rifiuta: si dice, e il messaggio torna", "messages", async (p) => { const a = await cosa(p); await pollice(p, "Scarta"); await at(p, 900); ok(/Non sono riuscito a salvare/.test(await testo(p)) && (await cosa(p)) === a, "perso"); }, "?guasto"],
+  ["il database rifiuta: si dice, e il messaggio torna", "messages", async (p) => { const a = await cosa(p); await pollice(p, "Scarta"); await at(p, 900); ok(/Impossibile salvare/.test(await testo(p)) && (await cosa(p)) === a, "perso"); }, "?guasto"],
   ["niente da leggere", "messages", async (p) => { ok(/Hai letto tutto/.test(await testo(p)), "vuoto"); await menu(p, /^Home/); await at(p); ok(/Hai letto tutto/.test(await testo(p)), "home"); }, "?vuoto"],
   ["accesso limitato: legge e scarta, e basta", "post/POLIMI", async (p) => {
     ok(/#messages/.test(p.url()), p.url()); ok(!(await p.getByRole("button", { name: "Tieni" }).count()) && !(await p.locator(".accanto").count()) && !(await p.locator(".barra").getByRole("button", { name: /Persone|Post|Home/ }).count()), "vede cio' che non puo'");

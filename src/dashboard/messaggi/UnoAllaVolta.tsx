@@ -62,7 +62,7 @@ export default function UnoAllaVolta({ ateneo }: { ateneo: string }) {
     return () => window.removeEventListener("keydown", tasto);
   }, [decidi, annulla, m, luogo.m, luogo.p]);
 
-  if (caricamento) return <div className="mazzo"><Attesa righe={1} alta={400} dice="Carico i messaggi" /></div>;
+  if (caricamento) return <div className="mazzo"><Attesa righe={1} alta={400} dice="Caricamento dei messaggi…" /></div>;
   const quanto = esce ? esce * 720 : x;
   const lungo = (m?.lookingFor?.length ?? 0) > 220 ? "lunghissimo" : (m?.lookingFor?.length ?? 0) > 110 ? "lungo" : "";
   return (
@@ -122,14 +122,14 @@ export default function UnoAllaVolta({ ateneo }: { ateneo: string }) {
             titolo={suoi.length ? "Hai visto tutto" : "Hai letto tutto"}
             azioni={
               <>
-                {suoi.length > 0 && <Bottone tipo="pieno" icona={SkipForward} onClick={() => setSaltati([])}>Rivedi {suoi.length === 1 ? "quello saltato" : `i ${suoi.length} saltati`}</Bottone>}
-                {altri && <Bottone onClick={leggiAltri}>Leggi i più vecchi</Bottone>}
+                {suoi.length > 0 && <Bottone tipo="pieno" icona={SkipForward} onClick={() => setSaltati([])}>{suoi.length === 1 ? "Leggi il messaggio saltato" : `Leggi i ${suoi.length} messaggi saltati`}</Bottone>}
+                {altri && <Bottone onClick={leggiAltri}>Carica i messaggi più vecchi</Bottone>}
                 {completo && <Bottone tipo={suoi.length ? "tenue" : "pieno"} icona={Images} onClick={() => vai({ posto: "post" })}>Vai ai post</Bottone>}
                 {puoAnnullare && <Bottone tipo="nudo" icona={Undo2} onClick={annulla}>Annulla l'ultima scelta</Bottone>}
               </>
             }
           >
-            {suoi.length ? `Ti ${suoi.length === 1 ? "resta" : "restano"} ${quanti(suoi.length, "messaggio saltato", "messaggi saltati")}.` : ateneo ? `Di ${nomeAteneo(ateneo)} non c'è altro di nuovo.` : "Quando arriva un messaggio lo trovi qui."}
+            {suoi.length ? `Ti ${suoi.length === 1 ? "resta" : "restano"} ${quanti(suoi.length, "messaggio saltato", "messaggi saltati")}.` : ateneo ? `Nessun altro messaggio nuovo da ${nomeAteneo(ateneo)}.` : "Quando arriva un messaggio lo trovi qui."}
           </Vuoto>
         )}
       </div>
@@ -145,9 +145,9 @@ function PostAccanto({ m }: { m: Messaggio }) {
   const p = post.find((x) => x.tipo === "carosello" && x.ateneo === ateneo);
   const slide = p?.slide ?? [];
   if (tipoDi(m) === "sondaggio")
-    return <aside className="accanto"><header><div><b>Diventa una storia</b><small>Un sondaggio esce da solo, non nel carosello.</small></div></header></aside>;
+    return <aside className="accanto"><header><div><b>Diventa una storia</b><small>I sondaggi escono su Instagram come storia, non dentro un post.</small></div></header></aside>;
   if (!ateneo)
-    return <aside className="accanto"><header><div><b>Di quale ateneo?</b><small>Non lo dice: decide in quale post finisce.</small></div><Bottone icona={School} onClick={() => chiediAteneo(m)}>Scegli</Bottone></header><div className="subito"><SceltaAteneo m={m} /></div></aside>;
+    return <aside className="accanto"><header><div><b>Di quale ateneo?</b><small>Il messaggio non lo indica. Serve per scegliere il post Instagram.</small></div><Bottone icona={School} onClick={() => chiediAteneo(m)}>Scegli</Bottone></header><div className="subito"><SceltaAteneo m={m} /></div></aside>;
   return (
     <aside className="accanto">
       <header>

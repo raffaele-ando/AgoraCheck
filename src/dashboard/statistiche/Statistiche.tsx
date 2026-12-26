@@ -25,17 +25,17 @@ const PERIODI: { id: string; valore: Periodo; testo: string; prima: string }[] =
 ];
 
 const percento = (n: number, su: number) => (su ? `${Math.round((n / su) * 100)}%` : "—");
-/** «il 20%», «l'8%», «lo 0%». */
+/** «Il 20%», «L'8%», «Lo 0%». */
 const ilPercento = (n: number, su: number) => {
   const p = Math.round((n / su) * 100);
-  return `${p === 0 ? "lo " : p === 1 || p === 8 || p === 11 || (p >= 80 && p < 90) ? "l'" : "il "}${p}%`;
+  return `${p === 0 ? "Lo " : p === 1 || p === 8 || p === 11 || (p >= 80 && p < 90) ? "L'" : "Il "}${p}%`;
 };
 const mese = new Intl.DateTimeFormat("it-IT", { month: "short", year: "2-digit" });
 
 export default function Statistiche() {
   const { recenti, persone, caricamento: leggo, vai } = useDati();
   const { avvisa } = useStrumenti();
-  const visite = useVisite(true, useCallback(() => avvisa("Non riesco a leggere le visite. Ricarica la pagina.", "error"), [avvisa]));
+  const visite = useVisite(true, useCallback(() => avvisa("Impossibile leggere le visite. Ricarica la pagina.", "error"), [avvisa]));
   const caricamento = leggo || visite === null;
   const { esclusi, perProfilo } = persone;
   const messaggi = useMemo(() => recenti.filter((m) => !esclusi.has(profiloDi(m))), [recenti, esclusi]);
@@ -53,14 +53,14 @@ export default function Statistiche() {
         <Viste nome="Periodo" qui={quale} onScegli={setQuale} voci={PERIODI.map(({ id, testo }) => ({ id, nome: testo }))} />
       </Testata>
       {caricamento ? (
-        <Attesa righe={3} alta={240} dice="Carico le statistiche" />
+        <Attesa righe={3} alta={240} dice="Caricamento delle statistiche…" />
       ) : (
         <>
           <Domanda
-            titolo="Arrivano messaggi?"
+            titolo="Messaggi ricevuti"
             risposta={
               c.ricevuti === 0
-                ? "In questo periodo no."
+                ? "Nessun messaggio in questo periodo."
                 : `${quanti(c.ricevuti, "messaggio", "messaggi")} da ${quanti(c.persone, "persona", "persone")}.`
             }
             nota={c.prima !== null ? <Confronto adesso={c.ricevuti} prima={c.prima} dove={periodo.prima} /> : null}
@@ -69,7 +69,7 @@ export default function Statistiche() {
               <>
                 <Colonne colonne={c.colonne.map((k) => ({ nome: nome(k), n: k.n }))} unita={c.passo} />
                 <div className="affianco">
-                  <Blocco titolo="Da dove">
+                  <Blocco titolo="Per ateneo">
                     <Barre righe={c.perAteneo.slice(0, 8).map((x) => ({ nome: nomeAteneo(x.ateneo), n: x.n }))} su={c.ricevuti} />
                     {c.perAteneo.length > 8 && (
                       <p>e altri {c.perAteneo.length - 8} atenei</p>
@@ -84,15 +84,15 @@ export default function Statistiche() {
           </Domanda>
 
           <Domanda
-            titolo="Cosa ne facciamo?"
+            titolo="Messaggi pubblicati"
             risposta={
               c.ricevuti === 0
-                ? "Niente da raccontare in questo periodo."
+                ? "Nessun dato per questo periodo."
                 : c.pubblicati
-                  ? `Ne pubblichiamo ${ilPercento(c.pubblicati, c.ricevuti)}${c.conEsito ? `, e di ${numero(c.conEsito)} sappiamo com'è finita` : ""}.`
-                  : "Nessuno segnato pubblicato, per ora."
+                  ? `${ilPercento(c.pubblicati, c.ricevuti)} dei messaggi è stato pubblicato.${c.conEsito ? ` Di ${numero(c.conEsito)} si sa com'è finita.` : ""}`
+                  : "Nessun messaggio segnato come pubblicato."
             }
-            nota="Si contano da quando si segnano: chi era già uscito si può segnare dai Messaggi."
+            nota="Contano solo i messaggi segnati come pubblicati. Puoi segnare quelli vecchi da Messaggi."
           >
             {c.ricevuti > 0 && (
               <Barre
@@ -101,23 +101,23 @@ export default function Statistiche() {
                   { nome: "Ricevuti", n: c.ricevuti },
                   { nome: "Tenuti", n: c.scelti },
                   { nome: "Pubblicati", n: c.pubblicati },
-                  { nome: "Con un esito", n: c.conEsito },
+                  { nome: "Si sa com'è finita", n: c.conEsito },
                 ]}
               />
             )}
           </Domanda>
 
           <Domanda
-            titolo="Dove si fermano?"
+            titolo="Chi visita e chi invia"
             risposta={
               c.visite === 0
                 ? "Nessuna visita registrata in questo periodo."
-                : `${quanti(c.visite, "visita", "visite")}: manda un messaggio ${ilPercento(c.mandate, c.visite)}.`
+                : `${ilPercento(c.mandate, c.visite)} di ${quanti(c.visite, "visita", "visite")} finisce con un messaggio inviato.`
             }
             nota={
               <>
                 {c.primaVisita && c.primaVisita > c.da + 86_400_000 && `Le visite si registrano dal ${giorno(c.primaVisita)}. `}
-                Quali visite contare si decide nelle{" "}
+                Scegli quali visite contare nelle{" "}
                 <button type="button" className="collegamento" onClick={() => vai({ posto: "settings", resto: ["conteggi"] })}>
                   Impostazioni
                 </button>
@@ -132,7 +132,7 @@ export default function Statistiche() {
                   righe={[
                     { nome: "Aprono la bacheca", n: c.visite },
                     { nome: "Cominciano a scrivere", n: c.iniziate },
-                    { nome: "Mandano", n: c.mandate },
+                    { nome: "Inviano", n: c.mandate },
                   ]}
                 />
                 <Campi conti={c} />
@@ -142,7 +142,7 @@ export default function Statistiche() {
 
           {c.ricevuti > 0 && (
             <details className="scheda tecnici">
-              <summary>Con quali dispositivi scrivono<ChevronDown size={20} aria-hidden /></summary>
+              <summary>Dispositivi e browser usati<ChevronDown size={20} aria-hidden /></summary>
               <div className="affianco">
                 <Blocco titolo="Sistema">
                   <Barre righe={conta(c.messaggi.map(sistemaDi))} su={c.ricevuti} />
@@ -251,16 +251,16 @@ function Griglia({ righe }: { righe: number[][] }) {
   );
 }
 
-/** Campo per campo: quanti hanno lasciato li', e quanto ci mette chi lo compila. */
+/** Dettaglio per campo: quanti hanno lasciato li', e quanto ci mette chi lo compila. */
 function Campi({ conti }: { conti: Conti }) {
   const peggiore = Math.max(...conti.campi.map((x) => x.fermi));
   const chi = conti.campi.find((x) => x.fermi === peggiore);
   if (!conti.campi.some((x) => x.fermi || x.secondi)) return null;
   return (
     <div className="blocco">
-      <h3>{peggiore > 0 && chi ? `Chi comincia e non manda si ferma soprattutto su «${chi.nome}»` : "Campo per campo"}</h3>
+      <h3>{peggiore > 0 && chi ? `Chi non invia si ferma soprattutto su «${chi.nome}»` : "Dettaglio per campo"}</h3>
       <table className="campi-persi">
-        <thead><tr><th scope="col">Campo</th><th scope="col">Si fermano qui</th><th scope="col">Tempo medio</th></tr></thead>
+        <thead><tr><th scope="col">Campo</th><th scope="col">Abbandonano qui</th><th scope="col">Tempo medio</th></tr></thead>
         <tbody>
           {conti.campi.map((x) => (
             <tr key={x.nome}><th scope="row">{x.nome}</th><td>{numero(x.fermi)}</td><td>{x.secondi === null ? "—" : `${x.secondi.toLocaleString("it-IT", { maximumFractionDigits: 1 })} s`}</td></tr>

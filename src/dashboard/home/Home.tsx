@@ -21,14 +21,14 @@ export default function Home() {
       <div className="solo-telefono"><Marchio /><Tondo icona={Settings} nome="Impostazioni" onClick={() => vai({ posto: "settings" })} /></div>
       <h1 className="solo-lettore">Home</h1>
       {caricamento ? (
-        <Attesa righe={3} alta={216} dice="Carico la dashboard" />
+        <Attesa righe={3} alta={216} dice="Caricamento della dashboard…" />
       ) : (
         <>
           <button type="button" className={`eroe ${nuovi.length ? "" : "finito"}`} onClick={() => vai({ posto: "messages", resto: ["uno"] })}>
             <span className="parole">
               {nuovi.length ? <strong>{numero(nuovi.length)}{altri ? "+" : ""}</strong> : <CircleCheck size={28} aria-hidden />}
               <b>{nuovi.length === 1 ? "messaggio da leggere" : nuovi.length ? "messaggi da leggere" : "Hai letto tutto"}</b>
-              {nuovi.length > 0 && <span className="finto"><Play size={20} fill="currentColor" aria-hidden />Comincia</span>}
+              {nuovi.length > 0 && <span className="finto"><Play size={20} fill="currentColor" aria-hidden />Leggi</span>}
             </span>
             <span className="fogli" aria-hidden>{nuovi.slice(0, 3).reverse().map((m) => <i key={m.id}>{m.lookingFor}</i>)}</span>
           </button>
@@ -68,7 +68,7 @@ export default function Home() {
             {persone.coppie.length > 0 && (
               <button type="button" className="riga" onClick={() => vai({ posto: "profiles" })}>
                 <Users size={24} aria-hidden />
-                <span className="mezzo"><b>{persone.coppie.length === 1 ? "Due persone forse sono la stessa" : `${persone.coppie.length} coppie di persone forse sono la stessa`}</b><small>Confrontale e decidi se unirle</small></span>
+                <span className="mezzo"><b>{persone.coppie.length === 1 ? "Due profili potrebbero essere la stessa persona" : `${persone.coppie.length} coppie di profili potrebbero essere la stessa persona`}</b><small>Confrontale e decidi se unirle</small></span>
                 <ChevronRight size={20} aria-hidden />
               </button>
             )}
@@ -96,13 +96,13 @@ function Settimana() {
   // Se quelli letti non coprono la settimana, il numero e' «almeno».
   const almeno = altri && recenti.length > 0 && c.ricevuti === recenti.length;
   const dove = c.perAteneo.filter((a) => a.ateneo).slice(0, 2).map((a) => nomeAteneo(a.ateneo)).join(" e ");
-  const confronto = c.prima ? (c.ricevuti > c.prima ? "Più di quella prima. " : c.ricevuti < c.prima ? "Meno di quella prima. " : "Come quella prima. ") : "";
+  const confronto = c.prima ? (c.ricevuti > c.prima ? "Più della settimana precedente. " : c.ricevuti < c.prima ? "Meno della settimana precedente. " : "Come la settimana precedente. ") : "";
   return (
     <button type="button" className="riga" onClick={() => vai({ posto: "analytics" })}>
       <ChartNoAxesColumn size={24} aria-hidden />
       <span className="mezzo">
         <b>{c.ricevuti ? `${almeno ? "Più di " : ""}${quanti(c.ricevuti, "messaggio", "messaggi")} negli ultimi 7 giorni` : "Nessun messaggio negli ultimi 7 giorni"}</b>
-        <small>{c.ricevuti ? `${confronto}${dove ? `Soprattutto da ${dove}.` : ""}` : "Guarda come sono andati i mesi."}{totale ? ` In tutto ${numero(totale)}.` : ""}</small>
+        <small>{c.ricevuti ? `${confronto}${dove ? `La maggior parte arriva da ${dove}.` : ""}` : "Vedi l'andamento dei mesi scorsi."}{totale ? ` Totale: ${numero(totale)}.` : ""}</small>
       </span>
       <ChevronRight size={20} aria-hidden />
     </button>

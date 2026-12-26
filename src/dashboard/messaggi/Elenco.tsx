@@ -74,14 +74,14 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
           </div>
           {!cercando && <Viste stile="linguette" nome="Stato" qui={stato} onScegli={setStato} voci={stati.map((id) => ({ id, nome: STATI[id].piu, icona: STATI[id].icona, quanti: perStato[id].length, tinta: id }))} />}
           <Filtri nome="Ateneo" qui={ateneo} onScegli={onAteneo} voci={atenei.length > 1 ? [{ id: "", nome: "Tutti gli atenei" }, ...atenei.map((a) => ({ id: a, nome: nomeAteneo(a) }))] : []}>
-            <Tendina icona={Shapes} nome="Che tipo di messaggio" valore={tipo} onCambia={(v) => setTipo(v as Tipo | "")} detto={tipo ? TIPI[tipo] : "Ogni tipo"}>
-              <option value="">Ogni tipo</option>
+            <Tendina icona={Shapes} nome="Tipo di messaggio" valore={tipo} onCambia={(v) => setTipo(v as Tipo | "")} detto={tipo ? TIPI[tipo] : "Tutti i tipi"}>
+              <option value="">Tutti i tipi</option>
               {Object.entries(TIPI).map(([id, n]) => <option key={id} value={id}>{n}</option>)}
             </Tendina>
           </Filtri>
           {cercando && <p role="status" className="trovati">{lista.length ? quanti(lista.length, "messaggio trovato", "messaggi trovati") : ""}</p>}
           {caricamento ? (
-            <div className="carte"><Attesa righe={6} alta={208} dice="Carico i messaggi" /></div>
+            <div className="carte"><Attesa righe={6} alta={208} dice="Caricamento dei messaggi…" /></div>
           ) : lista.length ? (
             <div className="carte">
               {lista.slice(0, quante).map((m) => (
@@ -91,13 +91,13 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
               ))}
             </div>
           ) : (
-            <Vuoto icona={cercando ? Inbox : CircleCheck} titolo={cercando ? "Nessun messaggio" : stato === "nuovo" && !ateneo && !tipo ? "Hai letto tutto" : "Qui non c'è niente"} azioni={cercando || ateneo || tipo ? <Bottone onClick={() => { setCerca(""); setTipo(""); onAteneo(""); }}>Togli i filtri</Bottone> : undefined}>
-              {cercando ? `Non trovo «${cerca.trim()}».` : stato === "nuovo" ? "Quando arriva un messaggio lo trovi qui." : "Prova un altro stato o un altro ateneo."}
+            <Vuoto icona={cercando ? Inbox : CircleCheck} titolo={cercando ? "Nessun risultato" : stato === "nuovo" && !ateneo && !tipo ? "Hai letto tutto" : "Nessun messaggio in questo stato"} azioni={cercando || ateneo || tipo ? <Bottone onClick={() => { setCerca(""); setTipo(""); onAteneo(""); }}>Togli i filtri</Bottone> : undefined}>
+              {cercando ? `Nessun messaggio contiene «${cerca.trim()}».` : stato === "nuovo" ? "Quando arriva un messaggio lo trovi qui." : "Prova un altro stato o un altro ateneo."}
             </Vuoto>
           )}
           <div className="ancora">
             {lista.length > quante && <Bottone icona={Plus} onClick={() => setQuante((n) => n + A_VOLTA)}>Mostra altri {numero(Math.min(A_VOLTA, lista.length - quante))}</Bottone>}
-            {altri && lista.length <= quante && !caricamento && <Bottone icona={Plus} onClick={leggiAltri}>Leggi i più vecchi</Bottone>}
+            {altri && lista.length <= quante && !caricamento && <Bottone icona={Plus} onClick={leggiAltri}>Carica i messaggi più vecchi</Bottone>}
           </div>
         </div>
         {completo && <PostDoveMettere acceso={!!porto} />}
@@ -105,12 +105,12 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
       {prese && (
         <div className="scelti" role="toolbar" aria-label="Messaggi selezionati">
           <span role="status">{numero(scelti.length)}<span> {scelti.length === 1 ? "scelto" : "scelti"}</span></span>
-          <Bottone tipo="nudo" onClick={() => setPrese(scelti.length === lista.length ? [] : lista.map((m) => m.id))}>{scelti.length === lista.length ? "Nessuno" : "Tutti"}</Bottone>
+          <Bottone tipo="nudo" onClick={() => setPrese(scelti.length === lista.length ? [] : lista.map((m) => m.id))}><span className="esteso">{scelti.length === lista.length ? "Deseleziona tutti" : "Seleziona tutti"}</span><span className="breve" aria-hidden>{scelti.length === lista.length ? "Nessuno" : "Tutti"}</span></Bottone>
           <Menu
             voci={[
-              ...(completo ? [{ nome: "Segna pubblicati", icona: CircleCheck, fai: () => void insieme(() => passa(scelti, "pubblica")) }] : []),
+              ...(completo ? [{ nome: "Segna come pubblicati", icona: CircleCheck, fai: () => void insieme(() => passa(scelti, "pubblica")) }] : []),
               { nome: "Rimetti fra i nuovi", icona: Undo2, fai: () => void insieme(() => passa(scelti, "nuovo")) },
-              ...(completo && scelti.length > 1 ? [{ nome: "Sono della stessa persona", icona: Users, fai: () => setGruppo("") }] : []),
+              ...(completo && scelti.length > 1 ? [{ nome: "Unisci in una persona", icona: Users, fai: () => setGruppo("") }] : []),
               { nome: "Elimina", icona: Trash2, pericolo: true, stacca: true, fai: () => void insieme(() => d.elimina(scelti)) },
             ]}
           >
@@ -123,17 +123,17 @@ export default function Elenco({ ateneo, onAteneo }: { ateneo: string; onAteneo:
       <DragOverlay dropAnimation={null}>{porto && <div className="scheda portata"><p className="a-capo">{porto.lookingFor}</p></div>}</DragOverlay>
       {gruppo !== null && (
         <Domanda
-          titolo={`Mettere insieme ${quanti(scelti.length, "messaggio", "messaggi")}?`}
-          dice="Diventano di una persona sola, anche se arrivano da dispositivi diversi."
+          titolo={`Unire ${quanti(scelti.length, "messaggio", "messaggi")}?`}
+          dice="Risultano scritti da una sola persona, anche se arrivano da dispositivi diversi."
           onChiudi={() => setGruppo(null)}
           piede={
             <>
               <Bottone tipo="nudo" onClick={() => setGruppo(null)}>Annulla</Bottone>
-              <Bottone tipo="pieno" icona={Users} onClick={() => { const nome = gruppo; setGruppo(null); void insieme(() => d.raggruppa(scelti, nome)); }}>Mettili insieme</Bottone>
+              <Bottone tipo="pieno" icona={Users} onClick={() => { const nome = gruppo; setGruppo(null); void insieme(() => d.raggruppa(scelti, nome)); }}>Unisci</Bottone>
             </>
           }
         >
-          <Campo nome="Come si chiama" valore={gruppo} onCambia={setGruppo} placeholder="Sconosciuta del treno" aiuto="Se lo lasci vuoto, ne scelgo uno io." />
+          <Campo nome="Nome della persona" valore={gruppo} onCambia={setGruppo} placeholder="Sconosciuta del treno" aiuto="Se lo lasci vuoto, il nome viene scelto in automatico." />
         </Domanda>
       )}
     </DndContext>

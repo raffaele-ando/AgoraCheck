@@ -61,7 +61,7 @@ export function useImmagini() {
     try {
       for (const [i, c] of cose.entries()) {
         flushSync(() => {
-          setAvanzamento({ chi, testo: cose.length > 1 ? `Slide ${i + 1} di ${cose.length}…` : "Creo l'immagine…" });
+          setAvanzamento({ chi, testo: cose.length > 1 ? `Slide ${i + 1} di ${cose.length}…` : "Creazione dell'immagine…" });
           setDisegno({ ...c, modello, variante });
         });
         await attendi(nodo.current!);
@@ -80,7 +80,7 @@ export function useImmagini() {
       }
     } catch (e) {
       console.error("Immagine non creata", e);
-      avvisa("Non sono riuscito a creare l'immagine. Riprova.", "error");
+      avvisa("Impossibile creare l'immagine. Riprova.", "error");
     } finally {
       inCorso.current = false;
       setDisegno(null);
@@ -96,7 +96,7 @@ export function useImmagini() {
       setPronte(null);
     } catch (e) {
       // Chiudere il foglio non e' un errore: le immagini restano pronte.
-      if ((e as Error).name !== "AbortError") avvisa("Il telefono non mi lascia condividere. Scaricale come file.", "error");
+      if ((e as Error).name !== "AbortError") avvisa("Il telefono ha bloccato la condivisione. Scarica le immagini come file.", "error");
     }
   };
 
@@ -110,7 +110,7 @@ export function useImmagini() {
       {pronte && (
         <Domanda
           titolo={pronte.file.length === 1 ? "Immagine pronta" : `${pronte.file.length} immagini pronte`}
-          dice={`Nel foglio che si apre scegli «Salva ${quanti(pronte.file.length, "immagine", "immagini")}» per averle nelle foto, o passale a Instagram.`}
+          dice={`Dopo aver premuto, scegli «Salva ${quanti(pronte.file.length, "immagine", "immagini")}» oppure Instagram.`}
           onChiudi={() => setPronte(null)}
           piede={
             <>
@@ -122,7 +122,7 @@ export function useImmagini() {
                   setPronte(null);
                 }}
               >
-                Come file
+                Scarica come file
               </Bottone>
               <Bottone tipo="pieno" icona={Share} onClick={() => void condividi()}>Salva nelle foto</Bottone>
             </>

@@ -26,7 +26,7 @@ export function usePostFatti() {
         cose: p.slide.map((m, indice) => ({ valori: valori(m), indice })),
       },
       async () => {
-        if ((await scriviRitocchi(p.slide.map((m) => ({ id: m.id, dati: scaricato() })))).falliti) avvisa("Le immagini ci sono, ma non sono riuscito a segnarle scaricate.", "error");
+        if ((await scriviRitocchi(p.slide.map((m) => ({ id: m.id, dati: scaricato() })))).falliti) avvisa("Le immagini sono scaricate, ma il post resta «In lavorazione». Scaricale di nuovo per spostarlo.", "error");
       },
     );
   /** Escono solo quelle scaricate: una aggiunta dopo non e' in cio' che si e' pubblicato. */

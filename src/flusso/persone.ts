@@ -20,6 +20,9 @@ import {
 } from "../utils/profiling";
 import type { ConSlide } from "./slide";
 
+/** Come comincia, fra i segnali, la riga del browser: chi la mostra la riconosce da qui. */
+export const INIZIO_DISPOSITIVO = "Browser e dispositivo: ";
+
 /** Chi non ha un nome. La persona e il dispositivo sono due cose diverse. */
 export const NON_IDENTIFICATO = "Non identificato";
 
@@ -514,8 +517,8 @@ export function raggruppa(messages: Messaggio[], profiles: Profili): Persona[] {
         const confidence = CONF.IG_TAG * ownership;
         const label =
           ownership >= 0.999
-            ? "Stesso tag Instagram, @" + tag
-            : "Stesso tag Instagram, @" +
+            ? "Stesso nome utente Instagram, @" + tag
+            : "Stesso nome utente Instagram, @" +
               tag +
               ", nel " +
               Math.round(ownership * 100) +
@@ -614,8 +617,8 @@ export function raggruppa(messages: Messaggio[], profiles: Profili): Persona[] {
     }
   };
 
-  addCorroborating(hwGroups, "hw_android", () => "Stessa impronta hardware, Android o computer", CONF.HW_ANDROID);
-  addCorroborating(hwGroupsiOS, "hw_ios", () => "Stessa impronta hardware, iOS", CONF.HW_IOS);
+  addCorroborating(hwGroups, "hw_android", () => "Stesso modello di telefono Android o computer e stesse caratteristiche", CONF.HW_ANDROID);
+  addCorroborating(hwGroupsiOS, "hw_ios", () => "Stesso modello di iPhone e stesse caratteristiche", CONF.HW_IOS);
   addCorroborating(igTailIdGroups, "ig_tail", () => "Stesso identificativo dell'app di Instagram", CONF.IG_TAIL);
   addCorroborating(ipGroups, "ip_public", (ip) => "Stesso indirizzo IP, " + ip, CONF.IP_PUBLIC);
 
@@ -901,10 +904,10 @@ export function datiDi(persona: Persona, messages: Messaggio[]) {
       if (screen) hardwareSignals.add(`Schermo: ${screen}`);
       if (cpu) hardwareSignals.add(`CPU: ${cpu} core`);
       if (mem) hardwareSignals.add(`RAM: ${mem} GB`);
-      if (canvas) hardwareSignals.add(`Impronta canvas: ${canvas}`);
+      if (canvas) hardwareSignals.add(`Impronta grafica: ${canvas}`);
       if (audio) hardwareSignals.add(`Impronta audio: ${audio}`);
       if (mathSampleFlag) hardwareSignals.add(`Impronta di calcolo: ${mathSampleFlag}`);
-      if (rectsId) hardwareSignals.add(`Impronta dei riquadri: ${rectsId}`);
+      if (rectsId) hardwareSignals.add(`Impronta del layout: ${rectsId}`);
       if (extraSensors)
         hardwareSignals.add(`Sensori: ${extraSensors}`);
       const sessionTime =
@@ -930,7 +933,7 @@ export function datiDi(persona: Persona, messages: Messaggio[]) {
     }
     if (m.deviceInfo?.userAgent) {
       hardwareSignals.add(
-        `Browser/Device: ${m.deviceInfo.userAgent}`
+        `${INIZIO_DISPOSITIVO}${m.deviceInfo.userAgent}`
       );
     }
   });
@@ -957,7 +960,7 @@ export function rapporto(macro: Persona, profili: Profili, data: (d: Date) => st
   report += `Creato il ${data(new Date())}\n`;
   report += `${macro.profileIds.length} ${macro.profileIds.length === 1 ? "dispositivo" : "dispositivi"}\n\n`;
 
-  report += `--- MOTIVI ---\n`;
+  report += `Motivi\n`;
   const coppie = Object.entries(macro.linkReasons || {});
   if (coppie.length === 0) report += `Nessun dato\n`;
   for (const [edgeKey, reasons] of coppie) {
@@ -969,22 +972,22 @@ export function rapporto(macro: Persona, profili: Profili, data: (d: Date) => st
     report += `\n`;
   }
 
-  report += `\n--- DATI DEI DISPOSITIVI ---\n`;
+  report += `\nDati dei dispositivi\n`;
   macro.profileIds.forEach((pid) => {
     const fp = macro.compFootprints[pid];
     const pname = profili[pid]?.name || pid;
-    report += `Dispositivo: ${pname} (ID: ${pid})\n`;
+    report += `Dispositivo: ${pname} (codice: ${pid})\n`;
     if (fp) {
-      report += `  clientMark:  ${fp.clientMark || "-"}\n`;
-      report += `  Canvas:      ${fp.canvas || "-"}\n`;
-      report += `  Audio:       ${fp.audio || "-"}\n`;
-      report += `  GPU:         ${fp.gpu || "-"}\n`;
-      report += `  Screen:      ${fp.screen || "-"}\n`;
-      report += `  Cores:       ${fp.cores || "-"}\n`;
-      report += `  Rects:       ${fp.rects || "-"}\n`;
-      report += `  Math:        ${fp.math || "-"}\n`;
-      report += `  UserAgent:   ${fp.userAgent || "-"}\n`;
-      report += `  SEED EXACT:  ${fp.seed}\n`;
+      report += `  Sessione: ${fp.clientMark || "-"}\n`;
+      report += `  Impronta grafica: ${fp.canvas || "-"}\n`;
+      report += `  Impronta audio: ${fp.audio || "-"}\n`;
+      report += `  GPU: ${fp.gpu || "-"}\n`;
+      report += `  Schermo: ${fp.screen || "-"}\n`;
+      report += `  Core del processore: ${fp.cores || "-"}\n`;
+      report += `  Impronta del layout: ${fp.rects || "-"}\n`;
+      report += `  Impronta di calcolo: ${fp.math || "-"}\n`;
+      report += `  Browser: ${fp.userAgent || "-"}\n`;
+      report += `  Impronta completa: ${fp.seed}\n`;
     } else {
       report += `  Nessun dato\n`;
     }

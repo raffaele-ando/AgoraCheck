@@ -17,9 +17,9 @@ import { usePostFatti } from "./usePostFatti";
 type P = UnoDeiPost<Messaggio>;
 type Colonna = "lavoro" | "pronto" | "uscito";
 const COLONNE: { id: Colonna; nome: string; dice: string; icona: LucideIcon; tinta: string; vuota: string }[] = [
-  { id: "lavoro", nome: "In lavorazione", dice: "Aggiungi, ordina e ritocca", icona: Hammer, tinta: "tenuto", vuota: "Tieni un messaggio e il suo post nasce qui" },
-  { id: "pronto", nome: "Da pubblicare", dice: "Scaricati, mancano su Instagram", icona: Send, tinta: "pronto", vuota: "Qui arrivano i post scaricati" },
-  { id: "uscito", nome: "Pubblicati", dice: "Già usciti", icona: CircleCheck, tinta: "pubblicato", vuota: "Quando ne pubblichi uno lo ritrovi qui" },
+  { id: "lavoro", nome: "In lavorazione", dice: "Aggiungi, ordina e ritocca", icona: Hammer, tinta: "tenuto", vuota: "Tieni un messaggio per iniziare un post" },
+  { id: "pronto", nome: "Da pubblicare", dice: "Scaricati, da caricare su Instagram", icona: Send, tinta: "pronto", vuota: "I post che scarichi compaiono qui" },
+  { id: "uscito", nome: "Pubblicati", dice: "Già su Instagram", icona: CircleCheck, tinta: "pubblicato", vuota: "I post che segni come pubblicati compaiono qui" },
 ];
 const ICONE: Record<string, LucideIcon> = { "spotted-carosello": Images, "spotted-storia": Smartphone, risultati: PartyPopper, sondaggio: ChartNoAxesColumn, "risultati-sondaggio": ChartPie, invito: Megaphone, gruppo: MessagesSquare, divulgativo: Lightbulb };
 const A_VOLTA = 12;
@@ -46,7 +46,7 @@ export default function Colonne() {
   return (
     <div className="colonne-pagina">
       <Testata titolo={PAGINE.post}>
-        <Bottone tipo="nudo" icona={Link2} onClick={() => setLink(true)}>Link</Bottone>
+        <Bottone tipo="nudo" icona={Link2} onClick={() => setLink(true)}><span className="esteso">Copia un link</span><span className="breve" aria-hidden>Link</span></Bottone>
         <Menu
           onApri={() => setBozze(modelliConBozza(MODELLI))}
           voci={[
@@ -55,10 +55,10 @@ export default function Colonne() {
             { nome: PAGINE.story_template, icona: Archive, coda: "Da finire", fai: () => vai({ posto: "story_template" }) },
           ]}
         >
-          <Bottone icona={Plus}>Nuovo</Bottone>
+          <Bottone icona={Plus}>Nuovo post</Bottone>
         </Menu>
       </Testata>
-      <div className="due tre" role="tablist" aria-label="Tappe">
+      <div className="due tre" role="tablist" aria-label="Stato dei post">
         {COLONNE.map((c, i) => (
           <button key={c.id} type="button" role="tab" aria-selected={qui === i} className={c.tinta} onClick={() => vaiAColonna(i)}>
             <span><c.icona size={20} aria-hidden /><em>{quantiIn[c.id]}</em></span>{c.nome}
@@ -70,7 +70,7 @@ export default function Colonne() {
           {COLONNE.map((c) => (
             <Colonna key={c.id} {...c} quanti={quantiIn[c.id]} si={!!porto && ((c.id === "pronto" && porto.tappa === "lavoro") || (c.id === "uscito" && porto.tappa === "pronto"))}>
               {caricamento ? (
-                <Attesa righe={2} alta={176} dice="Carico i post" />
+                <Attesa righe={2} alta={176} dice="Caricamento dei post…" />
               ) : c.id === "uscito" ? (
                 <>
                   {usciti.slice(0, quanti_).map((u) => (
@@ -128,7 +128,7 @@ function CartaPost({ p, occupato, onScarica, onPubblica }: { p: P; occupato: str
       {p.tappa === "lavoro" ? (
         <Bottone icona={Download} tipo="lieve" occupato={!!occupato} onClick={onScarica}>{occupato ?? (p.slide.length === 1 ? "Scarica la slide" : `Scarica ${p.slide.length} slide`)}</Bottone>
       ) : (
-        <Bottone icona={CircleCheck} tipo="lieve" onClick={onPubblica}>L'ho pubblicato</Bottone>
+        <Bottone icona={CircleCheck} tipo="lieve" onClick={onPubblica}>Segna come pubblicato</Bottone>
       )}
     </article>
   );

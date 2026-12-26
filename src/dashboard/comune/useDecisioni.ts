@@ -14,7 +14,7 @@ const FATTO: Record<Passaggio, [string, string]> = {
   scegli: ["Aggiunto al post", "messaggi tenuti"],
   archivia: ["Messaggio scartato", "messaggi scartati"],
   nuovo: ["Rimesso fra i nuovi", "messaggi rimessi fra i nuovi"],
-  pubblica: ["Segnato pubblicato", "messaggi segnati pubblicati"],
+  pubblica: ["Segnato come pubblicato", "messaggi segnati come pubblicati"],
 };
 
 export function useDecisioni(chiSono: string) {
@@ -28,7 +28,7 @@ export function useDecisioni(chiSono: string) {
   const rimetti = useCallback(
     async (prima: { id: string; dati: Ritocco }[]) => {
       setFatte((f) => f.filter((x) => x !== prima));
-      if ((await scriviRitocchi(prima)).falliti) avvisa("Non sono riuscito ad annullare. Riprova.", "error");
+      if ((await scriviRitocchi(prima)).falliti) avvisa("Impossibile annullare. Riprova.", "error");
       else avvisa("Annullato", "ok", undefined, "decisione");
     },
     [avvisa],
@@ -48,7 +48,7 @@ export function useDecisioni(chiSono: string) {
       const prima = presi.map((x) => ({ id: x.id, dati: { ...comEra(x), ...(luogo ? { city: x.city ?? TOGLI, area: x.area ?? TOGLI } : {}) } as Ritocco }));
       const { fatti, falliti } = await scriviRitocchi(presi.map((x) => ({ id: x.id, dati: { ...ritoccoPer(passo, chiSono, con.come), ...luogo } })));
       if (falliti) {
-        avvisa(fatti ? `${numero(fatti)} salvati, ${numero(falliti)} no. Riprova con quelli rimasti.` : "Non sono riuscito a salvare. Riprova.", "error", undefined, "decisione");
+        avvisa(fatti ? `${quanti(fatti, "messaggio salvato", "messaggi salvati")}, ${numero(falliti)} no. Riprova con quelli ancora selezionati.` : "Impossibile salvare. Riprova.", "error", undefined, "decisione");
         return false;
       }
       setFatte((f) => [...f.slice(-19), prima]);
@@ -76,18 +76,18 @@ export function useDecisioni(chiSono: string) {
     },
     [avvisa],
   );
-  const mettiAteneo = (m: Messaggio, a: string) => scriviUno(m, a ? luogoDi(a) : { city: TOGLI, area: TOGLI }, "Ateneo salvato", "Non sono riuscito a salvare l'ateneo. Riprova.");
-  const mettiEsito = (m: Messaggio, t: string) => scriviUno(m, { resolution: t.trim() || TOGLI }, null, "Non sono riuscito a salvare com'è finita. Riprova.");
+  const mettiAteneo = (m: Messaggio, a: string) => scriviUno(m, a ? luogoDi(a) : { city: TOGLI, area: TOGLI }, "Ateneo salvato", "Impossibile salvare l'ateneo. Riprova.");
+  const mettiEsito = (m: Messaggio, t: string) => scriviUno(m, { resolution: t.trim() || TOGLI }, null, "Impossibile salvare «Com'è finita». Riprova.");
   const raggruppa = async (presi: Messaggio[], nome: string) => {
     const gruppo = nome.trim() || `MANUAL-${Math.random().toString(36).substring(2, 8).toUpperCase()}`;
     const { falliti } = await scriviRitocchi(presi.map((m) => ({ id: m.id, dati: { profileGroupId: gruppo } })));
-    if (falliti) avvisa("Non sono riuscito a raggrupparli. Riprova.", "error");
-    else avvisa(`${quanti(presi.length, "messaggio raggruppato", "messaggi raggruppati")} in «${gruppo}»`, "ok");
+    if (falliti) avvisa("Impossibile unire i messaggi. Riprova.", "error");
+    else avvisa(`${quanti(presi.length, "messaggio unito", "messaggi uniti")} in «${gruppo}»`, "ok");
     return !falliti;
   };
   const togliDalGruppo = async (m: Messaggio) => {
-    const si = await chiedi({ kind: "attenzione", title: "Togliere il messaggio dal gruppo?", consequence: "Torna alla persona del dispositivo da cui è arrivato.", confirmLabel: "Togli", classico: "Togliere dal gruppo?" });
-    if (si) await scriviUno(m, { profileGroupId: TOGLI }, "Tolto dal gruppo", "Non sono riuscito a toglierlo dal gruppo. Riprova.");
+    const si = await chiedi({ kind: "attenzione", title: "Separare il messaggio da questa persona?", consequence: "Torna fra i messaggi del dispositivo da cui è arrivato.", confirmLabel: "Separa", classico: "Separare il messaggio?" });
+    if (si) await scriviUno(m, { profileGroupId: TOGLI }, "Messaggio separato", "Impossibile separare il messaggio. Riprova.");
   };
   const elimina = async (presi: Messaggio[]): Promise<boolean> => {
     const n = presi.length;
@@ -102,7 +102,7 @@ export function useDecisioni(chiSono: string) {
     });
     if (!si) return false;
     if ((await scriviRitocchi(presi.map((m) => ({ id: m.id, dati: null })))).falliti) {
-      avvisa("Non sono riuscito a eliminare. Riprova.", "error");
+      avvisa("Impossibile eliminare. Riprova.", "error");
       return false;
     }
     avvisa(n === 1 ? "Messaggio eliminato" : `${numero(n)} messaggi eliminati`, "ok");

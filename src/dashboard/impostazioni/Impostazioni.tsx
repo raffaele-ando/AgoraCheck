@@ -18,7 +18,7 @@ const GRUPPI: { nome: string; voci: { id: string; nome: string; dice: string; ic
   {
     nome: "Bacheca pubblica",
     voci: [
-      { id: "loghi", nome: "Loghi", dice: "Il logo di ogni zona, e la sua grandezza", icona: Image, Pannello: Loghi },
+      { id: "loghi", nome: "Loghi", dice: "Il logo di ogni zona e la sua grandezza", icona: Image, Pannello: Loghi },
       { id: "eventi", nome: "Eventi", dice: "I riquadri degli eventi in bacheca", icona: CalendarDays, Pannello: Eventi },
       { id: "whatsapp", nome: "Gruppi WhatsApp", dice: "Il gruppo di ogni zona", icona: MessagesSquare, Pannello: WhatsApp },
     ],
@@ -26,10 +26,10 @@ const GRUPPI: { nome: string; voci: { id: string; nome: string; dice: string; ic
   {
     nome: "Dashboard",
     voci: [
-      { id: "link", nome: "Etichetta del link", dice: "Il testo dell'adesivo nelle storie", icona: Tag, Pannello: Etichetta },
-      { id: "conteggi", nome: "Cosa si conta", dice: "Quali visite entrano nelle statistiche", icona: ChartNoAxesColumn, Pannello: Conteggi },
+      { id: "link", nome: "Testo del link", dice: "Quello che si legge sul link nelle storie", icona: Tag, Pannello: Etichetta },
+      { id: "conteggi", nome: "Visite da contare", dice: "Le visite incluse nelle statistiche", icona: ChartNoAxesColumn, Pannello: Conteggi },
       { id: "accessi", nome: "Accessi", dice: "Chi può leggere i messaggi", icona: Users, Pannello: Accessi },
-      { id: "account", nome: "Il tuo account", dice: "Tema, bacheca, uscita", icona: CircleUserRound, Pannello: Account },
+      { id: "account", nome: "Il tuo account", dice: "Tema, bacheca pubblica, uscita", icona: CircleUserRound, Pannello: Account },
     ],
   },
 ];

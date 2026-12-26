@@ -23,12 +23,12 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
   if (!c) {
     const rimandate = coppie.length;
     return (
-      <Vuoto icona={CircleCheck} titolo={rimandate ? "Le hai viste tutte" : "Nessun dubbio"} azioni={rimandate ? <Bottone tipo="pieno" icona={Clock} onClick={() => setSaltate([])}>{rimandate === 1 ? "Rivedi quella rimandata" : `Rivedi le ${rimandate} rimandate`}</Bottone> : <Bottone onClick={onTutte}>Vedi tutte le persone</Bottone>}>
-        {rimandate ? "Quelle rimandate restano da decidere." : "Quando due persone sembrano la stessa, le confronti qui."}
+      <Vuoto icona={CircleCheck} titolo={rimandate ? "Hai visto tutte le coppie" : "Nessuna coppia da confrontare"} azioni={rimandate ? <Bottone tipo="pieno" icona={Clock} onClick={() => setSaltate([])}>{rimandate === 1 ? "Confronta la coppia rimandata" : `Confronta le ${rimandate} coppie rimandate`}</Bottone> : <Bottone onClick={onTutte}>Vedi tutte le persone</Bottone>}>
+        {rimandate ? "Le coppie rimandate restano da decidere." : "Quando due profili sembrano la stessa persona, li confronti qui."}
       </Vuoto>
     );
   }
-  const annulla = (run: () => Promise<void>) => ({ label: "Annulla", run: () => void run().catch((e) => { console.error(e); avvisa("Non sono riuscito ad annullare. Riprova.", "error"); }) });
+  const annulla = (run: () => Promise<void>) => ({ label: "Annulla", run: () => void run().catch((e) => { console.error(e); avvisa("Impossibile annullare. Riprova.", "error"); }) });
   const unisci = async () => {
     onDecisa();
     try {
@@ -36,17 +36,17 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
       avvisa("Unite in una persona sola", "ok", annulla(come), "persone");
     } catch (e) {
       console.error("Unione non riuscita", e);
-      avvisa("Non sono riuscito a unirle. Riprova.", "error");
+      avvisa("Impossibile unire le persone. Riprova.", "error");
     }
   };
   const separa = async () => {
     onDecisa();
     try {
       await scrivi.nonSonoLaStessa(c.a, c.proposta.dismissKey);
-      avvisa("Restano due persone: non te lo richiedo", "ok", undefined, "persone");
+      avvisa("Restano due persone. Questa coppia non torna più.", "ok", undefined, "persone");
     } catch (e) {
       console.error("Scelta non salvata", e);
-      avvisa("Non sono riuscito a salvare. Riprova.", "error");
+      avvisa("Impossibile salvare. Riprova.", "error");
     }
   };
   const suoi = (p: Persona) => recenti.filter((m) => m.lookingFor && p.profileIds.includes(profiloDi(m)));
@@ -54,7 +54,7 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
   const atenei = (l: Messaggio[]) => unici(l.map(ateneoDi)).slice(0, 3).map(nomeAteneo);
   const righe: { nome: string; a: string[]; b: string[]; confronta?: boolean; testi?: boolean }[] = [
     { nome: "Messaggi", a: [numero(c.a.msgCount)], b: [numero(c.b.msgCount)] },
-    { nome: "L'ultimo", a: [quando(c.a.mostRecentMsg?.createdAt)], b: [quando(c.b.mostRecentMsg?.createdAt)] },
+    { nome: "Ultimo messaggio", a: [quando(c.a.mostRecentMsg?.createdAt)], b: [quando(c.b.mostRecentMsg?.createdAt)] },
     { nome: "Instagram", a: c.a.instagrams.map((t) => `@${t}`), b: c.b.instagrams.map((t) => `@${t}`), confronta: true },
     { nome: "Telefono", a: telefoni(ma), b: telefoni(mb), confronta: true },
     { nome: "Ateneo", a: atenei(ma), b: atenei(mb), confronta: true },
@@ -65,7 +65,7 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
     <section className="verifica" aria-label="Sono la stessa persona?">
       <div className="domanda-grande">
         <h2>Sono la stessa persona?</h2>
-        <p>Al {Math.round(c.proposta.confidence * 100)}% sì. {c.proposta.reasons.join(". ")}.{resta ? ` Se le unisci, il nome resta «${resta}».` : ""}</p>
+        <p>Probabilità: {Math.round(c.proposta.confidence * 100)}%. {c.proposta.reasons.join(". ")}.{resta ? ` Se le unisci, il nome resta «${resta}».` : ""}</p>
         {coppie.length > 1 && <small>{quanti(coppie.length - 1, "altra coppia", "altre coppie")} dopo questa</small>}
       </div>
       <div className="scheda confronto">
@@ -84,9 +84,9 @@ export default function Verifica({ onTutte, onDecisa }: { onTutte: () => void; o
         ))}
       </div>
       <div className="avanti tre-scelte">
-        <Bottone tipo="nudo" icona={Clock} onClick={() => setSaltate((s) => [...s, chiave(c)])}>Dopo</Bottone>
-        <Bottone grande icona={Split} onClick={() => void separa()}>No, sono due</Bottone>
-        <Bottone grande tipo="pieno" icona={Merge} onClick={() => void unisci()}>Sì, unisci</Bottone>
+        <Bottone tipo="nudo" icona={Clock} onClick={() => setSaltate((s) => [...s, chiave(c)])}>Decidi dopo</Bottone>
+        <Bottone grande icona={Split} onClick={() => void separa()}>Sono due persone</Bottone>
+        <Bottone grande tipo="pieno" icona={Merge} onClick={() => void unisci()}>Unisci</Bottone>
       </div>
     </section>
   );

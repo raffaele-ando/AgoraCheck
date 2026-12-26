@@ -311,7 +311,7 @@ export default function CarouselTemplateConfig({
       setTimeout(() => setSavedStatus(false), 1500);
     } catch (e) {
       console.warn("Error saving carousel config", e);
-      avvisa("Non sono riuscito a salvare la posizione dei testi", "error");
+      avvisa(t("Non sono riuscito a salvare la posizione dei testi", "Impossibile salvare la posizione dei testi. Riprova."), "error");
     }
   });
 
@@ -361,7 +361,7 @@ export default function CarouselTemplateConfig({
       setTimeout(() => setSavedStatus(false), 1500);
     } catch (e) {
       console.warn("Error setting first slide:", e);
-      avvisa(t("Errore nell'impostare la prima slide.", "Non sono riuscito a cambiare la copertina. Riprova."), "error");
+      avvisa(t("Errore nell'impostare la prima slide.", "Impossibile cambiare la copertina. Riprova."), "error");
     }
   };
 
@@ -407,7 +407,7 @@ export default function CarouselTemplateConfig({
               });
             indietro.commit().catch((e) => {
               console.warn("Undo reorder failed", e);
-              avvisa("Non sono riuscito ad annullare", "error");
+              avvisa(t("Non sono riuscito ad annullare", "Impossibile annullare. Riprova."), "error");
             });
           },
         },
@@ -417,7 +417,7 @@ export default function CarouselTemplateConfig({
     } catch (e) {
       console.warn("Reorder failed", e);
       serie.current = null;
-      avvisa("Non sono riuscito a salvare l'ordine", "error");
+      avvisa(t("Non sono riuscito a salvare l'ordine", "Impossibile salvare l'ordine. Riprova."), "error");
       return false;
     }
   };
@@ -471,7 +471,7 @@ export default function CarouselTemplateConfig({
               setTimeout(() => setSavedStatus(false), 1500);
             } catch (err) {
               console.warn("Could not save image to Firestore", err);
-              avvisa(t("Errore durante il salvataggio. L'immagine è troppo grande.", "Non sono riuscito a salvare lo sfondo. Prova con un'immagine più leggera."), "error");
+              avvisa(t("Errore durante il salvataggio. L'immagine è troppo grande.", "Impossibile salvare lo sfondo. Prova con un'immagine più leggera."), "error");
             }
           }
         };
@@ -486,9 +486,9 @@ export default function CarouselTemplateConfig({
     const testo = `Sei sicuro di voler rimuovere lo sfondo per il post ${index + 1}?`;
     const si = await chiedi({
       kind: "attenzione",
-      title: "Rimuovere lo sfondo?",
+      title: "Togliere lo sfondo?",
       consequence: `La slide ${index + 1} resta senza sfondo.`,
-      confirmLabel: "Rimuovi",
+      confirmLabel: "Togli",
       classico: testo,
     });
     if (!si) return;
@@ -504,7 +504,7 @@ export default function CarouselTemplateConfig({
     } catch (err) {
       console.warn("Error deleting document", err);
       metti(prima);
-      avvisa("Non sono riuscito a rimuovere lo sfondo", "error");
+      avvisa(t("Non sono riuscito a rimuovere lo sfondo", "Impossibile togliere lo sfondo. Riprova."), "error");
     }
   };
 
@@ -530,10 +530,10 @@ export default function CarouselTemplateConfig({
       title: `Scaricare ${quanti(countToExport, "slide", "slide")}?`,
       consequence:
         countToExport === 1
-          ? "Arriva un'immagine."
-          : `Arrivano ${countToExport} immagini, una dopo l'altra. Se il browser chiede di scaricare più file, consenti.`,
+          ? "Il browser scarica un'immagine."
+          : `Il browser scarica ${countToExport} immagini, una dopo l'altra. Se chiede di scaricare più file, consenti.`,
       note: missingBg.length
-        ? `Senza sfondo, su fondo bianco: slide ${missingBg.join(", ")}.`
+        ? `Senza sfondo, quindi bianche: slide ${missingBg.join(", ")}.`
         : undefined,
       confirmLabel: `Scarica ${countToExport}`,
       classico: testo + warning,
@@ -645,7 +645,7 @@ export default function CarouselTemplateConfig({
                 <IcBrillante className="w-8 h-8 text-indigo-500 animate-pulse" />
               </div>
               <div>
-                <h3 className="text-[19px] font-bold text-gray-900 dark:text-white">{t("Generatore Carosello", "Creo il carosello")}</h3>
+                <h3 className="text-[19px] font-bold text-gray-900 dark:text-white">{t("Generatore Carosello", "Creazione delle immagini")}</h3>
                 <p className="text-[13px] font-semibold text-indigo-600 dark:text-indigo-400 mt-1">
                   {t("Post", "Slide")} {exportProgress.currentStep} di {exportProgress.totalSteps}
                 </p>
@@ -728,7 +728,7 @@ export default function CarouselTemplateConfig({
               {localValidatedMessages.length > 20 && (
                 <span className="text-amber-700 dark:text-amber-400">
                   {" "}
-                  · {localValidatedMessages.length - 20 === 1 ? "1 resta" : `${localValidatedMessages.length - 20} restano`} fuori: Instagram ne accetta 20
+                  · {localValidatedMessages.length - 20 === 1 ? "1 resta" : `${localValidatedMessages.length - 20} restano`} fuori: un post su Instagram ha al massimo 20 slide
                 </span>
               )}
             </p>
@@ -1037,7 +1037,7 @@ export default function CarouselTemplateConfig({
                   {/* Typography & Color */}
                   <div className="grid grid-cols-2 gap-6 next:items-end">
                     <div>
-                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Dimensione Base Font (px)", "Corpo massimo")}</label>
+                      <label className="block text-nota font-semibold text-gray-500 dark:text-gray-400 mb-2">{t("Dimensione Base Font (px)", "Grandezza massima del testo")}</label>
                       <input
                         type="number"
                         min="16" max="250"
@@ -1157,7 +1157,7 @@ export default function CarouselTemplateConfig({
                   <div>
                     <h2 className="text-[15px] font-bold text-gray-900 dark:text-gray-100">Ordine delle slide</h2>
                     <p className="text-[13px] text-gray-600 dark:text-gray-400 mt-1">
-                      Sposti i messaggi; gli sfondi restano al loro posto, perché portano il numero.
+                      Puoi spostare i messaggi. Gli sfondi restano al loro posto, perché sono numerati.
                     </p>
                   </div>
                   <span className="shrink-0 leading-6 text-[12px] tabular-nums whitespace-nowrap text-gray-600 dark:text-gray-400">
@@ -1171,7 +1171,7 @@ export default function CarouselTemplateConfig({
                       Nessuna slide{targetZone ? ` per ${nomeZona(targetZone)}` : ""}
                     </h3>
                     <p className="mt-1 max-w-sm text-[13px] text-gray-600 dark:text-gray-400">
-                      In «Messaggi», apri un messaggio e premi «Aggiungi al carosello».
+                      In «Messaggi», premi «Tieni» sui messaggi da pubblicare.
                     </p>
                   </div>
                 )}
@@ -1195,7 +1195,7 @@ export default function CarouselTemplateConfig({
                 />
                 {localValidatedMessages.length > 20 && (
                   <p className="mt-4 pt-4 border-t border-gray-200 dark:border-gray-700 text-[13px] text-gray-600 dark:text-gray-400">
-                    Escono le prime 20. Le altre restano in fondo, pronte per il prossimo post.
+                    Nel post entrano le prime 20 slide. Le altre restano per il prossimo.
                   </p>
                 )}
                 {!mostraTutteLeCaselle && localValidatedMessages.length < 20 && (

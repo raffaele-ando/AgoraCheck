@@ -81,7 +81,7 @@ export function QualeAteneo() {
   const { senzaAteneo: m, chiudiAteneo } = useDati();
   if (!m) return null;
   return (
-    <Domanda titolo="Di quale ateneo è?" dice="Ogni ateneo ha il suo post, e questo messaggio non lo dice. Scegliendolo lo tieni." onChiudi={chiudiAteneo} piede={<Bottone tipo="nudo" onClick={chiudiAteneo}>Annulla</Bottone>}>
+    <Domanda titolo="Di quale ateneo è?" dice="Il messaggio non indica un ateneo. Scegline uno per aggiungerlo al post Instagram di quell'ateneo." onChiudi={chiudiAteneo} piede={<Bottone tipo="nudo" onClick={chiudiAteneo}>Annulla</Bottone>}>
       <SceltaAteneo m={m} />
     </Domanda>
   );
